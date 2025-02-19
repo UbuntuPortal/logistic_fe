@@ -1,22 +1,28 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
+"use client";
+import React, { useState } from "react";
+import Header from "@/components/Dashboard/Layouts/Header";
+import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 
-const inter = Inter({ subsets: ["latin"] });
-
-export const metadata: Metadata = {
-  title: "UbuntuPortal - Your E-Commerce Hub",
-  description: "Explore a wide range of products from verified sellers.",
-};
-
-export default function RootLayout({
+export default function Rootayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
+
+  const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
+
   return (
-    <html lang="en">
-      <body className={inter.className}>{children}</body>
-    </html>
+    <main className="bg-gray-100 min-h-screen ">
+      <div className="h-screen flex">
+        <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
+        <div className="w-full  overflow-hidden flex flex-col p-4">
+          <Header toggleSidebar={toggleSidebar} />
+          <section className="mt-16 py-8 overflow-auto flex-1 hide-scrollbar">
+            {children}
+          </section>
+        </div>
+      </div>
+    </main>
   );
 }
