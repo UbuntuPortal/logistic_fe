@@ -11,6 +11,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         poppins: ["Poppins", "serif"],
+        lato: ["Lato", "serif"],
       },
       colors: {
         background: "hsl(var(--background))",
