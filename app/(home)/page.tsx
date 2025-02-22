@@ -4,6 +4,8 @@ import { Card } from "@/components/ui/card";
 import { Info, services, Upl } from "@/constants/constants";
 
 function Home() {
+  const dan = " mayowa";
+  console.log(dan);
   return (
     <div className="min-h-screen bg-[url(/sky.png)]">
       <main className="">
