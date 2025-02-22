@@ -21,7 +21,7 @@ export const VendorForm = () => {
           <input
             type="text"
             placeholder="Enter Name"
-            className="w-full px-4 text-xs py-3 mt-1 border rounded-xs focus:outline-none focus:ring-1 focus:ring-[#F68521]"
+            className="w-full px-4 text-xs py-3 mt-1 border rounded-xs focus:outline-none"
           />
         </div>
         <div>
@@ -31,7 +31,7 @@ export const VendorForm = () => {
           <input
             type="text"
             placeholder="Enter ID"
-            className="w-full px-4 text-xs py-3 mt-1 border rounded-xs focus:outline-none focus:ring-1 focus:ring-[#F68521]"
+            className="w-full px-4 text-xs py-3 mt-1 border rounded-xs focus:outline-none"
           />
         </div>
         <div>
@@ -41,7 +41,7 @@ export const VendorForm = () => {
           <input
             type="text"
             placeholder="Service"
-            className="w-full px-4 text-xs py-3 mt-1 border rounded-xs focus:outline-none focus:ring-1 focus:ring-[#F68521]"
+            className="w-full px-4 text-xs py-3 mt-1 border rounded-xs focus:outline-none"
           />
         </div>
         <div>
@@ -51,7 +51,7 @@ export const VendorForm = () => {
           <input
             type="text"
             placeholder="Date"
-            className="w-full px-4 text-xs py-3 mt-1 border rounded-xs focus:outline-none focus:ring-1 focus:ring-[#F68521]"
+            className="w-full px-4 text-xs py-3 mt-1 border rounded-xs focus:outline-none"
           />
         </div>
       </div>
