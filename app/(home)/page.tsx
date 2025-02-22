@@ -25,10 +25,10 @@ function Home() {
         </section>
 
         {/* Info Cards */}
-        <section className="container px-32 mx-auto -mt-20 relative z-10">
-          <div className="grid md:grid-cols-3 gap-6">
+        <section className="container sm:px-2 md:px-16 lg:px-52 mx-auto -mt-20 relative z-10">
+          <div className="grid sm:grid-cols-3 gap-6">
             {Info.map((info) => (
-              <Card className="p-6 bg-white shadow-lg" key={info.title}>
+              <Card className="p-6 bg-white shadow-lg " key={info.title}>
                 <div className="flex flex-col items-center gap-4">
                   <div className="bg-[#4a2828] p-3 rounded-full">
                     <info.icon className="h-9 w-9 text-white" />
@@ -49,7 +49,7 @@ function Home() {
         </section>
         <section className="container mx-auto mt-8">
           <div className="flex gap-3 flex-col w-full lg:flex-row md:max-w-[100%] lg:max-w-[60%] px-2 md:px-16">
-            <div className="mx-auto">
+            <div className="mx-auto pt-1.5">
               <Image src="/LogoU.png" alt="Logo" width={100} height={100} />
             </div>
             <div className="space-y-2 text-center md:text-start">
