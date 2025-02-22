@@ -65,30 +65,30 @@ export const VendorTable = () => {
       <table className="table-fixed h-auto w-full mt-2 bg-[#FFFFFF]">
         <thead>
           <tr className="border-b border-[#F2F2F2] text-[#000000]">
-            <th className="text-left px-4 py-6 font-semibold w-1/12 bg-[#FFFFFF]">
+            <th className="text-left px-2 md:px-4 py-6 font-semibold w-8 md:w-1/12 bg-[#FFFFFF]">
               <input
                 type="checkbox"
                 id="select"
                 title="Select all"
-                className="w-4 h-4"
+                className="w-3 h-3 md:w-4 md:h-4"
               />
             </th>
-            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 rounded-tl-xl md:rounded-none font-semibold text-xs md:font-bold bg-[#FFFFFF] md:bg-transparent">
+            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
               Invoice ID
             </th>
-            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs md:font-bold bg-[#FFFFFF] md:bg-transparent">
+            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
               Date
             </th>
-            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 rounded-tr-xl md:rounded-none font-semibold text-xs md:font-bold bg-[#FFFFFF] md:bg-transparent">
+            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
               Name
             </th>
-            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 rounded-tl-xl md:rounded-none  font-semibold text-xs md:font-bold bg-[#FFFFFF] md:bg-transparent">
+            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
               Service
             </th>
-            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs md:font-bold bg-[#FFFFFF] md:bg-transparent">
+            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF] w-10 md:w-1/12">
               N of days
             </th>
-            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 rounded-tr-xl md:rounded-none font-semibold text-xs md:font-bold bg-[#FFFFFF] md:bg-transparent">
+            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF] w-10 md:w-1/12">
               Due
             </th>
           </tr>
@@ -98,24 +98,34 @@ export const VendorTable = () => {
             ({ invoiceID, date, name, service, days, due }) => (
               <tr
                 key={invoiceID}
-                className="border-b border-[#F2F2F2] text-xs font-bold font-poppins text-[#000000] scrollbar-hide"
+                className="border-b border-[#F2F2F2] text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide"
               >
-                <td className="text-left px-4 py-4 font-semibold w-1/12 bg-[#FFFFFF]">
+                <td className="text-left px-2 md:px-4 py-4 w-8 md:w-1/12 bg-[#FFFFFF]">
                   <input
                     type="checkbox"
                     id="select"
                     title="Select all"
-                    className="w-4 h-4"
+                    className="w-3 h-3 md:w-4 md:h-4"
                   />
                 </td>
                 <td className="text-left py-4 bg-[#FFFFFF] text-[#0B63F8]">
                   {invoiceID}
                 </td>
-                <td className="text-left py-4 bg-[#FFFFFF]">{date}</td>
-                <td className="text-left py-4 bg-[#FFFFFF]">{name}</td>
-                <td className="text-left py-4 bg-[#FFFFFF]">{service}</td>
-                <td className="text-left py-4 bg-[#FFFFFF]">{days}</td>
-                <td className="text-left py-4 bg-[#FFFFFF]">{due}%</td>
+                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
+                  {date}
+                </td>
+                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
+                  {name}
+                </td>
+                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
+                  {service}
+                </td>
+                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF] w-10 md:w-1/12">
+                  {days}
+                </td>
+                <td className="text-left py-4 bg-[#FFFFFF] w-10 md:w-1/12">
+                  {due}%
+                </td>
               </tr>
             )
           )}
