@@ -10,48 +10,52 @@ export const Requests = () => {
         ({ id, name, date, room, star, quantity, weight, price, avatar }) => (
           <div
             key={id}
-            className="flex items-center justify-between space-x-4 py-2"
+            className="flex flex-col md:flex-row items-start md:items-center justify-between space-y-4 md:space-y-0 md:space-x-4 py-2 border-b lg:border-none"
           >
-            <div className="flex items-start">
+            <div className="flex items-start space-x-3">
               <Image
                 src={avatar}
                 alt={name}
-                width={30}
-                height={30}
+                width={40}
+                height={40}
                 className="rounded-full"
               />
-              <div className="space-x-2">
+              <div className="space-y-1">
                 <div className="flex items-center space-x-2">
-                  <h6 className="font-poppins text-xs font-semibold pl-2">
-                    {name}
-                  </h6>
+                  <h6 className="font-poppins text-sm font-semibold">{name}</h6>
                   <StarRating rating={star} />
                 </div>
-                <p className="text-xs font-normal">{date}</p>
+                <p className="text-xs text-[#7B8794]">{date}</p>
                 <p className="font-semibold text-xs bg-[#F5F7FA] p-1 rounded-full inline-block">
                   {room}
                 </p>
               </div>
             </div>
-            <div>
-              <p className="text-xs font-medium text-[#9BA9BB]">Quantity</p>
-              <p className="text-xs font-bold text-[#192A3E]">
-                {quantity} Package
-              </p>
+
+            <div className="flex gap-4">
+              <div>
+                <p className="text-xs font-medium text-[#9BA9BB]">Quantity</p>
+                <p className="text-sm font-bold text-[#192A3E]">
+                  {quantity} Package
+                </p>
+              </div>
+
+              <div className="md:border-l md:pl-3">
+                <p className="text-xs font-medium text-[#9BA9BB]">Weight</p>
+                <p className="text-sm font-bold text-[#192A3E]">{weight} Kg</p>
+              </div>
+
+              <div className="md:border-l md:pl-3">
+                <p className="text-xs font-medium text-[#9BA9BB]">Price</p>
+                <p className="text-sm font-bold text-[#192A3E]">${price}</p>
+              </div>
             </div>
-            <div className="border-l border-[#E1E5EA] pl-3">
-              <p className="text-xs font-medium text-[#9BA9BB]">Weight</p>
-              <p className="text-xs font-bold text-[#192A3E]">{weight} Kg</p>
-            </div>
-            <div className="border-l border-[#E1E5EA] pl-3">
-              <p className="text-xs font-medium text-[#9BA9BB]">Price</p>
-              <p className="text-xs font-bold text-[#192A3E]">${price}</p>
-            </div>
-            <div className="flex items-center space-x-4">
+
+            <div className="flex items-center space-x-2">
               <button className="text-xs font-semibold text-[#1F2933] hover:text-[#DA127D] transition-all">
                 Decline
               </button>
-              <button className="border border-[#DA127D] text-[#DA127D] font-semibold text-xs rounded-sm px-4 py-2 hover:bg-[#DA127D] hover:text-white transition-all">
+              <button className="border border-[#DA127D] text-[#DA127D] font-semibold text-xs rounded px-3 py-1 hover:bg-[#DA127D] hover:text-white transition-all">
                 Accept
               </button>
             </div>
