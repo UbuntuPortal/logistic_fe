@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { requestData } from "./requestData";
+import { requestData, messageData } from "./requestData";
 import StarRating from "./StarRating";
 
 export const Requests = () => {
   return (
-    <div className="text-[#323F4B]">
+    <div className="text-[#323F4B] space-y-4">
       <h3 className="font-semibold">Requests {`(${requestData.length})`}</h3>
       {requestData.map(
         ({ id, name, date, room, star, quantity, weight, price, avatar }) => (
@@ -58,6 +58,51 @@ export const Requests = () => {
           </div>
         )
       )}
+    </div>
+  );
+};
+
+export const Messages = () => {
+  return (
+    <div className="text-[#323F4B] space-y-4">
+      <h3 className="font-semibold">Messages</h3>
+      {messageData.map(({ id, name, message, time, status, avatar }) => (
+        <div
+          key={id}
+          className="flex items-center p-2 space-x-2 hover:bg-[#F5F7FA] rounded-md transition-all cursor-pointer"
+        >
+          <div className="relative">
+            {status === "unread" && (
+              <div className="absolute top-4 -left-3 bg-[#BA2525] w-2 h-2 rounded-full"></div>
+            )}
+            <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm">
+              <Image
+                src={avatar}
+                alt={name}
+                width={30}
+                height={30}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1 w-full">
+            <div className="flex items-center justify-between">
+              <h6 className="text-sm text-[#1F2933] font-medium">{name}</h6>
+              <p className="text-xs font-normal text-[#7B8794]">{time}</p>
+            </div>
+            <p
+              className={`text-xs ${
+                status === "unread"
+                  ? "text-[#52606D] font-semibold"
+                  : "font-normal text-[#7B8794]"
+              }`}
+            >
+              {message.length > 30 ? message.substring(0, 30) + "..." : message}
+            </p>
+          </div>
+        </div>
+      ))}
     </div>
   );
 };
