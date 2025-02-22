@@ -12,6 +12,7 @@ const config: Config = {
       fontFamily: {
         poppins: ["Poppins", "serif"],
         lato: ["Lato", "serif"],
+        prompt: ["Prompt", "serif"],
       },
       colors: {
         background: "hsl(var(--background))",
