@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
-import { Info, services, Upl } from "@/constants/constants";
+import { Info, services } from "@/constants/constants";
 import FeatureNews from "@/components/home/Feature-news";
 
 function Home() {
