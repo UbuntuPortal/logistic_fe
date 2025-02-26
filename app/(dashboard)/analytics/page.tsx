@@ -70,10 +70,10 @@ const unloadingData = [
 export default function Analytics() {
   return (
     <div className="p-6 space-y-6">
-      <div className="px-44 grid gap-6 md:grid-cols-2">
+      <div className="px-20 grid gap-6 md:grid-cols-2">
         {/* Shipment Status */}
-        <Card>
-          <CardHeader className="pb-4">
+        <Card className="bg-transparent border-0 shadow-none">
+          <CardHeader className="pb-4 flex flex-row">
             <div className="relative pt-1 aspect-square max-w-[240px] mx-auto">
               <div className="absolute inset-0 flex items-center justify-center flex-col">
                 <div className="text-4xl font-bold">27</div>
@@ -123,7 +123,7 @@ export default function Analytics() {
                 />
               </svg>
             </div>
-            <div className="flex justify-center gap-4 text-sm mt-4">
+            <div className="flex flex-col justify-center gap-4 text-sm mt-4">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-green-500" />
                 <span>Complete (20)</span>
@@ -141,8 +141,8 @@ export default function Analytics() {
         </Card>
 
         {/* On Time Status */}
-        <Card>
-          <CardHeader className="pb-4">
+        <Card className="bg-transparent border-0 shadow-none">
+          <CardHeader className="pb-4 flex flex-row">
             <div className="relative pt-1 aspect-square max-w-[240px] mx-auto">
               <div className="absolute inset-0 flex items-center justify-center flex-col">
                 <div className="text-4xl font-bold">27</div>
@@ -192,7 +192,7 @@ export default function Analytics() {
                 />
               </svg>
             </div>
-            <div className="flex justify-center gap-4 text-sm mt-4">
+            <div className="flex flex-col justify-center gap-4 text-sm mt-4">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-blue-900" />
                 <span>On Time (20)</span>
