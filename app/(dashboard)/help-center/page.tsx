@@ -1,5 +1,10 @@
-function HelpCenter() {
-  return <div>Help Center</div>;
-}
+import HelpCenter from "@/components/Dashboard/HelpCenter/helpCenter";
 
-export default HelpCenter;
+
+export default function Home() {
+  return (
+    <main className="min-h-screen bg-gray-50">
+      <HelpCenter />
+    </main>
+  );
+}
