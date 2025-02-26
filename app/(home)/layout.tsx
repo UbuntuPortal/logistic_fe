@@ -1,3 +1,4 @@
+import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
 import type { Metadata } from "next";
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function RootLayout({
       <body>
         <Header />
         <main>{children}</main>
+        <Footer />
       </body>
     </html>
   );

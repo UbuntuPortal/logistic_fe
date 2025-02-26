@@ -11,6 +11,8 @@ const data = [
   { country: "in", value: 1 },
   { country: "br", value: 1 },
   { country: "za", value: 1 },
+  { country: "ng", value: 1 },
+  { country: "gh", value: 1 },
 ];
 
 const orderRequests = [
