@@ -2,10 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Info, services, Upl } from "@/constants/constants";
+import FeatureNews from "@/components/home/Feature-news";
 
 function Home() {
-  const dan = " mayowa";
-  console.log(dan);
   return (
     <div className="min-h-screen bg-[url(/sky.png)]">
       <main className="">
@@ -238,6 +237,10 @@ function Home() {
               ))}
             </div>
           </div>
+        </section>
+
+        <section className="bg-white">
+          <FeatureNews />
         </section>
       </main>
     </div>

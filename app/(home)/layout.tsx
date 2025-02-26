@@ -1,6 +1,7 @@
+import Header from "@/components/home/Header";
 import type { Metadata } from "next";
 export const metadata: Metadata = {
-  title: "UbuntuPortal - Your E-Commerce Hub",
+  title: "UbuntuPortal - Your Logistics Hub",
   description: "Explore a wide range of products from verified sellers.",
 };
 
@@ -11,7 +12,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Header />
+        <main>{children}</main>
+      </body>
     </html>
   );
 }
