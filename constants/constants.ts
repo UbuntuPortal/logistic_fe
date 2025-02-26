@@ -8,7 +8,7 @@ export const Info = [
   {
     icon: Headset,
     title: "24/7 Support",
-    description: "",
+    description: "(+55) 654 - 545 - 5418",
   },
   {
     icon: Clock,
