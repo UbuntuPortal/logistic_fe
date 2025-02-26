@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "UbuntuPortal - Your E-Commerce Hub",
+  title: "UbuntuPortal - Your Logistics Hub",
   description: "Explore a wide range of products from verified sellers.",
 };
 
