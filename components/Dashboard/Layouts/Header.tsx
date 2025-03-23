@@ -108,7 +108,7 @@ function Header({ toggleSidebar }: HeaderProps) {
             className="relative focus:outline-none"
           >
             <Image
-              src="https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250"
+              src="/"
               alt="User Profile"
               width={50}
               height={50}
