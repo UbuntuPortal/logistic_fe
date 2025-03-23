@@ -56,7 +56,7 @@ export default function CreateAccount() {
       </div>
 
       {/* Main Card - Responsive padding and width */}
-      <div className="mx-auto max-w-[90%] sm:max-w-[85%] lg:max-w-xl bg-[#C0DBFB2B] rounded-3xl shadow-sm p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto font-Be_Vietnam_Pro max-w-[90%] sm:max-w-[85%] lg:max-w-xl bg-[#C0DBFB2B] rounded-3xl shadow-sm p-4 sm:p-6 lg:p-8">
         {/* Header Section */}
         <div className="text-center mb-6 sm:mb-8">
           <h1 className="text-xl sm:text-[40px] font-semibold text-gray-800 mb-4">
