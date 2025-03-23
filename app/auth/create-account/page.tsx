@@ -70,7 +70,7 @@ export default function CreateAccount() {
         {/* Account Types Section */}
         <div className="mb-4 sm:mb-6">
           <p className="text-sm text-center sm:text-base text-gray-600 mb-3 sm:mb-4">
-            I'm signing up as a :
+            I&apos;m signing up as a :
           </p>
 
           <div className="space-y-2 sm:space-y-3">
