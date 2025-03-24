@@ -1,3 +1,4 @@
+import { Be_Vietnam_Pro, Poppins } from "next/font/google";
 import type { Config } from "tailwindcss";
 
 const config: Config = {
@@ -13,6 +14,7 @@ const config: Config = {
         poppins: ["Poppins", "serif"],
         lato: ["Lato", "serif"],
         prompt: ["Prompt", "serif"],
+        Be_Vietnam_Pro: ["be vietnam pro", "serif"]
       },
       colors: {
         background: "hsl(var(--background))",
