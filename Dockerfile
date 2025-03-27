@@ -1,4 +1,4 @@
-ARG NODE=node:20-alpine3.19
+ARG NODE=node:23-alpine3.20
 
 # Stage 1: Build the Next.js app
 FROM ${NODE} AS deps
@@ -35,7 +35,7 @@ RUN npm run build
 # Stage 3: Serve the built app using a lightweight image
 FROM ${NODE} AS production
 
-RUN npm install -g npm@10.9.0 && \
+RUN npm install -g npm@11.2.0 && \
     npm config set save-exact=true && \
     npm config set legacy-peer-deps=true
 
