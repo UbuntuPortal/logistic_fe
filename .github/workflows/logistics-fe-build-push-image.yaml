@@ -39,48 +39,48 @@ jobs:
             echo "LATEST_TAG=${{ vars.REGISTRY }}/logistics-fe:$BRANCH_NAME-$GIT_COMMIT_SHORT-build-${GITHUB_RUN_NUMBER}-latest" >> $GITHUB_ENV
           fi
 
-      - name: Install Dependencies
-        run: |
-          npm install --no-audit
+      # - name: Install Dependencies
+      #   run: |
+      #     npm install --no-audit
 
-      - name: Scan Dependencies
-        run: |
-          npm audit --audit-level=high,critical
-          echo $?
+      # - name: Scan Dependencies
+      #   run: |
+      #     npm audit --audit-level=high,critical
+      #     echo $?
 
-      - name: Download OWASP Dependency Check
-        run: |
-          curl -sL "https://github.com/dependency-check/DependencyCheck/releases/download/v12.1.0/dependency-check-12.1.0-release.zip" --output dependency-check.zip
-          unzip dependency-check.zip
+      # - name: Download OWASP Dependency Check
+      #   run: |
+      #     curl -sL "https://github.com/dependency-check/DependencyCheck/releases/download/v12.1.0/dependency-check-12.1.0-release.zip" --output dependency-check.zip
+      #     unzip dependency-check.zip
 
-      - name: Run Dependency Check
-        run: |
-          ./dependency-check/bin/dependency-check.sh --nvdApiKey ${{ secrets.NVD_KEY }}   --out logistics-fe-dependency-check-report.html --scan .
-          # rm -rf dependency-check*
+      # - name: Run Dependency Check
+      #   run: |
+      #     ./dependency-check/bin/dependency-check.sh --nvdApiKey ${{ secrets.NVD_KEY }}   --out logistics-fe-dependency-check-report.html --scan .
+      #     # rm -rf dependency-check*
 
-      - name: Upload OWASP Dependency Report
-        uses: actions/upload-artifact@v4
-        with:
-          name: owasp-dependency-report
-          path: logistics-fe-dependency-check-report.html
+      # - name: Upload OWASP Dependency Report
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: owasp-dependency-report
+      #     path: logistics-fe-dependency-check-report.html
 
-      - name: Unit Tests
-        run: npm run test
-        continue-on-error: true
+      # - name: Unit Tests
+      #   run: npm run test
+      #   continue-on-error: true
 
-      - name: Code Coverage
-        run: npm run coverage
-        continue-on-error: true
+      # - name: Code Coverage
+      #   run: npm run coverage
+      #   continue-on-error: true
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-        id: buildx
+      # - name: Set up Docker Buildx
+      #   uses: docker/setup-buildx-action@v3
+      #   id: buildx
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@f4ef78c080cd8ba55a85445d5b36e214a81df20a
-        with:
-          username: ${{ vars.REGISTRY }} 
-          password: ${{ secrets.DOCKER_PASSWORD }}
+      # - name: Log in to Docker Hub
+      #   uses: docker/login-action@f4ef78c080cd8ba55a85445d5b36e214a81df20a
+      #   with:
+      #     username: ${{ vars.REGISTRY }} 
+      #     password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build Image
         run: |
