@@ -19,7 +19,6 @@ RUN npm install -g npm@10.9.0 && \
     npm install -g cross-spawn@7.0.5 --force && \
     npm config set save-exact=true && \
     npm config set legacy-peer-deps=true && \
-    npm install sharp && \
     npm install
 
 FROM ${NODE} AS builder
