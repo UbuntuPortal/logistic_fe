@@ -1,11 +1,14 @@
 name: Test, Build, & Push to DockerHub
 
 on:
+  pull_request:
+    branches:
+      - dev
+      - master
   push:
     branches:
       - dev
       - master
-      - feat/deployment-pipeline
     paths:
       - '**'
       - .github/workflows/logistics-fe-build-push-image.yaml
