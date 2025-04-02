@@ -23,9 +23,9 @@ export default function Rootayout({
         {!shouldExclude && (
           <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
         )}
-        <div className="w-full  overflow-hidden flex flex-col p-4">
+        <div className="w-full overflow-hidden flex flex-col">
           {!shouldExclude && <Header toggleSidebar={toggleSidebar} />}
-          <section className="mt-16 py-8 overflow-auto flex-1 hide-scrollbar">
+          <section className="overflow-auto flex-1 hide-scrollbar">
             {children}
           </section>
         </div>
