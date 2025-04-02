@@ -48,7 +48,7 @@ const orderRequests = [
 
 export default function Dashboard() {
   return (
-    <div className="p-6 max-w-[1400px] mx-auto">
+    <div className="mt-20 p-6 max-w-[1400px] mx-auto">
       <div className="flex gap-10">
         <div className="flex-1">
           <div className="grid gap-6 mb-6 md:grid-cols-2">
