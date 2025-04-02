@@ -1,9 +1,8 @@
 import HelpCenter from "@/components/Dashboard/HelpCenter/helpCenter";
 
-
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen mt-20 bg-gray-50">
       <HelpCenter />
     </main>
   );
