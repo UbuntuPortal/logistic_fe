@@ -1,12 +1,15 @@
 import Image from "next/image";
+import Link from "next/link";
 import { vendorTableData } from "./vendorData";
 
 export const VendorsButton = () => {
   return (
-    <button className="float-right bg-[#A5C4D4] hover:bg-[#6d95a9] text-black rounded-md px-6 py-4 flex items-center justify-center space-x-2">
-      <Image src="/plus.png" width={20} height={20} alt="plus sign" />
-      <h6 className="font-bold">Add Vendor</h6>
-    </button>
+    <Link href="/vendors-lsp/add-vendor">
+      <button className="float-right bg-[#A5C4D4] hover:bg-[#6d95a9] text-black rounded-md px-6 py-4 flex items-center justify-center space-x-2">
+        <Image src="/plus.png" width={20} height={20} alt="plus sign" />
+        <h6 className="font-bold">Add Vendor</h6>
+      </button>
+    </Link>
   );
 };
 
