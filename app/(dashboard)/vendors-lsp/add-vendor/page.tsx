@@ -1,14 +1,27 @@
+import {
+  AddVendorHeader,
+  AddVendorSideNav,
+  AddVendorForm,
+} from "./AddVendorComponents";
+
 const page = () => {
   return (
-    <div className="bg-[#000] text-white">
-      <h1>Hello</h1>
-      <h6>
-        Lorem ipsum, dolor sit amet consectetur adipisicing elit. Harum, fugiat
-        expedita pariatur provident repellendus, earum impedit at esse id odit
-        rem, exercitationem tempore! Ipsam repellendus tenetur deleniti officia
-        dolores libero?
-      </h6>
-    </div>
+    <>
+      <AddVendorHeader />
+      <div className="grid grid-cols-10">
+        <div
+          className="relative col-span-10 lg:col-span-3 h-[30vh] lg:h-[90vh] bg-cover bg-center"
+          style={{
+            backgroundImage: `url(/96358ff10bd8de071032dbafe45d3a20.png)`,
+          }}
+        >
+          <AddVendorSideNav />
+        </div>
+        <div className="col-span-10 lg:col-span-7 h-[90vh] bg-white text-[#000] overflow-hidden">
+          <AddVendorForm />
+        </div>
+      </div>
+    </>
   );
 };
 
