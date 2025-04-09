@@ -69,15 +69,15 @@ const unloadingData = [
 
 export default function Analytics() {
   return (
-    <div className="p-6 space-y-6">
-      <div className="px-20 grid gap-6 md:grid-cols-2">
+    <div className="mt-14 py-6 px-6 space-y-6">
+      <div className="px-4 sm:px-6 md:px-10 lg:px-20 grid gap-6 md:grid-cols-2">
         {/* Shipment Status */}
         <Card className="bg-transparent border-0 shadow-none">
-          <CardHeader className="pb-4 flex flex-row">
-            <div className="relative pt-1 aspect-square max-w-[240px] mx-auto">
+          <CardHeader className="pb-4 flex flex-col sm:flex-row items-center">
+            <div className="relative pt-1 w-full max-w-[180px] md:max-w-[220px] aspect-square mx-auto">
               <div className="absolute inset-0 flex items-center justify-center flex-col">
-                <div className="text-4xl font-bold">27</div>
-                <div className="text-sm">Shipment</div>
+                <div className="text-3xl md:text-4xl font-bold">27</div>
+                <div className="text-xs md:text-sm">Shipment</div>
               </div>
               <svg className="w-full h-full" viewBox="0 0 100 100">
                 <circle
@@ -123,7 +123,7 @@ export default function Analytics() {
                 />
               </svg>
             </div>
-            <div className="flex flex-col justify-center gap-4 text-sm mt-4">
+            <div className="flex flex-col justify-center gap-3 md:gap-4 text-sm mt-4 sm:mt-0 sm:ml-4 w-full">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-green-500" />
                 <span>Complete (20)</span>
@@ -142,11 +142,11 @@ export default function Analytics() {
 
         {/* On Time Status */}
         <Card className="bg-transparent border-0 shadow-none">
-          <CardHeader className="pb-4 flex flex-row">
-            <div className="relative pt-1 aspect-square max-w-[240px] mx-auto">
+          <CardHeader className="pb-4 flex flex-col sm:flex-row items-center">
+            <div className="relative pt-1 w-full max-w-[180px] md:max-w-[220px] aspect-square mx-auto">
               <div className="absolute inset-0 flex items-center justify-center flex-col">
-                <div className="text-4xl font-bold">27</div>
-                <div className="text-sm">Shipment</div>
+                <div className="text-3xl md:text-4xl font-bold">27</div>
+                <div className="text-xs md:text-sm">Shipment</div>
               </div>
               <svg className="w-full h-full" viewBox="0 0 100 100">
                 <circle
@@ -192,7 +192,7 @@ export default function Analytics() {
                 />
               </svg>
             </div>
-            <div className="flex flex-col justify-center gap-4 text-sm mt-4">
+            <div className="flex flex-col justify-center gap-3 md:gap-4 text-sm mt-4 sm:mt-0 sm:ml-4 w-full">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-blue-900" />
                 <span>On Time (20)</span>
@@ -238,43 +238,96 @@ export default function Analytics() {
         </Card>
 
         {/* Loading Trucks */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
+        <Card className="w-full overflow-hidden">
+          <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0 pb-3">
+            <CardTitle className="text-base font-medium">
               Loading Trucks
             </CardTitle>
-            <Button variant="ghost" size="sm">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2 text-xs sm:text-sm"
+            >
               View All
             </Button>
           </CardHeader>
-          <CardContent>
-            <div className="relative pt-1 aspect-square max-w-[200px] mx-auto">
-              <div className="absolute inset-0 flex items-center justify-center flex-col">
-                <div className="text-4xl font-bold">120</div>
-                <div className="text-sm">Total</div>
+          <div className="h-0.5 bg-gray-100 w-full"></div>
+
+          <div className="flex flex-col md:flex-row">
+            <CardContent className="pt-4 pb-2 md:pb-6">
+              <div className="relative aspect-square w-full max-w-[160px] sm:max-w-[180px] mx-auto">
+                <div className="absolute inset-0 flex items-center justify-center flex-col">
+                  <div className="text-3xl sm:text-4xl font-bold">120</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground">
+                    Total
+                  </div>
+                </div>
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    fill="none"
+                    stroke="#e5e7eb"
+                    strokeWidth="10"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    fill="none"
+                    stroke="#1e40af"
+                    strokeWidth="10"
+                    strokeDasharray="283"
+                    strokeDashoffset="70"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    fill="none"
+                    stroke="#ef4444"
+                    strokeWidth="10"
+                    strokeDasharray="283"
+                    strokeDashoffset="240"
+                  />
+                </svg>
               </div>
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="45"
-                  fill="none"
-                  stroke="#1e40af"
-                  strokeWidth="10"
-                />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="45"
-                  fill="none"
-                  stroke="#ef4444"
-                  strokeWidth="10"
-                  strokeDasharray="283"
-                  strokeDashoffset="240"
-                />
-              </svg>
-            </div>
-          </CardContent>
+            </CardContent>
+
+            <CardContent className="pt-2 md:pt-6 pb-6">
+              <div className="grid grid-cols-2  gap-2 ">
+                {[1, 2, 3, 4, 5, 6].map((item, index) => (
+                  <div
+                    className="flex items-center gap-1 p-2 rounded-md hover:bg-gray-50 transition-colors"
+                    key={index}
+                  >
+                    <div
+                      className={`w-1 h-10 rounded-full ${
+                        index < 2
+                          ? "bg-green-500"
+                          : index < 4
+                          ? "bg-blue-800"
+                          : "bg-red-500"
+                      }`}
+                    />
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium">
+                        Loading {item}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {index < 2
+                          ? "Complete"
+                          : index < 4
+                          ? "In Progress"
+                          : "Delayed"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </div>
         </Card>
       </div>
 
