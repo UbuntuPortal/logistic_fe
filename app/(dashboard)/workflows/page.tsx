@@ -1,8 +1,25 @@
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import Link from "next/link";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function WorkflowUI() {
   return (
@@ -35,11 +52,71 @@ export default function WorkflowUI() {
                 UPL Workflows
               </h1>
             </div>
-            <Link href="/workflows/create">
+            <Dialog>
+              <DialogTrigger className="flex items-center justify-center bg-blue-300 p-2 rounded-md">
+                <Plus className="h-4 w-4 mr-1" /> Add Workflow
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader className="items-center">
+                  <DialogTitle>Workflow Details</DialogTitle>
+                  <DialogDescription>Create a new workflow</DialogDescription>
+                </DialogHeader>
+                <Tabs defaultValue="Newworkflow">
+                  <TabsList>
+                    <TabsTrigger value="Description">Description</TabsTrigger>
+                    <TabsTrigger value="Shipment">Shipment</TabsTrigger>
+                    <TabsTrigger value="ModeandType">Mode & Type</TabsTrigger>
+                    <TabsTrigger value="AddOn">AddOn</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="Description">
+                    <form className="space-y-2">
+                      <Label htmlFor="name"> Workflow Name</Label>
+                      <Input id="name" placeholder="Workflow Name" />
+                      <div></div>
+                      <Label htmlFor="description"> Workflow Description</Label>
+                      <Input
+                        id="description"
+                        placeholder="Workflow Description"
+                      />
+                    </form>
+                  </TabsContent>
+                  <TabsContent value="Shipment">
+                    <form className="space-y-2">
+                      <Label>Shipment Duration</Label>
+                      <Select>
+                        <SelectTrigger className="w-[300px]">
+                          <SelectValue placeholder="Shipment Duration" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            <SelectLabel>Duration</SelectLabel>
+                            <SelectItem value="apple">2 Month</SelectItem>
+                            <SelectItem value="banana">2 Month</SelectItem>
+                            <SelectItem value="blueberry">2 Month</SelectItem>
+                            <SelectItem value="grapes">2 Month</SelectItem>
+                            <SelectItem value="pineapple">2 Month</SelectItem>
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                      <div></div>
+                      <Label>Total Anticipated Amount</Label>
+                      <Input
+                        type="amount"
+                        placeholder="$ Total Anticipated Amount "
+                      />
+                    </form>
+                  </TabsContent>
+                  <TabsContent value="ModeandType">Mode and Type</TabsContent>
+                  <TabsContent value="AddOn">Add On</TabsContent>
+                </Tabs>
+              </DialogContent>
+            </Dialog>
+
+            {/* <Link href="/workflows/create">
               <Button className="bg-sky-200 hover:bg-sky-300 text-sky-700 rounded-md">
                 <Plus className="h-4 w-4 mr-1" /> Add Workflow
               </Button>
-            </Link>
+            </Link> */}
           </div>
 
           <TabsContent value="workflows">
