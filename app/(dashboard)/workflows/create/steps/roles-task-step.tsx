@@ -18,7 +18,7 @@ interface RolesTaskStepProps {
 export default function RolesTaskStep({
   formData,
   handleRadioChange,
-  handleInputChange,
+  // handleInputChange,
   goToNextStep,
   goToPreviousStep,
 }: RolesTaskStepProps) {
