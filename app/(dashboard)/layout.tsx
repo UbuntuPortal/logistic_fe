@@ -18,7 +18,7 @@ export default function Rootayout({
   const shouldExclude = excludePaths.includes(pathname);
 
   return (
-    <main className="bg-gray-100 min-h-screen ">
+    <main className="bg-gray-100 min-h-screen">
       <div className="h-screen flex">
         {!shouldExclude && (
           <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
