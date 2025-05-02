@@ -1,4 +1,3 @@
-import { Requests, Messages } from "../request/RequestComponents";
 import { ShipmentsDetail, ShipmetsNotification } from "./ShipmentsComponents";
 
 const Shipments = () => {
