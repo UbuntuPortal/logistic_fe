@@ -1,12 +1,12 @@
 import Image from "next/image";
-import { requestData, messageData } from "./shipmentsData";
+import { shipmentsData, messageData } from "./shipmentsData";
 import StarRating from "./StarRating";
 
 export const ShipmentsDetail = () => {
   return (
     <div className="text-[#323F4B] space-y-4">
-      <h3 className="font-semibold">Requests {`(${requestData.length})`}</h3>
-      {requestData.map(
+      <h3 className="font-semibold">Requests {`(${shipmentsData.length})`}</h3>
+      {shipmentsData.map(
         ({ id, name, date, room, star, quantity, weight, price, avatar }) => (
           <div
             key={id}
