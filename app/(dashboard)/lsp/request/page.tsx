@@ -2,6 +2,12 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { FileText, MapPin, Users } from "lucide-react";
+import Image from "next/image";
+import Background from "../assets/icons/bg-vector.svg";
+import Consignee from "../assets/icons/consignee-icon.svg";
+import Destination from "../assets/icons/destination-port.svg";
+import OriginPort from "../assets/icons/origin-port.svg";
+import Shiper from "../assets/icons/shiper-icon.svg";
 
 const Request = () => {
   return (
@@ -35,7 +41,11 @@ const Request = () => {
         {/* Shipping Details */}
         <div className=" max-w-7xl grid grid-cols-1 bg-[#8BC5E326] rounded-3xl p-10 sm:grid-cols-2 gap-8 mb-10">
           <div className="flex items-start gap-3">
-            <MapPin className="w-6 h-6 mt-1" />
+            <Image
+              src={OriginPort}
+              alt="Origin Port Icon"
+              className="w-6 h-6 mt-1"
+            />
             <div>
               <div className="uppercase text-[19px] font-[600] text-[#000000]">
                 Origin Port
@@ -44,7 +54,11 @@ const Request = () => {
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <MapPin className="w-6 h-6 mt-1" />
+            <Image
+              src={Destination}
+              alt="Destination Port Icon"
+              className="w-10 h-10 mt-1"
+            />
             <div>
               <div className="uppercase text-[19px] font-[600] text-[#000000">
                 Destination Port
@@ -53,7 +67,11 @@ const Request = () => {
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <Users className="w-6 h-6 mt-1" />
+            <Image
+              src={Shiper}
+              alt="Shiper Details icon"
+              className="w-10 h-10 mt-1"
+            />
             <div>
               <div className="text-[19px] font-medium text-[#000000]">
                 Shipper
@@ -64,7 +82,11 @@ const Request = () => {
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <FileText className="w-6 h-6 mt-1" />
+            <Image
+              src={Consignee}
+              alt="Consignee Icon"
+              className="w-6 h-6 mt-1"
+            />
             <div>
               <div className="text-[19px] font-medium text-[#000000]">
                 Consignee
@@ -79,7 +101,11 @@ const Request = () => {
         {/* Commodity Details */}
         <div>
           <div className="flex items-center gap-3 mb-6">
-            <FileText className="w-6 h-6" />
+            <Image
+              src={Consignee}
+              alt="Commodity Details Icon"
+              className="w-6 h-6"
+            />
             <span className="font-[600] text-[#000000] text-[19px]">
               Commodity Details
             </span>
