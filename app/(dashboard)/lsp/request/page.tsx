@@ -1,8 +1,6 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { Plus } from "lucide-react";
-
 import Image from "next/image";
 import Background from "../assets/icons/bg-vector.svg";
 import Consignee from "../assets/icons/consignee-icon.svg";
