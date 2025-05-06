@@ -1,13 +1,34 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { FileText, MapPin, Users } from "lucide-react";
+import { Plus } from "lucide-react";
+
 import Image from "next/image";
 import Background from "../assets/icons/bg-vector.svg";
 import Consignee from "../assets/icons/consignee-icon.svg";
 import Destination from "../assets/icons/destination-port.svg";
 import OriginPort from "../assets/icons/origin-port.svg";
 import Shiper from "../assets/icons/shiper-icon.svg";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const Request = () => {
   return (
@@ -22,9 +43,65 @@ const Request = () => {
             <button className="bg-[#060606] text-[#FFFFFF] text-[10px] font-[700]  px-6 py-2 rounded">
               Decline Request
             </button>
-            <button className="bg-[#A5C4D4] text-[#FFFFFF] text-[10px] font-[700] px-6 py-2 rounded">
-              Accept Request
-            </button>
+            <Dialog>
+              <DialogTrigger className="bg-[#A5C4D4] text-[#FFFFFF] text-[10px] font-[700] p-4 rounded">
+                Accept Request
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader className="items-center">
+                  <DialogTitle>Workflow Details</DialogTitle>
+                  <DialogDescription>Create a new workflow</DialogDescription>
+                </DialogHeader>
+                <Tabs defaultValue="Newworkflow">
+                  <TabsList>
+                    <TabsTrigger value="Description">Description</TabsTrigger>
+                    <TabsTrigger value="Shipment">Shipment</TabsTrigger>
+                    <TabsTrigger value="ModeandType">Mode & Type</TabsTrigger>
+                    <TabsTrigger value="AddOn">AddOn</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="Description">
+                    <form className="space-y-2">
+                      <Label htmlFor="name"> Workflow Name</Label>
+                      <Input id="name" placeholder="Workflow Name" />
+                      <div></div>
+                      <Label htmlFor="description"> Workflow Description</Label>
+                      <Input
+                        id="description"
+                        placeholder="Workflow Description"
+                      />
+                    </form>
+                  </TabsContent>
+                  <TabsContent value="Shipment">
+                    <form className="space-y-2">
+                      <Label>Shipment Duration</Label>
+                      <Select>
+                        <SelectTrigger className="w-[300px]">
+                          <SelectValue placeholder="Shipment Duration" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            <SelectLabel>Duration</SelectLabel>
+                            <SelectItem value="apple">2 Month</SelectItem>
+                            <SelectItem value="banana">2 Month</SelectItem>
+                            <SelectItem value="blueberry">2 Month</SelectItem>
+                            <SelectItem value="grapes">2 Month</SelectItem>
+                            <SelectItem value="pineapple">2 Month</SelectItem>
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                      <div></div>
+                      <Label>Total Anticipated Amount</Label>
+                      <Input
+                        type="amount"
+                        placeholder="$ Total Anticipated Amount "
+                      />
+                    </form>
+                  </TabsContent>
+                  <TabsContent value="ModeandType">Mode and Type</TabsContent>
+                  <TabsContent value="AddOn">Add On</TabsContent>
+                </Tabs>
+              </DialogContent>
+            </Dialog>
           </div>
         </CardContent>
 
@@ -39,12 +116,16 @@ const Request = () => {
         </div>
 
         {/* Shipping Details */}
-        <div className=" max-w-7xl grid grid-cols-1 bg-[#8BC5E326] rounded-3xl p-10 sm:grid-cols-2 gap-8 mb-10">
+        <div className="max-w-7xl grid grid-cols-1 bg-[#8BC5E326] relative rounded-3xl p-10 sm:grid-cols-2 gap-8 mb-10">
+          <div className="absolute right-0 top-1 bottom-1 w-1/3">
+            <Image src={Background} alt="Background Side Image" />
+          </div>
+          {/* Origin Port */}
           <div className="flex items-start gap-3">
             <Image
               src={OriginPort}
               alt="Origin Port Icon"
-              className="w-6 h-6 mt-1"
+              className="w-10 h-10 mt-1"
             />
             <div>
               <div className="uppercase text-[19px] font-[600] text-[#000000]">
@@ -85,7 +166,7 @@ const Request = () => {
             <Image
               src={Consignee}
               alt="Consignee Icon"
-              className="w-6 h-6 mt-1"
+              className="w-10 h-10 mt-1"
             />
             <div>
               <div className="text-[19px] font-medium text-[#000000]">
@@ -104,7 +185,7 @@ const Request = () => {
             <Image
               src={Consignee}
               alt="Commodity Details Icon"
-              className="w-6 h-6"
+              className="w-10 h-10"
             />
             <span className="font-[600] text-[#000000] text-[19px]">
               Commodity Details
