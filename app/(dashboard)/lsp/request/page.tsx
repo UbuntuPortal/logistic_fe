@@ -15,18 +15,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 const Request = () => {
   return (
@@ -47,57 +35,20 @@ const Request = () => {
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader className="items-center">
-                  <DialogTitle>Workflow Details</DialogTitle>
-                  <DialogDescription>Create a new workflow</DialogDescription>
+                  <DialogTitle className="text-[32px] text-black">
+                    Apply a Workflow
+                  </DialogTitle>
+                  <DialogDescription className="text-base text-black">
+                    Apply a workflow to this shipment
+                  </DialogDescription>
                 </DialogHeader>
-                <Tabs defaultValue="Newworkflow">
-                  <TabsList>
-                    <TabsTrigger value="Description">Description</TabsTrigger>
-                    <TabsTrigger value="Shipment">Shipment</TabsTrigger>
-                    <TabsTrigger value="ModeandType">Mode & Type</TabsTrigger>
-                    <TabsTrigger value="AddOn">AddOn</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="Description">
-                    <form className="space-y-2">
-                      <Label htmlFor="name"> Workflow Name</Label>
-                      <Input id="name" placeholder="Workflow Name" />
-                      <div></div>
-                      <Label htmlFor="description"> Workflow Description</Label>
-                      <Input
-                        id="description"
-                        placeholder="Workflow Description"
-                      />
-                    </form>
-                  </TabsContent>
-                  <TabsContent value="Shipment">
-                    <form className="space-y-2">
-                      <Label>Shipment Duration</Label>
-                      <Select>
-                        <SelectTrigger className="w-[300px]">
-                          <SelectValue placeholder="Shipment Duration" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            <SelectLabel>Duration</SelectLabel>
-                            <SelectItem value="apple">2 Month</SelectItem>
-                            <SelectItem value="banana">2 Month</SelectItem>
-                            <SelectItem value="blueberry">2 Month</SelectItem>
-                            <SelectItem value="grapes">2 Month</SelectItem>
-                            <SelectItem value="pineapple">2 Month</SelectItem>
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                      <div></div>
-                      <Label>Total Anticipated Amount</Label>
-                      <Input
-                        type="amount"
-                        placeholder="$ Total Anticipated Amount "
-                      />
-                    </form>
-                  </TabsContent>
-                  <TabsContent value="ModeandType">Mode and Type</TabsContent>
-                  <TabsContent value="AddOn">Add On</TabsContent>
-                </Tabs>
+
+                <DialogTrigger className="bg-[#A5C4D4] uppercase text-[#FFFFFF] text-[14px] font-[700] p-4 rounded">
+                  Yes, Apply workflow
+                </DialogTrigger>
+                <DialogTrigger className="uppercase text-[#A5C4D4] text-[14px] font-[700] p-4 rounded">
+                  No, I&apos;ll do this later
+                </DialogTrigger>
               </DialogContent>
             </Dialog>
           </div>
