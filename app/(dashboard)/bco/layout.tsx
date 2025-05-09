@@ -24,7 +24,7 @@ export default function Rootayout({
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
   const pathname = usePathname();
 
-  const excludePaths = ["/vendors-lsp/add-vendor"];
+  const excludePaths = ["/bco/vendors-lsp/add-vendor", "/bco/request/create"];
   const shouldExclude = excludePaths.includes(pathname);
 
   const menuItems = [
