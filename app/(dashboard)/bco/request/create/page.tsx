@@ -3,7 +3,7 @@ import { useState } from "react";
 import { BookText, LucideIcon } from "lucide-react";
 import BCOHeader from "@/components/Dashboard/Reusables/BCOHeader";
 import BCOSideNav from "@/components/Dashboard/Reusables/BCOSideNav";
-import { UploadDocument } from "./CreateComponents";
+import { RequestInfo, UploadDocument } from "./CreateComponents";
 
 // Define the Step type
 type Step = {
@@ -47,6 +47,7 @@ function CreateRequest() {
         </div>
         <main className="flex-1 overflow-auto">
           {currentStep === 1 && <UploadDocument nextStep={nextStep} />}
+          {currentStep === 2 && <RequestInfo nextStep={nextStep} />}
         </main>
       </div>
     </>
