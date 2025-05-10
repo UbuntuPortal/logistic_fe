@@ -20,17 +20,14 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
     input.onchange = (e) => {
       const target = e.target as HTMLInputElement;
       if (target && target.files && target.files.length > 0) {
-        const target = e.target as HTMLInputElement | null;
-        if (target && target.files && target.files.length > 0) {
-          const file = target.files[0];
-          setDocuments((prev) => ({
-            ...prev,
-            [type]: file,
-          }));
-        }
+        const file = target.files[0];
+        setDocuments((prev) => ({
+          ...prev,
+          [type]: file,
+        }));
       }
-      input.click();
     };
+    input.click(); // Move this line outside of the onchange handler
   };
 
   const getFileName = (file: File | null): string => {
@@ -39,6 +36,32 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
       ? `${file.name.substring(0, 17)}...`
       : file.name;
   };
+
+  const handleNext = () => {
+    const missingDocuments = [];
+
+    if (!documents.credential) {
+      missingDocuments.push("Credential Invoice");
+    }
+    if (!documents.packingList) {
+      missingDocuments.push("Packing List");
+    }
+    if (!documents.billOfLading) {
+      missingDocuments.push("Bill of Lading");
+    }
+
+    if (missingDocuments.length > 0) {
+      alert(
+        `Please upload the following documents:\n- ${missingDocuments.join(
+          "\n- "
+        )}`
+      );
+      return;
+    }
+
+    nextStep();
+  };
+
   return (
     <div className="pl-10 md:pl-28 pr-10 py-4">
       <p className="font-normal text-xs text-right">Step 1 of 2</p>
@@ -59,10 +82,17 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
               </span>
             </div>
             <button
+              type="button"
               onClick={() => handleFileSelect("credential")}
-              className="flex items-center justify-center px-8 bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] text-sm rounded-r-md transition-colors"
+              className={`flex items-center justify-center text-sm rounded-r-md transition-colors ${
+                documents.credential
+                  ? "bg-[#F0F0F0] hover:bg-[#d4d4d4] text-[#A5C4D4] px-4 border-gray-500"
+                  : "bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] px-8"
+              }`}
             >
-              <span className="font-bold">SELECT</span>
+              <span className="font-bold">
+                {documents.credential ? "RE-UPLOAD" : "SELECT"}
+              </span>
             </button>
           </div>
         </div>
@@ -79,10 +109,17 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
               </span>
             </div>
             <button
+              type="button"
               onClick={() => handleFileSelect("packingList")}
-              className="flex items-center justify-center px-8 bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] text-sm rounded-r-md transition-colors"
+              className={`flex items-center justify-center text-sm rounded-r-md transition-colors ${
+                documents.packingList
+                  ? "bg-[#F0F0F0] hover:bg-[#d4d4d4] text-[#A5C4D4] px-4 border-gray-500"
+                  : "bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] px-8"
+              }`}
             >
-              <span className="font-medium">SELECT</span>
+              <span className="font-bold">
+                {documents.packingList ? "RE-UPLOAD" : "SELECT"}
+              </span>
             </button>
           </div>
         </div>
@@ -99,17 +136,24 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
               </span>
             </div>
             <button
+              type="button"
               onClick={() => handleFileSelect("billOfLading")}
-              className="flex items-center justify-center px-8 bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] text-sm rounded-r-md transition-colors"
+              className={`flex items-center justify-center text-sm rounded-r-md transition-colors ${
+                documents.billOfLading
+                  ? "bg-[#F0F0F0] hover:bg-[#d4d4d4] text-[#A5C4D4] px-4 border-gray-500"
+                  : "bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] px-8"
+              }`}
             >
-              <span className="font-medium">SELECT</span>
+              <span className="font-bold">
+                {documents.billOfLading ? "RE-UPLOAD" : "SELECT"}
+              </span>
             </button>
           </div>
         </div>
 
         <button
           type="button"
-          onClick={nextStep}
+          onClick={handleNext}
           className="flex items-center justify-center gap-2 mt-14 bg-[#A5C4D4] px-12 py-3 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
         >
           <h6>NEXT</h6>
