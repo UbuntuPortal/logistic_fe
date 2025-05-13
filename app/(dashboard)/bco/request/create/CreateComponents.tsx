@@ -1,9 +1,29 @@
 "use client";
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
 interface UploadDocumentProps {
   nextStep: () => void;
+}
+
+interface ShippingFormProps {
+  onSubmit?: (formData: ShippingFormData) => void;
+
+  nextStep: () => void;
+}
+
+interface ShippingFormData {
+  originPort: string;
+  destinationPort: string;
+  shipper: string;
+  consignee: string;
+  shipmentType: "Import" | "Export";
+  shipmentMode: (
+    | "Air Freight"
+    | "Land Freight"
+    | "Sea Freight SSL"
+    | "Sea Freight LCL"
+  )[];
 }
 
 export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
@@ -20,17 +40,14 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
     input.onchange = (e) => {
       const target = e.target as HTMLInputElement;
       if (target && target.files && target.files.length > 0) {
-        const target = e.target as HTMLInputElement | null;
-        if (target && target.files && target.files.length > 0) {
-          const file = target.files[0];
-          setDocuments((prev) => ({
-            ...prev,
-            [type]: file,
-          }));
-        }
+        const file = target.files[0];
+        setDocuments((prev) => ({
+          ...prev,
+          [type]: file,
+        }));
       }
-      input.click();
     };
+    input.click(); // Move this line outside of the onchange handler
   };
 
   const getFileName = (file: File | null): string => {
@@ -39,9 +56,35 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
       ? `${file.name.substring(0, 17)}...`
       : file.name;
   };
+
+  const handleNext = () => {
+    const missingDocuments = [];
+
+    if (!documents.credential) {
+      missingDocuments.push("Credential Invoice");
+    }
+    if (!documents.packingList) {
+      missingDocuments.push("Packing List");
+    }
+    if (!documents.billOfLading) {
+      missingDocuments.push("Bill of Lading");
+    }
+
+    if (missingDocuments.length > 0) {
+      alert(
+        `Please upload the following documents:\n- ${missingDocuments.join(
+          "\n- "
+        )}`
+      );
+      return;
+    }
+
+    nextStep();
+  };
+
   return (
     <div className="pl-10 md:pl-28 pr-10 py-4">
-      <p className="font-normal text-xs text-right">Step 1 of 2</p>
+      <p className="font-normal text-xs text-right">Step 1 of 05</p>
       <h1 className="font-extrabold text-4xl mt-8">Upload Document</h1>
       <p className="font-normal text-xs">
         Upload required document for your shipment
@@ -59,10 +102,17 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
               </span>
             </div>
             <button
+              type="button"
               onClick={() => handleFileSelect("credential")}
-              className="flex items-center justify-center px-8 bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] text-sm rounded-r-md transition-colors"
+              className={`flex items-center justify-center text-sm rounded-r-md transition-colors ${
+                documents.credential
+                  ? "bg-[#F0F0F0] hover:bg-[#d4d4d4] text-[#A5C4D4] px-4 border-gray-500"
+                  : "bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] px-8"
+              }`}
             >
-              <span className="font-bold">SELECT</span>
+              <span className="font-bold">
+                {documents.credential ? "RE-UPLOAD" : "SELECT"}
+              </span>
             </button>
           </div>
         </div>
@@ -79,10 +129,17 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
               </span>
             </div>
             <button
+              type="button"
               onClick={() => handleFileSelect("packingList")}
-              className="flex items-center justify-center px-8 bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] text-sm rounded-r-md transition-colors"
+              className={`flex items-center justify-center text-sm rounded-r-md transition-colors ${
+                documents.packingList
+                  ? "bg-[#F0F0F0] hover:bg-[#d4d4d4] text-[#A5C4D4] px-4 border-gray-500"
+                  : "bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] px-8"
+              }`}
             >
-              <span className="font-medium">SELECT</span>
+              <span className="font-bold">
+                {documents.packingList ? "RE-UPLOAD" : "SELECT"}
+              </span>
             </button>
           </div>
         </div>
@@ -99,17 +156,275 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
               </span>
             </div>
             <button
+              type="button"
               onClick={() => handleFileSelect("billOfLading")}
-              className="flex items-center justify-center px-8 bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] text-sm rounded-r-md transition-colors"
+              className={`flex items-center justify-center text-sm rounded-r-md transition-colors ${
+                documents.billOfLading
+                  ? "bg-[#F0F0F0] hover:bg-[#d4d4d4] text-[#A5C4D4] px-4 border-gray-500"
+                  : "bg-[#A5C4D4] hover:bg-[#84a1b0] text-[#FFFFFF] px-8"
+              }`}
             >
-              <span className="font-medium">SELECT</span>
+              <span className="font-bold">
+                {documents.billOfLading ? "RE-UPLOAD" : "SELECT"}
+              </span>
             </button>
           </div>
         </div>
 
         <button
           type="button"
-          onClick={nextStep}
+          onClick={handleNext}
+          className="flex items-center justify-center gap-2 mt-14 bg-[#A5C4D4] px-12 py-3 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+        >
+          <h6>NEXT</h6>
+          <ArrowRight size={15} />
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export const RequestInfo: React.FC<ShippingFormProps> = () => {
+  const [formData, setFormData] = useState<ShippingFormData>({
+    originPort: "",
+    destinationPort: "",
+    shipper: "",
+    consignee: "",
+    shipmentType: "Import",
+    shipmentMode: ["Air Freight"],
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleShipmentTypeChange = (type: "Import" | "Export") => {
+    setFormData((prev) => ({ ...prev, shipmentType: type }));
+  };
+
+  const handleShipmentModeToggle = (
+    mode: "Air Freight" | "Land Freight" | "Sea Freight SSL" | "Sea Freight LCL"
+  ) => {
+    setFormData((prev) => {
+      if (prev.shipmentMode.includes(mode)) {
+        return {
+          ...prev,
+          shipmentMode: prev.shipmentMode.filter((m) => m !== mode),
+        };
+      } else {
+        return {
+          ...prev,
+          shipmentMode: [...prev.shipmentMode, mode],
+        };
+      }
+    });
+  };
+
+  // const handleSubmit = (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   if (onSubmit) {
+  //     onSubmit(formData);
+  //   }
+  // };
+
+  return (
+    <div className="pl-10 md:pl-28 pr-10 py-4">
+      <p className="font-normal text-xs text-right">Step 2 of 05</p>
+      <h1 className="font-extrabold text-4xl mt-8">Request Info</h1>
+      <p className="font-normal text-xs">
+        Provide the specifics of your shipment request
+      </p>
+      <form className="my-12 md:w-[90%] lg:w-[70%] flex flex-col gap-4 font-Be_Vietnam_Pro">
+        {/* Origin Port */}
+        <div className="space-y-2">
+          <label
+            htmlFor="originPort"
+            className="block text-sm font-semibold text-[#262626]"
+          >
+            Origin Port
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              id="originPort"
+              name="originPort"
+              value={formData.originPort}
+              onChange={handleInputChange}
+              placeholder="Please Enter"
+              className="w-full p-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md"
+            />
+            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                className="lucide lucide-circle-icon lucide-circle text-[#C0DBFB]"
+              >
+                <circle cx="12" cy="12" r="10" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Destination Port */}
+        <div className="space-y-2">
+          <label
+            htmlFor="destinationPort"
+            className="block text-sm font-semibold text-[#262626]"
+          >
+            Destination Port
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              id="destinationPort"
+              name="destinationPort"
+              value={formData.destinationPort}
+              onChange={handleInputChange}
+              placeholder="Please Enter"
+              className="w-full p-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md"
+            />
+            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                className="lucide lucide-circle-icon lucide-circle text-[#C0DBFB]"
+              >
+                <circle cx="12" cy="12" r="10" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Shipper and Consignee Row */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Shipper */}
+          <div className="space-y-2">
+            <label
+              htmlFor="shipper"
+              className="block text-sm font-semibold text-[#262626]"
+            >
+              Shipper
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                id="shipper"
+                name="shipper"
+                value={formData.shipper}
+                onChange={handleInputChange}
+                placeholder="Please Enter"
+                className="w-full py-3 px-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md pr-10"
+              />
+              <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                <ChevronDown className="w-5 h-5 text-gray-600" />
+              </div>
+            </div>
+          </div>
+
+          {/* Consignee */}
+          <div className="space-y-2">
+            <label
+              htmlFor="consignee"
+              className="block text-sm font-semibold text-[#262626]"
+            >
+              Consignee
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                id="consignee"
+                name="consignee"
+                value={formData.consignee}
+                onChange={handleInputChange}
+                placeholder="Please Enter"
+                className="w-full py-3 px-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md pr-10"
+              />
+              <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                <ChevronDown className="w-5 h-5 text-gray-600" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Shipment Type */}
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-[#262626]">
+            Shipment type
+          </label>
+          <div className="flex space-x-2">
+            <button
+              type="button"
+              onClick={() => handleShipmentTypeChange("Import")}
+              className={`px-4 py-1 rounded-md border ${
+                formData.shipmentType === "Import"
+                  ? "bg-blue-100 border-[#C0DBFB] text-[#4299FF]"
+                  : "bg-white border-gray-300 text-gray-600"
+              }`}
+            >
+              Import {formData.shipmentType === "Import" && "✓"}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleShipmentTypeChange("Export")}
+              className={`px-4 py-1 rounded-md border ${
+                formData.shipmentType === "Export"
+                  ? "bg-blue-100 border-[#C0DBFB] text-[#4299FF]"
+                  : "bg-white border-gray-300 text-gray-600"
+              }`}
+            >
+              Export {formData.shipmentType === "Export" && "✓"}
+            </button>
+          </div>
+        </div>
+
+        {/* Shipment Mode */}
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-[#262626]">
+            Shipment Mode
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                "Air Freight",
+                "Land Freight",
+                "Sea Freight SSL",
+                "Sea Freight LCL",
+              ] as const
+            ).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => handleShipmentModeToggle(mode)}
+                className={`px-4 py-1 rounded-md border ${
+                  formData.shipmentMode.includes(mode)
+                    ? "bg-blue-100 border-[#C0DBFB] text-[#4299FF]"
+                    : "bg-white border-gray-300 text-gray-600"
+                }`}
+              >
+                {mode} {formData.shipmentMode.includes(mode) && "✓"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          // onClick={handleNext}
           className="flex items-center justify-center gap-2 mt-14 bg-[#A5C4D4] px-12 py-3 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
         >
           <h6>NEXT</h6>
