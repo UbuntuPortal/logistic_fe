@@ -1,6 +1,12 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import Image from "next/image";
 import Background from "../assets/icons/bg-vector.svg";
 import Consignee from "../assets/icons/consignee-icon.svg";
@@ -91,7 +97,7 @@ const Shipments = () => {
         {/* Invoice Details */}
         <div className="grid grid-cols-2">
           <div className="grid">
-            <ul className="flex gap-4">
+            <ul className="flex justify-between items-center gap-4">
               <li>Shipment Overview</li>
               <li>Vendor Payments</li>
               <li>Invoices</li>
@@ -109,6 +115,96 @@ const Shipments = () => {
               </span>
               <hr />
             </div>
+            <CardHeader>
+              <p className="text-[16px] font-medium text-[#000000]">
+                Recipient
+              </p>
+              <h3 className="text-[20px] font-medium text-[#000000]">
+                Morocco Souks
+              </h3>
+            </CardHeader>
+            <Card className="p-5 bg-[#8BC5E326]">
+              <CardContent>
+                <CardTitle className="text-[20px] text-[#000000] mb-6">
+                  Import of Bags of Beans form Nigeria{" "}
+                  <hr className="w-full border-[#4299FF]" />
+                </CardTitle>
+                <CardDescription>
+                  {/* Insurance Policy */}
+                  <div className=" uppercase gap-16 mb-6">
+                    <div className="flex justify-between items-center">
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Insurance Policy
+                      </p>
+
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Invoice ID
+                      </p>
+                    </div>
+                  </div>
+                  {/* Goods in Transit */}
+                  <div className=" uppercase gap-16 mb-6">
+                    <div className="flex justify-between items-center">
+                      <p className="text-[20px] font-[800] text-[#000000]">
+                        Goods in Transit (GIT)
+                      </p>
+
+                      <p className="text-[20px] font-[800] text-[#000000]">
+                        #657890
+                      </p>
+                    </div>
+                  </div>
+                  {/* Service Details */}
+                  <div className=" uppercase gap-16 bg-white rounded-full ">
+                    <div className="flex justify-between items-center">
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Service
+                      </p>
+
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Amount
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className=" uppercase gap-16 bg-white rounded-full ">
+                    <div className="flex justify-between items-center">
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Service
+                      </p>
+
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Amount
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className=" uppercase gap-16 bg-white rounded-full ">
+                    <div className="flex justify-between items-center">
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Service
+                      </p>
+
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Amount
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className=" uppercase gap-16 bg-white rounded-full ">
+                    <div className="flex justify-between items-center">
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Service
+                      </p>
+
+                      <p className="text-[16px] font-[400] text-[#000000]">
+                        Amount
+                      </p>
+                    </div>
+                  </div>
+                </CardDescription>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </Card>
