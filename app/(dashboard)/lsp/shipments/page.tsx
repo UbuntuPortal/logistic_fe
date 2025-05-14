@@ -18,7 +18,7 @@ import { Truck } from "lucide-react";
 const Shipments = () => {
   return (
     <div className="mt-16">
-      <Card className="max-w-full min-h-screen mx-auto space-x-10 space-y-10 py-10 px-10">
+      <Card className="max-w-full min-h-screen mx-auto space-x-10 space-y-10 py-8 px-8">
         {/* Shipping Details */}
         <div className="w-full grid grid-cols-2 bg-[#8BC5E326] relative rounded-3xl p-10 sm:grid-cols-3 gap-8 mb-10">
           <div className="absolute right-0 top-1 bottom-1 w-1/3">
@@ -97,7 +97,7 @@ const Shipments = () => {
         {/* Invoice Details */}
         <div className="grid grid-cols-2">
           <div className="grid">
-            <ul className="flex justify-between items-center gap-4">
+            <ul className="flex justify-between items-center gap-4 mb-6">
               <li>Shipment Overview</li>
               <li>Vendor Payments</li>
               <li>Invoices</li>
@@ -113,7 +113,6 @@ const Shipments = () => {
               <span className="font-[600] text-[#000000] text-[19px]">
                 Invoice Info
               </span>
-              <hr />
             </div>
             <CardHeader>
               <p className="text-[16px] font-medium text-[#000000]">
@@ -123,11 +122,11 @@ const Shipments = () => {
                 Morocco Souks
               </h3>
             </CardHeader>
-            <Card className="p-5 bg-[#8BC5E326]">
+            <Card className="p-5 border-none bg-[#8BC5E326]">
               <CardContent>
                 <CardTitle className="text-[20px] text-[#000000] mb-6">
                   Import of Bags of Beans form Nigeria{" "}
-                  <hr className="w-full border-[#4299FF]" />
+                  <hr className="w-full border-[#4299FF] mt-2" />
                 </CardTitle>
                 <CardDescription>
                   {/* Insurance Policy */}
@@ -142,6 +141,7 @@ const Shipments = () => {
                       </p>
                     </div>
                   </div>
+
                   {/* Goods in Transit */}
                   <div className=" uppercase gap-16 mb-6">
                     <div className="flex justify-between items-center">
@@ -154,8 +154,9 @@ const Shipments = () => {
                       </p>
                     </div>
                   </div>
+
                   {/* Service Details */}
-                  <div className=" uppercase gap-16 bg-white rounded-full ">
+                  <div className="w-full uppercase gap-16 bg-white rounded-full py-2 px-4 mb-3">
                     <div className="flex justify-between items-center">
                       <p className="text-[16px] font-[400] text-[#000000]">
                         Service
@@ -167,38 +168,42 @@ const Shipments = () => {
                     </div>
                   </div>
 
-                  <div className=" uppercase gap-16 bg-white rounded-full ">
-                    <div className="flex justify-between items-center">
+                  {/* Freight Details */}
+                  <div className="gap-16  mb-4">
+                    <div className="flex justify-between items-center ml-2">
                       <p className="text-[16px] font-[400] text-[#000000]">
-                        Service
+                        Freight Cost
                       </p>
 
                       <p className="text-[16px] font-[400] text-[#000000]">
-                        Amount
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className=" uppercase gap-16 bg-white rounded-full ">
-                    <div className="flex justify-between items-center">
-                      <p className="text-[16px] font-[400] text-[#000000]">
-                        Service
-                      </p>
-
-                      <p className="text-[16px] font-[400] text-[#000000]">
-                        Amount
+                        $14,098.00
                       </p>
                     </div>
+                    <hr className="w-full border-[#4299FF]" />
                   </div>
 
-                  <div className=" uppercase gap-16 bg-white rounded-full ">
-                    <div className="flex justify-between items-center">
+                  <div className="gap-16 mb-8">
+                    <div className="flex justify-between items-center ml-2">
                       <p className="text-[16px] font-[400] text-[#000000]">
-                        Service
+                        Freight Cost
                       </p>
 
                       <p className="text-[16px] font-[400] text-[#000000]">
-                        Amount
+                        $14,098.00
+                      </p>
+                    </div>
+                    <hr className="w-full border-[#4299FF]" />
+                  </div>
+
+                  {/* Total Amount */}
+                  <div className="gap-16  ">
+                    <div className="flex justify-between items-center ml-2">
+                      <p className="text-[16px] font-[800] text-[#000000]">
+                        Total Amount
+                      </p>
+
+                      <p className="text-[16px] font-[800] text-[#000000]">
+                        $28,196.00
                       </p>
                     </div>
                   </div>
