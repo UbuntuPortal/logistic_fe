@@ -18,12 +18,13 @@ import { Truck } from "lucide-react";
 const Shipments = () => {
   return (
     <div className="mt-16">
-      <Card className="max-w-full min-h-screen mx-auto space-x-10 space-y-10 py-8 px-8">
+      <Card className="w-full min-h-screen mx-auto space-x-10 space-y-10 py-10 px-10">
         {/* Shipping Details */}
         <div className="w-full grid grid-cols-2 bg-[#8BC5E326] relative rounded-3xl p-10 sm:grid-cols-3 gap-8 mb-10">
           <div className="absolute right-0 top-1 bottom-1 w-1/3">
             <Image src={Background} alt="Background Side Image" />
           </div>
+
           {/* Origin Port */}
           <div className="flex p-5 items-center gap-3">
             <Image
@@ -95,7 +96,7 @@ const Shipments = () => {
         </div>
 
         {/* Invoice Details */}
-        <div className="grid grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <div className="grid">
             <ul className="flex justify-between items-center gap-4 mb-6">
               <li>Shipment Overview</li>
@@ -156,7 +157,7 @@ const Shipments = () => {
                   </div>
 
                   {/* Service Details */}
-                  <div className="w-full uppercase gap-16 bg-white rounded-full py-2 px-4 mb-3">
+                  <div className="w-full uppercase gap-16 bg-white rounded-full py-2 px-6 mb-6">
                     <div className="flex justify-between items-center">
                       <p className="text-[16px] font-[400] text-[#000000]">
                         Service
@@ -209,6 +210,15 @@ const Shipments = () => {
                   </div>
                 </CardDescription>
               </CardContent>
+            </Card>
+          </div>
+          <div>
+            <Card className="border-none bg-[#8BC5E326]">
+              <CardHeader>
+                <CardTitle className="text-[#192A3E] text-[20px] font-[800] leading-[32px] tracking-[-4%]">
+                  Quote Timeline
+                </CardTitle>
+              </CardHeader>
             </Card>
           </div>
         </div>

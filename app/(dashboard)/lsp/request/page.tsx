@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
-import Background from "../assets/icons/bg-vector.svg";
+// import Background from "../assets/icons/bg-vector.svg";
 import Consignee from "../assets/icons/consignee-icon.svg";
 import Destination from "../assets/icons/destination-port.svg";
 import OriginPort from "../assets/icons/origin-port.svg";
@@ -19,7 +19,7 @@ import {
 const Request = () => {
   return (
     <div className="mt-16">
-      <Card className="max-w-full min-h-screen mx-auto space-x-10 space-y-10 py-10 px-10">
+      <Card className="w-full min-h-screen mx-auto  space-y-10 py-10 px-10">
         {/* Header */}
         <CardContent className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <h1 className="text-xl font-bold flex items-center">
@@ -65,10 +65,10 @@ const Request = () => {
         </div>
 
         {/* Shipping Details */}
-        <div className="max-w-7xl grid grid-cols-1 bg-[#8BC5E326] relative rounded-3xl p-10 sm:grid-cols-2 gap-8 mb-10">
-          <div className="absolute right-0 top-1 bottom-1 w-1/3">
+        <div className="w-full items-center grid grid-cols-1 bg-[#8BC5E326] relative rounded-3xl p-14 sm:grid-cols-2 gap-8 mb-10">
+          {/* <div className="absolute sm:overflow-hidden right-0 -top-6 -bottom-6  w-1/3">
             <Image src={Background} alt="Background Side Image" />
-          </div>
+          </div> */}
           {/* Origin Port */}
           <div className="flex items-start gap-3">
             <Image
