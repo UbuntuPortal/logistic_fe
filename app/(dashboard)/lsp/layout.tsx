@@ -28,7 +28,7 @@ export default function Rootayout({
   const shouldExclude = excludePaths.includes(pathname);
 
   const menuItems = [
-    { name: "Dashboard", icon: HomeIcon, href: "/lsp/dashboard" },
+    { name: "Dashboard", icon: HomeIcon, href: "/lsp" },
     { name: "Request", icon: User, href: "/lsp/request" },
     { name: "Shipments", icon: ShipWheel, href: "/lsp/shipments" },
     { name: "Vendors/LSPs", icon: ShoppingCart, href: "/lsp/vendors-lsp" },
