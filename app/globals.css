@@ -16,6 +16,12 @@ body {
   }
 }
 
+@layer components {
+  .smallerText {
+    font-size: 9px;
+  }
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
