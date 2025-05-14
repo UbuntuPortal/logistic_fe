@@ -615,3 +615,203 @@ export const CommodityInfo = () => {
     </div>
   );
 };
+
+export const ShippingInfo = () => {
+  return (
+    <div className="pl-10 md:pl-28 pr-10 py-4">
+      <p className="font-normal text-xs text-right">Step 4 of 05</p>
+      <h1 className="font-extrabold text-4xl mt-8">Shipping Info</h1>
+      <p className="font-normal text-xs">Specify Shipping details</p>
+      <form className="my-12 md:w-[90%] lg:w-[70%] flex flex-col gap-4 font-Be_Vietnam_Pro">
+        <div className="space-y-2">
+          <label
+            htmlFor="originPort"
+            className="block text-sm font-semibold text-[#262626]"
+          >
+            BL Number
+          </label>
+          <div>
+            <input
+              type="text"
+              id="BLNumber"
+              name="BLNumber"
+              placeholder="Please Enter"
+              className="w-full p-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md"
+            />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <div className="flex flex-col items-start">
+            <label
+              htmlFor="originPort"
+              className="block text-sm font-semibold text-[#262626]"
+            >
+              Container Number(s)
+            </label>
+            <span className="text-xs">
+              Separate multiple with the <strong>Enter/Return</strong> key
+            </span>
+          </div>
+          <div>
+            <input
+              type="text"
+              id="containerNumber"
+              name="containerNumber"
+              placeholder="Please Enter"
+              className="w-full p-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md"
+            />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <label
+            htmlFor="originPort"
+            className="block text-sm font-semibold text-[#262626]"
+          >
+            Shipping Line
+          </label>
+          <div>
+            <input
+              type="text"
+              id="shippingLine"
+              name="BLNumber"
+              placeholder="Please Enter"
+              className="w-full p-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md"
+            />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <label
+            htmlFor="originPort"
+            className="block text-sm font-semibold text-[#262626]"
+          >
+            Vessel Name
+          </label>
+          <div>
+            <input
+              type="text"
+              id="vesselName"
+              name="vesselName"
+              placeholder="Please Enter"
+              className="w-full p-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md"
+            />
+          </div>
+        </div>
+        <button
+          type="button"
+          // onClick={handleNext}
+          className="flex items-center justify-center gap-2 mt-14 bg-[#A5C4D4] px-12 py-3 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+        >
+          <h6>NEXT</h6>
+          <ArrowRight size={15} />
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export const ServiceInfo = () => {
+  return (
+    <div className="pl-10 md:pl-28 pr-10 py-4">
+      <p className="font-normal text-xs text-right">Step 5 of 05</p>
+      <h1 className="font-extrabold text-4xl mt-8">Service Info</h1>
+      <p className="font-normal text-xs">
+        Choose your preferred service option
+      </p>
+      <form className="my-12 md:w-[90%] lg:w-[70%] flex flex-col gap-4 font-Be_Vietnam_Pro">
+        <div className="space-y-2">
+          <label
+            htmlFor="originPort"
+            className="block text-sm font-semibold text-[#262626]"
+          >
+            What Service(s) do you require?
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              id="requiredService"
+              name="requiredService"
+              placeholder="Please Select"
+              className="w-full p-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md"
+            />
+            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+              <svg
+                width="15"
+                height="10"
+                viewBox="0 0 15 10"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M0 0L7.5 10L15 0H0Z" fill="#0A0B0A" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label
+            htmlFor="originPort"
+            className="block text-sm font-semibold text-[#262626]"
+          >
+            Select your freight forwarder
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              id="freightForwarder"
+              name="freightForwarder"
+              placeholder="Please Select"
+              className="w-full p-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md"
+            />
+            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+              <svg
+                width="15"
+                height="10"
+                viewBox="0 0 15 10"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M0 0L7.5 10L15 0H0Z" fill="#0A0B0A" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label
+            htmlFor="originPort"
+            className="block text-sm font-semibold text-[#262626]"
+          >
+            What BCO is the shipment for?
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              id="BCOShipment"
+              name="BCOShipment"
+              placeholder="Please Select"
+              className="w-full p-4 bg-[#FCFCFD] border border-[#F1F1F3] text-sm rounded-md"
+            />
+            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+              <svg
+                width="15"
+                height="10"
+                viewBox="0 0 15 10"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M0 0L7.5 10L15 0H0Z" fill="#0A0B0A" />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          // onClick={handleNext}
+          className="flex items-center justify-center gap-2 mt-14 bg-[#A5C4D4] px-12 py-3 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+        >
+          <h6>SEND REQUEST</h6>
+        </button>
+      </form>
+    </div>
+  );
+};
