@@ -3,7 +3,13 @@ import { useState } from "react";
 import { BookText, LucideIcon } from "lucide-react";
 import BCOHeader from "@/components/Dashboard/Reusables/BCOHeader";
 import BCOSideNav from "@/components/Dashboard/Reusables/BCOSideNav";
-import { CommodityInfo, RequestInfo, UploadDocument } from "./CreateComponents";
+import {
+  CommodityInfo,
+  RequestInfo,
+  ServiceInfo,
+  ShippingInfo,
+  UploadDocument,
+} from "./CreateComponents";
 
 // Define the Step type
 type Step = {
@@ -31,6 +37,16 @@ function CreateRequest() {
       title: "Commodity Info",
       icon: BookText,
     },
+    {
+      id: 4,
+      title: "Shipping Info",
+      icon: BookText,
+    },
+    {
+      id: 5,
+      title: "Service Info",
+      icon: BookText,
+    },
   ];
 
   const nextStep = () => {
@@ -54,6 +70,8 @@ function CreateRequest() {
           {currentStep === 1 && <UploadDocument nextStep={nextStep} />}
           {currentStep === 2 && <RequestInfo nextStep={nextStep} />}
           {currentStep === 3 && <CommodityInfo />}
+          {currentStep === 4 && <ShippingInfo />}
+          {currentStep === 5 && <ServiceInfo />}
         </main>
       </div>
     </>
