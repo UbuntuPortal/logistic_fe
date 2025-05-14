@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
-// import Background from "../assets/icons/bg-vector.svg";
+import Background from "../assets/icons/bg-vector.svg";
 import Consignee from "../assets/icons/consignee-icon.svg";
 import Destination from "../assets/icons/destination-port.svg";
 import OriginPort from "../assets/icons/origin-port.svg";
@@ -66,9 +66,9 @@ const Request = () => {
 
         {/* Shipping Details */}
         <div className="w-full items-center grid grid-cols-1 bg-[#8BC5E326] relative rounded-3xl p-14 sm:grid-cols-2 gap-8 mb-10">
-          {/* <div className="absolute sm:overflow-hidden right-0 -top-6 -bottom-6  w-1/3">
+          <div className="absolute right-0 top-1/2 opacity-50 translate-y-[-50%] lg:opacity-100 lg:translate-y-0 lg:-top-14 w-full  lg:w-1/4">
             <Image src={Background} alt="Background Side Image" />
-          </div> */}
+          </div>
           {/* Origin Port */}
           <div className="flex items-start gap-3">
             <Image

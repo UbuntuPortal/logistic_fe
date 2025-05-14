@@ -21,7 +21,7 @@ const Shipments = () => {
       <Card className="w-full min-h-screen mx-auto space-x-10 space-y-10 py-10 px-10">
         {/* Shipping Details */}
         <div className="w-full grid grid-cols-2 bg-[#8BC5E326] relative rounded-3xl p-10 sm:grid-cols-3 gap-8 mb-10">
-          <div className="absolute right-0 top-1 bottom-1 w-1/3">
+          <div className="absolute right-0 top-1/2 opacity-50 translate-y-[-50%] lg:opacity-100 lg:translate-y-0 lg:-top-14 w-full  lg:w-1/4">
             <Image src={Background} alt="Background Side Image" />
           </div>
 
@@ -171,7 +171,7 @@ const Shipments = () => {
 
                   {/* Freight Details */}
                   <div className="gap-16  mb-4">
-                    <div className="flex justify-between items-center ml-2">
+                    <div className="flex justify-between items-center ml-2 mb-2">
                       <p className="text-[16px] font-[400] text-[#000000]">
                         Freight Cost
                       </p>
@@ -184,7 +184,7 @@ const Shipments = () => {
                   </div>
 
                   <div className="gap-16 mb-8">
-                    <div className="flex justify-between items-center ml-2">
+                    <div className="flex justify-between items-center ml-2 mb-2">
                       <p className="text-[16px] font-[400] text-[#000000]">
                         Freight Cost
                       </p>
