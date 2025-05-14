@@ -9,6 +9,8 @@ import {
   HomeIcon,
   ShoppingCart,
   ShipWheel,
+  Map,
+  ChartBarIncreasing,
   SlidersHorizontalIcon,
   Cable,
   MessageSquareText,
@@ -28,13 +30,13 @@ export default function Rootayout({
   const shouldExclude = excludePaths.includes(pathname);
 
   const menuItems = [
-    { name: "Dashboard", icon: HomeIcon, href: "/ff/dashboard" },
+    { name: "Dashboard", icon: HomeIcon, href: "/ff" },
     { name: "Request", icon: User, href: "/ff/request" },
-    { name: "Chartering", icon: ShipWheel, href: "/ff/shipments" },
+    { name: "Chartering", icon: ChartBarIncreasing, href: "/ff/chartering" },
     { name: "Shipments", icon: ShipWheel, href: "/ff/shipments" },
-    { name: "Tracking", icon: ShipWheel, href: "/ff/shipments" },
+    { name: "Tracking", icon: Map, href: "/ff/tracking" },
     { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors-lsp" },
-    { name: "Workflows", icon: Cable, href: "/ff/workflows" },
+    { name: "Workflows", icon: Cable, href: "/ff/workflow" },
     { name: "Analytics", icon: ChartColumn, href: "/ff/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/ff/settings" },
     { name: "Help Center", icon: MessageSquareText, href: "/ff/help-center" },
