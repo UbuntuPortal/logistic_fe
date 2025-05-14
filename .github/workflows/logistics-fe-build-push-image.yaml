@@ -1,0 +1,130 @@
+name: Test, Build, & Push to DockerHub
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - master
+  push:
+    branches:
+      - dev
+      - master
+    paths:
+      - '**'
+      - .github/workflows/logistics-fe-build-push-image.yaml
+  workflow_dispatch:
+
+jobs:
+  install:
+    name: Install Dependencies
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '23.9.0'
+      
+      - name: Set Environment variables
+        run: |
+          BRANCH_NAME=${GITHUB_REF#refs/heads/}
+          BRANCH_NAME=$(echo "$BRANCH_NAME" | tr '/' '-')
+          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
+          echo "GIT_COMMIT_SHORT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+      - name: Pass created environment variables to global variables
+        run: |
+          echo "TAG=${{ vars.REGISTRY }}/logistics-fe:$BRANCH_NAME-$GIT_COMMIT_SHORT-build-${GITHUB_RUN_NUMBER}" >> $GITHUB_ENV
+          if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "master" ]]; then
+            echo "LATEST_TAG=${{ vars.REGISTRY }}/logistics-fe:$BRANCH_NAME-$GIT_COMMIT_SHORT-build-${GITHUB_RUN_NUMBER}-latest" >> $GITHUB_ENV
+          fi
+
+      - name: Install Dependencies
+        run: |
+          npm install --no-audit
+
+      - name: Scan Dependencies
+        run: |
+          npm audit --audit-level=high,critical
+          echo $?
+
+      - name: Download OWASP Dependency Check
+        run: |
+          curl -sL "https://github.com/dependency-check/DependencyCheck/releases/download/v12.1.0/dependency-check-12.1.0-release.zip" --output dependency-check.zip
+          unzip dependency-check.zip
+
+      - name: Run Dependency Check
+        run: |
+          ./dependency-check/bin/dependency-check.sh --nvdApiKey ${{ secrets.NVD_KEY }}   --out logistics-fe-dependency-check-report.html --scan .
+          # rm -rf dependency-check*
+
+      - name: Upload OWASP Dependency Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: owasp-dependency-report
+          path: logistics-fe-dependency-check-report.html
+
+      - name: Unit Tests
+        run: npm run test
+        continue-on-error: true
+
+      - name: Code Coverage
+        run: npm run coverage
+        continue-on-error: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        id: buildx
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@f4ef78c080cd8ba55a85445d5b36e214a81df20a
+        with:
+          username: ${{ vars.REGISTRY }} 
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build Image
+        run: |
+          if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "master" ]]; then
+            docker build -t $LATEST_TAG .
+          fi
+          docker build -t $TAG .
+        env:
+          TAG: ${{ env.TAG }}
+          LATEST_TAG: ${{ env.LATEST_TAG }}
+
+      - name: Set Image Tag for Trivy Scan
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/main" || "${{ github.ref }}" == "refs/heads/master" ]]; then
+            echo "IMAGE_REF=${{ env.LATEST_TAG }}" >> $GITHUB_ENV
+          else
+            echo "IMAGE_REF=${{ env.TAG }}" >> $GITHUB_ENV
+          fi
+
+      - name: Run Trivy critical vulnerability scanner
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: "${{ env.IMAGE_REF }}"
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Push Docker Image
+        run: |
+          if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "master" ]]; then
+              docker image push $LATEST_TAG
+          fi
+          docker image push $TAG
+        env:
+          TAG: ${{ env.TAG }}
+          LATEST_TAG: ${{ vars.LATEST_TAG }}
+
+      - name: Pipeline Cleanup
+        run: |
+          docker image prune -af
+          rm -rf node_modules
+          docker images -q 'ubuntuportal/frontend' | xargs docker rmi -f || true
