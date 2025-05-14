@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
-
+import { FaPlus, FaMinus } from "react-icons/fa";
 interface UploadDocumentProps {
   nextStep: () => void;
 }
@@ -25,6 +25,73 @@ interface ShippingFormData {
     | "Sea Freight LCL"
   )[];
 }
+
+interface commodityInfo {
+  id: number;
+  commodityTitle: string;
+  commodityName: string;
+  commodityType: string;
+  commodityNetWeight: number;
+  commodityGrossWeight: number;
+  commodityCargoValue: number;
+}
+
+const commodityInfo: commodityInfo[] = [
+  {
+    id: 1,
+    commodityTitle: "Commodity 1",
+    commodityName: "Bag of Beans",
+    commodityType: "Sack",
+    commodityNetWeight: 14,
+    commodityGrossWeight: 17,
+    commodityCargoValue: 14.0,
+  },
+  {
+    id: 2,
+    commodityTitle: "Commodity 2",
+    commodityName: "Bag of Rice",
+    commodityType: "Sack",
+    commodityNetWeight: 16,
+    commodityGrossWeight: 19,
+    commodityCargoValue: 17.0,
+  },
+  {
+    id: 3,
+    commodityTitle: "Commodity 3",
+    commodityName: "Bag of Sugar",
+    commodityType: "Sack",
+    commodityNetWeight: 12,
+    commodityGrossWeight: 15,
+    commodityCargoValue: 13.0,
+  },
+  {
+    id: 4,
+    commodityTitle: "Commodity 4",
+    commodityName: "Bag of Flour",
+    commodityType: "Sack",
+    commodityNetWeight: 14,
+    commodityGrossWeight: 17,
+    commodityCargoValue: 14.0,
+  },
+  {
+    id: 5,
+    commodityTitle: "Commodity 5",
+    commodityName: "Bag of Corn",
+    commodityType: "Sack",
+    commodityNetWeight: 14,
+    commodityGrossWeight: 17,
+    commodityCargoValue: 14.0,
+  },
+  {
+    id: 6,
+    commodityTitle: "Commodity 6",
+    commodityName: "Bag of Wheat",
+    commodityType: "Sack",
+    commodityNetWeight: 14,
+    commodityGrossWeight: 17,
+    commodityCargoValue: 14.0,
+  },
+];
 
 export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
   const [documents, setDocuments] = useState({
@@ -431,6 +498,120 @@ export const RequestInfo: React.FC<ShippingFormProps> = () => {
           <ArrowRight size={15} />
         </button>
       </form>
+    </div>
+  );
+};
+
+export const CommodityInfo = () => {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const toggleFAQ = (index: number): void => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
+  return (
+    <div className="pl-10 md:pl-28 pr-10 py-4">
+      <p className="font-normal text-xs text-right">Step 3 of 05</p>
+      <h1 className="font-extrabold text-4xl mt-8">Commodity Info</h1>
+      <p className="font-normal text-xs">
+        Share details of the commodity(ies) to be shipped
+      </p>
+      <div className="my-4 bg-[#C0DBFB2B] rounded-2xl md:w-[90%] lg:w-[70%] px-2 py-2 font-Be_Vietnam_Pro">
+        <div className="w-full">
+          {commodityInfo.map((commodity, index) => (
+            <div
+              key={index}
+              className="px-2 bg-[#FFFFFF] mb-4 first:rounded-t-2xl"
+            >
+              <button
+                className={`flex items-center w-full text-left text-lg font-medium py-3 gap-x-4 ${
+                  openIndex === index && "border-b-2 border-[#A5C4D426]"
+                }`}
+                onClick={() => toggleFAQ(index)}
+              >
+                <span className="font-bold text-left text-sm flex-1">
+                  {commodity.commodityTitle}
+                </span>
+                <div className="flex items-center gap-x-2">
+                  {openIndex === index && (
+                    <span className="text-xs cursor-pointer font-normal text-[#A5C4D4] transition-opacity duration-300">
+                      Edit Commodity Info
+                    </span>
+                  )}
+                  <span
+                    className={`cursor-pointer transition-transform duration-300 ${
+                      openIndex === index ? "rotate-180" : "rotate-0"
+                    }`}
+                  >
+                    {openIndex === index ? (
+                      <FaMinus size={15} />
+                    ) : (
+                      <FaPlus size={15} />
+                    )}
+                  </span>
+                </div>
+              </button>
+
+              <div
+                className={`overflow-hidden transition-all duration-300 grid grid-cols-3 justify-items-center w-full gap-4 mt-2 pb-2 ${
+                  openIndex === index
+                    ? "max-h-40 opacity-100"
+                    : "max-h-0 opacity-0"
+                }`}
+              >
+                <div className="flex flex-col text-[#000000]">
+                  <span className="smallerText font-normal">
+                    Commodity/Package Name
+                  </span>
+                  <span className="text-xs font-semibold text-[#262626]">
+                    {commodity.commodityName}
+                  </span>
+                </div>
+                <div className="flex flex-col text-[#000000]">
+                  <span className="smallerText font-normal">Package Type</span>
+                  <span className="text-xs font-semibold text-[#262626]">
+                    {commodity.commodityType}
+                  </span>
+                </div>
+                <div className="flex flex-col text-[#000000]">
+                  <span className="smallerText font-normal">
+                    Package Weight (Net)
+                  </span>
+                  <span className="text-xs font-semibold text-[#262626]">
+                    {commodity.commodityNetWeight} Tons
+                  </span>
+                </div>
+                <div className="flex flex-col text-[#000000]">
+                  <span className="smallerText font-normal">
+                    Package Weight (Gross)
+                  </span>
+                  <span className="text-xs font-semibold text-[#262626]">
+                    {commodity.commodityGrossWeight} Tons
+                  </span>
+                </div>
+                <div className="flex flex-col text-[#000000]">
+                  <span className="smallerText font-normal">Cargo Value</span>
+                  <span className="text-xs font-semibold text-[#262626]">
+                    ${commodity.commodityCargoValue}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center justify-center flex-col">
+          <button className="flex items-center justify-center gap-2 mt-4 py-3 text-[#000000] font-semibold text-xs cursor-pointer transition-colors duration-300 hover:text-[#90afbd]">
+            <FaPlus /> ADD NEW COMMODITY
+          </button>
+          <button
+            type="button"
+            // onClick={handleNext}
+            className="flex items-center justify-center gap-2 my-6 bg-[#A5C4D4] px-12 py-3 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+          >
+            <h6>NEXT</h6>
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
