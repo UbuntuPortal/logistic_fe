@@ -41,7 +41,7 @@ function Header({ toggleSidebar }: HeaderProps) {
 
   return (
     <header
-      className={`fixed top-0 left-0 min-w-[90%] px-4 py-4 flex items-center justify-between bg-transparent ${
+      className={`fixed top-0 left-0 min-w-[100%] px-4 py-2 flex items-center justify-between bg-gray-50 ${
         isScrolled ? "shadow-md" : ""
       } transition-shadow duration-300 z-20`}
     >
@@ -51,7 +51,7 @@ function Header({ toggleSidebar }: HeaderProps) {
         </button>
 
         <div className="w-24 sm:w-32">
-          <Link href="/supplier/dashboard">
+          <Link href="/dashboard">
             <Image
               src="/Logo_complete.png"
               alt="Ubuntu Portal"
