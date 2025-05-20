@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { FaPlus, FaMinus } from "react-icons/fa";
+import Image from "next/image";
 interface UploadDocumentProps {
   nextStep: () => void;
 }
@@ -35,6 +36,42 @@ interface commodityInfo {
   commodityGrossWeight: number;
   commodityCargoValue: number;
 }
+
+interface documentSections {
+  id: number;
+  title: string;
+  document: string;
+  date: string;
+  progress: number;
+  fields: string[];
+}
+
+const documentSections: documentSections[] = [
+  {
+    id: 1,
+    title: "COMMERCIAL INVOICE",
+    document: "document-teams.jpg",
+    date: "7 August 2023",
+    progress: 50,
+    fields: ["Origin port", "Destination port", "Shipper", "Consignee"],
+  },
+  {
+    id: 2,
+    title: "PACKING LIST",
+    document: "document-teams.jpg",
+    date: "7 August 2023",
+    progress: 50,
+    fields: ["Origin port", "Destination port", "Shipper", "Consignee"],
+  },
+  {
+    id: 3,
+    title: "BILL OF LADING",
+    document: "document-teams.jpg",
+    date: "7 August 2023",
+    progress: 50,
+    fields: ["Origin port", "Destination port", "Shipper", "Consignee"],
+  },
+];
 
 const commodityInfo: commodityInfo[] = [
   {
@@ -251,6 +288,150 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
   );
 };
 
+export const SuccessfulUpload = () => {
+  return (
+    <div className="mx-auto flex items-center justify-center w-full h-screen bg-[#000] bg-opacity-50">
+      <div className="bg-[#D9D9D9] rounded-2xl w-full max-w-xl overflow-hidden p-4">
+        <div className="bg-[#FFFFFF] py-4 px-2 flex items-center justify-center flex-col">
+          <h1 className="text-[#81D17C] text-xl font-extrabold">Successful</h1>
+          <p className="text-[#81D17C] text-xs font-normal">
+            Shipment details successfully fetched.
+          </p>
+          <p className="text-[#D9D9D9] text-xs font-normal text-center">
+            Your document has been verified and pre -filled correctly <br />
+            Here’s a breakdown of your document
+          </p>
+          <div className="mt-4 flex flex-col gap-3 w-full">
+            {documentSections.map((section) => (
+              <div key={section.id} className="relative">
+                <div className="absolute top-0 left-0 w-full h-full">
+                  <Image
+                    className="w-full h-full object-cover"
+                    src="/Subtract.png"
+                    alt="image background"
+                    width={100}
+                    height={100}
+                  />
+                </div>
+                <div className="relative py-2 px-4">
+                  <div className="flex items-center justify-between font-bold text-[#000000E0] text-sm">
+                    <h1 className="uppercase">{section.title}</h1>
+                    <h1>Shipment Date</h1>
+                  </div>
+                  <svg
+                    className="my-2"
+                    width="500"
+                    height="2"
+                    viewBox="0 0 543 2"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <line
+                      x1="0.516602"
+                      y1="0.928938"
+                      x2="542.753"
+                      y2="0.928938"
+                      stroke="black"
+                      strokeOpacity="0.12"
+                      strokeWidth="0.810092"
+                      strokeDasharray="2.43 2.43"
+                    />
+                  </svg>
+                  <div className="flex items-center justify-between font-medium text-[#000000] text-sm">
+                    <div className="flex gap-1 items-center">
+                      <svg
+                        width="13"
+                        height="16"
+                        viewBox="0 0 13 16"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M9.15009 1.52197H3.53345C2.17633 1.52197 1.07617 2.62213 1.07617 3.97925V12.0532C1.07617 13.4103 2.17633 14.5104 3.53345 14.5104H9.15009C10.5072 14.5104 11.6074 13.4103 11.6074 12.0532V3.97925C11.6074 2.62213 10.5072 1.52197 9.15009 1.52197Z"
+                          stroke="black"
+                          strokeWidth="1.21514"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M3.88477 4.3335H8.79932M3.88477 7.14182H8.79932M3.88477 9.95013H6.34204"
+                          stroke="black"
+                          strokeWidth="1.21514"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+
+                      <h5>{section.document}</h5>
+                    </div>
+                    <div className="flex flex-col items-start gap-2">
+                      <h5 className="text-[#00000073] text-xs font-normal">
+                        {section.date}
+                      </h5>
+                      <h5 className="text-[#000000E0] text-xs font-medium">
+                        {section.progress}%
+                      </h5>
+                    </div>
+                  </div>
+                  <p className="text-xs text-[#00000073] font-normal mt-4">
+                    Entries Covered
+                  </p>
+                  <svg
+                    className="my-1"
+                    width="500"
+                    height="2"
+                    viewBox="0 0 543 2"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <line
+                      x1="0.516602"
+                      y1="0.928938"
+                      x2="542.753"
+                      y2="0.928938"
+                      stroke="black"
+                      strokeOpacity="0.12"
+                      strokeWidth="0.810092"
+                      strokeDasharray="2.43 2.43"
+                    />
+                  </svg>
+                  <div className="flex items-center gap-3">
+                    {section.fields.map((field, index) => (
+                      <div
+                        key={index}
+                        className="inline-block font-medium text-[#000000] text-xs bg-[#D9D9D9] border-2 border-[#00000033] rounded-xl py-2 px-2 my-1"
+                      >
+                        <h5>{field}</h5>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="my-3 px-6 py-4 bg-[#EBEBEB] rounded-2xl text-center">
+            <h6 className="text-xs text-[#000000] font-normal">
+              Fill in the filed that require attention, they’re indicated in
+              red. If you don’t have them, you can fill them in any time during
+              the shipment.
+            </h6>
+          </div>
+        </div>
+        <div className="flex items-center justify-center my-4">
+          <button
+            type="button"
+            // onClick={handleNext}
+            className="flex items-center justify-center bg-[#A5C4D4] px-12 py-3 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+          >
+            <h6>NEXT</h6>
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const RequestInfo: React.FC<ShippingFormProps> = () => {
   const [formData, setFormData] = useState<ShippingFormData>({
     originPort: "",
@@ -330,8 +511,8 @@ export const RequestInfo: React.FC<ShippingFormProps> = () => {
                 fill="none"
                 stroke="currentColor"
                 stroke-width="4.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 className="lucide lucide-circle-icon lucide-circle text-[#C0DBFB]"
               >
                 <circle cx="12" cy="12" r="10" />
@@ -367,8 +548,8 @@ export const RequestInfo: React.FC<ShippingFormProps> = () => {
                 fill="none"
                 stroke="currentColor"
                 stroke-width="4.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 className="lucide lucide-circle-icon lucide-circle text-[#C0DBFB]"
               >
                 <circle cx="12" cy="12" r="10" />
