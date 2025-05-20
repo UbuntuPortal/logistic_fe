@@ -12,7 +12,6 @@ import {
   UploadDocument,
 } from "./CreateComponents";
 
-// Define the Step type
 type Step = {
   id: number;
   title: string;
@@ -21,6 +20,7 @@ type Step = {
 
 function CreateRequest() {
   const [currentStep, setCurrentStep] = useState(1);
+  const [showSuccessfulUpload, setShowSuccessfulUpload] = useState(false);
 
   const steps: Step[] = [
     {
@@ -54,14 +54,23 @@ function CreateRequest() {
     setCurrentStep((prev) => Math.min(prev + 1, steps.length));
   };
 
+  const onSuccessToggle = () => {
+    setShowSuccessfulUpload(!showSuccessfulUpload);
+  };
+
   return (
     <>
       <div className="relative w-full h-screen">
-        <div className="absolute inset-0 z-50 w-full h-full flex flex-col">
-          <div className="flex-1">
-            <SuccessfulUpload />
+        {showSuccessfulUpload && (
+          <div className="absolute inset-0 z-50 w-full h-full flex flex-col">
+            <div className="flex-1">
+              <SuccessfulUpload
+                nextStep={nextStep}
+                onSuccessToggle={onSuccessToggle}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="relative z-10 flex flex-col h-full">
           <BCOHeader />
@@ -76,7 +85,12 @@ function CreateRequest() {
               />
             </div>
             <main className="flex-1 overflow-auto">
-              {currentStep === 1 && <UploadDocument nextStep={nextStep} />}
+              {currentStep === 1 && (
+                <UploadDocument
+                  onSuccessToggle={onSuccessToggle}
+                  nextStep={nextStep}
+                />
+              )}
               {currentStep === 2 && <RequestInfo nextStep={nextStep} />}
               {currentStep === 3 && <CommodityInfo />}
               {currentStep === 4 && <ShippingInfo />}
