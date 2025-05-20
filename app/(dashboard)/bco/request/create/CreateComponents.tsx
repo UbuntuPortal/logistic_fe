@@ -5,6 +5,12 @@ import { FaPlus, FaMinus } from "react-icons/fa";
 import Image from "next/image";
 interface UploadDocumentProps {
   nextStep: () => void;
+  onSuccessToggle: () => void;
+}
+
+interface SuccessUploadProps {
+  nextStep: () => void;
+  onSuccessToggle: () => void;
 }
 
 interface ShippingFormProps {
@@ -130,7 +136,7 @@ const commodityInfo: commodityInfo[] = [
   },
 ];
 
-export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
+export const UploadDocument = ({ onSuccessToggle }: UploadDocumentProps) => {
   const [documents, setDocuments] = useState({
     credential: null,
     packingList: null,
@@ -151,7 +157,7 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
         }));
       }
     };
-    input.click(); // Move this line outside of the onchange handler
+    input.click();
   };
 
   const getFileName = (file: File | null): string => {
@@ -183,7 +189,7 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
       return;
     }
 
-    nextStep();
+    onSuccessToggle();
   };
 
   return (
@@ -288,39 +294,46 @@ export const UploadDocument = ({ nextStep }: UploadDocumentProps) => {
   );
 };
 
-export const SuccessfulUpload = () => {
+export const SuccessfulUpload = ({
+  nextStep,
+  onSuccessToggle,
+}: SuccessUploadProps) => {
+  const handleNext = () => {
+    onSuccessToggle();
+    nextStep();
+  };
   return (
     <div className="mx-auto flex items-center justify-center w-full h-screen bg-[#000] bg-opacity-50">
-      <div className="bg-[#D9D9D9] rounded-2xl w-full max-w-xl overflow-hidden p-4">
-        <div className="bg-[#FFFFFF] py-4 px-2 flex items-center justify-center flex-col">
-          <h1 className="text-[#81D17C] text-xl font-extrabold">Successful</h1>
-          <p className="text-[#81D17C] text-xs font-normal">
+      <div className="bg-[#D9D9D9] rounded-2xl w-full max-w-sm overflow-hidden p-2">
+        <div className="bg-[#FFFFFF] py-2 px-1 flex items-center justify-center flex-col rounded-2xl">
+          <h1 className="text-[#81D17C] text-xs font-extrabold">Successful</h1>
+          <p className="text-[#81D17C] smallerText font-normal">
             Shipment details successfully fetched.
           </p>
-          <p className="text-[#D9D9D9] text-xs font-normal text-center">
+          <p className="text-[#D9D9D9] smallerText font-normal text-center leading-3">
             Your document has been verified and pre -filled correctly <br />
             Here’s a breakdown of your document
           </p>
-          <div className="mt-4 flex flex-col gap-3 w-full">
+          <div className="mt-2 flex flex-col gap-3 w-full">
             {documentSections.map((section) => (
               <div key={section.id} className="relative">
                 <div className="absolute top-0 left-0 w-full h-full">
                   <Image
-                    className="w-full h-full object-cover"
+                    className="w-full object-cover"
                     src="/Subtract.png"
                     alt="image background"
                     width={100}
                     height={100}
                   />
                 </div>
-                <div className="relative py-2 px-4">
-                  <div className="flex items-center justify-between font-bold text-[#000000E0] text-sm">
+                <div className="relative py-1 px-4">
+                  <div className="flex items-center justify-between font-bold text-[#000000E0] smallerText pt-1">
                     <h1 className="uppercase">{section.title}</h1>
                     <h1>Shipment Date</h1>
                   </div>
                   <svg
-                    className="my-2"
-                    width="500"
+                    className="my-1"
+                    width="330"
                     height="2"
                     viewBox="0 0 543 2"
                     fill="none"
@@ -337,8 +350,8 @@ export const SuccessfulUpload = () => {
                       strokeDasharray="2.43 2.43"
                     />
                   </svg>
-                  <div className="flex items-center justify-between font-medium text-[#000000] text-sm">
-                    <div className="flex gap-1 items-center">
+                  <div className="flex items-center justify-between font-medium text-[#000000] smallerText">
+                    <div className="flex gap-1 pt-1 items-center">
                       <svg
                         width="13"
                         height="16"
@@ -364,21 +377,20 @@ export const SuccessfulUpload = () => {
 
                       <h5>{section.document}</h5>
                     </div>
-                    <div className="flex flex-col items-start gap-2">
-                      <h5 className="text-[#00000073] text-xs font-normal">
+                    <div className="flex flex-col items-start">
+                      <h5 className="text-[#00000073] smallerText font-normal">
                         {section.date}
                       </h5>
-                      <h5 className="text-[#000000E0] text-xs font-medium">
+                      <h5 className="text-[#000000E0] smallerText font-medium">
                         {section.progress}%
                       </h5>
                     </div>
                   </div>
-                  <p className="text-xs text-[#00000073] font-normal mt-4">
+                  <p className="smallerText text-[#00000073] font-normal mt-2">
                     Entries Covered
                   </p>
                   <svg
-                    className="my-1"
-                    width="500"
+                    width="330"
                     height="2"
                     viewBox="0 0 543 2"
                     fill="none"
@@ -399,7 +411,7 @@ export const SuccessfulUpload = () => {
                     {section.fields.map((field, index) => (
                       <div
                         key={index}
-                        className="inline-block font-medium text-[#000000] text-xs bg-[#D9D9D9] border-2 border-[#00000033] rounded-xl py-2 px-2 my-1"
+                        className="inline-block font-medium text-[#000000] smallerText bg-[#D9D9D9] border border-[#00000033] rounded-lg py-1 px-2 my-1"
                       >
                         <h5>{field}</h5>
                       </div>
@@ -409,8 +421,8 @@ export const SuccessfulUpload = () => {
               </div>
             ))}
           </div>
-          <div className="my-3 px-6 py-4 bg-[#EBEBEB] rounded-2xl text-center">
-            <h6 className="text-xs text-[#000000] font-normal">
+          <div className="my-2 px-6 py-2 bg-[#EBEBEB] rounded-lg text-center">
+            <h6 className="smallerText text-[#000000] font-normal">
               Fill in the filed that require attention, they’re indicated in
               red. If you don’t have them, you can fill them in any time during
               the shipment.
@@ -420,11 +432,11 @@ export const SuccessfulUpload = () => {
         <div className="flex items-center justify-center my-4">
           <button
             type="button"
-            // onClick={handleNext}
-            className="flex items-center justify-center bg-[#A5C4D4] px-12 py-3 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+            onClick={handleNext}
+            className="flex items-center justify-center bg-[#A5C4D4] px-12 py-2 text-[#FFF] font-semibold smallerText cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
           >
             <h6>NEXT</h6>
-            <ArrowRight size={15} />
+            <ArrowRight size={12} />
           </button>
         </div>
       </div>
