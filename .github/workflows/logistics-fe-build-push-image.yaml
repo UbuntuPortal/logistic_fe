@@ -116,9 +116,9 @@ jobs:
       - name: Push Docker Image
         run: |
           if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "master" ]]; then
-              docker push $LATEST_TAG
+              docker image push $LATEST_TAG
           fi
-          docker push $TAG
+          docker image push $TAG
         env:
           TAG: ${{ env.TAG }}
           LATEST_TAG: ${{ vars.LATEST_TAG }}
