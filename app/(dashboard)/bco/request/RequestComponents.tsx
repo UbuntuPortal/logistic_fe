@@ -1,68 +1,66 @@
 import Image from "next/image";
 import { requestData, messageData } from "./requestData";
+import { requestsData } from "@/data/requestsData";
 import StarRating from "./StarRating";
+
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 
 export const Requests = () => {
   return (
     <div className="text-[#323F4B] space-y-4">
-      <h3 className="font-semibold">Requests {`(${requestData.length})`}</h3>
-
-      {requestData.map(
-        ({ id, name, date, room, star, quantity, weight, price, avatar }) => (
-          <div
-            key={id}
-            className="flex flex-col md:flex-row items-start md:items-center justify-between space-y-4 md:space-y-0 md:space-x-4 py-2 border-b lg:border-none"
-          >
-            <div className="flex items-start space-x-3">
-              <Image
-                src={avatar}
-                alt={name}
-                width={40}
-                height={40}
-                className="rounded-full"
-              />
-              <div className="space-y-1">
-                <div className="flex items-center space-x-2">
-                  <h6 className="font-poppins text-sm font-semibold">{name}</h6>
-                  <StarRating rating={star} />
-                </div>
-                <p className="text-xs text-[#7B8794]">{date}</p>
-                <p className="font-semibold text-xs bg-[#F5F7FA] p-1 rounded-full inline-block">
-                  {room}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div>
-                <p className="text-xs font-medium text-[#9BA9BB]">Quantity</p>
-                <p className="text-sm font-bold text-[#192A3E]">
-                  {quantity} Package
-                </p>
-              </div>
-
-              <div className="md:border-l md:pl-3">
-                <p className="text-xs font-medium text-[#9BA9BB]">Weight</p>
-                <p className="text-sm font-bold text-[#192A3E]">{weight} Kg</p>
-              </div>
-
-              <div className="md:border-l md:pl-3">
-                <p className="text-xs font-medium text-[#9BA9BB]">Price</p>
-                <p className="text-sm font-bold text-[#192A3E]">${price}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <button className="text-xs font-semibold text-[#1F2933] hover:text-[#DA127D] transition-all">
-                Decline
-              </button>
-              <button className="border border-[#DA127D] text-[#DA127D] font-semibold text-xs rounded px-3 py-1 hover:bg-[#DA127D] hover:text-white transition-all">
-                Accept
-              </button>
-            </div>
-          </div>
-        )
-      )}
+      <Table>
+        {/* <TableCaption>A list of your recent invoices.</TableCaption> */}
+        <TableHeader>
+          <TableRow>
+            <TableHead className="flex items-center p-2">
+              <Checkbox />
+            </TableHead>
+            <TableHead className="p-2">Date Sent</TableHead>
+            <TableHead className="p-2">Origin Port</TableHead>
+            <TableHead className="p-2">Destination Port</TableHead>
+            <TableHead className="p-2">Requester</TableHead>
+            <TableHead className="p-2">Commodity</TableHead>
+            <TableHead className="p-2">Shipment Type/Mode</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {requestsData.map((requestData) => (
+            <TableRow key={requestData.id}>
+              <TableCell className="font-medium">
+                <Checkbox />
+              </TableCell>
+              <TableCell>{requestData.dateSent}</TableCell>
+              <TableCell>{requestData.originPort}</TableCell>
+              <TableCell className="">{requestData.destinationPort}</TableCell>
+              <TableCell className="">{requestData.requester}</TableCell>
+              <TableCell className="">{requestData.commodity}</TableCell>
+              <TableCell className="space-x-2">
+                <Badge
+                  variant={
+                    requestData.shipmentType.toLowerCase() === "import"
+                      ? "success"
+                      : "destructive"
+                  }
+                >
+                  {requestData.shipmentType}
+                </Badge>
+                <Badge variant="shipmentMode">{requestData.shipmentMode}</Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 };
