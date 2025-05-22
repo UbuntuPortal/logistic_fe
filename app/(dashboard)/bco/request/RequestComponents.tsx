@@ -6,6 +6,7 @@ export const Requests = () => {
   return (
     <div className="text-[#323F4B] space-y-4">
       <h3 className="font-semibold">Requests {`(${requestData.length})`}</h3>
+
       {requestData.map(
         ({ id, name, date, room, star, quantity, weight, price, avatar }) => (
           <div
