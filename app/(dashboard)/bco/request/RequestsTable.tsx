@@ -15,15 +15,16 @@ import { Badge } from "@/components/ui/badge";
 const RequestsTable = () => {
   return (
     <div className="h-full flex flex-col py-4">
-      {/* Fixed header */}
-      <div className="px-4 pt4 pb-2">
+      <div className="px-4 pt-2 pb-2">
         <Table>
           <TableCaption className="sr-only">Table Headers</TableCaption>
 
           <TableHeader>
             <TableRow>
               <TableHead className="p-2">
-                <Checkbox />
+                <div className="flex">
+                  <Checkbox />
+                </div>
               </TableHead>
               <TableHead className="p-2">Date Sent</TableHead>
               <TableHead className="p-2">Origin Port</TableHead>
@@ -47,7 +48,9 @@ const RequestsTable = () => {
             {requestsData.map((requestData) => (
               <TableRow key={requestData.id}>
                 <TableCell className="font-medium p-2">
-                  <Checkbox />
+                  <div className="flex">
+                    <Checkbox />
+                  </div>
                 </TableCell>
                 <TableCell className="p-2 text-blue-600 font-medium">
                   {requestData.dateSent}
