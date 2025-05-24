@@ -14,13 +14,11 @@ import { Badge } from "@/components/ui/badge";
 
 const RequestsTable = () => {
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col py-4">
       {/* Fixed header */}
-      <div className="px-4 pt-4 pb-2 bg-white">
+      <div className="px-4 pt4 pb-2">
         <Table>
-          <TableCaption className="sr-only">
-            A list of all request made.
-          </TableCaption>
+          <TableCaption className="sr-only">Table Headers</TableCaption>
 
           <TableHeader>
             <TableRow>
@@ -41,6 +39,10 @@ const RequestsTable = () => {
       {/* Scrollable body */}
       <ScrollArea className="flex-1 px-4">
         <Table>
+          <TableCaption className="sr-only">
+            A list of all request made.
+          </TableCaption>
+
           <TableBody>
             {requestsData.map((requestData) => (
               <TableRow key={requestData.id}>

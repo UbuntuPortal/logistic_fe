@@ -4,14 +4,18 @@ import RequestsTable from "./RequestsTable";
 
 const Request = () => {
   return (
-    <div className="pt-20 p-4 h-screen flex flex-col w-full gap-4 bg-gray-50">
-      {/* Table section - takes up most of the screen */}
+    <div className="p-4 pt-20 h-screen flex flex-col w-full gap-4 bg-gray-50">
+      <div className="flex justify-end">
+        <button className="bg-[#A5C4D4] hover:bg-[#547485] text-white px-5 py-2">
+          ADD A REQUEST
+        </button>
+      </div>
+
       <div className="flex-1 w-full bg-white rounded-xl shadow-md overflow-hidden">
         <RequestsTable />
       </div>
 
-      {/* Message bar section - fixed height at bottom */}
-      <div className="h-32 w-full bg-white rounded-xl shadow-md p-4">
+      <div className="h-fit w-full bg-white rounded-xl shadow-md px-4 py-2">
         <MessageBar />
       </div>
     </div>
