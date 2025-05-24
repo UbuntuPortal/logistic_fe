@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { requestsData } from "@/data/requestsData";
 import {
   Table,
@@ -13,6 +16,24 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 
 const RequestsTable = () => {
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+
+  const isAllSelected = selectedIds.length === requestsData.length;
+
+  const toggleAll = () => {
+    if (isAllSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(requestsData.map((item) => item.id));
+    }
+  };
+
+  const toggleOne = (id: number) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  };
+
   return (
     <div className="h-full flex flex-col py-4">
       {/* Fixed header */}
@@ -23,8 +44,11 @@ const RequestsTable = () => {
           <TableHeader>
             <TableRow>
               <TableHead className="p-2">
-                <div className="flex">
-                  <Checkbox />
+                <div className="flex justify-center items-center transition-colors duration-150">
+                  <Checkbox
+                    checked={isAllSelected}
+                    onCheckedChange={toggleAll}
+                  />
                 </div>
               </TableHead>
               <TableHead className="p-2">Date Sent</TableHead>
@@ -48,9 +72,13 @@ const RequestsTable = () => {
           <TableBody>
             {requestsData.map((requestData) => (
               <TableRow key={requestData.id}>
-                <TableCell className="font-medium p-2">
-                  <div className="flex">
-                    <Checkbox />
+                <TableCell className="p-2">
+                  <div className="flex justify-center items-center p-1 rounded-full hover:bg-gray-300/50 transition-colors duration-150">
+                    <Checkbox
+                      checked={selectedIds.includes(requestData.id)}
+                      onCheckedChange={() => toggleOne(requestData.id)}
+                      title="Select"
+                    />
                   </div>
                 </TableCell>
                 <TableCell className="p-2 text-blue-600 font-medium">
