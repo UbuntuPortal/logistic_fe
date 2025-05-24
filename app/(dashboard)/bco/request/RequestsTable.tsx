@@ -14,6 +14,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 const RequestsTable = () => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -113,14 +114,15 @@ const RequestsTable = () => {
                   </div>
 
                   <div className="hidden group-hover:flex gap-3 -mb-5 z-40 bg-[#EEF9FF] w-fit px-3 py-2 rounded-xl">
-                    {["Decline", "View", "Accept"].map((action) => (
-                      <Badge key={action} variant={action.toLowerCase()}>
+                    {["decline", "view", "accept"].map((action) => (
+                      <Badge
+                        key={action}
+                        variant={action}
+                        className="capitalize cursor-pointer"
+                      >
                         {action}
                       </Badge>
                     ))}
-
-                    {/* <Badge variant="view">View</Badge>
-                    <Badge variant="accept">Accept</Badge> */}
                   </div>
                 </TableCell>
               </TableRow>
