@@ -1,0 +1,88 @@
+import { requestsData } from "@/data/requestsData";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+
+const RequestsTable = () => {
+  return (
+    <div className="h-full flex flex-col py-4">
+      {/* Fixed header */}
+      <div className="px-4 pt-2 pb-2">
+        <Table>
+          <TableCaption className="sr-only">Table Headers</TableCaption>
+
+          <TableHeader>
+            <TableRow>
+              <TableHead className="p-2">
+                <div className="flex">
+                  <Checkbox />
+                </div>
+              </TableHead>
+              <TableHead className="p-2">Date Sent</TableHead>
+              <TableHead className="p-2">Origin Port</TableHead>
+              <TableHead className="p-2">Destination Port</TableHead>
+              <TableHead className="p-2">Requester</TableHead>
+              <TableHead className="p-2">Commodity</TableHead>
+              <TableHead className="p-2">Shipment Type/Mode</TableHead>
+            </TableRow>
+          </TableHeader>
+        </Table>
+      </div>
+
+      {/* Scrollable body */}
+      <ScrollArea className="flex-1 px-4">
+        <Table>
+          <TableCaption className="sr-only">
+            A list of all request made.
+          </TableCaption>
+
+          <TableBody>
+            {requestsData.map((requestData) => (
+              <TableRow key={requestData.id}>
+                <TableCell className="font-medium p-2">
+                  <div className="flex">
+                    <Checkbox />
+                  </div>
+                </TableCell>
+                <TableCell className="p-2 text-blue-600 font-medium">
+                  {requestData.dateSent}
+                </TableCell>
+                <TableCell className="p-2">{requestData.originPort}</TableCell>
+                <TableCell className="p-2">
+                  {requestData.destinationPort}
+                </TableCell>
+                <TableCell className="p-2">{requestData.requester}</TableCell>
+                <TableCell className="p-2">{requestData.commodity}</TableCell>
+                <TableCell className="p-2 space-x-2">
+                  <Badge
+                    variant={
+                      requestData.shipmentType.toLowerCase() === "import"
+                        ? "success"
+                        : "destructive"
+                    }
+                  >
+                    {requestData.shipmentType}
+                  </Badge>
+                  <Badge variant="shipmentMode">
+                    {requestData.shipmentMode}
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </ScrollArea>
+    </div>
+  );
+};
+
+export default RequestsTable;
