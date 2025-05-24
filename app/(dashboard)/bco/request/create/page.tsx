@@ -8,10 +8,10 @@ import {
   RequestInfo,
   ServiceInfo,
   ShippingInfo,
+  SuccessfulUpload,
   UploadDocument,
 } from "./CreateComponents";
 
-// Define the Step type
 type Step = {
   id: number;
   title: string;
@@ -20,6 +20,7 @@ type Step = {
 
 function CreateRequest() {
   const [currentStep, setCurrentStep] = useState(1);
+  const [showSuccessfulUpload, setShowSuccessfulUpload] = useState(false);
 
   const steps: Step[] = [
     {
@@ -53,26 +54,50 @@ function CreateRequest() {
     setCurrentStep((prev) => Math.min(prev + 1, steps.length));
   };
 
+  const onSuccessToggle = () => {
+    setShowSuccessfulUpload(!showSuccessfulUpload);
+  };
+
   return (
     <>
-      <BCOHeader />
-      <div className="flex h-[90vh]">
-        <div className="w-[500px] shrink-0">
-          <BCOSideNav
-            header="Send A New Request"
-            desc="Initiate a new shipment request"
-            currentStep={currentStep}
-            setCurrentStep={setCurrentStep}
-            steps={steps}
-          />
+      <div className="relative w-full h-screen">
+        {showSuccessfulUpload && (
+          <div className="absolute inset-0 z-50 w-full h-full flex flex-col">
+            <div className="flex-1">
+              <SuccessfulUpload
+                nextStep={nextStep}
+                onSuccessToggle={onSuccessToggle}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="relative z-10 flex flex-col h-full">
+          <BCOHeader />
+          <div className="flex h-[90vh]">
+            <div className="w-[500px] shrink-0">
+              <BCOSideNav
+                header="Send A New Request"
+                desc="Initiate a new shipment request"
+                currentStep={currentStep}
+                setCurrentStep={setCurrentStep}
+                steps={steps}
+              />
+            </div>
+            <main className="flex-1 overflow-auto">
+              {currentStep === 1 && (
+                <UploadDocument
+                  onSuccessToggle={onSuccessToggle}
+                  nextStep={nextStep}
+                />
+              )}
+              {currentStep === 2 && <RequestInfo nextStep={nextStep} />}
+              {currentStep === 3 && <CommodityInfo />}
+              {currentStep === 4 && <ShippingInfo />}
+              {currentStep === 5 && <ServiceInfo />}
+            </main>
+          </div>
         </div>
-        <main className="flex-1 overflow-auto">
-          {currentStep === 1 && <UploadDocument nextStep={nextStep} />}
-          {currentStep === 2 && <RequestInfo nextStep={nextStep} />}
-          {currentStep === 3 && <CommodityInfo />}
-          {currentStep === 4 && <ShippingInfo />}
-          {currentStep === 5 && <ServiceInfo />}
-        </main>
       </div>
     </>
   );
