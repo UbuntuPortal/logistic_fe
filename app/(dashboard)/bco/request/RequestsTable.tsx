@@ -71,8 +71,8 @@ const RequestsTable = () => {
 
           <TableBody>
             {requestsData.map((requestData) => (
-              <TableRow key={requestData.id}>
-                <TableCell className="p-2">
+              <TableRow key={requestData.id} className="group">
+                <TableCell className="p-2 pt-10">
                   <div className="flex justify-center items-center p-1 rounded-full hover:bg-gray-300/50 transition-colors duration-150">
                     <Checkbox
                       checked={selectedIds.includes(requestData.id)}
@@ -81,28 +81,47 @@ const RequestsTable = () => {
                     />
                   </div>
                 </TableCell>
-                <TableCell className="p-2 text-blue-600 font-medium">
+                <TableCell className="p-2 pt-10 text-blue-600 font-medium">
                   {requestData.dateSent}
                 </TableCell>
-                <TableCell className="p-2">{requestData.originPort}</TableCell>
-                <TableCell className="p-2">
+                <TableCell className="p-2 pt-10">
+                  {requestData.originPort}
+                </TableCell>
+                <TableCell className="p-2 pt-10">
                   {requestData.destinationPort}
                 </TableCell>
-                <TableCell className="p-2">{requestData.requester}</TableCell>
-                <TableCell className="p-2">{requestData.commodity}</TableCell>
-                <TableCell className="p-2 space-x-2">
-                  <Badge
-                    variant={
-                      requestData.shipmentType.toLowerCase() === "import"
-                        ? "success"
-                        : "destructive"
-                    }
-                  >
-                    {requestData.shipmentType}
-                  </Badge>
-                  <Badge variant="shipmentMode">
-                    {requestData.shipmentMode}
-                  </Badge>
+                <TableCell className="p-2 pt-10">
+                  {requestData.requester}
+                </TableCell>
+                <TableCell className="p-2 pt-10">
+                  {requestData.commodity}
+                </TableCell>
+                <TableCell className="relative flex flex-col gap-3 p-2 pt-10">
+                  <div className="space-x-2">
+                    <Badge
+                      variant={
+                        requestData.shipmentType.toLowerCase() === "import"
+                          ? "import"
+                          : "export"
+                      }
+                    >
+                      {requestData.shipmentType}
+                    </Badge>
+                    <Badge variant="shipmentMode">
+                      {requestData.shipmentMode}
+                    </Badge>
+                  </div>
+
+                  <div className="hidden group-hover:flex gap-3 -mb-5 z-40 bg-[#EEF9FF] w-fit px-3 py-2 rounded-xl">
+                    {["Decline", "View", "Accept"].map((action) => (
+                      <Badge key={action} variant={action.toLowerCase()}>
+                        {action}
+                      </Badge>
+                    ))}
+
+                    {/* <Badge variant="view">View</Badge>
+                    <Badge variant="accept">Accept</Badge> */}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
