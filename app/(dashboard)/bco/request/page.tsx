@@ -1,14 +1,17 @@
 import MessageBar from "@/components/bco/MessageBar";
 import RequestsTable from "./RequestsTable";
+// import RequestsTable from "@/components/bco/RequestsTable";
 
 const Request = () => {
   return (
-    <div className="mt-20 p-4 flex flex-col w-full gap-2 lg:gap-0 bg-red-500">
-      <div className="w-full bg-[#FFFFFF] rounded-xl shadow-md p-4">
+    <div className="pt-20 p-4 h-screen flex flex-col w-full gap-4 bg-gray-50">
+      {/* Table section - takes up most of the screen */}
+      <div className="flex-1 w-full bg-white rounded-xl shadow-md overflow-hidden">
         <RequestsTable />
       </div>
 
-      <div className="w-full bg-[#FFFFFF] rounded-xl shadow-md p-4">
+      {/* Message bar section - fixed height at bottom */}
+      <div className="h-32 w-full bg-white rounded-xl shadow-md p-4">
         <MessageBar />
       </div>
     </div>
