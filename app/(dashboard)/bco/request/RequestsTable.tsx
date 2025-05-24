@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 const RequestsTable = () => {
   return (
     <div className="h-full flex flex-col py-4">
+      {/* Fixed header */}
       <div className="px-4 pt-2 pb-2">
         <Table>
           <TableCaption className="sr-only">Table Headers</TableCaption>
