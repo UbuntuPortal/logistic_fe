@@ -14,7 +14,6 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 const RequestsTable = () => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -34,6 +33,12 @@ const RequestsTable = () => {
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
   };
+
+  const actions: ("decline" | "view" | "accept")[] = [
+    "decline",
+    "view",
+    "accept",
+  ];
 
   return (
     <div className="h-full flex flex-col py-4">
@@ -114,7 +119,7 @@ const RequestsTable = () => {
                   </div>
 
                   <div className="hidden group-hover:flex gap-3 -mb-5 z-40 bg-[#EEF9FF] w-fit px-3 py-2 rounded-xl">
-                    {["decline", "view", "accept"].map((action) => (
+                    {actions.map((action) => (
                       <Badge
                         key={action}
                         variant={action}
