@@ -1,5 +1,5 @@
 export interface RequestItem {
-  id: string;
+  id: number;
   dateSent: string;
   originPort: string;
   destinationPort: string;
@@ -20,7 +20,7 @@ export interface RequestItem {
 
 export const requestsData: RequestItem[] = [
   {
-    id: "1",
+    id: 1,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -30,7 +30,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Sea Freight FCL",
   },
   {
-    id: "2",
+    id: 2,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -40,7 +40,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Air Freight",
   },
   {
-    id: "3",
+    id: 3,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -51,7 +51,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "4",
+    id: 4,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -62,7 +62,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "5",
+    id: 5,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -73,7 +73,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "6",
+    id: 6,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -84,7 +84,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "7",
+    id: 7,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -94,7 +94,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Land Freight",
   },
   {
-    id: "8",
+    id: 8,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -105,7 +105,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "9",
+    id: 9,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -115,7 +115,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Land Freight",
   },
   {
-    id: "10",
+    id: 10,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -126,7 +126,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "11",
+    id: 11,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -137,7 +137,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "12",
+    id: 12,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -148,7 +148,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "13",
+    id: 13,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -158,7 +158,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Sea Freight FCL",
   },
   {
-    id: "14",
+    id: 14,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -169,7 +169,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "15",
+    id: 15,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -179,7 +179,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Land Freight",
   },
   {
-    id: "16",
+    id: 16,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -190,7 +190,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "17",
+    id: 17,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -201,7 +201,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "18",
+    id: 18,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -212,7 +212,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "19",
+    id: 19,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -222,7 +222,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Air Freight",
   },
   {
-    id: "20",
+    id: 20,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -232,7 +232,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Sea Freight FCL",
   },
   {
-    id: "21",
+    id: 21,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -243,7 +243,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "22",
+    id: 22,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -254,7 +254,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "23",
+    id: 23,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -264,7 +264,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Sea Freight FCL",
   },
   {
-    id: "24",
+    id: 24,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -274,7 +274,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Air Freight",
   },
   {
-    id: "25",
+    id: 25,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -285,7 +285,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "26",
+    id: 26,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -295,7 +295,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Air Freight",
   },
   {
-    id: "27",
+    id: 27,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -306,7 +306,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "28",
+    id: 28,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -317,7 +317,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "29",
+    id: 29,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -327,7 +327,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Air Freight",
   },
   {
-    id: "30",
+    id: 30,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -338,7 +338,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "31",
+    id: 31,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -348,7 +348,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Land Freight",
   },
   {
-    id: "32",
+    id: 32,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -359,7 +359,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "33",
+    id: 33,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -370,7 +370,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "34",
+    id: 34,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -380,7 +380,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Sea Freight FCL",
   },
   {
-    id: "35",
+    id: 35,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -391,7 +391,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "36",
+    id: 36,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -402,7 +402,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "37",
+    id: 37,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -412,7 +412,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Air Freight",
   },
   {
-    id: "38",
+    id: 38,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -423,7 +423,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "39",
+    id: 39,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -434,7 +434,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "40",
+    id: 40,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -444,7 +444,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Air Freight",
   },
   {
-    id: "41",
+    id: 41,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -454,7 +454,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Sea Freight LCL",
   },
   {
-    id: "42",
+    id: 42,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -465,7 +465,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "43",
+    id: 43,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -475,7 +475,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Land Freight",
   },
   {
-    id: "44",
+    id: 44,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -485,7 +485,7 @@ export const requestsData: RequestItem[] = [
     shipmentMode: "Land Freight",
   },
   {
-    id: "45",
+    id: 45,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -496,7 +496,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "46",
+    id: 46,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -507,7 +507,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "47",
+    id: 47,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -518,7 +518,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "48",
+    id: 48,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -529,7 +529,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "49",
+    id: 49,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
@@ -540,7 +540,7 @@ export const requestsData: RequestItem[] = [
     statusOptions: { decline: true, view: true, accept: true },
   },
   {
-    id: "50",
+    id: 50,
     dateSent: "May 19, 2024",
     originPort: "Abuja 19, Nigeria",
     destinationPort: "Accra, Ghana",
