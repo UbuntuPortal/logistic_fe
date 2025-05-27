@@ -16,6 +16,18 @@ import Shiper from "../assets/icons/shiper-icon.svg";
 import { Truck } from "lucide-react";
 
 const Shipments = () => {
+  interface FlowItems {
+    name: string;
+    time: string;
+  }
+
+  const flow: FlowItems[] = [
+    { name: "Request Received ", time: "08:00 AM" },
+    { name: "Request Accepted", time: "10:50 AM" },
+    { name: "Workflow Applied ", time: "06:50 AM" },
+    { name: "Quote Sent to BCO", time: "11:25 AM" },
+    { name: "Review Quote Received from BCO", time: "03:50 PM" },
+  ];
   return (
     <div className="mt-16">
       <Card className="w-full min-h-screen mx-auto space-x-10 space-y-10 py-10 px-10">
@@ -96,7 +108,7 @@ const Shipments = () => {
         </div>
 
         {/* Invoice Details */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-6">
           <div className="grid">
             <ul className="flex justify-between items-center gap-4 mb-6">
               <li>Shipment Overview</li>
@@ -215,9 +227,44 @@ const Shipments = () => {
           <div>
             <Card className="border-none bg-[#8BC5E326]">
               <CardHeader>
-                <CardTitle className="text-[#192A3E] text-[20px] font-[800] leading-[32px] tracking-[-4%]">
+                <CardTitle className="text-[#192A3E] text-[20px] mb-4 font-[800] leading-[32px] tracking-[-4%]">
                   Quote Timeline
                 </CardTitle>
+                <CardContent>
+                  <div>
+                    {flow.map((item, key) => {
+                      return (
+                        <div key={key}>
+                          <div className="flex gap-4 items-center">
+                            <div className="w-10 h-10 p-4 rounded-full bg-gray-500">
+                              <div className="w-full h-full rounded-full bg-white"></div>
+                            </div>
+                            <div>
+                              <h1 className="text-lg text-blue-950 font-bold">
+                                {item.name}
+                              </h1>
+                              <p className="text-sm text-gray-400">
+                                {item.time}
+                              </p>
+                            </div>
+                          </div>
+                          {key !== flow.length - 1 && (
+                            <div className="flex flex-col gap-2 w-3 items-center justify-center">
+                              {flow.map((val) => {
+                                return (
+                                  <div
+                                    key={val.name}
+                                    className="w-2 h-2 border-black border-l-6"
+                                  ></div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
               </CardHeader>
             </Card>
           </div>

@@ -120,6 +120,7 @@ import React from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
+import { X } from "lucide-react";
 
 // Define types for the menu items
 export interface MenuItem {
@@ -155,7 +156,7 @@ export default function Sidebar({
     height: 200,
   },
   footerText = {
-    copyright: "UbuntuPortal © 2024",
+    copyright: `UbuntuPortal © ${new Date().getFullYear()}`,
     rightsReserved: "All Rights Reserved",
   },
 }: SidebarProps) {
@@ -186,7 +187,8 @@ export default function Sidebar({
             onClick={toggleSidebar}
             className="p-2 text-gray-600 md:hidden"
           >
-            <span className="sr-only">Close sidebar</span>✖
+            <span className="sr-only">Close sidebar</span>
+            <X className="" />
           </button>
         </div>
         <div className="text-center text-sm text-gray-500"></div>
