@@ -1,20 +1,33 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowRight, BookText, Banknote, ChevronDown, X } from "lucide-react";
+import { ArrowRight, BookText, Banknote, ChevronDown } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { Loader } from "lucide-react";
+import { toast } from "sonner";
 
 const AddVendorPage = () => {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const session = useSession();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     // Vendor Details (Step 1)
-    vendorName: "",
+    name: "",
     email: "",
-    service: "",
+    // service: "",
 
     // Finance Info (Step 2)
-    accountNumber: "",
-    bankName: "",
-    taxId: "",
+    payment_timing: "before",
+    days_due: "",
+    percentage_due: "",
+    payment_method: "bank",
+    country: "",
+    bank_name: "",
+    account_number: "",
+    mobile_network: "",
+    mobile_code: "",
   });
 
   const handleInputChange = (
@@ -35,10 +48,61 @@ const AddVendorPage = () => {
     setCurrentStep(1);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    alert("Vendor added successfully!");
+
+    setIsSubmitting(true);
+    const token = session.data?.user?.accessToken;
+    if (!token) {
+      console.error("No access token found in session data");
+      toast.error("You must be logged in to add a vendor.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    const url = `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/`;
+
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+      console.log("Data:", data);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Add vendor failed:", errorText);
+        toast.error(`Add vendor failed: ${response.statusText}`);
+        return {
+          success: false,
+          error:
+            data.message ||
+            data.error ||
+            `Server returned ${response.status}: ${response.statusText}`,
+        };
+      }
+
+      toast.success("Vendor Added");
+      router.push("/bco/vendors-lsp");
+
+      return {
+        success: true,
+        message: data.message,
+      };
+    } catch (error) {
+      console.error("Error adding vendor:", {
+        error: error instanceof Error ? error.message : "Unknown error",
+        url,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -60,10 +124,11 @@ const AddVendorPage = () => {
             />
           ) : (
             <AddVendorFinanceForm
-              // formData={formData}
+              formData={formData}
               handleInputChange={handleInputChange}
               prevStep={prevStep}
               handleSubmit={handleSubmit}
+              isSubmitting={isSubmitting}
             />
           )}
         </main>
@@ -152,9 +217,9 @@ export const AddVendorSideNav = ({
 };
 interface AddVendorDetailsFormProps {
   formData: {
-    vendorName: string;
+    name: string;
     email: string;
-    service: string;
+    // service: string;
   };
   handleInputChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -177,8 +242,8 @@ export const AddVendorDetailsForm = ({
           <label className="block text-base font-semibold">Vendor Name</label>
           <input
             type="text"
-            name="vendorName"
-            value={formData.vendorName}
+            name="name"
+            value={formData.name}
             onChange={handleInputChange}
             placeholder="Please Enter Name"
             className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border rounded-sm focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
@@ -198,7 +263,7 @@ export const AddVendorDetailsForm = ({
             className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border rounded-sm focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
           />
         </div>
-        <div>
+        {/* <div>
           <label htmlFor="service" className="block text-base font-semibold">
             Services
           </label>
@@ -215,7 +280,7 @@ export const AddVendorDetailsForm = ({
             <option value="port to port">Port to Port</option>
             <option value="land to port">Land to Port</option>
           </select>
-        </div>
+        </div> */}
         <button
           type="button"
           onClick={nextStep}
@@ -228,36 +293,65 @@ export const AddVendorDetailsForm = ({
     </div>
   );
 };
-
 interface AddVendorFinanceFormProps {
   formData: {
-    accountNumber: string;
-    bankName: string;
-    taxId: string;
+    payment_timing: string;
+    days_due: string;
+    percentage_due: string;
+    payment_method: string;
+    country: string;
+    bank_name: string;
+    account_number: string;
+    mobile_network: string;
+    mobile_code: string;
   };
-  handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleInputChange: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => void;
   prevStep: () => void;
   handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  isSubmitting: boolean;
 }
-
 export const AddVendorFinanceForm = ({
+  formData,
+  handleInputChange,
   handleSubmit,
-}: Omit<AddVendorFinanceFormProps, "formData">) => {
-  const [paymentTiming, setPaymentTiming] = useState("before");
-  const [selectedPaymentMethods, setSelectedPaymentMethods] = useState([
-    "bank",
-    "mobile",
-  ]);
+  isSubmitting,
+}: AddVendorFinanceFormProps) => {
+  const [paymentTiming, setPaymentTiming] = useState(
+    formData.payment_timing || "before"
+  );
+  const [selectedPaymentMethods, setSelectedPaymentMethods] = useState<
+    string[]
+  >([formData.payment_method || "bank"]);
 
-  const togglePaymentMethod = (method: string): void => {
-    if (selectedPaymentMethods.includes(method)) {
-      setSelectedPaymentMethods(
-        selectedPaymentMethods.filter((m: string) => m !== method)
-      );
-    } else {
-      setSelectedPaymentMethods([...selectedPaymentMethods, method]);
-    }
+  const updatePaymentTiming = (value: string) => {
+    setPaymentTiming(value);
+    handleInputChange({
+      target: {
+        name: "payment_timing",
+        value: value,
+      },
+    } as React.ChangeEvent<HTMLInputElement>);
   };
+
+  const updatePaymentMethods = (methods: string[]) => {
+    setSelectedPaymentMethods(methods);
+    handleInputChange({
+      target: {
+        name: "payment_method",
+        value: methods.join(","),
+      },
+    } as React.ChangeEvent<HTMLInputElement>);
+  };
+
+  const togglePaymentMethod = (method: string) => {
+    const newMethods = selectedPaymentMethods.includes(method)
+      ? selectedPaymentMethods.filter((m) => m !== method)
+      : [...selectedPaymentMethods, method];
+    updatePaymentMethods(newMethods);
+  };
+
   return (
     <div className="pl-10 md:pl-28 pr-10 py-4">
       <p className="font-normal text-xs text-right">Step 2 of 2</p>
@@ -274,50 +368,77 @@ export const AddVendorFinanceForm = ({
           <h2 className="font-semibold">Payment Timing</h2>
           <div className="flex mt-2 space-x-2">
             <button
+              type="button"
               className={`px-4 py-2 rounded-full text-sm ${
                 paymentTiming === "before"
                   ? "bg-teal-100 text-teal-600 border border-teal-200"
                   : "bg-gray-100 text-gray-500"
               }`}
-              onClick={() => setPaymentTiming("before")}
+              onClick={() => updatePaymentTiming("before")}
             >
               Before Service
             </button>
             <button
+              type="button"
               className={`px-4 py-2 rounded-full text-sm ${
                 paymentTiming === "after"
                   ? "bg-teal-100 text-teal-600 border border-teal-200"
                   : "bg-gray-100 text-gray-500"
               }`}
-              onClick={() => setPaymentTiming("after")}
+              onClick={() => updatePaymentTiming("after")}
             >
               After Service
             </button>
           </div>
         </div>
 
+        {/* Number of Days and Percentage Due */}
         <div className="mb-4">
           <div className="flex justify-between items-center gap-8">
+            {/* Number of Days */}
             <div className="w-1/2 pr-2">
-              <label className="block font-semibold mb-2">Number of Days</label>
+              <label
+                htmlFor="numberOfDays"
+                className="block font-semibold mb-2"
+              >
+                Number of Days
+              </label>
               <div className="flex">
                 <input
-                  type="text"
+                  type="number"
+                  id="days_due"
+                  name="days_due"
+                  value={formData.days_due}
+                  onChange={handleInputChange}
                   placeholder="Please enter"
                   className="flex-grow p-2 border rounded-l"
+                  min="0"
                 />
                 <span className="bg-gray-100 px-3 py-2 border border-l-0 rounded-r flex items-center">
                   Days
                 </span>
               </div>
             </div>
+
+            {/* Percentage Due */}
             <div className="w-1/2 pl-2">
-              <label className="block font-semibold mb-2">Percentage Due</label>
+              <label
+                htmlFor="percentageDue"
+                className="block font-semibold mb-2"
+              >
+                Percentage Due
+              </label>
               <div className="flex">
                 <input
-                  type="text"
+                  type="number"
+                  id="percentage_due"
+                  name="percentage_due"
+                  value={formData.percentage_due}
+                  onChange={handleInputChange}
                   placeholder="Please enter"
                   className="flex-grow p-2 border rounded-l"
+                  min="0"
+                  max="100"
                 />
                 <span className="bg-gray-100 px-3 py-2 border border-l-0 rounded-r flex items-center">
                   %
@@ -327,6 +448,7 @@ export const AddVendorFinanceForm = ({
           </div>
         </div>
 
+        {/* Payment Method */}
         <div className="mb-4">
           <h6 className="text-[#656567] text-xs font-semibold mb-3">
             Payment Method
@@ -337,25 +459,40 @@ export const AddVendorFinanceForm = ({
               {selectedPaymentMethods.includes("bank") && (
                 <div className="bg-gray-100 rounded px-3 py-1 mr-2 mb-1 flex items-center">
                   <span className="mr-1 text-sm">Bank Account</span>
-                  <X
-                    size={16}
-                    className="cursor-pointer"
+                  <button
+                    type="button"
                     onClick={() => togglePaymentMethod("bank")}
-                  />
+                    aria-label="Remove Bank Account"
+                  >
+                    &times;
+                  </button>
                 </div>
               )}
               {selectedPaymentMethods.includes("mobile") && (
                 <div className="bg-gray-100 rounded px-3 py-1 mr-2 mb-1 flex items-center">
                   <span className="mr-1 text-sm">Mobile Money</span>
-                  <X
-                    size={16}
-                    className="cursor-pointer"
+                  <button
+                    type="button"
                     onClick={() => togglePaymentMethod("mobile")}
-                  />
+                    aria-label="Remove Mobile Money"
+                  >
+                    &times;
+                  </button>
+                </div>
+              )}
+              {selectedPaymentMethods.includes("both") && (
+                <div className="bg-gray-100 rounded px-3 py-1 mr-2 mb-1 flex items-center">
+                  <span className="mr-1 text-sm">Both</span>
+                  <button
+                    type="button"
+                    onClick={() => togglePaymentMethod("both")}
+                    aria-label="Remove Both"
+                  >
+                    &times;
+                  </button>
                 </div>
               )}
               <div className="flex-grow"></div>
-              <ChevronDown size={18} className="ml-auto" />
             </div>
           </div>
         </div>
@@ -367,17 +504,21 @@ export const AddVendorFinanceForm = ({
           <div className="mb-4">
             <label className="block font-semibold mb-2">Country</label>
             <div className="relative">
-              <label htmlFor="bankName" className="sr-only">
-                Bank Name
+              <label htmlFor="country" className="sr-only">
+                Country
               </label>
               <select
-                id="bankName"
+                id="country"
+                name="country"
+                title="Country"
+                value={formData.country}
+                onChange={handleInputChange}
                 className="w-full p-2 border rounded appearance-none bg-white"
               >
-                <option>Others</option>
-                <option>United States</option>
-                <option>Canada</option>
-                <option>United Kingdom</option>
+                <option value="others">Others</option>
+                <option value="ghana">Ghana</option>
+                <option value="nigeria">Nigeria</option>
+                <option value="ivory-coast">Ivory Coast</option>
               </select>
               <ChevronDown
                 size={18}
@@ -388,19 +529,35 @@ export const AddVendorFinanceForm = ({
 
           <div className="mb-4">
             <label className="block font-semibold mb-2">Bank Name</label>
-            <label htmlFor="bankName" className="sr-only">
+            <label htmlFor="bank_name" className="sr-only">
               Bank Name
             </label>
-            <select id="bankName" className="w-full p-2 border rounded">
+            <input
+              type="text"
+              name="bank_name"
+              placeholder="Please enter"
+              value={formData.bank_name}
+              onChange={handleInputChange}
+              className="w-full p-2 border rounded"
+            />
+            {/* <select id="bank_name" className="w-full p-2 border rounded">
               <option>Please select</option>
-            </select>
+            </select> */}
           </div>
 
           <div className="mb-4">
-            <label className="block font-semibold mb-2">Account Number</label>
+            <label
+              htmlFor="account_number"
+              className="block font-semibold mb-2"
+            >
+              Account Number
+            </label>
             <input
               type="text"
+              name="account_number"
               placeholder="Please enter"
+              value={formData.account_number}
+              onChange={handleInputChange}
               className="w-full p-2 border rounded"
             />
           </div>
@@ -410,8 +567,21 @@ export const AddVendorFinanceForm = ({
               Mobile Money (optional)
             </h6>
             <div className="mb-4">
-              <label className="block font-semibold mb-2">Network</label>
-              <div className="relative">
+              <label
+                htmlFor="mobile_network"
+                className="block font-semibold mb-2"
+              >
+                Network
+              </label>
+              <input
+                type="text"
+                name="mobile_network"
+                placeholder="Please enter"
+                value={formData.mobile_network}
+                onChange={handleInputChange}
+                className="w-full p-2 border rounded"
+              />
+              {/* <div className="relative">
                 <select
                   className="w-full p-2 border rounded appearance-none bg-white"
                   title="Select a network"
@@ -422,16 +592,19 @@ export const AddVendorFinanceForm = ({
                   size={18}
                   className="absolute right-3 top-3 text-gray-400"
                 />
-              </div>
+              </div> */}
             </div>
 
             <div className="mb-4">
-              <label className="block font-semibold mb-2">
+              <label htmlFor="mobile_code" className="block font-semibold mb-2">
                 Mobile Money Code
               </label>
               <input
                 type="text"
+                name="mobile_code"
                 placeholder="Please enter"
+                value={formData.mobile_code}
+                onChange={handleInputChange}
                 className="w-full p-2 border rounded"
               />
             </div>
@@ -441,9 +614,15 @@ export const AddVendorFinanceForm = ({
         <div className="flex items-center justify-center">
           <button
             type="submit"
-            className="bg-green-500 px-12 py-2 text-[#FFF] font-semibold text-xs cursor-pointer rounded-full transition-colors duration-300 hover:bg-green-700 font-Be_Vietnam_Pro"
+            className="flex items-center justify-center gap-2 mt-16 bg-[#A5C4D4] px-12 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
           >
-            ADD VENDOR
+            {isSubmitting ? (
+              <span className="flex items-center gap-4">
+                <Loader className="animate-spin" />
+              </span>
+            ) : (
+              "ADD VENDOR"
+            )}
           </button>
         </div>
       </form>

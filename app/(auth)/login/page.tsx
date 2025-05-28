@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
 import { Button } from "@/components/ui/button";
+import { signIn } from "next-auth/react";
 import {
   Card,
   CardContent,
@@ -73,6 +74,7 @@ export default function LoginPage() {
     } catch (error: unknown) {
       if (error instanceof Error)
         toast.error("An error occurred during login. Please try again.");
+      console.log(error);
     } finally {
       setIsLoading(false);
     }
