@@ -14,7 +14,7 @@ export const VendorsButton = () => {
   );
 };
 
-export const VendorForm = () => {
+export const VendorForm = async () => {
   return (
     <form className="mt-28 space-y-4 font-poppins">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
