@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowRight, BookText, Banknote, ChevronDown } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Loader } from "lucide-react";
+import { Loader, Circle } from "lucide-react";
 import { toast } from "sonner";
 
 const AddVendorPage = () => {
@@ -16,7 +16,7 @@ const AddVendorPage = () => {
     // Vendor Details (Step 1)
     name: "",
     email: "",
-    service_ids: "",
+    service_ids: [1],
 
     // Finance Info (Step 2)
     payment_timing: "BEFORE",
@@ -36,7 +36,7 @@ const AddVendorPage = () => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: value,
+      [name]: name === "service_ids" ? JSON.parse(value) : value,
     });
   };
 
@@ -50,18 +50,14 @@ const AddVendorPage = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log(formData);
 
     setIsSubmitting(true);
     const token = session.data?.user?.accessToken;
     if (!token) {
-      console.error("No access token found in session data");
       toast.error("You must be logged in to add a vendor.");
       setIsSubmitting(false);
       return;
     }
-
-    console.log(token);
 
     const url = `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/`;
 
@@ -75,34 +71,23 @@ const AddVendorPage = () => {
         body: JSON.stringify(formData),
       });
 
-      const data = await response.json();
-      console.log("Data:", data);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("Add vendor failed:", errorText);
-        toast.error(`Add vendor failed: ${response.statusText}`);
-        return {
-          success: false,
-          error:
-            data.message ||
-            data.error ||
-            `Server returned ${response.status}: ${response.statusText}`,
-        };
+      let data;
+      try {
+        data = await response.json();
+      } catch (error) {
+        console.error("Failed to parse response:", error);
       }
 
-      toast.success("Vendor Added");
-      router.push("/ff/vendors-lsp");
+      if (!response.ok) {
+        toast.error(data?.message || `Failed with status: ${response.status}`);
+        return;
+      }
 
-      return {
-        success: true,
-        message: data.message,
-      };
+      toast.success("Vendor Added Successfully");
+      router.push("/ff/vendors-lsp");
     } catch (error) {
-      console.error("Error adding vendor:", {
-        error: error instanceof Error ? error.message : "Unknown error",
-        url,
-      });
+      console.error("Error adding vendor:", error);
+      toast.error("Failed to add vendor. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -222,7 +207,7 @@ interface AddVendorDetailsFormProps {
   formData: {
     name: string;
     email: string;
-    service_ids: string;
+    service_ids: number[];
   };
   handleInputChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -235,6 +220,15 @@ export const AddVendorDetailsForm = ({
   handleInputChange,
   nextStep,
 }: AddVendorDetailsFormProps) => {
+  const handleServiceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = parseInt(e.target.value);
+    handleInputChange({
+      target: {
+        name: "service_ids",
+        value: JSON.stringify([value]),
+      },
+    } as React.ChangeEvent<HTMLInputElement>);
+  };
   return (
     <div className="pl-10 md:pl-28 pr-10 py-4">
       <p className="font-normal text-xs text-right">Step 1 of 2</p>
@@ -278,15 +272,13 @@ export const AddVendorDetailsForm = ({
           <select
             id="service_ids"
             name="service_ids"
-            value={formData.service_ids}
-            onChange={handleInputChange}
+            value={formData.service_ids[0]}
+            onChange={handleServiceChange}
             className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border rounded-sm focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
           >
-            <option value="" disabled>
-              Select Service
-            </option>
-            <option value="port to port">Port to Port</option>
-            <option value="land to port">Land to Port</option>
+            <option disabled>Select Service</option>
+            <option value={1}>Port to Port</option>
+            <option value={2}>Land to Port</option>
           </select>
         </div>
         <button
@@ -331,7 +323,7 @@ export const AddVendorFinanceForm = ({
   );
   const [selectedPaymentMethods, setSelectedPaymentMethods] = useState<
     string[]
-  >([formData.payment_method || "BANK"]);
+  >(["BANK", "MOBILE", "BOTH"]);
 
   const updatePaymentTiming = (value: string) => {
     setPaymentTiming(value);
@@ -377,24 +369,26 @@ export const AddVendorFinanceForm = ({
           <div className="flex mt-2 space-x-2">
             <button
               type="button"
-              className={`px-4 py-2 rounded-full text-sm ${
+              className={`flex items-center justify-center gap-1 px-4 py-2 rounded-sm text-sm ${
                 paymentTiming === "BEFORE"
-                  ? "bg-teal-100 text-teal-600 border border-teal-200"
+                  ? "bg-[#0DF940]/10 text-[#03B42A] border border-[#03B42A]"
                   : "bg-gray-100 text-gray-500"
               }`}
               onClick={() => updatePaymentTiming("BEFORE")}
             >
+              <Circle size={12} />
               Before Service
             </button>
             <button
               type="button"
-              className={`px-4 py-2 rounded-full text-sm ${
+              className={`flex items-center justify-center gap-1 px-4 py-2 rounded-sm text-sm ${
                 paymentTiming === "AFTER"
-                  ? "bg-teal-100 text-teal-600 border border-teal-200"
+                  ? "bg-[#0DF940]/10 text-[#03B42A] border border-[#03B42A]"
                   : "bg-gray-100 text-gray-500"
               }`}
               onClick={() => updatePaymentTiming("AFTER")}
             >
+              <Circle size={12} />
               After Service
             </button>
           </div>
@@ -422,7 +416,7 @@ export const AddVendorFinanceForm = ({
                   className="flex-grow p-2 border rounded-l"
                   min="0"
                 />
-                <span className="bg-gray-100 px-3 py-2 border border-l-0 rounded-r flex items-center">
+                <span className="bg-gray-100 px-3 py-2 border border-l-0 text-xs rounded-r flex items-center">
                   Days
                 </span>
               </div>
@@ -463,44 +457,75 @@ export const AddVendorFinanceForm = ({
           </h6>
           <label className="block font-semibold mb-2">Add Payment</label>
           <div className="relative">
-            <div className="p-2 border rounded flex flex-wrap">
-              {selectedPaymentMethods.includes("BANK") && (
-                <div className="bg-gray-100 rounded px-3 py-1 mr-2 mb-1 flex items-center">
-                  <span className="mr-1 text-sm">Bank Account</span>
-                  <button
-                    type="button"
-                    onClick={() => togglePaymentMethod("BANK")}
-                    aria-label="Remove Bank Account"
-                  >
-                    &times;
-                  </button>
-                </div>
-              )}
-              {selectedPaymentMethods.includes("MOBILE") && (
-                <div className="bg-gray-100 rounded px-3 py-1 mr-2 mb-1 flex items-center">
-                  <span className="mr-1 text-sm">Mobile Money</span>
-                  <button
-                    type="button"
-                    onClick={() => togglePaymentMethod("MOBILE")}
-                    aria-label="Remove Mobile Money"
-                  >
-                    &times;
-                  </button>
-                </div>
-              )}
-              {selectedPaymentMethods.includes("BOTH") && (
-                <div className="bg-gray-100 rounded px-3 py-1 mr-2 mb-1 flex items-center">
-                  <span className="mr-1 text-sm">Both</span>
-                  <button
-                    type="button"
-                    onClick={() => togglePaymentMethod("BOTH")}
-                    aria-label="Remove Both"
-                  >
-                    &times;
-                  </button>
-                </div>
-              )}
-              <div className="flex-grow"></div>
+            <div className="p-2 border rounded flex flex-wrap gap-2">
+              {/* Bank Account Option */}
+              <div
+                className={`rounded px-3 py-1 flex items-center ${
+                  selectedPaymentMethods.includes("BANK")
+                    ? "bg-gray-100"
+                    : "bg-white border border-gray-300"
+                }`}
+              >
+                <span className="mr-2 text-sm">Bank Account</span>
+                <button
+                  type="button"
+                  onClick={() => togglePaymentMethod("BANK")}
+                  aria-label={
+                    selectedPaymentMethods.includes("BANK")
+                      ? "Remove Bank Account"
+                      : "Add Bank Account"
+                  }
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  {selectedPaymentMethods.includes("BANK") ? "×" : "+"}
+                </button>
+              </div>
+
+              {/* Mobile Money Option */}
+              <div
+                className={`rounded px-3 py-1 flex items-center ${
+                  selectedPaymentMethods.includes("MOBILE")
+                    ? "bg-gray-100"
+                    : "bg-white border border-gray-300"
+                }`}
+              >
+                <span className="mr-2 text-sm">Mobile Money</span>
+                <button
+                  type="button"
+                  onClick={() => togglePaymentMethod("MOBILE")}
+                  aria-label={
+                    selectedPaymentMethods.includes("MOBILE")
+                      ? "Remove Mobile Money"
+                      : "Add Mobile Money"
+                  }
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  {selectedPaymentMethods.includes("MOBILE") ? "×" : "+"}
+                </button>
+              </div>
+
+              {/* Both Option */}
+              <div
+                className={`rounded px-3 py-1 flex items-center ${
+                  selectedPaymentMethods.includes("BOTH")
+                    ? "bg-gray-100"
+                    : "bg-white border border-gray-300"
+                }`}
+              >
+                <span className="mr-2 text-sm">Both</span>
+                <button
+                  type="button"
+                  onClick={() => togglePaymentMethod("BOTH")}
+                  aria-label={
+                    selectedPaymentMethods.includes("BOTH")
+                      ? "Remove Both"
+                      : "Add Both"
+                  }
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  {selectedPaymentMethods.includes("BOTH") ? "×" : "+"}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -523,10 +548,13 @@ export const AddVendorFinanceForm = ({
                 onChange={handleInputChange}
                 className="w-full p-2 border rounded appearance-none bg-white"
               >
-                <option value="others">Others</option>
+                <option value="" disabled>
+                  Please select
+                </option>
                 <option value="ghana">Ghana</option>
                 <option value="nigeria">Nigeria</option>
                 <option value="ivory-coast">Ivory Coast</option>
+                <option value="others">Others</option>
               </select>
               <ChevronDown
                 size={18}
