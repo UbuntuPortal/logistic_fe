@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Header from "@/components/Dashboard/Layouts/Header";
 import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 import { usePathname } from "next/navigation";
+import { Toaster } from "@/components/ui/sonner";
 import {
   ChartColumn,
   User,
@@ -56,6 +57,7 @@ export default function Rootayout({
           {!shouldExclude && <Header toggleSidebar={toggleSidebar} />}
           <section className="overflow-auto flex-1 hide-scrollbar">
             {children}
+            <Toaster />
           </section>
         </div>
       </div>
