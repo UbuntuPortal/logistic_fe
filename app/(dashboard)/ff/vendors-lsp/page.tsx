@@ -1,6 +1,6 @@
 import { VendorForm, VendorsButton, VendorTable } from "./VendorsComponents";
 
-const VendorsLsp = () => {
+const VendorsLsp = async () => {
   return (
     <div className="p-4">
       <VendorsButton />
