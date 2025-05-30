@@ -1,6 +1,22 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
-import { vendorTableData } from "./vendorData";
+import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { toast } from "sonner";
+import { Loader } from "lucide-react";
+
+interface Vendor {
+  id: number;
+  name: string;
+  email: string;
+  payment_timing: string;
+  days_due: string;
+  percentage_due: string;
+  payment_method: string;
+  date_created: string;
+  service_ids: number[];
+}
 
 export const VendorsButton = () => {
   return (
@@ -14,7 +30,7 @@ export const VendorsButton = () => {
   );
 };
 
-export const VendorForm = async () => {
+export const VendorForm = () => {
   return (
     <form className="mt-40 space-y-4 font-poppins">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -64,12 +80,60 @@ export const VendorForm = async () => {
 };
 
 export const VendorTable = () => {
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const session = useSession();
+
+  useEffect(() => {
+    const fetchVendors = async () => {
+      const token = session.data?.user?.accessToken;
+      if (!token) {
+        toast.error("Authentication required");
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        setVendors(data);
+      } catch (error) {
+        console.error("Failed to fetch vendors:", error);
+        toast.error("Failed to load vendors");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchVendors();
+  }, [session.data?.user?.accessToken]);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <Loader className="animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <div className="mt-8">
       <table className="table-fixed h-auto w-full mt-2 bg-[#FFFFFF]">
         <thead>
           <tr className="border-b border-[#F2F2F2] text-[#000000]">
-            <th className="text-left px-2 md:px-4 py-6 font-semibold w-8 md:w-1/12 bg-[#FFFFFF]">
+            <th className="text-left px-2 md:px-4 py-4 font-semibold w-8 md:w-1/12 bg-[#FFFFFF]">
               <input
                 type="checkbox"
                 id="select"
@@ -78,10 +142,10 @@ export const VendorTable = () => {
               />
             </th>
             <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
-              Invoice ID
+              Vendor ID
             </th>
             <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
-              Date
+              Payment Term
             </th>
             <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
               Name
@@ -98,10 +162,10 @@ export const VendorTable = () => {
           </tr>
         </thead>
         <tbody className="scrollbar-hide">
-          {vendorTableData.map(
-            ({ invoiceID, date, name, service, days, due }) => (
+          {vendors.map(
+            ({ name, payment_timing, days_due, percentage_due }, index) => (
               <tr
-                key={invoiceID}
+                key={index}
                 className="border-b border-[#F2F2F2] text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide"
               >
                 <td className="text-left px-2 md:px-4 py-4 w-8 md:w-1/12 bg-[#FFFFFF]">
@@ -113,22 +177,24 @@ export const VendorTable = () => {
                   />
                 </td>
                 <td className="text-left py-4 bg-[#FFFFFF] text-[#0B63F8]">
-                  {invoiceID}
+                  #AHGA68
                 </td>
                 <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
-                  {date}
+                  {payment_timing === "AFTER"
+                    ? "After Service"
+                    : "Before Service"}
                 </td>
                 <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
                   {name}
                 </td>
                 <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
-                  {service}
+                  Port-To-Port
                 </td>
                 <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF] w-10 md:w-1/12">
-                  {days}
-                </td>
+                  {days_due}
+                </td>{" "}
                 <td className="text-left py-4 bg-[#FFFFFF] w-10 md:w-1/12">
-                  {due}%
+                  {Math.min(Math.round(Number(percentage_due)))}%
                 </td>
               </tr>
             )
