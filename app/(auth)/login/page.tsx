@@ -6,6 +6,7 @@ import { Eye, EyeOff, Loader, Truck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { signIn } from "next-auth/react";
@@ -38,6 +39,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -70,6 +72,7 @@ export default function LoginPage() {
       } else {
         toast.success("Login successful");
         console.log("Login successful:", result);
+        router.push("/ff");
       }
     } catch (error: unknown) {
       if (error instanceof Error)
