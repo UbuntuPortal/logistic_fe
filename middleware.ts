@@ -9,8 +9,6 @@ const protectedRoutes = [
 ];
 
 export async function middleware(request: NextRequest) {
-  const session = await auth();
-
   const currentPath = request.nextUrl.pathname;
 
   // Find route config that matches the current path
