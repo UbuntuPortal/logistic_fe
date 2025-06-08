@@ -20,6 +20,10 @@ body {
   .smallerText {
     font-size: 9px;
   }
+
+  .smallHr {
+    height: 2px;
+  }
 }
 
 @layer base {
