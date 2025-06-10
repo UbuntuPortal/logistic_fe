@@ -15,15 +15,16 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { FileUploadField } from "./file-upload-field";
-// Import CommoditySection and the Commodity type
-import { CommoditySection, type Commodity } from "./commodity-section";
+import { CommoditySection } from "./commodity-section";
 
 const steps = [
   { id: "upload", title: "Upload Docs" },
@@ -59,7 +60,6 @@ export default function MultiStepDialog() {
 
   const [hasSelectedFiles, setHasSelectedFiles] = useState(false);
 
-  // Corrected from useEbcoect to useEffect
   useEffect(() => {
     const hasFiles =
       selectedFiles.credentialInvoice !== null ||
@@ -100,10 +100,10 @@ export default function MultiStepDialog() {
 
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <button className="bg-[#A5C4D4] hover:bg-[#547485] text-white px-5 py-2">
-          ADD A REQUEST
-        </button>
+      <DialogTrigger>
+        <Button variant="default" className="ml-4">
+          Create Request
+        </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader className="mt-2 items-center">
@@ -114,10 +114,7 @@ export default function MultiStepDialog() {
         {/* Progress Indicator */}
         <div className="flex justify-between mb-4 mt-4">
           {steps.map((step, index) => (
-            <div
-              key={step.id}
-              className="relative flex flex-col items-center flex-1"
-            >
+            <div key={step.id} className="flex flex-col items-center">
               <div
                 className={cn(
                   "w-8 h-8 rounded-full flex items-center justify-center border-2 text-xs font-medium",
@@ -146,8 +143,13 @@ export default function MultiStepDialog() {
               </span>
               {index < steps.length - 1 && (
                 <div
-                  className="absolute top-4 left-1/2 w-full h-0.5 bg-muted-foreground"
-                  style={{ transform: "translateX(0%)" }}
+                  className="w-[calc(100%-2rem)] border-t border-muted absolute left-[calc(1rem+4px)] hidden sm:block"
+                  style={{
+                    top: "1.6rem",
+                    width: `calc((100% - ${steps.length * 2}rem) / ${
+                      steps.length - 1
+                    })`,
+                  }}
                 />
               )}
             </div>
@@ -164,6 +166,7 @@ export default function MultiStepDialog() {
               </div>
 
               <div className="space-y-6">
+                {/* Credential Invoice */}
                 <FileUploadField
                   label="Credential Invoice"
                   value={selectedFiles.credentialInvoice}
@@ -171,6 +174,8 @@ export default function MultiStepDialog() {
                     handleSingleFileChange("credentialInvoice", file)
                   }
                 />
+
+                {/* Packing List */}
                 <FileUploadField
                   label="Packing List"
                   value={selectedFiles.packingList}
@@ -178,8 +183,10 @@ export default function MultiStepDialog() {
                     handleSingleFileChange("packingList", file)
                   }
                 />
+
+                {/* Bill of Lading */}
                 <FileUploadField
-                  label="Bill of Lading"
+                  label="Bill of Loading"
                   value={selectedFiles.billOfLading}
                   onChange={(file) =>
                     handleSingleFileChange("billOfLading", file)
@@ -187,6 +194,7 @@ export default function MultiStepDialog() {
                 />
               </div>
 
+              {/* Selected Files Preview */}
               {hasSelectedFiles && (
                 <div className="mt-6 space-y-3">
                   <h4 className="text-sm font-medium">Selected Documents</h4>
@@ -207,6 +215,7 @@ export default function MultiStepDialog() {
                         </Button>
                       </div>
                     )}
+
                     {selectedFiles.packingList && (
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center">
@@ -223,6 +232,7 @@ export default function MultiStepDialog() {
                         </Button>
                       </div>
                     )}
+
                     {selectedFiles.billOfLading && (
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center">
@@ -278,6 +288,7 @@ export default function MultiStepDialog() {
                       </SelectContent>
                     </Select>
                   </div>
+
                   <div>
                     <Label>Consignee</Label>
                     <Select>
@@ -305,6 +316,7 @@ export default function MultiStepDialog() {
                       </SelectContent>
                     </Select>
                   </div>
+
                   <div>
                     <Label>Shipment Mode</Label>
                     <Select>
@@ -376,7 +388,7 @@ export default function MultiStepDialog() {
                 <div>
                   <Label>What Services do you require</Label>
                   <Select>
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Please select" />
                     </SelectTrigger>
                     <SelectContent>
@@ -388,7 +400,7 @@ export default function MultiStepDialog() {
                 <div>
                   <Label>Select your freight forwarder</Label>
                   <Select>
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -400,7 +412,7 @@ export default function MultiStepDialog() {
                 <div>
                   <Label>What BCO is the shipment for</Label>
                   <Select>
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -423,6 +435,7 @@ export default function MultiStepDialog() {
           >
             Previous
           </Button>
+
           <Button
             onClick={
               currentStep === steps.length - 1
