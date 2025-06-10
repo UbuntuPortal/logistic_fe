@@ -26,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import { getSession } from "next-auth/react";
 
 interface WorkflowFormData {
   workflow_name: string;
@@ -126,12 +127,17 @@ export default function WorkflowUI() {
 
     setIsSubmitting(true);
     try {
+      const session = await getSession();
+      if (!session) {
+        throw new Error("No Session Found");
+      }
       const response = await fetch(
-        "http://ubuntu-logistics-backend-lmyi.onrender.com/api/workflow/workflows/",
+        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/workflows/`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${session?.user.accessToken}`,
           },
           body: JSON.stringify(formData),
         }
