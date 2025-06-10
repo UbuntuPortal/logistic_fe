@@ -1,4 +1,4 @@
-import { auth } from "@/auth"; // Your NextAuth wrapper that returns session with user.role
+import { auth } from "@/auth"; // Your NextAuth auth() wrapper
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
@@ -9,33 +9,30 @@ const protectedRoutes = [
 ];
 
 export async function middleware(request: NextRequest) {
+  const session = await auth(); // ✅ This line was missing
   const currentPath = request.nextUrl.pathname;
 
-  // Find route config that matches the current path
   const route = protectedRoutes.find(({ path }) =>
     currentPath.startsWith(path)
   );
 
-  // If route is protected
   if (route) {
-    // If no session, redirect to sign-in
+    // If no session, redirect to login
     if (!session) {
       const signInUrl = new URL("/login", request.url);
       signInUrl.searchParams.set("callbackUrl", currentPath);
       return NextResponse.redirect(signInUrl);
     }
 
-    // If user role is not allowed
+    // If role is not allowed
     if (!route.roles.includes(session.user.role)) {
-      return NextResponse.redirect(new URL("/login", request.url)); // Or wherever
+      return NextResponse.redirect(new URL("/login", request.url)); // or "/unauthorized"
     }
   }
 
-  // If route not protected or authorized user
   return NextResponse.next();
 }
 
-// Optionally define matcher to scope middleware only on protected routes
 export const config = {
   matcher: ["/bco/:path*", "/ff/:path*", "/lsp/:path*"],
 };
