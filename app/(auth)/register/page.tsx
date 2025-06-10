@@ -10,7 +10,6 @@ import {
   Eye,
   EyeOff,
   Loader,
-  Truck,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -185,7 +184,7 @@ export default function SignupPage() {
       toast.success(
         "Signup successful! Please check your email for verification."
       );
-      router.push("/login");
+      router.push("/verify-account");
     } catch (error) {
       console.error("Step 1 submission error:", error);
       setSubmissionError("Failed to process signup. Please try again.");
@@ -239,7 +238,7 @@ export default function SignupPage() {
       toast.success(
         "Signup successful! Please check your email for verification."
       );
-      router.push("/login");
+      router.push("/verify-account");
     } catch (error) {
       setSubmissionError("Failed to complete signup. Please try again.");
       console.error("Step 2 submission error:", error);
