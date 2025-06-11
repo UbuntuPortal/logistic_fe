@@ -40,6 +40,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useRequestStore } from "@/stores/requestStore";
 import { RequestResponse } from "@/types/requests";
+import { getSession, signIn } from "next-auth/react";
 
 // --- Helper Components (Defined in-file to resolve import errors) ---
 
@@ -275,33 +276,52 @@ export default function MultiStepDialog() {
 
   const handleCreateRequest = async () => {
     setIsCreatingRequest(true);
-    console.log(
-      "Sending request to backend to create a new shipment request..."
-    );
 
     try {
-      // Axios will validate the response against this type.
-      // If the API returns a status other than 'draft' or 'submitted',
-      // TypeScript would flag a potential issue if you had stricter checks.
+      const session = await getSession();
+      const token = session?.user.accessToken;
+
+      if (!token) {
+        console.log("No session token found. Redirecting to sign-in page...");
+        // 2. Call the signIn() function to redirect the user
+        await signIn();
+        return;
+      }
+
+      console.log("Sending authenticated request to create a new shipment...");
+
       const response = await axios.post<RequestResponse>(
-        "http://request-service-4jey.onrender.com/api/create/"
+        "https://request-service-4jey.onrender.com/api/create/",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
       const { id, status } = response.data;
       console.log("Backend responded with ID:", id, "and Status:", status);
 
-      // TypeScript now ensures 'status' is 'draft' or 'submitted' before calling this function.
       setRequestData(id, status);
-
       setRequestId(id);
       setIsDialogOpen(true);
     } catch (err) {
       const error = err as AxiosError;
-      console.error(
-        "Failed to create request:",
-        error.response?.data || error.message
-      );
+      if (error.response?.status === 401) {
+        console.error(
+          "Authorization failed. Token is invalid or expired. Redirecting to sign-in."
+        );
+        //redirect if the server rejects the token
+        await signIn();
+      } else {
+        console.error(
+          "Failed to create request:",
+          error.response?.data || error.message
+        );
+      }
     } finally {
+      // This will only run if no redirect happens
       setIsCreatingRequest(false);
     }
   };
