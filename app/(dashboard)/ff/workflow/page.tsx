@@ -35,7 +35,7 @@ interface WorkflowFormData {
   anticipated_amount: string;
   currency: string;
   shipment_type: "IMPORT" | "EXPORT" | "";
-  shipment_mode: "AIR" | "LAND" | "SEA_FCL" | "SEA_LCL" | "";
+  shipment_mode: "AIR" | "LOAD" | "EXPRESS" | "SEA" | "";
   track_finance: boolean;
   premium_support: boolean;
 }
@@ -350,10 +350,10 @@ export default function WorkflowUI() {
                           <div className="flex items-center space-x-2">
                             <Checkbox
                               id="land"
-                              checked={formData.shipment_mode === "LAND"}
+                              checked={formData.shipment_mode === "LOAD"}
                               onCheckedChange={(checked) => {
                                 if (checked)
-                                  updateFormData("shipment_mode", "LAND");
+                                  updateFormData("shipment_mode", "LOAD");
                               }}
                             />
                             <label htmlFor="land">Land Freight</label>
@@ -361,10 +361,10 @@ export default function WorkflowUI() {
                           <div className="flex items-center space-x-2">
                             <Checkbox
                               id="seafcl"
-                              checked={formData.shipment_mode === "SEA_FCL"}
+                              checked={formData.shipment_mode === "SEA"}
                               onCheckedChange={(checked) => {
                                 if (checked)
-                                  updateFormData("shipment_mode", "SEA_FCL");
+                                  updateFormData("shipment_mode", "SEA");
                               }}
                             />
                             <label htmlFor="seafcl">Sea FCL</label>
@@ -372,10 +372,10 @@ export default function WorkflowUI() {
                           <div className="flex items-center space-x-2">
                             <Checkbox
                               id="sealcl"
-                              checked={formData.shipment_mode === "SEA_LCL"}
+                              checked={formData.shipment_mode === "EXPRESS"}
                               onCheckedChange={(checked) => {
                                 if (checked)
-                                  updateFormData("shipment_mode", "SEA_LCL");
+                                  updateFormData("shipment_mode", "EXPRESS");
                               }}
                             />
                             <label htmlFor="sealcl">Sea LCL</label>
