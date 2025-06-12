@@ -97,7 +97,7 @@ const AddVendorPage = () => {
     <>
       <AddVendorHeader />
       <div className="flex h-[90vh]">
-        <div className="w-[400px] shrink-0">
+        <div className="w-[100px] md:w-[250px] lg:w-[400px] shrink-0">
           <AddVendorSideNav
             currentStep={currentStep}
             setCurrentStep={setCurrentStep}
@@ -149,12 +149,12 @@ export const AddVendorSideNav = ({
 }: AddVendorSideNavProps) => {
   return (
     <div
-      className="w-[400px] inset-0 bg-[#000000]/40 h-[90vh] flex py-4 md:py-20 justify-center text-white bg-cover bg-center"
+      className="w-[100px] md:w-[250px] lg:w-[400px] inset-0 bg-[#000000]/40 h-[90vh] flex px-4 py-4 md:py-20 justify-center text-white bg-cover bg-center"
       style={{
         backgroundImage: `url(/96358ff10bd8de071032dbafe45d3a20.png)`,
       }}
     >
-      <div>
+      <div className="hidden md:block">
         <h1 className="font-bold text-2xl underline">Add a Vendor</h1>
         <h6 className="text-xs font-normal font-Be_Vietnam_Pro">
           Create a new vendor profile
@@ -230,7 +230,7 @@ export const AddVendorDetailsForm = ({
     } as React.ChangeEvent<HTMLInputElement>);
   };
   return (
-    <div className="pl-10 md:pl-28 pr-10 py-4">
+    <div className="px-4 lg:px-28 py-4">
       <p className="font-normal text-xs text-right">Step 1 of 2</p>
       <h1 className="font-extrabold text-3xl mt-8">Vendor Details</h1>
       <p className="font-normal text-xs">Provide specific vendor information</p>
@@ -316,6 +316,7 @@ export const AddVendorFinanceForm = ({
   formData,
   handleInputChange,
   handleSubmit,
+  prevStep,
   isSubmitting,
 }: AddVendorFinanceFormProps) => {
   const [paymentTiming, setPaymentTiming] = useState(
@@ -353,8 +354,19 @@ export const AddVendorFinanceForm = ({
   };
 
   return (
-    <div className="pl-10 md:pl-28 pr-10 py-4">
-      <p className="font-normal text-xs text-right">Step 2 of 2</p>
+    <div className="px-4 lg:px-28 py-4">
+      <div className="flex items-center justify-between md:hidden">
+        <button
+          className="text-xs px-3 py-2 bg-[#A5C4D4] cursor-pointer text-[#FFF] font-semibold rounded-md hover:bg-[#90afbd] transition-colors duration-300"
+          onClick={prevStep}
+        >
+          Back
+        </button>
+        <p className="font-normal text-xs text-right">Step 2 of 2</p>
+      </div>
+      <p className="hidden md:block font-normal text-xs text-right">
+        Step 2 of 2
+      </p>
       <h1 className="font-extrabold text-3xl mt-8">Finance Information</h1>
       <p className="font-normal text-xs">Add Vendor Payment Details</p>
       <form
@@ -369,7 +381,7 @@ export const AddVendorFinanceForm = ({
           <div className="flex mt-2 space-x-2">
             <button
               type="button"
-              className={`flex items-center justify-center gap-1 px-4 py-2 rounded-sm text-sm ${
+              className={`flex items-center justify-center gap-1 px-2 md:px-4 py-2 rounded-sm text-xs md:text-sm ${
                 paymentTiming === "BEFORE"
                   ? "bg-[#0DF940]/10 text-[#03B42A] border border-[#03B42A]"
                   : "bg-gray-100 text-gray-500"
@@ -381,7 +393,7 @@ export const AddVendorFinanceForm = ({
             </button>
             <button
               type="button"
-              className={`flex items-center justify-center gap-1 px-4 py-2 rounded-sm text-sm ${
+              className={`flex items-center justify-center gap-1 px-2 md:px-4 py-2 rounded-sm text-xs md:text-sm ${
                 paymentTiming === "AFTER"
                   ? "bg-[#0DF940]/10 text-[#03B42A] border border-[#03B42A]"
                   : "bg-gray-100 text-gray-500"
@@ -396,9 +408,9 @@ export const AddVendorFinanceForm = ({
 
         {/* Number of Days and Percentage Due */}
         <div className="mb-4">
-          <div className="flex justify-between items-center gap-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-8">
             {/* Number of Days */}
-            <div className="w-1/2 pr-2">
+            <div className="w-full md:w-1/2 md:pr-2">
               <label
                 htmlFor="numberOfDays"
                 className="block font-semibold mb-2"
@@ -423,7 +435,7 @@ export const AddVendorFinanceForm = ({
             </div>
 
             {/* Percentage Due */}
-            <div className="w-1/2 pl-2">
+            <div className="w-full md:w-1/2 md:pl-2">
               <label
                 htmlFor="percentageDue"
                 className="block font-semibold mb-2"
