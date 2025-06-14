@@ -23,6 +23,8 @@ export default function Rootayout({
   children: React.ReactNode;
 }>) {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const toggleCollapse = () => setIsCollapsed(!isCollapsed);
 
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
   const pathname = usePathname();
@@ -51,10 +53,12 @@ export default function Rootayout({
             isOpen={isSidebarOpen}
             toggleSidebar={toggleSidebar}
             menuItems={menuItems}
+            isCollapsed={isCollapsed}
+            onToggleCollapse={toggleCollapse}
           />
         )}
         <div className="w-full overflow-hidden flex flex-col">
-          {!shouldExclude && <Header toggleSidebar={toggleSidebar} />}
+          {!shouldExclude && <Header toggleSidebar={toggleSidebar} role="ff" />}
           <section className="overflow-auto flex-1 hide-scrollbar">
             {children}
             <Toaster />
