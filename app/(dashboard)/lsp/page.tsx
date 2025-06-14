@@ -1,158 +1,95 @@
 "use client";
+import Dashboard, {
+  type DashboardMetrics,
+  type OperationLocation,
+} from "@/components/Dashboard/dashboardView";
+import { OrderRequest } from "@/components/Dashboard/order-request";
 
-import { Card } from "@/components/ui/card";
-import { Package, Building2, DollarSign, Wallet } from "lucide-react";
-import { MapPin } from "lucide-react";
-import WorldMap from "react-svg-worldmap";
+// Sample data - replace with your actual data
+const sampleMetrics: DashboardMetrics = {
+  totalShipments: {
+    value: 75,
+    trend: { value: "+12% from last month", isPositive: true },
+  },
+  totalHubs: {
+    value: 357,
+    trend: { value: "+5% from last month", isPositive: true },
+  },
+  totalAmount: {
+    value: "$128,450",
+    subtitle: "vs $200k Goal",
+    trend: { value: "+8.2% from last month", isPositive: true },
+  },
+  totalReceived: {
+    value: "$98,230",
+    subtitle: "$30k Pending",
+    trend: { value: "+15% from last month", isPositive: true },
+  },
+};
 
-const data = [
-  { country: "us", value: 1 },
-  { country: "cn", value: 1 },
-  { country: "in", value: 1 },
-  { country: "br", value: 1 },
-  { country: "za", value: 1 },
-  { country: "ng", value: 1 },
-  { country: "gh", value: 1 },
+const sampleLocations: OperationLocation[] = [
+  { lat: 39.8283, lng: -98.5795, name: "United States", country: "US" },
+  { lat: 35.8617, lng: 104.1954, name: "China", country: "CN" },
+  { lat: 20.5937, lng: 78.9629, name: "India", country: "IN" },
+  { lat: -14.235, lng: -51.9253, name: "Brazil", country: "BR" },
+  { lat: -30.5595, lng: 22.9375, name: "South Africa", country: "ZA" },
+  { lat: 9.082, lng: 8.6753, name: "Nigeria", country: "NG" },
+  { lat: 7.9465, lng: -1.0232, name: "Ghana", country: "GH" },
 ];
 
-const orderRequests = [
+const sampleOrderRequests: OrderRequest[] = [
   {
     id: "ORDER001",
-    location: "41 Sector 15, Gst Casablanca",
-    subLocation: "GS, Draft Colony, Lagos",
+    location: "41 Sector 15, Casablanca",
+    subLocation: "Industrial Zone, Morocco",
     date: "17 Jan 2024 16:45",
-    status: "SentchAfrican",
+    status: "In Transit",
+    priority: "high",
   },
   {
     id: "ORDER002",
-    location: "41 Sector 15, Gst Casa",
-    subLocation: "GS, Draft Colony, Lagos",
-    date: "17 Jan 2024 16:45",
-    status: "SentchAfrican",
+    location: "Lagos Port Complex",
+    subLocation: "Apapa, Lagos State",
+    date: "17 Jan 2024 14:30",
+    status: "Processing",
+    priority: "medium",
   },
   {
     id: "ORDER003",
-    location: "41 Sector 15, Gst Casa",
-    subLocation: "GS, Draft Colony, Lagos",
-    date: "17 Jan 2024 16:45",
-    status: "SentchAfrican",
+    location: "Tema Industrial Area",
+    subLocation: "Greater Accra, Ghana",
+    date: "16 Jan 2024 09:15",
+    status: "Delivered",
+    priority: "low",
   },
   {
     id: "ORDER004",
-    location: "41 Sector 15, Gst Casa",
-    subLocation: "GS, Draft Colony, Lagos",
-    date: "17 Jan 2024 16:45",
-    status: "SentchAfrican",
+    location: "Cape Town Warehouse",
+    subLocation: "Western Cape, SA",
+    date: "15 Jan 2024 11:20",
+    status: "Pending",
+    priority: "high",
   },
 ];
 
-export default function Dashboard() {
+export default function DashboardPage() {
+  const handleViewOrderDetails = (orderId: string) => {
+    console.log("Viewing details for order:", orderId);
+    // Implement your navigation logic here
+  };
+
+  const handleSeeAllOrders = () => {
+    console.log("Navigating to all orders");
+    // Implement your navigation logic here
+  };
+
   return (
-    <div className="mt-20 p-6 max-w-[1400px] mx-auto">
-      <div className="flex gap-10">
-        <div className="flex-1">
-          <div className="grid gap-6 mb-6 md:grid-cols-2">
-            <Card className="p-6 border-2 border-blue-500">
-              <div className="flex items-center gap-4">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Package className="w-6 h-6 text-blue-500" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">75</div>
-                  <div className="text-sm text-gray-500">Total Shipments</div>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Building2 className="w-6 h-6 text-blue-500" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">357</div>
-                  <div className="text-sm text-gray-500">Total Hubs</div>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <DollarSign className="w-6 h-6 text-blue-500" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">$128</div>
-                  <div className="text-sm text-gray-500">Total Amount</div>
-                  <div className="text-xs text-gray-400">v/s $2k Goal</div>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Wallet className="w-6 h-6 text-blue-500" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">$128</div>
-                  <div className="text-sm text-gray-500">
-                    Total Amount Received
-                  </div>
-                  <div className="text-xs text-gray-400">25 USD More</div>
-                </div>
-              </div>
-            </Card>
-          </div>
-
-          <Card className="p-6">
-            <div className="mb-4">
-              <h2 className="text-lg font-semibold">
-                Countries of operations: <span className="text-2xl">5</span>
-              </h2>
-            </div>
-            <div className="h-[400px] w-full">
-              <WorldMap color="rgb(59 130 246)" size="responsive" data={data} />
-            </div>
-          </Card>
-        </div>
-
-        <div className="">
-          <Card className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold">Order Requests</h2>
-              <button className="text-sm text-blue-500">See All</button>
-            </div>
-            <div className="space-y-4">
-              {orderRequests.map((order) => (
-                <div key={order.id} className="p-4 bg-red-50 rounded-lg">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-2">
-                      <MapPin className="w-5 h-5 mt-1 text-gray-500" />
-                      <div>
-                        <div className="font-medium">{order.location}</div>
-                        <div className="text-sm text-gray-500">
-                          {order.subLocation}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end">
-                      <div className="text-sm text-gray-500">{order.date}</div>
-                      <button className="text-sm text-blue-500">
-                        View Details
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 mt-2">
-                    <div className="w-6 h-6 rounded-full bg-gray-200" />
-                    <div className="text-sm">{order.status}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-      </div>
-    </div>
+    <Dashboard
+      metrics={sampleMetrics}
+      operationLocations={sampleLocations}
+      orderRequests={sampleOrderRequests}
+      onViewOrderDetails={handleViewOrderDetails}
+      onSeeAllOrders={handleSeeAllOrders}
+    />
   );
 }
