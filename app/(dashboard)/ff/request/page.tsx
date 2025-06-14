@@ -103,10 +103,15 @@ function FFRequest() {
   );
 
   return (
-    <div className="mt-24 px-4 md:px-8">
+    <div className="mt-10 px-4 md:px-8">
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">FF Requests</h2>
+        <div className="flex flex-col gap-6 md:flex-row items-center justify-between mb-4">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-800">
+              RFQs (Request for quotes)
+            </h2>
+            <p className="text-xs">Manage all your shipment requests.</p>
+          </div>
           <MultiStepDialog />
         </div>
         <div className="flex flex-col md:hidden">
@@ -133,7 +138,7 @@ function FFRequest() {
           ))}
         </div>
       </div>
-      <div className="hidden md:block rounded-md border">
+      <div className="hidden md:block rounded-md border bg-white px-4 py-4">
         <ScrollArea className="h-[500px]">
           <Table>
             <TableHeader>
