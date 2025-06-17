@@ -380,10 +380,17 @@ export default function MultiStepDialog() {
         );
         await signIn();
       }
+      if (error.response?.status === 403) {
+        console.warn(
+          "Authorization failed (401). Token might be invalid or expired. Redirecting to sign-in."
+        );
+        await signIn();
+      }
     } finally {
       console.log("--- 'Create Request' sequence finished ---");
       setIsCreatingRequest(false);
     }
+    // await signIn();
   };
 
   const handleSubmitRequest = () => {
