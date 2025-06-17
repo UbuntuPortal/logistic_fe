@@ -159,8 +159,7 @@ export const VendorTable = () => {
             <th className="text-left px-2 md:px-4 py-4 font-semibold w-8 md:w-1/12 bg-[#FFFFFF]">
               <input
                 type="checkbox"
-                id="select"
-                title="Select all"
+                title="Select"
                 className="w-3 h-3 md:w-4 md:h-4"
               />
             </th>
@@ -176,10 +175,10 @@ export const VendorTable = () => {
             <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
               Service
             </th>
-            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF] w-10 md:w-1/12">
+            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
               N of days
             </th>
-            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF] w-10 md:w-1/12">
+            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
               Due
             </th>
           </tr>
@@ -189,7 +188,7 @@ export const VendorTable = () => {
             ({ id, name, payment_timing, days_due, percentage_due }, index) => (
               <tr
                 key={index}
-                className="border-b border-[#F2F2F2] text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide hover:bg-gray-50 transition-colors duration-200 relative"
+                className="border-b border-[#F2F2F2] smallerText md:text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide hover:bg-gray-50 transition-colors duration-200 relative"
                 onMouseEnter={() => setHoveredRow(index)}
                 onMouseLeave={() => setHoveredRow(null)}
               >
@@ -216,10 +215,10 @@ export const VendorTable = () => {
                   Port-To-Port
                   {/* {service_ids[0] === 1 ? "Port-To-Port" : "Land-To-Port"} */}
                 </td>
-                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF] w-10 md:w-1/12">
+                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
                   {days_due}
                 </td>
-                <td className="text-left py-4 bg-[#FFFFFF] w-10 md:w-1/12">
+                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
                   {Math.min(Math.round(Number(percentage_due)))}%
                 </td>
 
@@ -237,7 +236,7 @@ export const VendorTable = () => {
                         <Eye size={14} />
                       </button> */}
                       <Link
-                        href={`/ff/vendors-lsp/preview/${index}`}
+                        href={`/ff/vendors-lsp/preview/${index + 1}`}
                         className="flex items-center justify-center w-8 h-8 bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors duration-200"
                       >
                         View
