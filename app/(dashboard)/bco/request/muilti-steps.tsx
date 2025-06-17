@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import axios, { AxiosError } from "axios";
-// Import icons from the lucide-react library for UI elements.
 import {
   Check,
   ChevronRight,
@@ -11,9 +10,7 @@ import {
   PlusCircle,
   Trash2,
 } from "lucide-react";
-// Import the Button component from a custom UI library.
 import { Button } from "@/components/ui/button";
-// Import Dialog components for creating a modal window.
 import {
   Dialog,
   DialogContent,
