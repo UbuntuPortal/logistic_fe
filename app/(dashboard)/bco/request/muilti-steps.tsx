@@ -19,7 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-// Import Select components for dropdown menus.
+
 import {
   Select,
   SelectContent,
@@ -27,21 +27,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-// Import the Input component for text fields.
+
 import { Input } from "@/components/ui/input";
-// Import the Label component for form field labels.
+
 import { Label } from "@/components/ui/label";
-// Import the Textarea component for multi-line text input.
+
 import { Textarea } from "@/components/ui/textarea";
-// Import a utility function to conditionally join class names.
+
 import { cn } from "@/lib/utils";
 import { useRequestStore } from "@/stores/requestStore";
 import { RequestResponse } from "@/types/requests";
 import { getSession, signIn } from "next-auth/react";
 
-// --- Helper Components (Defined in-file to resolve import errors) ---
-
-// Define the type for a single commodity.
 type Commodity = {
   id: string;
   type: string;
@@ -50,19 +47,13 @@ type Commodity = {
   description: string;
 };
 
-// Define props for the FileUploadField component.
 type FileUploadFieldProps = {
   label: string;
   value: File | null;
   onChange: (file: File | null) => void;
 };
 
-/**
- * A component for uploading a single file.
- * It consists of a label and a file input.
- */
 const FileUploadField = ({ label, onChange }: FileUploadFieldProps) => {
-  // Handler for the file input's change event.
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files ? event.target.files[0] : null;
     onChange(file);
@@ -76,16 +67,11 @@ const FileUploadField = ({ label, onChange }: FileUploadFieldProps) => {
   );
 };
 
-// Define props for the CommoditySection component.
 type CommoditySectionProps = {
   commodities: Commodity[];
   setCommodities: React.Dispatch<React.SetStateAction<Commodity[]>>;
 };
 
-/**
- * A component to manage commodity information.
- * It allows adding, removing, and editing multiple commodity entries.
- */
 const CommoditySection = ({
   commodities,
   setCommodities,
@@ -209,9 +195,6 @@ const CommoditySection = ({
   );
 };
 
-// --- Main Component ---
-
-// Define an array of objects representing the steps in the multi-step form.
 const steps = [
   { id: "upload", title: "Upload Docs" },
   { id: "request", title: "Request Info" },
@@ -220,7 +203,6 @@ const steps = [
   { id: "service", title: "Service Info" },
 ];
 
-// Define a TypeScript type for the state that holds the selected files.
 type SelectedFiles = {
   credentialInvoice: File | null;
   packingList: File | null;
@@ -229,15 +211,14 @@ type SelectedFiles = {
 
 // Define the main component for the multi-step dialog.
 export default function MultiStepDialog() {
-  // State to keep track of the current active step (index).
   const [currentStep, setCurrentStep] = useState(0);
-  // State to programmatically control the opening and closing of the dialog.
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  // State to store the unique request ID received from the backend.
+
   const [requestId, setRequestId] = useState<string | null>(null);
-  // State to manage the loading status of the initial request creation.
+
   const [isCreatingRequest, setIsCreatingRequest] = useState(false);
-  // State to store the files selected by the user.
+
   const [selectedFiles, setSelectedFiles] = useState<SelectedFiles>({
     credentialInvoice: null,
     packingList: null,
@@ -309,7 +290,6 @@ export default function MultiStepDialog() {
         console.error(
           "Authorization failed. Token is invalid or expired. Redirecting to sign-in."
         );
-        //redirect if the server rejects the token
         await signIn();
       } else {
         console.error(
@@ -318,34 +298,23 @@ export default function MultiStepDialog() {
         );
       }
     } finally {
-      // This will only run if no redirect happens
       setIsCreatingRequest(false);
     }
   };
   // Handler for the final submission of the entire form.
   const handleSubmitRequest = () => {
-    // This function would send all collected data to the backend using the stored requestId.
     console.log(`Submitting all data for request ID: ${requestId}`);
     console.log("Final data includes:", {
       selectedFiles,
       commodities,
-      // ...and data from other steps would be included here.
     });
 
-    // In a real app, you would make a PUT or POST request here. For example:
-    // await fetch(`/api/requests/${requestId}`, {
-    //   method: 'PUT',
-    //   body: JSON.stringify({ commodities, ...otherFormData }),
-    // });
-
-    // Close the dialog and reset the state for a new request.
     setIsDialogOpen(false);
     setCurrentStep(0);
     setRequestId(null);
-    // You would also reset other form states (files, commodities, etc.) here.
   };
 
-  // Handler function to update the state when a file is selected or changed.
+  // Helper function to update the state when a file is selected or changed.
   const handleSingleFileChange = (
     fileType: "credentialInvoice" | "packingList" | "billOfLading",
     file: File | null
@@ -357,41 +326,32 @@ export default function MultiStepDialog() {
     }));
   };
 
-  // Handler function to remove a specific file from the state.
+  // Helper function to remove a specific file from the state.
   const removeFile = (fileType: keyof SelectedFiles) => {
-    // Set the specific file type back to null.
     setSelectedFiles((prev) => ({
       ...prev,
       [fileType]: null,
     }));
   };
 
-  // Function to advance to the next step if not on the last step.
+  // Go the next step if not on the last step.
   const nextStep = () => {
     if (currentStep < steps.length - 1) {
-      // Here you could also add logic to send the data of the completed step to the backend
-      // using the `requestId` before moving to the next step.
       console.log(
         `Saving data for step ${currentStep + 1} with requestId: ${requestId}`
       );
       setCurrentStep(currentStep + 1);
     }
   };
-
-  // Function to go back to the previous step if not on the first step.
+  //Go back to previous step
   const prevStep = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
     }
   };
 
-  // Render the component's JSX structure.
   return (
-    // The Dialog's open state is now controlled by our `isDialogOpen` state variable.
-    // `onOpenChange` ensures the dialog can be closed (e.g., by pressing Esc or clicking outside).
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-      {/* This button's onClick handler now initiates the backend request. */}
-      {/* We replace the DialogTrigger to have full control over when the dialog opens. */}
       <Button
         variant="default"
         className="ml-4"
@@ -773,7 +733,6 @@ export default function MultiStepDialog() {
           {/* The "Next" or "Submit" button. */}
           <Button
             onClick={
-              // If it's the last step, call handleSubmitRequest. Otherwise, go to the next step.
               currentStep === steps.length - 1 ? handleSubmitRequest : nextStep
             }
             className="flex items-center"
