@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import axios, { AxiosError } from "axios";
+import { z } from "zod";
 import {
   Check,
   ChevronRight,
@@ -9,6 +10,7 @@ import {
   X,
   PlusCircle,
   Trash2,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,9 +19,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-
 import {
   Select,
   SelectContent,
@@ -27,17 +27,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
 import { Input } from "@/components/ui/input";
-
 import { Label } from "@/components/ui/label";
-
 import { Textarea } from "@/components/ui/textarea";
-
 import { cn } from "@/lib/utils";
 import { useRequestStore } from "@/stores/requestStore";
 import { RequestResponse } from "@/types/requests";
 import { getSession, signIn } from "next-auth/react";
+
+// --- Types and Helper Components ---
 
 type Commodity = {
   id: string;
@@ -51,9 +49,16 @@ type FileUploadFieldProps = {
   label: string;
   value: File | null;
   onChange: (file: File | null) => void;
+  error?: string;
+  disabled?: boolean;
 };
 
-const FileUploadField = ({ label, onChange }: FileUploadFieldProps) => {
+const FileUploadField = ({
+  label,
+  onChange,
+  error,
+  disabled,
+}: FileUploadFieldProps) => {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files ? event.target.files[0] : null;
     onChange(file);
@@ -61,8 +66,15 @@ const FileUploadField = ({ label, onChange }: FileUploadFieldProps) => {
 
   return (
     <div className="grid gap-2">
-      <Label>{label}</Label>
-      <Input type="file" className="text-sm" onChange={handleFileChange} />
+      <Label htmlFor={label.replace(" ", "-").toLowerCase()}>{label}</Label>
+      <Input
+        id={label.replace(" ", "-").toLowerCase()}
+        type="file"
+        className={cn("text-sm", error && "border-red-500")}
+        onChange={handleFileChange}
+        disabled={disabled}
+      />
+      {error && <p className="text-sm font-medium text-red-500">{error}</p>}
     </div>
   );
 };
@@ -76,7 +88,6 @@ const CommoditySection = ({
   commodities,
   setCommodities,
 }: CommoditySectionProps) => {
-  // Function to add a new empty commodity entry.
   const addCommodity = () => {
     setCommodities([
       ...commodities,
@@ -90,12 +101,10 @@ const CommoditySection = ({
     ]);
   };
 
-  // Function to remove a commodity entry by its ID.
   const removeCommodity = (id: string) => {
     setCommodities(commodities.filter((c) => c.id !== id));
   };
 
-  // Function to handle changes in a commodity's input fields.
   const handleCommodityChange = (
     id: string,
     field: keyof Omit<Commodity, "id">,
@@ -209,15 +218,47 @@ type SelectedFiles = {
   billOfLading: File | null;
 };
 
-// Define the main component for the multi-step dialog.
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const ACCEPTED_FILE_TYPES = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "image/jpeg",
+  "image/png",
+];
+
+const fileUploadSchema = z.object({
+  credentialInvoice: z
+    .instanceof(File, { message: "Credential Invoice is required." })
+    .refine((file) => file.size <= MAX_FILE_SIZE, "Max file size is 10MB.")
+    .refine(
+      (file) => ACCEPTED_FILE_TYPES.includes(file.type),
+      "Unsupported file format. Please use PDF, DOC, DOCX, JPG, or PNG."
+    ),
+  packingList: z
+    .instanceof(File, { message: "Packing List is required." })
+    .refine((file) => file.size <= MAX_FILE_SIZE, "Max file size is 10MB.")
+    .refine(
+      (file) => ACCEPTED_FILE_TYPES.includes(file.type),
+      "Unsupported file format. Please use PDF, DOC, DOCX, JPG, or PNG."
+    ),
+  billOfLading: z
+    .instanceof(File, { message: "Bill of Lading is required." })
+    .refine((file) => file.size <= MAX_FILE_SIZE, "Max file size is 10MB.")
+    .refine(
+      (file) => ACCEPTED_FILE_TYPES.includes(file.type),
+      "Unsupported file format. Please use PDF, DOC, DOCX, JPG, or PNG."
+    ),
+});
+
+type FileUploadErrors = z.inferFormattedError<typeof fileUploadSchema>;
+
 export default function MultiStepDialog() {
   const [currentStep, setCurrentStep] = useState(0);
-
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
   const [requestId, setRequestId] = useState<string | null>(null);
-
   const [isCreatingRequest, setIsCreatingRequest] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const [selectedFiles, setSelectedFiles] = useState<SelectedFiles>({
     credentialInvoice: null,
@@ -225,7 +266,8 @@ export default function MultiStepDialog() {
     billOfLading: null,
   });
 
-  // State to manage the list of commodities. It starts with one empty commodity object.
+  const [fileErrors, setFileErrors] = useState<FileUploadErrors | null>(null);
+
   const [commodities, setCommodities] = useState<Commodity[]>([
     {
       id: "commodity-1",
@@ -235,38 +277,36 @@ export default function MultiStepDialog() {
       description: "",
     },
   ]);
-
-  // State to track if at least one file has been selected.
   const [hasSelectedFiles, setHasSelectedFiles] = useState(false);
 
-  // A side-effect that runs whenever the `selectedFiles` state changes.
   useEffect(() => {
-    // Check if any of the file properties in the state are not null.
     const hasFiles =
       selectedFiles.credentialInvoice !== null ||
       selectedFiles.packingList !== null ||
       selectedFiles.billOfLading !== null;
-    // Update the `hasSelectedFiles` state based on the check.
     setHasSelectedFiles(hasFiles);
   }, [selectedFiles]);
 
   const setRequestData = useRequestStore((state) => state.setRequestData);
 
   const handleCreateRequest = async () => {
+    console.log("--- Initiating 'Create Request' sequence ---");
     setIsCreatingRequest(true);
-
     try {
+      console.log("Attempting to get session...");
       const session = await getSession();
       const token = session?.user.accessToken;
 
       if (!token) {
-        console.log("No session token found. Redirecting to sign-in page...");
-        // 2. Call the signIn() function to redirect the user
+        console.warn("No session token found. Redirecting to sign-in page...");
         await signIn();
         return;
       }
 
-      console.log("Sending authenticated request to create a new shipment...");
+      console.log("Session token found. (For debugging):", token);
+      console.log(
+        "Sending POST request to /api/create/ to create a new shipment..."
+      );
 
       const response = await axios.post<RequestResponse>(
         "https://request-service-4jey.onrender.com/api/create/",
@@ -279,54 +319,64 @@ export default function MultiStepDialog() {
       );
 
       const { id, status } = response.data;
-      console.log("Backend responded with ID:", id, "and Status:", status);
+      console.log("✅ Request created successfully. Server responded with:");
+      console.log("   - Request ID:", id);
+      console.log("   - Status:", status);
 
       setRequestData(id, status);
       setRequestId(id);
       setIsDialogOpen(true);
+      console.log("Dialog is now open.");
     } catch (err) {
       const error = err as AxiosError;
+      console.error("❌ An error occurred during request creation.");
+      if (error.response) {
+        console.error("   - Status:", error.response.status);
+        console.error("   - Data:", error.response.data);
+      } else {
+        console.error("   - Message:", error.message);
+      }
+
       if (error.response?.status === 401) {
-        console.error(
-          "Authorization failed. Token is invalid or expired. Redirecting to sign-in."
+        console.warn(
+          "Authorization failed (401). Token might be invalid or expired. Redirecting to sign-in."
         );
         await signIn();
-      } else {
-        console.error(
-          "Failed to create request:",
-          error.response?.data || error.message
-        );
       }
     } finally {
+      console.log("--- 'Create Request' sequence finished ---");
       setIsCreatingRequest(false);
     }
   };
-  // Handler for the final submission of the entire form.
+
   const handleSubmitRequest = () => {
     console.log(`Submitting all data for request ID: ${requestId}`);
     console.log("Final data includes:", {
       selectedFiles,
       commodities,
     });
-
     setIsDialogOpen(false);
     setCurrentStep(0);
     setRequestId(null);
   };
 
-  // Helper function to update the state when a file is selected or changed.
   const handleSingleFileChange = (
-    fileType: "credentialInvoice" | "packingList" | "billOfLading",
+    fileType: keyof SelectedFiles,
     file: File | null
   ) => {
-    // Update the `selectedFiles` state, keeping the other files unchanged.
     setSelectedFiles((prev) => ({
       ...prev,
       [fileType]: file,
     }));
+    if (fileErrors && fileErrors[fileType]) {
+      setFileErrors((prev) => {
+        const newErrors = { ...prev };
+        if (newErrors) delete (newErrors as any)[fileType];
+        return newErrors as FileUploadErrors;
+      });
+    }
   };
 
-  // Helper function to remove a specific file from the state.
   const removeFile = (fileType: keyof SelectedFiles) => {
     setSelectedFiles((prev) => ({
       ...prev,
@@ -334,19 +384,119 @@ export default function MultiStepDialog() {
     }));
   };
 
-  // Go the next step if not on the last step.
-  const nextStep = () => {
-    if (currentStep < steps.length - 1) {
-      console.log(
-        `Saving data for step ${currentStep + 1} with requestId: ${requestId}`
-      );
-      setCurrentStep(currentStep + 1);
-    }
-  };
-  //Go back to previous step
   const prevStep = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const nextStep = async () => {
+    if (currentStep === 0) {
+      console.log("--- Initiating 'Upload Documents' (Step 1) ---");
+      const validationResult = fileUploadSchema.safeParse(selectedFiles);
+
+      console.log("Performing Zod validation on selected files...");
+      if (!validationResult.success) {
+        console.warn("Validation failed:", validationResult.error.format());
+        setFileErrors(validationResult.error.format());
+        return;
+      }
+
+      console.log("✅ Zod validation successful.");
+      setFileErrors(null);
+
+      setIsUploading(true);
+      try {
+        console.log("Attempting to get session for document upload...");
+        const session = await getSession();
+        const token = session?.user.accessToken;
+        if (!token) {
+          console.warn("No session token. Redirecting to sign-in.");
+          await signIn();
+          setIsUploading(false);
+          return;
+        }
+
+        console.log("Session token found for upload.");
+
+        if (!requestId) {
+          console.error(
+            "CRITICAL: No request ID found. Cannot upload documents."
+          );
+          setIsUploading(false);
+          return;
+        }
+
+        // --- UPDATED: Use FormData to send actual files ---
+        console.log("Creating FormData object for file upload...");
+        const formData = new FormData();
+
+        // Zod validation already ensures these files exist, but this is a safe check
+        if (selectedFiles.credentialInvoice) {
+          formData.append(
+            "credential_invoice",
+            selectedFiles.credentialInvoice
+          );
+        }
+        if (selectedFiles.packingList) {
+          formData.append("packing_list", selectedFiles.packingList);
+        }
+        if (selectedFiles.billOfLading) {
+          // Note: Using 'bill_of_landing' as per your backend API specification
+          formData.append("bill_of_landing", selectedFiles.billOfLading);
+        }
+
+        const endpoint = `https://request-service-4jey.onrender.com/api/request/${requestId}/documents/`;
+
+        console.log(
+          `Sending PUT request with FormData to endpoint: ${endpoint}`
+        );
+        // It's not straightforward to log FormData content, so we log the keys
+        for (const key of formData.keys()) {
+          console.log(`   - Appended key: ${key}`);
+        }
+        console.log(
+          "Authorization token being used (first 15 chars for debug):",
+          `Bearer ${token.substring(0, 15)}...`
+        );
+
+        const response = await axios.put(endpoint, formData, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data", // Crucial for file uploads
+          },
+        });
+
+        console.log(
+          "✅ Documents uploaded successfully. Server responded with:",
+          response.data
+        );
+        console.log("Moving to the next step.");
+        setCurrentStep(currentStep + 1);
+      } catch (err) {
+        const error = err as AxiosError;
+        console.error("❌ An error occurred during document upload.");
+        if (error.response) {
+          console.error("   - Status:", error.response.status);
+          console.error("   - Data:", error.response.data);
+        } else {
+          console.error("   - Message:", error.message);
+        }
+
+        if (error.response?.status === 401) {
+          console.warn("Authorization failed (401). Redirecting to sign-in.");
+          await signIn();
+        }
+      } finally {
+        console.log("--- 'Upload Documents' sequence finished ---");
+        setIsUploading(false);
+      }
+      return;
+    }
+
+    if (currentStep < steps.length - 1) {
+      console.log(`Moving from step ${currentStep + 1} to ${currentStep + 2}`);
+      setCurrentStep(currentStep + 1);
     }
   };
 
@@ -356,31 +506,25 @@ export default function MultiStepDialog() {
         variant="default"
         className="ml-4"
         onClick={handleCreateRequest}
-        disabled={isCreatingRequest} // Disable button while the request is in progress.
+        disabled={isCreatingRequest}
       >
         {isCreatingRequest ? "Creating..." : "Create Request"}
       </Button>
-      {/* The content of the dialog, with responsive width and scrolling for overflow. */}
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-        {/* The header section of the dialog. */}
         <DialogHeader className="mt-2 items-center">
           <DialogTitle>Send a new request</DialogTitle>
           <DialogDescription>Initiate a new shipment request</DialogDescription>
         </DialogHeader>
 
-        {/* The visual progress indicator for the steps. */}
         <div className="flex justify-between mb-4 mt-4 relative">
-          {/* Map over the `steps` array to render each step indicator. */}
           {steps.map((step, index) => (
             <div
               key={step.id}
               className="flex flex-col items-center z-10 w-1/5"
             >
-              {/* The circular indicator for each step. */}
               <div
                 className={cn(
                   "w-8 h-8 rounded-full flex items-center justify-center border-2 text-xs font-medium bg-background",
-                  // Apply styles based on whether the step is completed, current, or pending.
                   currentStep > index
                     ? "bg-primary text-primary-foreground border-primary"
                     : currentStep === index
@@ -388,14 +532,12 @@ export default function MultiStepDialog() {
                     : "border-muted-foreground text-muted-foreground"
                 )}
               >
-                {/* Show a checkmark for completed steps, otherwise show the step number. */}
                 {currentStep > index ? (
                   <Check className="h-4 w-4" />
                 ) : (
                   index + 1
                 )}
               </div>
-              {/* The title of the step, displayed below the indicator. */}
               <span
                 className={cn(
                   "text-xs text-center mt-1 hidden sm:block",
@@ -408,7 +550,6 @@ export default function MultiStepDialog() {
               </span>
             </div>
           ))}
-          {/* The connecting line between the step indicators. */}
           <div
             className="absolute top-4 left-0 w-full h-px bg-muted-foreground sm:block hidden"
             style={{ transform: "translateY(-50%)", zIndex: 0 }}
@@ -420,51 +561,50 @@ export default function MultiStepDialog() {
           </div>
         </div>
 
-        {/* Container for the content of the currently active step. */}
         <div className="pb-4">
-          {/* Content for Step 0: Upload Documents */}
           {currentStep === 0 && (
             <div className="space-y-6">
               <h3 className="text-lg font-medium">Upload Documents</h3>
               <div className="text-sm text-muted-foreground mb-4">
-                Please upload the required documents for your shipment request
+                Please upload the required documents for your shipment request.
               </div>
 
               <div className="space-y-6">
-                {/* File upload field for the Credential Invoice. */}
                 <FileUploadField
                   label="Credential Invoice"
                   value={selectedFiles.credentialInvoice}
                   onChange={(file) =>
                     handleSingleFileChange("credentialInvoice", file)
                   }
+                  error={fileErrors?.credentialInvoice?._errors[0]}
+                  disabled={isUploading}
                 />
 
-                {/* File upload field for the Packing List. */}
                 <FileUploadField
                   label="Packing List"
                   value={selectedFiles.packingList}
                   onChange={(file) =>
                     handleSingleFileChange("packingList", file)
                   }
+                  error={fileErrors?.packingList?._errors[0]}
+                  disabled={isUploading}
                 />
 
-                {/* File upload field for the Bill of Lading. */}
                 <FileUploadField
                   label="Bill of Lading"
                   value={selectedFiles.billOfLading}
                   onChange={(file) =>
                     handleSingleFileChange("billOfLading", file)
                   }
+                  error={fileErrors?.billOfLading?._errors[0]}
+                  disabled={isUploading}
                 />
               </div>
 
-              {/* A preview section for the files that have been selected. */}
               {hasSelectedFiles && (
                 <div className="mt-6 space-y-3">
                   <h4 className="text-sm font-medium">Selected Documents</h4>
                   <div className="border rounded-md p-3 space-y-2">
-                    {/* Display the name of the credential invoice if it exists. */}
                     {selectedFiles.credentialInvoice && (
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center truncate">
@@ -473,19 +613,17 @@ export default function MultiStepDialog() {
                             {selectedFiles.credentialInvoice.name}
                           </span>
                         </div>
-                        {/* Button to remove the selected file. */}
                         <Button
                           variant="ghost"
                           size="sm"
                           className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
                           onClick={() => removeFile("credentialInvoice")}
+                          disabled={isUploading}
                         >
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
                     )}
-
-                    {/* Display the name of the packing list if it exists. */}
                     {selectedFiles.packingList && (
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center truncate">
@@ -494,19 +632,17 @@ export default function MultiStepDialog() {
                             {selectedFiles.packingList.name}
                           </span>
                         </div>
-                        {/* Button to remove the selected file. */}
                         <Button
                           variant="ghost"
                           size="sm"
                           className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
                           onClick={() => removeFile("packingList")}
+                          disabled={isUploading}
                         >
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
                     )}
-
-                    {/* Display the name of the bill of lading if it exists. */}
                     {selectedFiles.billOfLading && (
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center truncate">
@@ -515,12 +651,12 @@ export default function MultiStepDialog() {
                             {selectedFiles.billOfLading.name}
                           </span>
                         </div>
-                        {/* Button to remove the selected file. */}
                         <Button
                           variant="ghost"
                           size="sm"
                           className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
                           onClick={() => removeFile("billOfLading")}
+                          disabled={isUploading}
                         >
                           <X className="h-4 w-4" />
                         </Button>
@@ -529,25 +665,20 @@ export default function MultiStepDialog() {
                   </div>
                 </div>
               )}
-
-              {/* Informational text about supported file types and size limits. */}
               <div className="text-sm text-muted-foreground">
                 Supported file types: PDF, DOC, DOCX, JPG, PNG (Max size: 10MB)
               </div>
             </div>
           )}
 
-          {/* Content for Step 1: Request Information */}
           {currentStep === 1 && (
             <div className="space-y-4">
               <h3 className="text-lg font-medium">Request Information</h3>
               <div className="grid gap-4">
-                {/* Input for Origin Port. */}
                 <div className="grid gap-2">
                   <Label htmlFor="request-name">Origin Port</Label>
                   <Input id="request-name" placeholder="Enter Origin Port" />
                 </div>
-                {/* Input for Destination Port. */}
                 <div className="grid gap-2">
                   <Label htmlFor="request-type">Destination Port</Label>
                   <Input
@@ -555,7 +686,6 @@ export default function MultiStepDialog() {
                     placeholder="Enter Destination Port"
                   />
                 </div>
-                {/* Select dropdowns for Shipper and Consignee. */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label>Shipper</Label>
@@ -585,7 +715,6 @@ export default function MultiStepDialog() {
                     </Select>
                   </div>
                 </div>
-                {/* Select dropdowns for Shipment Type and Mode. */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label>Shipment Type</Label>
@@ -624,27 +753,20 @@ export default function MultiStepDialog() {
               </div>
             </div>
           )}
-
-          {/* Content for Step 2: Commodity Information */}
           {currentStep === 2 && (
-            // Render the in-file CommoditySection component.
             <CommoditySection
               commodities={commodities}
               setCommodities={setCommodities}
             />
           )}
-
-          {/* Content for Step 3: Shipping Information */}
           {currentStep === 3 && (
             <div className="space-y-4">
               <h3 className="text-lg font-medium">Shipping Information</h3>
               <div className="grid gap-4">
-                {/* Input for BL Number. */}
                 <div className="grid gap-2">
                   <Label htmlFor="origin">BL Number</Label>
                   <Input id="origin" placeholder="Enter BL Number" />
                 </div>
-                {/* Input for Container Number. */}
                 <div className="grid gap-2">
                   <Label htmlFor="destination">Container Number</Label>
                   <Input
@@ -652,7 +774,6 @@ export default function MultiStepDialog() {
                     placeholder="Enter container number"
                   />
                 </div>
-                {/* Inputs for Shipping Line and Vessel Name. */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="shipping-date">Shipping line</Label>
@@ -669,13 +790,10 @@ export default function MultiStepDialog() {
               </div>
             </div>
           )}
-
-          {/* Content for Step 4: Service Information */}
           {currentStep === 4 && (
             <div className="space-y-4">
               <h3 className="text-lg font-medium">Service Information</h3>
               <div className="grid sm:grid-cols-2 gap-4">
-                {/* Select dropdown for required services. */}
                 <div>
                   <Label>What Services do you require</Label>
                   <Select>
@@ -688,7 +806,6 @@ export default function MultiStepDialog() {
                     </SelectContent>
                   </Select>
                 </div>
-                {/* Select dropdown for the freight forwarder. */}
                 <div>
                   <Label>Select your freight forwarder</Label>
                   <Select>
@@ -701,7 +818,6 @@ export default function MultiStepDialog() {
                     </SelectContent>
                   </Select>
                 </div>
-                {/* Select dropdown for the BCO. */}
                 <div>
                   <Label>What BCO is the shipment for</Label>
                   <Select>
@@ -719,26 +835,27 @@ export default function MultiStepDialog() {
           )}
         </div>
 
-        {/* Navigation buttons at the bottom of the dialog. */}
         <div className="flex justify-between mt-6">
-          {/* The "Previous" button. */}
           <Button
             variant="outline"
             onClick={prevStep}
-            disabled={currentStep === 0} // Disabled on the first step.
+            disabled={currentStep === 0 || isUploading}
           >
             Previous
           </Button>
-
-          {/* The "Next" or "Submit" button. */}
           <Button
             onClick={
               currentStep === steps.length - 1 ? handleSubmitRequest : nextStep
             }
+            disabled={isUploading}
             className="flex items-center"
           >
-            {/* The button text changes based on the current step. */}
-            {currentStep === steps.length - 1 ? (
+            {currentStep === 0 && isUploading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Uploading...
+              </>
+            ) : currentStep === steps.length - 1 ? (
               "Submit Request"
             ) : (
               <>
