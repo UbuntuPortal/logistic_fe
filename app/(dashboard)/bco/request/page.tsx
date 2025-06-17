@@ -1,14 +1,17 @@
 import MessageBar from "@/components/bco/MessageBar";
 import RequestsTable from "./RequestsTable";
+import MultiStepDialog from "./muilti-steps";
 // import RequestsTable from "@/components/bco/RequestsTable";
 
-const Request = () => {
+const BcoRequest = () => {
   return (
     <div className="p-4 pt-20 h-screen flex flex-col w-full gap-4 bg-gray-50">
       <div className="flex justify-end">
-        <button className="bg-[#A5C4D4] hover:bg-[#547485] text-white px-5 py-2">
-          ADD A REQUEST
-        </button>
+        {/*
+          Wrap the button with the Dialog component.
+          The MultiStepDialog will now control the button's behavior.
+        */}
+        <MultiStepDialog />
       </div>
 
       <div className="flex-1 w-full bg-white rounded-xl shadow-md overflow-hidden">
@@ -22,4 +25,4 @@ const Request = () => {
   );
 };
 
-export default Request;
+export default BcoRequest;
