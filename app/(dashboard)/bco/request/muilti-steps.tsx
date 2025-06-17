@@ -212,10 +212,22 @@ const steps = [
   { id: "service", title: "Service Info" },
 ];
 
+// --- Form Data and Schema Definitions ---
+
 type SelectedFiles = {
   credentialInvoice: File | null;
   packingList: File | null;
   billOfLading: File | null;
+};
+
+// --- NEW: Type for Request Information Step ---
+type RequestInfoData = {
+  originPort: string;
+  destinationPort: string;
+  shipper: string;
+  consignee: string;
+  shipmentType: string;
+  shipmentMode: string;
 };
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -251,7 +263,19 @@ const fileUploadSchema = z.object({
     ),
 });
 
+// --- NEW: Zod schema for Request Information Step ---
+const requestInfoSchema = z.object({
+  originPort: z.string().min(1, "Origin Port is required."),
+  destinationPort: z.string().min(1, "Destination Port is required."),
+  shipper: z.string().min(1, "Shipper is required."),
+  consignee: z.string().min(1, "Consignee is required."),
+  shipmentType: z.string().min(1, "Shipment Type is required."),
+  shipmentMode: z.string().min(1, "Shipment Mode is required."),
+});
+
 type FileUploadErrors = z.inferFormattedError<typeof fileUploadSchema>;
+// --- NEW: Error type for Request Information Step ---
+type RequestInfoErrors = z.inferFormattedError<typeof requestInfoSchema>;
 
 export default function MultiStepDialog() {
   const [currentStep, setCurrentStep] = useState(0);
@@ -266,7 +290,20 @@ export default function MultiStepDialog() {
     billOfLading: null,
   });
 
+  // --- NEW: State for Request Information data ---
+  const [requestInfo, setRequestInfo] = useState<RequestInfoData>({
+    originPort: "",
+    destinationPort: "",
+    shipper: "",
+    consignee: "",
+    shipmentType: "",
+    shipmentMode: "",
+  });
+
   const [fileErrors, setFileErrors] = useState<FileUploadErrors | null>(null);
+  // --- NEW: State for Request Information errors ---
+  const [requestInfoErrors, setRequestInfoErrors] =
+    useState<RequestInfoErrors | null>(null);
 
   const [commodities, setCommodities] = useState<Commodity[]>([
     {
@@ -353,6 +390,7 @@ export default function MultiStepDialog() {
     console.log(`Submitting all data for request ID: ${requestId}`);
     console.log("Final data includes:", {
       selectedFiles,
+      requestInfo, // --- UPDATED: Include request info in final log
       commodities,
     });
     setIsDialogOpen(false);
@@ -373,6 +411,21 @@ export default function MultiStepDialog() {
         const newErrors = { ...prev };
         if (newErrors) delete (newErrors as any)[fileType];
         return newErrors as FileUploadErrors;
+      });
+    }
+  };
+
+  // --- NEW: Handler for Request Information form changes ---
+  const handleRequestInfoChange = (
+    field: keyof RequestInfoData,
+    value: string
+  ) => {
+    setRequestInfo((prev) => ({ ...prev, [field]: value }));
+    if (requestInfoErrors && requestInfoErrors[field]) {
+      setRequestInfoErrors((prev) => {
+        const newErrors = { ...prev };
+        if (newErrors) delete (newErrors as any)[field];
+        return newErrors as RequestInfoErrors;
       });
     }
   };
@@ -427,11 +480,9 @@ export default function MultiStepDialog() {
           return;
         }
 
-        // --- UPDATED: Use FormData to send actual files ---
         console.log("Creating FormData object for file upload...");
         const formData = new FormData();
 
-        // Zod validation already ensures these files exist, but this is a safe check
         if (selectedFiles.credentialInvoice) {
           formData.append(
             "credential_invoice",
@@ -442,7 +493,6 @@ export default function MultiStepDialog() {
           formData.append("packing_list", selectedFiles.packingList);
         }
         if (selectedFiles.billOfLading) {
-          // Note: Using 'bill_of_landing' as per your backend API specification
           formData.append("bill_of_landing", selectedFiles.billOfLading);
         }
 
@@ -451,7 +501,6 @@ export default function MultiStepDialog() {
         console.log(
           `Sending PUT request with FormData to endpoint: ${endpoint}`
         );
-        // It's not straightforward to log FormData content, so we log the keys
         for (const key of formData.keys()) {
           console.log(`   - Appended key: ${key}`);
         }
@@ -463,7 +512,7 @@ export default function MultiStepDialog() {
         const response = await axios.put(endpoint, formData, {
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data", // Crucial for file uploads
+            "Content-Type": "multipart/form-data",
           },
         });
 
@@ -492,6 +541,22 @@ export default function MultiStepDialog() {
         setIsUploading(false);
       }
       return;
+    }
+
+    // --- NEW: Validation for Step 2 (Request Info) ---
+    if (currentStep === 1) {
+      console.log("--- Initiating 'Request Info' (Step 2) Validation ---");
+      const validationResult = requestInfoSchema.safeParse(requestInfo);
+
+      if (!validationResult.success) {
+        console.warn("Validation failed:", validationResult.error.format());
+        setRequestInfoErrors(validationResult.error.format());
+        return;
+      }
+
+      console.log("✅ Request Info validation successful.");
+      setRequestInfoErrors(null);
+      // NOTE: No API call here yet, just proceeding to the next step.
     }
 
     if (currentStep < steps.length - 1) {
@@ -671,55 +736,120 @@ export default function MultiStepDialog() {
             </div>
           )}
 
+          {/* --- UPDATED: JSX for Step 2 (Request Info) --- */}
           {currentStep === 1 && (
             <div className="space-y-4">
               <h3 className="text-lg font-medium">Request Information</h3>
               <div className="grid gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="request-name">Origin Port</Label>
-                  <Input id="request-name" placeholder="Enter Origin Port" />
+                  <Label htmlFor="origin-port">Origin Port</Label>
+                  <Input
+                    id="origin-port"
+                    placeholder="Enter Origin Port"
+                    value={requestInfo.originPort}
+                    onChange={(e) =>
+                      handleRequestInfoChange("originPort", e.target.value)
+                    }
+                    className={cn(
+                      requestInfoErrors?.originPort && "border-red-500"
+                    )}
+                  />
+                  {requestInfoErrors?.originPort && (
+                    <p className="text-sm font-medium text-red-500">
+                      {requestInfoErrors.originPort._errors[0]}
+                    </p>
+                  )}
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="request-type">Destination Port</Label>
+                  <Label htmlFor="destination-port">Destination Port</Label>
                   <Input
-                    id="request-type"
+                    id="destination-port"
                     placeholder="Enter Destination Port"
+                    value={requestInfo.destinationPort}
+                    onChange={(e) =>
+                      handleRequestInfoChange("destinationPort", e.target.value)
+                    }
+                    className={cn(
+                      requestInfoErrors?.destinationPort && "border-red-500"
+                    )}
                   />
+                  {requestInfoErrors?.destinationPort && (
+                    <p className="text-sm font-medium text-red-500">
+                      {requestInfoErrors.destinationPort._errors[0]}
+                    </p>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
+                  <div className="grid gap-2">
                     <Label>Shipper</Label>
-                    <Select>
-                      <SelectTrigger>
+                    <Select
+                      value={requestInfo.shipper}
+                      onValueChange={(value) =>
+                        handleRequestInfoChange("shipper", value || "")
+                      }
+                    >
+                      <SelectTrigger
+                        className={cn(
+                          requestInfoErrors?.shipper && "border-red-500"
+                        )}
+                      >
                         <SelectValue placeholder="Select Shipper" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="light">Light</SelectItem>
-                        <SelectItem value="dark">Dark</SelectItem>
-                        <SelectItem value="system">System</SelectItem>
+                        <SelectItem value="shipper-a">Shipper A</SelectItem>
+                        <SelectItem value="shipper-b">Shipper B</SelectItem>
+                        <SelectItem value="shipper-c">Shipper C</SelectItem>
                       </SelectContent>
                     </Select>
+                    {requestInfoErrors?.shipper && (
+                      <p className="text-sm font-medium text-red-500">
+                        {requestInfoErrors.shipper._errors[0]}
+                      </p>
+                    )}
                   </div>
 
-                  <div>
+                  <div className="grid gap-2">
                     <Label>Consignee</Label>
-                    <Select>
-                      <SelectTrigger>
+                    <Select
+                      value={requestInfo.consignee}
+                      onValueChange={(value) =>
+                        handleRequestInfoChange("consignee", value || "")
+                      }
+                    >
+                      <SelectTrigger
+                        className={cn(
+                          requestInfoErrors?.consignee && "border-red-500"
+                        )}
+                      >
                         <SelectValue placeholder="Select Consignee" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="light">Light</SelectItem>
-                        <SelectItem value="dark">Dark</SelectItem>
-                        <SelectItem value="system">System</SelectItem>
+                        <SelectItem value="consignee-a">Consignee A</SelectItem>
+                        <SelectItem value="consignee-b">Consignee B</SelectItem>
+                        <SelectItem value="consignee-c">Consignee C</SelectItem>
                       </SelectContent>
                     </Select>
+                    {requestInfoErrors?.consignee && (
+                      <p className="text-sm font-medium text-red-500">
+                        {requestInfoErrors.consignee._errors[0]}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
+                  <div className="grid gap-2">
                     <Label>Shipment Type</Label>
-                    <Select>
-                      <SelectTrigger>
+                    <Select
+                      value={requestInfo.shipmentType}
+                      onValueChange={(value) =>
+                        handleRequestInfoChange("shipmentType", value || "")
+                      }
+                    >
+                      <SelectTrigger
+                        className={cn(
+                          requestInfoErrors?.shipmentType && "border-red-500"
+                        )}
+                      >
                         <SelectValue placeholder="Select Type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -727,12 +857,26 @@ export default function MultiStepDialog() {
                         <SelectItem value="export">Export</SelectItem>
                       </SelectContent>
                     </Select>
+                    {requestInfoErrors?.shipmentType && (
+                      <p className="text-sm font-medium text-red-500">
+                        {requestInfoErrors.shipmentType._errors[0]}
+                      </p>
+                    )}
                   </div>
 
-                  <div>
+                  <div className="grid gap-2">
                     <Label>Shipment Mode</Label>
-                    <Select>
-                      <SelectTrigger>
+                    <Select
+                      value={requestInfo.shipmentMode}
+                      onValueChange={(value) =>
+                        handleRequestInfoChange("shipmentMode", value || "")
+                      }
+                    >
+                      <SelectTrigger
+                        className={cn(
+                          requestInfoErrors?.shipmentMode && "border-red-500"
+                        )}
+                      >
                         <SelectValue placeholder="Select Mode" />
                       </SelectTrigger>
                       <SelectContent>
@@ -748,11 +892,17 @@ export default function MultiStepDialog() {
                         </SelectItem>
                       </SelectContent>
                     </Select>
+                    {requestInfoErrors?.shipmentMode && (
+                      <p className="text-sm font-medium text-red-500">
+                        {requestInfoErrors.shipmentMode._errors[0]}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
           )}
+
           {currentStep === 2 && (
             <CommoditySection
               commodities={commodities}
