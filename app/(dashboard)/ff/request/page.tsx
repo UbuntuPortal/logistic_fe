@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,6 +54,7 @@ const request = [
 ];
 
 function FFRequest() {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const RequestActions = ({ request }: { request: any }) => (
     <div className="flex justify-end gap-2">
       <Button variant="ghost" size="icon" className="h-8 w-8">
