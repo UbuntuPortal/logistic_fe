@@ -140,14 +140,15 @@ export default function SignupPage() {
       setStep1Data(data);
 
       if (data.role === "freight_forwarder") {
-        // Clear any existing step2 data and reset form properly
-        setStep2Data(null);
-        step2Form.reset({
-          company_name: "",
-          address: "",
-          country: "",
-          company_website: "",
-        });
+        // When moving to step 2, restore form data if it exists, otherwise reset
+        step2Form.reset(
+          step2Data ?? {
+            company_name: "",
+            address: "",
+            country: "",
+            company_website: "",
+          }
+        );
 
         // Small delay to ensure form is reset before transition
         setTimeout(() => {
