@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Header from "@/components/Dashboard/Layouts/Header";
 import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 import { usePathname } from "next/navigation";
+import { Toaster } from "@/components/ui/sonner";
 import {
   ChartColumn,
   User,
@@ -22,11 +23,13 @@ export default function Rootayout({
   children: React.ReactNode;
 }>) {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const toggleCollapse = () => setIsCollapsed(!isCollapsed);
 
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
   const pathname = usePathname();
 
-  const excludePaths = ["/vendors-lsp/add-vendor"];
+  const excludePaths = ["/ff/vendors-lsp/add-vendor"];
   const shouldExclude = excludePaths.includes(pathname);
 
   const menuItems = [
@@ -50,12 +53,15 @@ export default function Rootayout({
             isOpen={isSidebarOpen}
             toggleSidebar={toggleSidebar}
             menuItems={menuItems}
+            isCollapsed={isCollapsed}
+            onToggleCollapse={toggleCollapse}
           />
         )}
         <div className="w-full overflow-hidden flex flex-col">
-          {!shouldExclude && <Header toggleSidebar={toggleSidebar} />}
+          {!shouldExclude && <Header toggleSidebar={toggleSidebar} role="ff" />}
           <section className="overflow-auto flex-1 hide-scrollbar">
             {children}
+            <Toaster />
           </section>
         </div>
       </div>
