@@ -9,7 +9,6 @@ import {
   FileText,
   X,
   PlusCircle,
-  Trash2,
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,7 +28,6 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useRequestStore } from "@/stores/requestStore";
 import { RequestResponse } from "@/types/requests";
@@ -474,23 +472,15 @@ export default function MultiStepDialog() {
   const setRequestData = useRequestStore((state) => state.setRequestData);
 
   const handleCreateRequest = async () => {
-    console.log("--- Initiating 'Create Request' sequence ---");
     setIsCreatingRequest(true);
     try {
-      console.log("Attempting to get session...");
       const session = await getSession();
       const token = session?.user.accessToken;
 
       if (!token) {
-        console.warn("No session token found. Redirecting to sign-in page...");
         await signIn();
         return;
       }
-
-      console.log("Session token found. (For debugging):", token);
-      console.log(
-        "Sending POST request to /api/create/ to create a new shipment..."
-      );
 
       const response = await axios.post<RequestResponse>(
         "https://request-service-4jey.onrender.com/api/create/",
@@ -503,56 +493,31 @@ export default function MultiStepDialog() {
       );
 
       const { id, status } = response.data;
-      console.log("✅ Request created successfully. Server responded with:");
-      console.log("   - Request ID:", id);
-      console.log("   - Status:", status);
 
       setRequestData(id, status);
       setRequestId(id);
       setIsDialogOpen(true);
-      console.log("Dialog is now open.");
     } catch (err) {
       const error = err as AxiosError;
-      console.error("❌ An error occurred during request creation.");
-      if (error.response) {
-        console.error("   - Status:", error.response.status);
-        console.error("   - Data:", error.response.data);
-      } else {
-        console.error("   - Message:", error.message);
-      }
-
       if (error.response?.status === 401) {
-        console.warn(
-          "Authorization failed (401). Token might be invalid or expired. Redirecting to sign-in."
-        );
         await signIn();
       }
       if (error.response?.status === 403) {
-        console.warn(
-          "Authorization failed (401). Token might be invalid or expired. Redirecting to sign-in."
-        );
         await signIn();
       }
     } finally {
-      console.log("--- 'Create Request' sequence finished ---");
       setIsCreatingRequest(false);
     }
     // await signIn();
   };
 
   const handleSubmitRequest = async () => {
-    console.log(
-      "--- Initiating 'Service Info' (Step 5) and Final Submission ---"
-    );
-
     const validationResult = serviceInfoSchema.safeParse(serviceInfo);
     if (!validationResult.success) {
-      console.warn("Validation failed:", validationResult.error.format());
       setServiceInfoErrors(validationResult.error.format());
       return;
     }
 
-    console.log("✅ Service Info validation successful.");
     setServiceInfoErrors(null);
     setIsSubmitting(true);
 
@@ -566,15 +531,11 @@ export default function MultiStepDialog() {
       }
 
       if (!requestId) {
-        console.error("CRITICAL: No request ID found.");
         setIsSubmitting(false);
         return;
       }
 
       const endpoint = `https://request-service-4jey.onrender.com/api/request/${requestId}/service-info/`;
-      console.log(
-        `Sending PUT request for service info to endpoint: ${endpoint}`
-      );
 
       await axios.put(
         endpoint,
@@ -590,28 +551,18 @@ export default function MultiStepDialog() {
         }
       );
 
-      console.log("✅ Service info submitted successfully.");
       setIsSubmitted(true);
     } catch (err) {
       const error = err as AxiosError;
-      console.error("❌ An error occurred during service info submission.");
-      if (error.response) {
-        console.error("   - Status:", error.response.status);
-        console.error("   - Data:", error.response.data);
-      } else {
-        console.error("   - Message:", error.message);
-      }
       if (error.response?.status === 401) {
         await signIn();
       }
     } finally {
-      console.log("--- 'Service Info' sequence finished ---");
       setIsSubmitting(false);
     }
   };
 
   const handlePublishRequest = async () => {
-    console.log("--- Initiating 'Publish Request' ---");
     setIsPublishing(true);
     try {
       const session = await getSession();
@@ -623,13 +574,11 @@ export default function MultiStepDialog() {
       }
 
       if (!requestId) {
-        console.error("CRITICAL: No request ID found.");
         setIsPublishing(false);
         return;
       }
 
       const endpoint = `https://request-service-4jey.onrender.com/api/request/${requestId}/submit/`;
-      console.log(`Sending PUT request to publish: ${endpoint}`);
 
       await axios.put(
         endpoint,
@@ -641,8 +590,6 @@ export default function MultiStepDialog() {
         }
       );
 
-      console.log("✅ Request published successfully.");
-
       // All steps are done, close the dialog
       setIsDialogOpen(false);
       setCurrentStep(0);
@@ -651,18 +598,10 @@ export default function MultiStepDialog() {
       // Maybe show a success toast here
     } catch (err) {
       const error = err as AxiosError;
-      console.error("❌ An error occurred during request publishing.");
-      if (error.response) {
-        console.error("   - Status:", error.response.status);
-        console.error("   - Data:", error.response.data);
-      } else {
-        console.error("   - Message:", error.message);
-      }
       if (error.response?.status === 401) {
         await signIn();
       }
     } finally {
-      console.log("--- 'Publish Request' sequence finished ---");
       setIsPublishing(false);
     }
   };
@@ -748,42 +687,30 @@ export default function MultiStepDialog() {
 
   const nextStep = async () => {
     if (currentStep === 0) {
-      console.log("--- Initiating 'Upload Documents' (Step 1) ---");
       const validationResult = fileUploadSchema.safeParse(selectedFiles);
 
-      console.log("Performing Zod validation on selected files...");
       if (!validationResult.success) {
-        console.warn("Validation failed:", validationResult.error.format());
         setFileErrors(validationResult.error.format());
         return;
       }
 
-      console.log("✅ Zod validation successful.");
       setFileErrors(null);
 
       setIsUploading(true);
       try {
-        console.log("Attempting to get session for document upload...");
         const session = await getSession();
         const token = session?.user.accessToken;
         if (!token) {
-          console.warn("No session token. Redirecting to sign-in.");
           await signIn();
           setIsUploading(false);
           return;
         }
 
-        console.log("Session token found for upload.");
-
         if (!requestId) {
-          console.error(
-            "CRITICAL: No request ID found. Cannot upload documents."
-          );
           setIsUploading(false);
           return;
         }
 
-        console.log("Creating FormData object for file upload...");
         const formData = new FormData();
 
         if (selectedFiles.credentialInvoice) {
@@ -801,46 +728,21 @@ export default function MultiStepDialog() {
 
         const endpoint = `https://request-service-4jey.onrender.com/api/request/${requestId}/documents/`;
 
-        console.log(
-          `Sending PUT request with FormData to endpoint: ${endpoint}`
-        );
-        for (const key of formData.keys()) {
-          console.log(`   - Appended key: ${key}`);
-        }
-        console.log(
-          "Authorization token being used (first 15 chars for debug):",
-          `Bearer ${token.substring(0, 15)}...`
-        );
-
-        const response = await axios.put(endpoint, formData, {
+        await axios.put(endpoint, formData, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "multipart/form-data",
           },
         });
 
-        console.log(
-          "✅ Documents uploaded successfully. Server responded with:",
-          response.data
-        );
-        console.log("Moving to the next step.");
         setCurrentStep(currentStep + 1);
       } catch (err) {
         const error = err as AxiosError;
-        console.error("❌ An error occurred during document upload.");
-        if (error.response) {
-          console.error("   - Status:", error.response.status);
-          console.error("   - Data:", error.response.data);
-        } else {
-          console.error("   - Message:", error.message);
-        }
 
         if (error.response?.status === 401) {
-          console.warn("Authorization failed (401). Redirecting to sign-in.");
           await signIn();
         }
       } finally {
-        console.log("--- 'Upload Documents' sequence finished ---");
         setIsUploading(false);
       }
       return;
@@ -848,32 +750,25 @@ export default function MultiStepDialog() {
 
     // --- NEW: Validation for Step 2 (Request Info) ---
     if (currentStep === 1) {
-      console.log("--- Initiating 'Request Info' (Step 2) ---");
       const validationResult = requestInfoSchema.safeParse(requestInfo);
 
       if (!validationResult.success) {
-        console.warn("Validation failed:", validationResult.error.format());
         setRequestInfoErrors(validationResult.error.format());
         return;
       }
 
-      console.log("✅ Request Info validation successful.");
       setRequestInfoErrors(null);
       setIsUpdatingInfo(true);
       try {
         const session = await getSession();
         const token = session?.user.accessToken;
         if (!token) {
-          console.warn("No session token. Redirecting to sign-in.");
           await signIn();
           setIsUpdatingInfo(false);
           return;
         }
 
         if (!requestId) {
-          console.error(
-            "CRITICAL: No request ID found. Cannot update request info."
-          );
           setIsUpdatingInfo(false);
           return;
         }
@@ -890,39 +785,21 @@ export default function MultiStepDialog() {
 
         const endpoint = `https://request-service-4jey.onrender.com/api/request/${requestId}/info/`;
 
-        console.log(
-          `Sending PUT request with payload to endpoint: ${endpoint}`
-        );
-
-        const response = await axios.put(endpoint, payload, {
+        await axios.put(endpoint, payload, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
         });
 
-        console.log(
-          "✅ Request info updated successfully. Server responded with:",
-          response.data
-        );
-        console.log("Moving to the next step.");
         setCurrentStep(currentStep + 1);
       } catch (err) {
         const error = err as AxiosError;
-        console.error("❌ An error occurred during request info update.");
-        if (error.response) {
-          console.error("   - Status:", error.response.status);
-          console.error("   - Data:", error.response.data);
-        } else {
-          console.error("   - Message:", error.message);
-        }
 
         if (error.response?.status === 401) {
-          console.warn("Authorization failed (401). Redirecting to sign-in.");
           await signIn();
         }
       } finally {
-        console.log("--- 'Request Info' sequence finished ---");
         setIsUpdatingInfo(false);
       }
       return;
@@ -930,16 +807,13 @@ export default function MultiStepDialog() {
 
     // --- NEW: Validation for Step 3 (Commodity Info) ---
     if (currentStep === 2) {
-      console.log("--- Initiating 'Commodity Info' (Step 3) ---");
       const validationResult = commoditiesSchema.safeParse(commodities);
 
       if (!validationResult.success) {
-        console.warn("Validation failed:", validationResult.error.format());
         setCommodityErrors(validationResult.error.format());
         return;
       }
 
-      console.log("✅ Commodity Info validation successful.");
       setCommodityErrors(null);
       setIsUpdatingCommodity(true);
 
@@ -947,24 +821,17 @@ export default function MultiStepDialog() {
         const session = await getSession();
         const token = session?.user.accessToken;
         if (!token) {
-          console.warn("No session token. Redirecting to sign-in.");
           await signIn();
           setIsUpdatingCommodity(false);
           return;
         }
 
         if (!requestId) {
-          console.error(
-            "CRITICAL: No request ID found. Cannot add commodity info."
-          );
           setIsUpdatingCommodity(false);
           return;
         }
 
         const endpoint = `https://request-service-4jey.onrender.com/api/request/${requestId}/commodity-info/`;
-        console.log(
-          `Sending PUT requests for commodities to endpoint: ${endpoint}`
-        );
 
         // Send a request for each commodity
         await Promise.all(
@@ -985,25 +852,13 @@ export default function MultiStepDialog() {
           })
         );
 
-        console.log("✅ All commodities submitted successfully.");
-        console.log("Moving to the next step.");
         setCurrentStep(currentStep + 1);
       } catch (err) {
         const error = err as AxiosError;
-        console.error("❌ An error occurred during commodity submission.");
-        if (error.response) {
-          console.error("   - Status:", error.response.status);
-          console.error("   - Data:", error.response.data);
-        } else {
-          console.error("   - Message:", error.message);
-        }
-
         if (error.response?.status === 401) {
-          console.warn("Authorization failed (401). Redirecting to sign-in.");
           await signIn();
         }
       } finally {
-        console.log("--- 'Commodity Info' sequence finished ---");
         setIsUpdatingCommodity(false);
       }
       return;
@@ -1011,16 +866,12 @@ export default function MultiStepDialog() {
 
     // --- NEW: Validation for Step 4 (Shipping Info) ---
     if (currentStep === 3) {
-      console.log("--- Initiating 'Shipping Info' (Step 4) ---");
       const validationResult = shippingInfoSchema.safeParse(shippingInfo);
 
       if (!validationResult.success) {
-        console.warn("Validation failed:", validationResult.error.format());
         setShippingInfoErrors(validationResult.error.format());
         return;
       }
-
-      console.log("✅ Shipping Info validation successful.");
       setShippingInfoErrors(null);
       setIsUpdatingShipping(true);
 
@@ -1028,59 +879,502 @@ export default function MultiStepDialog() {
         const session = await getSession();
         const token = session?.user.accessToken;
         if (!token) {
-          console.warn("No session token. Redirecting to sign-in.");
           await signIn();
           setIsUpdatingShipping(false);
           return;
         }
 
         if (!requestId) {
-          console.error(
-            "CRITICAL: No request ID found. Cannot update shipping info."
-          );
           setIsUpdatingShipping(false);
           return;
         }
 
         const endpoint = `https://request-service-4jey.onrender.com/api/request/${requestId}/shipping-info/`;
-        console.log(
-          `Sending PUT request for shipping info to endpoint: ${endpoint}`
-        );
+        const payload = {
+          bl_number: shippingInfo.bl_number,
+          container_numbers: shippingInfo.container_numbers,
+          shipping_line: shippingInfo.shipping_line,
+          vessel_name: shippingInfo.vessel_name,
+        };
 
-        await axios.put(endpoint, shippingInfo, {
+        await axios.put(endpoint, payload, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
         });
 
-        console.log("✅ Shipping info submitted successfully.");
-        console.log("Moving to the next step.");
         setCurrentStep(currentStep + 1);
       } catch (err) {
         const error = err as AxiosError;
-        console.error("❌ An error occurred during shipping info submission.");
-        if (error.response) {
-          console.error("   - Status:", error.response.status);
-          console.error("   - Data:", error.response.data);
-        } else {
-          console.error("   - Message:", error.message);
-        }
-
         if (error.response?.status === 401) {
-          console.warn("Authorization failed (401). Redirecting to sign-in.");
           await signIn();
         }
       } finally {
-        console.log("--- 'Shipping Info' sequence finished ---");
         setIsUpdatingShipping(false);
       }
       return;
     }
 
     if (currentStep < steps.length - 1) {
-      console.log(`Moving from step ${currentStep + 1} to ${currentStep + 2}`);
       setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const renderStepContent = () => {
+    switch (currentStep) {
+      case 0:
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-medium">Upload Documents</h3>
+            <div className="text-sm text-muted-foreground mb-4">
+              Please upload the required documents for your shipment request.
+            </div>
+
+            <div className="space-y-6">
+              <FileUploadField
+                label="Credential Invoice"
+                value={selectedFiles.credentialInvoice}
+                onChange={(file) =>
+                  handleSingleFileChange("credentialInvoice", file)
+                }
+                error={fileErrors?.credentialInvoice?._errors[0]}
+                disabled={isUploading}
+              />
+
+              <FileUploadField
+                label="Packing List"
+                value={selectedFiles.packingList}
+                onChange={(file) => handleSingleFileChange("packingList", file)}
+                error={fileErrors?.packingList?._errors[0]}
+                disabled={isUploading}
+              />
+
+              <FileUploadField
+                label="Bill of Lading"
+                value={selectedFiles.billOfLading}
+                onChange={(file) =>
+                  handleSingleFileChange("billOfLading", file)
+                }
+                error={fileErrors?.billOfLading?._errors[0]}
+                disabled={isUploading}
+              />
+            </div>
+
+            {hasSelectedFiles && (
+              <div className="mt-6 space-y-3">
+                <h4 className="text-sm font-medium">Selected Documents</h4>
+                <div className="border rounded-md p-3 space-y-2">
+                  {selectedFiles.credentialInvoice && (
+                    <div className="flex items-center justify-between text-sm">
+                      <div className="flex items-center truncate">
+                        <FileText className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
+                        <span className="truncate">
+                          {selectedFiles.credentialInvoice.name}
+                        </span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                        onClick={() => removeFile("credentialInvoice")}
+                        disabled={isUploading}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                  {selectedFiles.packingList && (
+                    <div className="flex items-center justify-between text-sm">
+                      <div className="flex items-center truncate">
+                        <FileText className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
+                        <span className="truncate">
+                          {selectedFiles.packingList.name}
+                        </span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                        onClick={() => removeFile("packingList")}
+                        disabled={isUploading}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                  {selectedFiles.billOfLading && (
+                    <div className="flex items-center justify-between text-sm">
+                      <div className="flex items-center truncate">
+                        <FileText className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
+                        <span className="truncate">
+                          {selectedFiles.billOfLading.name}
+                        </span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                        onClick={() => removeFile("billOfLading")}
+                        disabled={isUploading}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+            <div className="text-sm text-muted-foreground">
+              Supported file types: PDF, DOC, DOCX, JPG, PNG (Max size: 10MB)
+            </div>
+          </div>
+        );
+      case 1:
+        return (
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Request Information</h3>
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="origin-port">Origin Port</Label>
+                <Input
+                  id="origin-port"
+                  placeholder="Enter Origin Port"
+                  value={requestInfo.originPort}
+                  onChange={(e) =>
+                    handleRequestInfoChange("originPort", e.target.value)
+                  }
+                  className={cn(
+                    requestInfoErrors?.originPort && "border-red-500"
+                  )}
+                />
+                {requestInfoErrors?.originPort && (
+                  <p className="text-sm font-medium text-red-500">
+                    {requestInfoErrors.originPort._errors[0]}
+                  </p>
+                )}
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="destination-port">Destination Port</Label>
+                <Input
+                  id="destination-port"
+                  placeholder="Enter Destination Port"
+                  value={requestInfo.destinationPort}
+                  onChange={(e) =>
+                    handleRequestInfoChange("destinationPort", e.target.value)
+                  }
+                  className={cn(
+                    requestInfoErrors?.destinationPort && "border-red-500"
+                  )}
+                />
+                {requestInfoErrors?.destinationPort && (
+                  <p className="text-sm font-medium text-red-500">
+                    {requestInfoErrors.destinationPort._errors[0]}
+                  </p>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label>Shipper</Label>
+                  <Select
+                    value={requestInfo.shipper}
+                    onValueChange={(value) =>
+                      handleRequestInfoChange("shipper", value || "")
+                    }
+                  >
+                    <SelectTrigger
+                      className={cn(
+                        requestInfoErrors?.shipper && "border-red-500"
+                      )}
+                    >
+                      <SelectValue placeholder="Select Shipper" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="shipper-a">Shipper A</SelectItem>
+                      <SelectItem value="shipper-b">Shipper B</SelectItem>
+                      <SelectItem value="shipper-c">Shipper C</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {requestInfoErrors?.shipper && (
+                    <p className="text-sm font-medium text-red-500">
+                      {requestInfoErrors.shipper._errors[0]}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid gap-2">
+                  <Label>Consignee</Label>
+                  <Select
+                    value={requestInfo.consignee}
+                    onValueChange={(value) =>
+                      handleRequestInfoChange("consignee", value || "")
+                    }
+                  >
+                    <SelectTrigger
+                      className={cn(
+                        requestInfoErrors?.consignee && "border-red-500"
+                      )}
+                    >
+                      <SelectValue placeholder="Select Consignee" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="consignee-a">Consignee A</SelectItem>
+                      <SelectItem value="consignee-b">Consignee B</SelectItem>
+                      <SelectItem value="consignee-c">Consignee C</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {requestInfoErrors?.consignee && (
+                    <p className="text-sm font-medium text-red-500">
+                      {requestInfoErrors.consignee._errors[0]}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label>Shipment Type</Label>
+                  <Select
+                    value={requestInfo.shipmentType}
+                    onValueChange={(value) =>
+                      handleRequestInfoChange("shipmentType", value || "")
+                    }
+                  >
+                    <SelectTrigger
+                      className={cn(
+                        requestInfoErrors?.shipmentType && "border-red-500"
+                      )}
+                    >
+                      <SelectValue placeholder="Select Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="import">Import</SelectItem>
+                      <SelectItem value="export">Export</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {requestInfoErrors?.shipmentType && (
+                    <p className="text-sm font-medium text-red-500">
+                      {requestInfoErrors.shipmentType._errors[0]}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid gap-2">
+                  <Label>Shipment Mode</Label>
+                  <Select
+                    value={requestInfo.shipmentMode}
+                    onValueChange={(value) =>
+                      handleRequestInfoChange("shipmentMode", value || "")
+                    }
+                  >
+                    <SelectTrigger
+                      className={cn(
+                        requestInfoErrors?.shipmentMode && "border-red-500"
+                      )}
+                    >
+                      <SelectValue placeholder="Select Mode" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="air freight">Air Freight</SelectItem>
+                      <SelectItem value="land freight">Land Freight</SelectItem>
+                      <SelectItem value="sea freight ssl">
+                        Sea Freight SSL
+                      </SelectItem>
+                      <SelectItem value="sea freight lcl">
+                        Sea Freight LCL
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {requestInfoErrors?.shipmentMode && (
+                    <p className="text-sm font-medium text-red-500">
+                      {requestInfoErrors.shipmentMode._errors[0]}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="shipment-date">Shipment Date</Label>
+                <Input
+                  id="shipment-date"
+                  type="date"
+                  value={requestInfo.shipmentDate}
+                  onChange={(e) =>
+                    handleRequestInfoChange("shipmentDate", e.target.value)
+                  }
+                  className={cn(
+                    requestInfoErrors?.shipmentDate && "border-red-500"
+                  )}
+                />
+                {requestInfoErrors?.shipmentDate && (
+                  <p className="text-sm font-medium text-red-500">
+                    {requestInfoErrors.shipmentDate._errors[0]}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      case 2:
+        return (
+          <CommoditySection
+            commodities={commodities}
+            setCommodities={setCommodities}
+            errors={commodityErrors}
+          />
+        );
+      case 3:
+        return (
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Shipping Information</h3>
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="bl-number">BL Number</Label>
+                <Input
+                  id="bl-number"
+                  placeholder="Enter BL Number"
+                  value={shippingInfo.bl_number}
+                  onChange={(e) =>
+                    handleShippingInfoChange("bl_number", e.target.value)
+                  }
+                  className={cn(
+                    shippingInfoErrors?.bl_number && "border-red-500"
+                  )}
+                />
+                {shippingInfoErrors?.bl_number && (
+                  <p className="text-sm font-medium text-red-500">
+                    {shippingInfoErrors.bl_number._errors[0]}
+                  </p>
+                )}
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="container-number">Container Number</Label>
+                <Input
+                  id="container-number"
+                  placeholder="Enter container number"
+                  value={shippingInfo.container_numbers}
+                  onChange={(e) =>
+                    handleShippingInfoChange(
+                      "container_numbers",
+                      e.target.value
+                    )
+                  }
+                  className={cn(
+                    shippingInfoErrors?.container_numbers && "border-red-500"
+                  )}
+                />
+                {shippingInfoErrors?.container_numbers && (
+                  <p className="text-sm font-medium text-red-500">
+                    {shippingInfoErrors.container_numbers._errors[0]}
+                  </p>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="shipping-line">Shipping line</Label>
+                  <Input
+                    id="shipping-line"
+                    placeholder="Enter shipping line"
+                    value={shippingInfo.shipping_line}
+                    onChange={(e) =>
+                      handleShippingInfoChange("shipping_line", e.target.value)
+                    }
+                    className={cn(
+                      shippingInfoErrors?.shipping_line && "border-red-500"
+                    )}
+                  />
+                  {shippingInfoErrors?.shipping_line && (
+                    <p className="text-sm font-medium text-red-500">
+                      {shippingInfoErrors.shipping_line._errors[0]}
+                    </p>
+                  )}
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="vessel-name">Vessel Name</Label>
+                  <Input
+                    id="vessel-name"
+                    placeholder="Enter vessel name"
+                    value={shippingInfo.vessel_name}
+                    onChange={(e) =>
+                      handleShippingInfoChange("vessel_name", e.target.value)
+                    }
+                    className={cn(
+                      shippingInfoErrors?.vessel_name && "border-red-500"
+                    )}
+                  />
+                  {shippingInfoErrors?.vessel_name && (
+                    <p className="text-sm font-medium text-red-500">
+                      {shippingInfoErrors.vessel_name._errors[0]}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      case 4:
+        return (
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Service Information</h3>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label>What Services do you require</Label>
+                <Select
+                  value={serviceInfo.service_type}
+                  onValueChange={(value) =>
+                    handleServiceInfoChange("service_type", value || "")
+                  }
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger
+                    className={cn(
+                      serviceInfoErrors?.service_type && "border-red-500"
+                    )}
+                  >
+                    <SelectValue placeholder="Please select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sea_shipping">Sea Shipping</SelectItem>
+                    <SelectItem value="air_shipping">Air Shipping</SelectItem>
+                    <SelectItem value="land_shipping">Land Shipping</SelectItem>
+                  </SelectContent>
+                </Select>
+                {serviceInfoErrors?.service_type && (
+                  <p className="text-sm font-medium text-red-500">
+                    {serviceInfoErrors.service_type._errors[0]}
+                  </p>
+                )}
+              </div>
+              <div className="grid gap-2">
+                <Label>What is your role</Label>
+                <Select
+                  value={serviceInfo.bco_type}
+                  onValueChange={(value) =>
+                    handleServiceInfoChange("bco_type", value || "")
+                  }
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger
+                    className={cn(
+                      serviceInfoErrors?.bco_type && "border-red-500"
+                    )}
+                  >
+                    <SelectValue placeholder="Select your role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="importer">Importer</SelectItem>
+                    <SelectItem value="exporter">Exporter</SelectItem>
+                  </SelectContent>
+                </Select>
+                {serviceInfoErrors?.bco_type && (
+                  <p className="text-sm font-medium text-red-500">
+                    {serviceInfoErrors.bco_type._errors[0]}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      default:
+        return null;
     }
   };
 
@@ -1145,465 +1439,7 @@ export default function MultiStepDialog() {
           </div>
         </div>
 
-        <div className="pb-4">
-          {currentStep === 0 && (
-            <div className="space-y-6">
-              <h3 className="text-lg font-medium">Upload Documents</h3>
-              <div className="text-sm text-muted-foreground mb-4">
-                Please upload the required documents for your shipment request.
-              </div>
-
-              <div className="space-y-6">
-                <FileUploadField
-                  label="Credential Invoice"
-                  value={selectedFiles.credentialInvoice}
-                  onChange={(file) =>
-                    handleSingleFileChange("credentialInvoice", file)
-                  }
-                  error={fileErrors?.credentialInvoice?._errors[0]}
-                  disabled={isUploading}
-                />
-
-                <FileUploadField
-                  label="Packing List"
-                  value={selectedFiles.packingList}
-                  onChange={(file) =>
-                    handleSingleFileChange("packingList", file)
-                  }
-                  error={fileErrors?.packingList?._errors[0]}
-                  disabled={isUploading}
-                />
-
-                <FileUploadField
-                  label="Bill of Lading"
-                  value={selectedFiles.billOfLading}
-                  onChange={(file) =>
-                    handleSingleFileChange("billOfLading", file)
-                  }
-                  error={fileErrors?.billOfLading?._errors[0]}
-                  disabled={isUploading}
-                />
-              </div>
-
-              {hasSelectedFiles && (
-                <div className="mt-6 space-y-3">
-                  <h4 className="text-sm font-medium">Selected Documents</h4>
-                  <div className="border rounded-md p-3 space-y-2">
-                    {selectedFiles.credentialInvoice && (
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center truncate">
-                          <FileText className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
-                          <span className="truncate">
-                            {selectedFiles.credentialInvoice.name}
-                          </span>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeFile("credentialInvoice")}
-                          disabled={isUploading}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
-                    {selectedFiles.packingList && (
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center truncate">
-                          <FileText className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
-                          <span className="truncate">
-                            {selectedFiles.packingList.name}
-                          </span>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeFile("packingList")}
-                          disabled={isUploading}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
-                    {selectedFiles.billOfLading && (
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center truncate">
-                          <FileText className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
-                          <span className="truncate">
-                            {selectedFiles.billOfLading.name}
-                          </span>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeFile("billOfLading")}
-                          disabled={isUploading}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              <div className="text-sm text-muted-foreground">
-                Supported file types: PDF, DOC, DOCX, JPG, PNG (Max size: 10MB)
-              </div>
-            </div>
-          )}
-
-          {/* --- UPDATED: JSX for Step 2 (Request Info) --- */}
-          {currentStep === 1 && (
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Request Information</h3>
-              <div className="grid gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="origin-port">Origin Port</Label>
-                  <Input
-                    id="origin-port"
-                    placeholder="Enter Origin Port"
-                    value={requestInfo.originPort}
-                    onChange={(e) =>
-                      handleRequestInfoChange("originPort", e.target.value)
-                    }
-                    className={cn(
-                      requestInfoErrors?.originPort && "border-red-500"
-                    )}
-                  />
-                  {requestInfoErrors?.originPort && (
-                    <p className="text-sm font-medium text-red-500">
-                      {requestInfoErrors.originPort._errors[0]}
-                    </p>
-                  )}
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="destination-port">Destination Port</Label>
-                  <Input
-                    id="destination-port"
-                    placeholder="Enter Destination Port"
-                    value={requestInfo.destinationPort}
-                    onChange={(e) =>
-                      handleRequestInfoChange("destinationPort", e.target.value)
-                    }
-                    className={cn(
-                      requestInfoErrors?.destinationPort && "border-red-500"
-                    )}
-                  />
-                  {requestInfoErrors?.destinationPort && (
-                    <p className="text-sm font-medium text-red-500">
-                      {requestInfoErrors.destinationPort._errors[0]}
-                    </p>
-                  )}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="grid gap-2">
-                    <Label>Shipper</Label>
-                    <Select
-                      value={requestInfo.shipper}
-                      onValueChange={(value) =>
-                        handleRequestInfoChange("shipper", value || "")
-                      }
-                    >
-                      <SelectTrigger
-                        className={cn(
-                          requestInfoErrors?.shipper && "border-red-500"
-                        )}
-                      >
-                        <SelectValue placeholder="Select Shipper" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="shipper-a">Shipper A</SelectItem>
-                        <SelectItem value="shipper-b">Shipper B</SelectItem>
-                        <SelectItem value="shipper-c">Shipper C</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {requestInfoErrors?.shipper && (
-                      <p className="text-sm font-medium text-red-500">
-                        {requestInfoErrors.shipper._errors[0]}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label>Consignee</Label>
-                    <Select
-                      value={requestInfo.consignee}
-                      onValueChange={(value) =>
-                        handleRequestInfoChange("consignee", value || "")
-                      }
-                    >
-                      <SelectTrigger
-                        className={cn(
-                          requestInfoErrors?.consignee && "border-red-500"
-                        )}
-                      >
-                        <SelectValue placeholder="Select Consignee" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="consignee-a">Consignee A</SelectItem>
-                        <SelectItem value="consignee-b">Consignee B</SelectItem>
-                        <SelectItem value="consignee-c">Consignee C</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {requestInfoErrors?.consignee && (
-                      <p className="text-sm font-medium text-red-500">
-                        {requestInfoErrors.consignee._errors[0]}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="grid gap-2">
-                    <Label>Shipment Type</Label>
-                    <Select
-                      value={requestInfo.shipmentType}
-                      onValueChange={(value) =>
-                        handleRequestInfoChange("shipmentType", value || "")
-                      }
-                    >
-                      <SelectTrigger
-                        className={cn(
-                          requestInfoErrors?.shipmentType && "border-red-500"
-                        )}
-                      >
-                        <SelectValue placeholder="Select Type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="import">Import</SelectItem>
-                        <SelectItem value="export">Export</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {requestInfoErrors?.shipmentType && (
-                      <p className="text-sm font-medium text-red-500">
-                        {requestInfoErrors.shipmentType._errors[0]}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label>Shipment Mode</Label>
-                    <Select
-                      value={requestInfo.shipmentMode}
-                      onValueChange={(value) =>
-                        handleRequestInfoChange("shipmentMode", value || "")
-                      }
-                    >
-                      <SelectTrigger
-                        className={cn(
-                          requestInfoErrors?.shipmentMode && "border-red-500"
-                        )}
-                      >
-                        <SelectValue placeholder="Select Mode" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="air freight">Air Freight</SelectItem>
-                        <SelectItem value="land freight">
-                          Land Freight
-                        </SelectItem>
-                        <SelectItem value="sea freight ssl">
-                          Sea Freight SSL
-                        </SelectItem>
-                        <SelectItem value="sea freight lcl">
-                          Sea Freight LCL
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {requestInfoErrors?.shipmentMode && (
-                      <p className="text-sm font-medium text-red-500">
-                        {requestInfoErrors.shipmentMode._errors[0]}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="shipment-date">Shipment Date</Label>
-                  <Input
-                    id="shipment-date"
-                    type="date"
-                    value={requestInfo.shipmentDate}
-                    onChange={(e) =>
-                      handleRequestInfoChange("shipmentDate", e.target.value)
-                    }
-                    className={cn(
-                      requestInfoErrors?.shipmentDate && "border-red-500"
-                    )}
-                  />
-                  {requestInfoErrors?.shipmentDate && (
-                    <p className="text-sm font-medium text-red-500">
-                      {requestInfoErrors.shipmentDate._errors[0]}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {currentStep === 2 && (
-            <CommoditySection
-              commodities={commodities}
-              setCommodities={setCommodities}
-              errors={commodityErrors}
-            />
-          )}
-          {currentStep === 3 && (
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Shipping Information</h3>
-              <div className="grid gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="bl-number">BL Number</Label>
-                  <Input
-                    id="bl-number"
-                    placeholder="Enter BL Number"
-                    value={shippingInfo.bl_number}
-                    onChange={(e) =>
-                      handleShippingInfoChange("bl_number", e.target.value)
-                    }
-                    className={cn(
-                      shippingInfoErrors?.bl_number && "border-red-500"
-                    )}
-                  />
-                  {shippingInfoErrors?.bl_number && (
-                    <p className="text-sm font-medium text-red-500">
-                      {shippingInfoErrors.bl_number._errors[0]}
-                    </p>
-                  )}
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="container-number">Container Number</Label>
-                  <Input
-                    id="container-number"
-                    placeholder="Enter container number"
-                    value={shippingInfo.container_numbers}
-                    onChange={(e) =>
-                      handleShippingInfoChange(
-                        "container_numbers",
-                        e.target.value
-                      )
-                    }
-                    className={cn(
-                      shippingInfoErrors?.container_numbers && "border-red-500"
-                    )}
-                  />
-                  {shippingInfoErrors?.container_numbers && (
-                    <p className="text-sm font-medium text-red-500">
-                      {shippingInfoErrors.container_numbers._errors[0]}
-                    </p>
-                  )}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="shipping-line">Shipping line</Label>
-                    <Input
-                      id="shipping-line"
-                      placeholder="Enter shipping line"
-                      value={shippingInfo.shipping_line}
-                      onChange={(e) =>
-                        handleShippingInfoChange(
-                          "shipping_line",
-                          e.target.value
-                        )
-                      }
-                      className={cn(
-                        shippingInfoErrors?.shipping_line && "border-red-500"
-                      )}
-                    />
-                    {shippingInfoErrors?.shipping_line && (
-                      <p className="text-sm font-medium text-red-500">
-                        {shippingInfoErrors.shipping_line._errors[0]}
-                      </p>
-                    )}
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="vessel-name">Vessel Name</Label>
-                    <Input
-                      id="vessel-name"
-                      placeholder="Enter vessel name"
-                      value={shippingInfo.vessel_name}
-                      onChange={(e) =>
-                        handleShippingInfoChange("vessel_name", e.target.value)
-                      }
-                      className={cn(
-                        shippingInfoErrors?.vessel_name && "border-red-500"
-                      )}
-                    />
-                    {shippingInfoErrors?.vessel_name && (
-                      <p className="text-sm font-medium text-red-500">
-                        {shippingInfoErrors.vessel_name._errors[0]}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-          {currentStep === 4 && (
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Service Information</h3>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <Label>What Services do you require</Label>
-                  <Select
-                    value={serviceInfo.service_type}
-                    onValueChange={(value) =>
-                      handleServiceInfoChange("service_type", value || "")
-                    }
-                    disabled={isSubmitting}
-                  >
-                    <SelectTrigger
-                      className={cn(
-                        serviceInfoErrors?.service_type && "border-red-500"
-                      )}
-                    >
-                      <SelectValue placeholder="Please select" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="sea_shipping">Sea Shipping</SelectItem>
-                      <SelectItem value="air_shipping">Air Shipping</SelectItem>
-                      <SelectItem value="land_shipping">
-                        Land Shipping
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {serviceInfoErrors?.service_type && (
-                    <p className="text-sm font-medium text-red-500">
-                      {serviceInfoErrors.service_type._errors[0]}
-                    </p>
-                  )}
-                </div>
-                <div className="grid gap-2">
-                  <Label>What is your role</Label>
-                  <Select
-                    value={serviceInfo.bco_type}
-                    onValueChange={(value) =>
-                      handleServiceInfoChange("bco_type", value || "")
-                    }
-                    disabled={isSubmitting}
-                  >
-                    <SelectTrigger
-                      className={cn(
-                        serviceInfoErrors?.bco_type && "border-red-500"
-                      )}
-                    >
-                      <SelectValue placeholder="Select your role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="importer">Importer</SelectItem>
-                      <SelectItem value="exporter">Exporter</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {serviceInfoErrors?.bco_type && (
-                    <p className="text-sm font-medium text-red-500">
-                      {serviceInfoErrors.bco_type._errors[0]}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        <div className="pb-4">{renderStepContent()}</div>
 
         <div className="flex justify-between mt-6">
           <Button
