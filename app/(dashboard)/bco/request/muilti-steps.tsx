@@ -1,6 +1,18 @@
 "use client";
 
-import { Check, ChevronRight, FileText, Loader2, Plus, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import axios, { AxiosError } from "axios";
+import { z } from "zod";
+import {
+  Check,
+  ChevronRight,
+  FileText,
+  X,
+  PlusCircle,
+  Trash2,
+  Loader2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,9 +20,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -18,13 +27,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
 import { useRequestStore } from "@/stores/requestStore";
+import { RequestResponse } from "@/types/requests";
 import { getSession, signIn } from "next-auth/react";
-import axios, { AxiosError } from "axios";
-import { z } from "zod";
-import React from "react";
 
 // --- Types and Helper Components ---
 
@@ -267,7 +276,7 @@ const CommoditySection = ({
         onClick={addCommodity}
         className="flex items-center gap-2"
       >
-        <Plus className="h-4 w-4" />
+        <PlusCircle className="h-4 w-4" />
         Add another commodity
       </Button>
     </div>
@@ -483,7 +492,7 @@ export default function MultiStepDialog() {
         "Sending POST request to /api/create/ to create a new shipment..."
       );
 
-      const response = await axios.post(
+      const response = await axios.post<RequestResponse>(
         "https://request-service-4jey.onrender.com/api/create/",
         {},
         {
@@ -795,9 +804,8 @@ export default function MultiStepDialog() {
         console.log(
           `Sending PUT request with FormData to endpoint: ${endpoint}`
         );
-        // Quick debug to see what keys are in FormData
-        for (const key of Array.from(formData.keys())) {
-          console.log("FormData contains key:", key);
+        for (const key of formData.keys()) {
+          console.log(`   - Appended key: ${key}`);
         }
         console.log(
           "Authorization token being used (first 15 chars for debug):",
