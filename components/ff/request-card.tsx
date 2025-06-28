@@ -1,0 +1,204 @@
+"use client";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Calendar,
+  MapPin,
+  Package,
+  Ship,
+  MoreHorizontal,
+  Eye,
+  Edit,
+  Trash,
+  ArrowRight,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export interface RequestData {
+  id: number;
+  dateSent: string;
+  originPort: string;
+  destinationPort: string;
+  requester: string;
+  commodity: string;
+  shipmentType: string;
+  mode: string;
+  status?: "pending" | "approved" | "rejected" | "in-progress";
+  priority?: "low" | "medium" | "high";
+  value?: string;
+}
+
+interface RequestCardProps {
+  request: RequestData;
+  onView?: (id: number) => void;
+  onEdit?: (id: number) => void;
+  onDelete?: (id: number) => void;
+  className?: string;
+}
+
+const statusStyles = {
+  pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
+  approved: "bg-green-100 text-green-800 border-green-200",
+  rejected: "bg-red-100 text-red-800 border-red-200",
+  "in-progress": "bg-blue-100 text-blue-800 border-blue-200",
+};
+
+const priorityStyles = {
+  low: "bg-gray-100 text-gray-600",
+  medium: "bg-orange-100 text-orange-600",
+  high: "bg-red-100 text-red-600",
+};
+
+export function RequestCard({
+  request,
+  onView,
+  onEdit,
+  onDelete,
+  className,
+}: RequestCardProps) {
+  return (
+    <Card
+      className={cn(
+        "p-4 hover:shadow-md transition-all duration-200",
+        className
+      )}
+    >
+      {/* Header */}
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex-1">
+          <div className="flex items-center gap-2 mb-1">
+            <h3 className="font-semibold text-gray-900">{request.requester}</h3>
+            {request.priority && (
+              <Badge
+                variant="outline"
+                className={cn("text-xs", priorityStyles[request.priority])}
+              >
+                {request.priority}
+              </Badge>
+            )}
+          </div>
+          <div className="flex items-center gap-1 text-sm text-gray-500">
+            <Calendar className="h-3 w-3" />
+            {new Date(request.dateSent).toLocaleDateString()}
+          </div>
+        </div>
+
+        {request.status && (
+          <Badge className={cn("text-xs", statusStyles[request.status])}>
+            {request.status.replace("-", " ")}
+          </Badge>
+        )}
+      </div>
+
+      {/* Route */}
+      <div className="mb-4">
+        <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
+          <div className="flex-1">
+            <div className="flex items-center gap-2 text-sm">
+              <MapPin className="h-4 w-4 text-green-600" />
+              <span className="font-medium text-gray-900">
+                {request.originPort}
+              </span>
+            </div>
+            <p className="text-xs text-gray-500 mt-1">Origin</p>
+          </div>
+
+          <ArrowRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+
+          <div className="flex-1 text-right">
+            <div className="flex items-center justify-end gap-2 text-sm">
+              <span className="font-medium text-gray-900">
+                {request.destinationPort}
+              </span>
+              <MapPin className="h-4 w-4 text-red-600" />
+            </div>
+            <p className="text-xs text-gray-500 mt-1">Destination</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Details */}
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        <div className="flex items-center gap-2 text-sm">
+          <Package className="h-4 w-4 text-gray-400" />
+          <div>
+            <p className="font-medium text-gray-900">{request.commodity}</p>
+            <p className="text-xs text-gray-500">Commodity</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 text-sm">
+          <Ship className="h-4 w-4 text-gray-400" />
+          <div>
+            <p className="font-medium text-gray-900">{request.mode}</p>
+            <p className="text-xs text-gray-500">Mode</p>
+          </div>
+        </div>
+      </div>
+
+      {request.value && (
+        <div className="mb-4 p-2 bg-blue-50 rounded-lg">
+          <p className="text-sm font-semibold text-blue-900">{request.value}</p>
+          <p className="text-xs text-blue-600">Estimated Value</p>
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onView?.(request.id)}
+            className="flex items-center gap-1"
+          >
+            <Eye className="h-3 w-3" />
+            View
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onEdit?.(request.id)}
+            className="flex items-center gap-1"
+          >
+            <Edit className="h-3 w-3" />
+            Edit
+          </Button>
+        </div>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <MoreHorizontal className="h-4 w-4" />
+              <span className="sr-only">More actions</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => onView?.(request.id)}>
+              <Eye className="mr-2 h-4 w-4" />
+              View Details
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Request
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onDelete?.(request.id)}
+              className="text-destructive focus:text-destructive"
+            >
+              <Trash className="mr-2 h-4 w-4" />
+              Delete Request
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </Card>
+  );
+}

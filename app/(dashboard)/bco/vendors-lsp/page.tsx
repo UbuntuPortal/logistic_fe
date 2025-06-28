@@ -2,7 +2,7 @@ import { VendorForm, VendorsButton, VendorTable } from "./VendorsComponents";
 
 const VendorsLsp = () => {
   return (
-    <div className="p-4 mt-10">
+    <div className="p-4 ">
       <VendorsButton />
       <VendorForm />
       <VendorTable />

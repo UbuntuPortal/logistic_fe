@@ -1,0 +1,46 @@
+"use client";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import type { WorkflowFormData } from "../../types/workflow";
+
+interface DescriptionStepProps {
+  formData: WorkflowFormData;
+  updateFormData: (field: keyof WorkflowFormData, value: any) => void;
+}
+
+export function DescriptionStep({
+  formData,
+  updateFormData,
+}: DescriptionStepProps) {
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <Label htmlFor="workflow-name" className="text-sm font-medium">
+          Workflow Name *
+        </Label>
+        <Input
+          id="workflow-name"
+          placeholder="Enter workflow name"
+          value={formData.workflow_name}
+          onChange={(e) => updateFormData("workflow_name", e.target.value)}
+          className="w-full"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="workflow-description" className="text-sm font-medium">
+          Workflow Description *
+        </Label>
+        <Textarea
+          id="workflow-description"
+          placeholder="Describe your workflow"
+          value={formData.description}
+          onChange={(e) => updateFormData("description", e.target.value)}
+          className="w-full min-h-[100px] resize-none"
+        />
+      </div>
+    </div>
+  );
+}
