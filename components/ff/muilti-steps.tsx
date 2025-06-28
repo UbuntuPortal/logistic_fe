@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { FileUploadField } from "./file-upload-field";
 import { CommoditySection } from "./commodity-section";
+import { Commodity } from "../../bco/request/commodity-section";
 
 const steps = [
   { id: "upload", title: "Upload Docs" },
