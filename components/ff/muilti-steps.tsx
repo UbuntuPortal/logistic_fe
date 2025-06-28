@@ -38,6 +38,14 @@ type SelectedFiles = {
   billOfLading: File | null;
 };
 
+type Commodity = {
+  id: string;
+  type: string;
+  weight: string;
+  value: string;
+  description: string;
+};
+
 export default function MultiStepDialog() {
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedFiles, setSelectedFiles] = useState<SelectedFiles>({

@@ -62,7 +62,7 @@ export default function ShippingRoutesPage() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-gray-50 mt-20">
+    <div className="flex min-h-screen bg-gray-50">
       {/* Filter Sidebar */}
       <div className="w-64 border-r border-gray-200 p-4">
         <div className="border border-blue-500 rounded bg-white p-4">

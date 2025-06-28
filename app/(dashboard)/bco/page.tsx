@@ -8,20 +8,20 @@ import { OrderRequest } from "@/components/Dashboard/order-request";
 // Sample data - replace with your actual data
 const sampleMetrics: DashboardMetrics = {
   totalShipments: {
-    value: 75,
+    value: 0,
     trend: { value: "+12% from last month", isPositive: true },
   },
   totalHubs: {
-    value: 357,
+    value: 0,
     trend: { value: "+5% from last month", isPositive: true },
   },
   totalAmount: {
-    value: "$128,450",
+    value: "$0",
     subtitle: "vs $200k Goal",
     trend: { value: "+8.2% from last month", isPositive: true },
   },
   totalReceived: {
-    value: "$98,230",
+    value: "$0",
     subtitle: "$30k Pending",
     trend: { value: "+15% from last month", isPositive: true },
   },

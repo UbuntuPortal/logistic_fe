@@ -69,7 +69,7 @@ const unloadingData = [
 
 export default function Analytics() {
   return (
-    <div className="mt-14 py-6 px-6 space-y-6">
+    <div className="py-6 px-6 space-y-6">
       <div className="px-4 sm:px-6 md:px-10 lg:px-20 grid gap-6 md:grid-cols-2">
         {/* Shipment Status */}
         <Card className="bg-transparent border-0 shadow-none">
