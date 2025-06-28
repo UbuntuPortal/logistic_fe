@@ -10,7 +10,7 @@ export default function HomePage() {
   const [trackingNumber, setTrackingNumber] = useState("");
 
   return (
-    <div className="flex h-screen mt-20">
+    <div className="flex h-screen">
       {/* Left Panel */}
       <div className="w-full md:w-1/3 bg-sky-100 p-8 flex flex-col relative">
         <div className="relative mb-12">

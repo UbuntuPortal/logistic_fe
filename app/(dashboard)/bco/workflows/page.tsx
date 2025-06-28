@@ -27,7 +27,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 export default function WorkflowUI() {
   return (
-    <div className="mt-10 min-h-screen bg-gray-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         <Tabs defaultValue="workflows" className="w-full">
           <div className="flex justify-between items-center mb-6">
