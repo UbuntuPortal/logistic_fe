@@ -1,45 +1,6 @@
-"use client";
-
-import { useState } from "react";
-import { MoveRightIcon, Plus } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { useToast } from "@/hooks/use-toast";
-import { getSession } from "next-auth/react";
 import CreateWorkflowButton from "@/components/workflow-steps/create-workflow-button";
-
-interface WorkflowFormData {
-  workflow_name: string;
-  description: string;
-  shipment_duration: string;
-  anticipated_amount: string;
-  currency: string;
-  shipment_type: "IMPORT" | "EXPORT" | "";
-  shipment_mode: "AIR" | "LOAD" | "EXPRESS" | "SEA" | "";
-  track_finance: boolean;
-  premium_support: boolean;
-}
 
 export default function WorkflowUI() {
   return (
