@@ -1,0 +1,210 @@
+"use client";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
+import {
+  Calendar,
+  Edit,
+  Eye,
+  MapPin,
+  MoreHorizontal,
+  Trash,
+  Package,
+  Ship,
+  User,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { RequestData } from "./request-card";
+
+interface RequestTableProps {
+  requests: RequestData[];
+  onView?: (id: number) => void;
+  onEdit?: (id: number) => void;
+  onDelete?: (id: number) => void;
+}
+
+const statusStyles = {
+  pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
+  approved: "bg-green-100 text-green-800 border-green-200",
+  rejected: "bg-red-100 text-red-800 border-red-200",
+  "in-progress": "bg-blue-100 text-blue-800 border-blue-200",
+};
+
+export function RequestTable({
+  requests,
+  onView,
+  onEdit,
+  onDelete,
+}: RequestTableProps) {
+  const RequestActions = ({ request }: { request: RequestData }) => (
+    <div className="flex justify-end gap-1">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => onView?.(request.id)}
+        className="h-8 w-8 p-0"
+      >
+        <Eye className="h-4 w-4" />
+        <span className="sr-only">View</span>
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => onEdit?.(request.id)}
+        className="h-8 w-8 p-0"
+      >
+        <Edit className="h-4 w-4" />
+        <span className="sr-only">Edit</span>
+      </Button>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <MoreHorizontal className="h-4 w-4" />
+            <span className="sr-only">Actions</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => onView?.(request.id)}>
+            <Eye className="mr-2 h-4 w-4" />
+            View Details
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
+            <Edit className="mr-2 h-4 w-4" />
+            Edit Request
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => onDelete?.(request.id)}
+            className="text-destructive focus:text-destructive"
+          >
+            <Trash className="mr-2 h-4 w-4" />
+            Delete Request
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+
+  return (
+    <div className="rounded-lg border bg-white">
+      <ScrollArea className="h-[600px]">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-gray-50">
+              <TableHead className="font-semibold">Date Sent</TableHead>
+              <TableHead className="font-semibold">Route</TableHead>
+              <TableHead className="font-semibold">Requester</TableHead>
+              <TableHead className="font-semibold">Commodity</TableHead>
+              <TableHead className="font-semibold">Mode</TableHead>
+              <TableHead className="font-semibold">Status</TableHead>
+              <TableHead className="text-right font-semibold">
+                Actions
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {requests.length > 0 ? (
+              requests.map((request) => (
+                <TableRow key={request.id} className="hover:bg-gray-50">
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-gray-400" />
+                      <div>
+                        <div className="font-medium">
+                          {new Date(request.dateSent).toLocaleDateString()}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {new Date(request.dateSent).toLocaleDateString(
+                            "en-US",
+                            {
+                              weekday: "short",
+                            }
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </TableCell>
+
+                  <TableCell>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-sm">
+                        <MapPin className="h-3 w-3 text-green-600" />
+                        <span className="font-medium">
+                          {request.originPort}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm">
+                        <MapPin className="h-3 w-3 text-red-600" />
+                        <span className="font-medium">
+                          {request.destinationPort}
+                        </span>
+                      </div>
+                    </div>
+                  </TableCell>
+
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <User className="h-4 w-4 text-gray-400" />
+                      <span className="font-medium">{request.requester}</span>
+                    </div>
+                  </TableCell>
+
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Package className="h-4 w-4 text-gray-400" />
+                      <span>{request.commodity}</span>
+                    </div>
+                  </TableCell>
+
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Ship className="h-4 w-4 text-gray-400" />
+                      <span>{request.mode}</span>
+                    </div>
+                  </TableCell>
+
+                  <TableCell>
+                    {request.status && (
+                      <Badge
+                        className={cn("text-xs", statusStyles[request.status])}
+                      >
+                        {request.status.replace("-", " ")}
+                      </Badge>
+                    )}
+                  </TableCell>
+
+                  <TableCell className="text-right">
+                    <RequestActions request={request} />
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center h-24">
+                  <div className="flex flex-col items-center gap-2 text-gray-500">
+                    <Package className="h-8 w-8" />
+                    <p>No requests found</p>
+                  </div>
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </ScrollArea>
+    </div>
+  );
+}

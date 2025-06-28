@@ -5,7 +5,7 @@ import MultiStepDialog from "./muilti-steps";
 
 const BcoRequest = () => {
   return (
-    <div className="p-4 pt-20 h-screen flex flex-col w-full gap-4 bg-gray-50">
+    <div className="p-4 h-screen flex flex-col w-full gap-4 bg-gray-50">
       <div className="flex justify-end">
         {/*
           Wrap the button with the Dialog component.

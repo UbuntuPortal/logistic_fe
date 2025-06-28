@@ -15,13 +15,11 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  // SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-// import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { FileUploadField } from "./file-upload-field";
 import { CommoditySection } from "./commodity-section";
@@ -39,6 +37,14 @@ type SelectedFiles = {
   credentialInvoice: File | null;
   packingList: File | null;
   billOfLading: File | null;
+};
+
+type Commodity = {
+  id: string;
+  type: string;
+  weight: string;
+  value: string;
+  description: string;
 };
 
 export default function MultiStepDialog() {
@@ -102,7 +108,7 @@ export default function MultiStepDialog() {
   return (
     <Dialog>
       <DialogTrigger>
-        <Button variant="default" className="ml-4">
+        <Button variant="default" className="ml-4 bg-green-600">
           Create Request
         </Button>
       </DialogTrigger>
