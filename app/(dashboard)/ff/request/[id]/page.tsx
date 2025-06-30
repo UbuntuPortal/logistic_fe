@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export default function RequestDetailsPage() {
   return (
-    <div className="container mx-auto py-6 max-w-5xl mt-20">
+    <div className="container mx-auto py-6 max-w-5xl ">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <Link
@@ -17,15 +17,10 @@ export default function RequestDetailsPage() {
           Request Details
         </Link>
         <div className="flex gap-3">
+          <Button variant="default">DECLINE REQUEST</Button>
           <Button
-            variant="outline"
-            className="bg-black text-white hover:bg-gray-800 border-0"
-          >
-            DECLINE REQUEST
-          </Button>
-          <Button
-            variant="outline"
-            className="bg-sky-200 text-sky-800 hover:bg-sky-300 border-0"
+            variant="default"
+            className="bg-green-500 hover:bg-green-400 border-0"
           >
             ACCEPT REQUEST
           </Button>
@@ -35,7 +30,7 @@ export default function RequestDetailsPage() {
       {/* Export Type */}
       <div className="flex items-center gap-4 mb-6">
         <span className="font-medium">Export</span>
-        <div className="bg-black text-white px-4 py-2 rounded-full text-sm font-medium">
+        <div className="bg-primary text-white px-4 py-2 rounded-full text-sm font-medium">
           SEA FREIGHT LCL
         </div>
       </div>

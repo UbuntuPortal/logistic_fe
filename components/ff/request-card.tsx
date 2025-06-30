@@ -18,6 +18,7 @@ import {
   Edit,
   Trash,
   ArrowRight,
+  Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +41,8 @@ interface RequestCardProps {
   onView?: (id: number) => void;
   onEdit?: (id: number) => void;
   onDelete?: (id: number) => void;
+  onAccept?: (id: number) => void;
+  onAssign?: (id: number) => void;
   className?: string;
 }
 
@@ -61,6 +64,8 @@ export function RequestCard({
   onView,
   onEdit,
   onDelete,
+  onAssign,
+  onAccept,
   className,
 }: RequestCardProps) {
   return (
@@ -71,7 +76,7 @@ export function RequestCard({
       )}
     >
       {/* Header */}
-      <div className="flex items-start justify-between mb-3">
+      <div className="flex items-start justify-between mb-2">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
             <h3 className="font-semibold text-gray-900">{request.requester}</h3>
@@ -98,7 +103,7 @@ export function RequestCard({
       </div>
 
       {/* Route */}
-      <div className="mb-4">
+      <div className="mb-2">
         <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
           <div className="flex-1">
             <div className="flex items-center gap-2 text-sm">
@@ -125,7 +130,7 @@ export function RequestCard({
       </div>
 
       {/* Details */}
-      <div className="grid grid-cols-2 gap-3 mb-4">
+      <div className="grid grid-cols-2 gap-3 mb-2">
         <div className="flex items-center gap-2 text-sm">
           <Package className="h-4 w-4 text-gray-400" />
           <div>
@@ -144,14 +149,14 @@ export function RequestCard({
       </div>
 
       {request.value && (
-        <div className="mb-4 p-2 bg-blue-50 rounded-lg">
+        <div className="mb-2 p-2 bg-blue-50 rounded-lg">
           <p className="text-sm font-semibold text-blue-900">{request.value}</p>
           <p className="text-xs text-blue-600">Estimated Value</p>
         </div>
       )}
 
       {/* Actions */}
-      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+      <div className="flex items-center justify-between pt-2 border-t border-gray-100">
         <div className="flex gap-2">
           <Button
             variant="outline"
@@ -162,15 +167,29 @@ export function RequestCard({
             <Eye className="h-3 w-3" />
             View
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onEdit?.(request.id)}
-            className="flex items-center gap-1"
-          >
-            <Edit className="h-3 w-3" />
-            Edit
-          </Button>
+          {onEdit && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onEdit?.(request.id)}
+              className="flex items-center gap-1"
+            >
+              <Edit className="h-3 w-3" />
+              Edit
+            </Button>
+          )}
+
+          {onAccept && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onAccept?.(request.id)}
+              className="flex items-center gap-1"
+            >
+              <Check className="h-3 w-3" />
+              Accept
+            </Button>
+          )}
         </div>
 
         <DropdownMenu>
@@ -185,17 +204,35 @@ export function RequestCard({
               <Eye className="mr-2 h-4 w-4" />
               View Details
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
-              <Edit className="mr-2 h-4 w-4" />
-              Edit Request
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => onDelete?.(request.id)}
-              className="text-destructive focus:text-destructive"
-            >
-              <Trash className="mr-2 h-4 w-4" />
-              Delete Request
-            </DropdownMenuItem>
+            {onEdit && (
+              <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Request
+              </DropdownMenuItem>
+            )}
+            {onDelete && (
+              <DropdownMenuItem
+                onClick={() => onDelete?.(request.id)}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash className="mr-2 h-4 w-4" />
+                Delete Request
+              </DropdownMenuItem>
+            )}
+
+            {onAccept && (
+              <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
+                <Check className="mr-2 h-4 w-4" />
+                Accept Request
+              </DropdownMenuItem>
+            )}
+
+            {onAssign && (
+              <DropdownMenuItem onClick={() => onAssign?.(request.id)}>
+                <Ship className="mr-2 h-4 w-4" />
+                Assign to Shipment
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+// import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,8 +26,9 @@ import {
   Package,
   Ship,
   User,
+  Check,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+// import { cn } from "@/lib/utils";
 import type { RequestData } from "./request-card";
 
 interface RequestTableProps {
@@ -35,20 +36,24 @@ interface RequestTableProps {
   onView?: (id: number) => void;
   onEdit?: (id: number) => void;
   onDelete?: (id: number) => void;
+  onAccept?: (id: number) => void;
+  onAssign?: (id: number) => void;
 }
 
-const statusStyles = {
-  pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  approved: "bg-green-100 text-green-800 border-green-200",
-  rejected: "bg-red-100 text-red-800 border-red-200",
-  "in-progress": "bg-blue-100 text-blue-800 border-blue-200",
-};
+// const statusStyles = {
+//   pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
+//   approved: "bg-green-100 text-green-800 border-green-200",
+//   rejected: "bg-red-100 text-red-800 border-red-200",
+//   "in-progress": "bg-blue-100 text-blue-800 border-blue-200",
+// };
 
 export function RequestTable({
   requests,
   onView,
   onEdit,
   onDelete,
+  onAssign,
+  onAccept, // Uncomment if you want to handle assign action
 }: RequestTableProps) {
   const RequestActions = ({ request }: { request: RequestData }) => (
     <div className="flex justify-end gap-1">
@@ -61,15 +66,28 @@ export function RequestTable({
         <Eye className="h-4 w-4" />
         <span className="sr-only">View</span>
       </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => onEdit?.(request.id)}
-        className="h-8 w-8 p-0"
-      >
-        <Edit className="h-4 w-4" />
-        <span className="sr-only">Edit</span>
-      </Button>
+      {onEdit && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onEdit?.(request.id)}
+          className="h-8 w-8 p-0"
+        >
+          <Edit className="h-4 w-4" />
+          <span className="sr-only">Edit</span>
+        </Button>
+      )}
+      {onAccept && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onAccept?.(request.id)}
+          className="h-8 w-8 p-0 hover:bg-green-200 focus:bg-green-200 active:bg-green-200 disabled:opacity-50 disabled:pointer-events-none"
+        >
+          <Check className="h-4 w-4" />
+          <span className="sr-only">Accept</span>
+        </Button>
+      )}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -83,17 +101,33 @@ export function RequestTable({
             <Eye className="mr-2 h-4 w-4" />
             View Details
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Request
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => onDelete?.(request.id)}
-            className="text-destructive focus:text-destructive"
-          >
-            <Trash className="mr-2 h-4 w-4" />
-            Delete Request
-          </DropdownMenuItem>
+          {onEdit && (
+            <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Request
+            </DropdownMenuItem>
+          )}
+          {onDelete && (
+            <DropdownMenuItem
+              onClick={() => onDelete?.(request.id)}
+              className="text-destructive focus:text-destructive"
+            >
+              <Trash className="mr-2 h-4 w-4" />
+              Delete Request
+            </DropdownMenuItem>
+          )}
+          {onAccept && (
+            <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
+              <Check className="mr-2 h-4 w-4" />
+              Accept Request
+            </DropdownMenuItem>
+          )}
+          {onAssign && (
+            <DropdownMenuItem onClick={() => onAssign?.(request.id)}>
+              <Ship className="mr-2 h-4 w-4" />
+              Assign to Shipment
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -110,7 +144,7 @@ export function RequestTable({
               <TableHead className="font-semibold">Requester</TableHead>
               <TableHead className="font-semibold">Commodity</TableHead>
               <TableHead className="font-semibold">Mode</TableHead>
-              <TableHead className="font-semibold">Status</TableHead>
+              {/* <TableHead className="font-semibold">Status</TableHead> */}
               <TableHead className="text-right font-semibold">
                 Actions
               </TableHead>
@@ -177,7 +211,7 @@ export function RequestTable({
                     </div>
                   </TableCell>
 
-                  <TableCell>
+                  {/* <TableCell>
                     {request.status && (
                       <Badge
                         className={cn("text-xs", statusStyles[request.status])}
@@ -185,7 +219,7 @@ export function RequestTable({
                         {request.status.replace("-", " ")}
                       </Badge>
                     )}
-                  </TableCell>
+                  </TableCell> */}
 
                   <TableCell className="text-right">
                     <RequestActions request={request} />
