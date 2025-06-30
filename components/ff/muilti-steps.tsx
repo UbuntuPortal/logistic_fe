@@ -23,7 +23,6 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { FileUploadField } from "./file-upload-field";
 import { CommoditySection } from "./commodity-section";
-import { Commodity } from "../../bco/request/commodity-section";
 
 const steps = [
   { id: "upload", title: "Upload Docs" },
@@ -108,7 +107,7 @@ export default function MultiStepDialog() {
   return (
     <Dialog>
       <DialogTrigger>
-        <Button variant="default" className="ml-4 bg-green-600">
+        <Button variant="default" className="ml-4">
           Create Request
         </Button>
       </DialogTrigger>
