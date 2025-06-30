@@ -9,12 +9,13 @@ import {
   Bell,
   User,
   Settings,
-  LogOut,
   X,
   ChevronDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import LogoutButton from "@/components/auth/Logout";
 
 interface HeaderProps {
   toggleSidebar: () => void;
@@ -43,6 +44,12 @@ function Header({
 
   const username = session.data?.user.username;
   const email = session.data?.user.email;
+  const initials = username
+    ?.split(" ")
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -80,11 +87,6 @@ function Header({
     }
   };
 
-  const handleLogout = () => {
-    // Add your logout logic here
-    console.log("Logging out...");
-  };
-
   return (
     <header
       className={cn(
@@ -108,7 +110,7 @@ function Header({
           <div className={cn("flex-shrink-0", searchOpen && "hidden sm:block")}>
             <Link href={`/${role}/dashboard`} className="flex items-center">
               <Image
-                src="/placeholder.svg?height=32&width=120"
+                src="/portexperience.png"
                 alt="Ubuntu Portal"
                 width={120}
                 height={32}
@@ -189,13 +191,17 @@ function Header({
               aria-expanded={dropdownOpen}
               aria-haspopup="true"
             >
-              <Image
+              {/* <Image
                 src={"/placeholder.svg?height=32&width=32"}
                 alt={username ?? "User Avatar"}
                 width={32}
                 height={32}
                 className="h-8 w-8 rounded-full object-cover ring-2 ring-gray-200"
-              />
+              /> */}
+              <Avatar>
+                <AvatarImage src="https://github.com/shadcn.png" />
+                <AvatarFallback>{initials}</AvatarFallback>
+              </Avatar>
               <div className="hidden text-left sm:block">
                 <div className="font-medium text-gray-900">{username}</div>
                 <div className="text-xs text-gray-500">{email}</div>
@@ -237,13 +243,7 @@ function Header({
                 </Link>
 
                 <div className="border-t border-gray-100 mt-1 pt-1">
-                  <button
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-3 px-4 py-2 text-sm text-red-700 hover:bg-red-50 transition-colors"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Sign out
-                  </button>
+                  <LogoutButton />
                 </div>
               </div>
             )}

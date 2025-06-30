@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Roboto } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { SessionProvider } from "next-auth/react";
-
-const inter = Inter({ subsets: ["latin"] });
-
+const roboto = Roboto({
+  subsets: ["latin"],
+  weight: ["100", "300", "400", "500", "700", "900"], // valid weights only
+});
 export const metadata: Metadata = {
   title: "UbuntuPortal - Your Logistics Hub",
   description: "Explore a wide range of products from verified sellers.",
@@ -19,7 +20,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <SessionProvider>
-        <body className={inter.className}>
+        <body className={roboto.className}>
           <main>{children}</main>
           <Toaster />
         </body>
