@@ -9,13 +9,13 @@ import {
   Bell,
   User,
   Settings,
-  LogOut,
   X,
   ChevronDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import LogoutButton from "@/components/auth/Logout";
 
 interface HeaderProps {
   toggleSidebar: () => void;
@@ -85,11 +85,6 @@ function Header({
     if (onSearch && searchQuery.trim()) {
       onSearch(searchQuery.trim());
     }
-  };
-
-  const handleLogout = () => {
-    // Add your logout logic here
-    console.log("Logging out...");
   };
 
   return (
@@ -248,13 +243,7 @@ function Header({
                 </Link>
 
                 <div className="border-t border-gray-100 mt-1 pt-1">
-                  <button
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-3 px-4 py-2 text-sm text-red-700 hover:bg-red-50 transition-colors"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Sign out
-                  </button>
+                  <LogoutButton />
                 </div>
               </div>
             )}
