@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export default function RequestDetailsPage() {
   return (
-    <div className="container mx-auto py-6 max-w-5xl mt-20">
+    <div className="container mx-auto py-6 max-w-5xl ">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <Link
