@@ -23,7 +23,6 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { FileUploadField } from "./file-upload-field";
 import { CommoditySection } from "./commodity-section";
-import { Commodity } from "../../bco/request/commodity-section";
 
 const steps = [
   { id: "upload", title: "Upload Docs" },
@@ -108,7 +107,7 @@ export default function MultiStepDialog() {
   return (
     <Dialog>
       <DialogTrigger>
-        <Button variant="default" className="ml-4 bg-green-600">
+        <Button variant="default" className="ml-4">
           Create Request
         </Button>
       </DialogTrigger>
@@ -285,7 +284,7 @@ export default function MultiStepDialog() {
                   <div>
                     <Label>Shipper</Label>
                     <Select>
-                      <SelectTrigger className="w-[180px]">
+                      <SelectTrigger className="w-[150px]">
                         <SelectValue placeholder="Select Shipper" />
                       </SelectTrigger>
                       <SelectContent>
@@ -299,7 +298,7 @@ export default function MultiStepDialog() {
                   <div>
                     <Label>Consignee</Label>
                     <Select>
-                      <SelectTrigger className="w-[180px]">
+                      <SelectTrigger className="w-[150px]">
                         <SelectValue placeholder="Select Consignee" />
                       </SelectTrigger>
                       <SelectContent>
@@ -314,7 +313,7 @@ export default function MultiStepDialog() {
                   <div>
                     <Label>Shipment Type</Label>
                     <Select>
-                      <SelectTrigger className="w-[180px]">
+                      <SelectTrigger className="w-[150px]">
                         <SelectValue placeholder="Select Type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -327,7 +326,7 @@ export default function MultiStepDialog() {
                   <div>
                     <Label>Shipment Mode</Label>
                     <Select>
-                      <SelectTrigger className="w-[180px]">
+                      <SelectTrigger className="w-[150px]">
                         <SelectValue placeholder="Select Mode" />
                       </SelectTrigger>
                       <SelectContent>
@@ -395,7 +394,7 @@ export default function MultiStepDialog() {
                 <div>
                   <Label>What Services do you require</Label>
                   <Select>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-[150px]">
                       <SelectValue placeholder="Please select" />
                     </SelectTrigger>
                     <SelectContent>
@@ -407,7 +406,7 @@ export default function MultiStepDialog() {
                 <div>
                   <Label>Select your freight forwarder</Label>
                   <Select>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-[150px]">
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -419,7 +418,7 @@ export default function MultiStepDialog() {
                 <div>
                   <Label>What BCO is the shipment for</Label>
                   <Select>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-[150px]">
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent>

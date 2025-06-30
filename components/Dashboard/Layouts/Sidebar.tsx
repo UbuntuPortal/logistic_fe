@@ -37,7 +37,7 @@ export default function Sidebar({
   toggleSidebar,
   menuItems,
   logo = {
-    src: "/placeholder.svg?height=40&width=120",
+    src: "/portexperience.png",
     alt: "logo",
     width: 120,
     height: 40,
@@ -75,7 +75,7 @@ export default function Sidebar({
         <div className="p-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             {!isCollapsed && (
-              <div className="flex items-center">
+              <div className="flex items-centern justify-center gap-2">
                 <Image
                   width={logo.width}
                   height={logo.height}
@@ -84,6 +84,7 @@ export default function Sidebar({
                   className="h-8 w-auto"
                   priority
                 />
+                <h1 className="">Ubuntu Africa</h1>
               </div>
             )}
 

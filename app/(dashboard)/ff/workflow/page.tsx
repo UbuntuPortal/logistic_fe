@@ -35,7 +35,7 @@ export default function WorkflowUI() {
 
           <TabsContent value="workflows">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <Card className="col-span-1 bg-white shadow-sm rounded-lg p-6 border-0">
+              <Card className="col-span-2 bg-white shadow-sm rounded-lg p-6 border-0">
                 <h2 className="text-gray-700 font-medium text-xl mb-6 text-center">
                   My Workflows
                 </h2>
@@ -62,7 +62,7 @@ export default function WorkflowUI() {
                 </div>
               </Card>
 
-              <Card className="col-span-1 lg:col-span-2 bg-white shadow-sm rounded-lg border border-blue-400 p-0 overflow-hidden">
+              <Card className="col-span-1 bg-white shadow-sm rounded-lg border border-blue-400 p-0 overflow-hidden">
                 <div className="border-b p-4 flex justify-between items-center">
                   <span className="font-medium">Export</span>
                   <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded">

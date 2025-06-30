@@ -56,12 +56,7 @@ export function FileUploadField({
           )}
         </div>
       </div>
-      <Button
-        variant="outline"
-        className="bg-sky-200 hover:bg-sky-300 border-0 text-sky-800 w-24"
-        onClick={handleSelectClick}
-        type="button"
-      >
+      <Button variant="default" onClick={handleSelectClick} type="button">
         SELECT
       </Button>
       <input
