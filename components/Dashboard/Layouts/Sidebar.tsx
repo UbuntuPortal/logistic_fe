@@ -37,7 +37,7 @@ export default function Sidebar({
   toggleSidebar,
   menuItems,
   logo = {
-    src: "/placeholder.svg?height=40&width=120",
+    src: "/portexperience.png",
     alt: "logo",
     width: 120,
     height: 40,
@@ -75,7 +75,7 @@ export default function Sidebar({
         <div className="p-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             {!isCollapsed && (
-              <div className="flex items-center">
+              <div className="flex items-centern justify-center gap-2">
                 <Image
                   width={logo.width}
                   height={logo.height}
@@ -84,6 +84,7 @@ export default function Sidebar({
                   className="h-8 w-auto"
                   priority
                 />
+                <h1 className="">Ubuntu Africa</h1>
               </div>
             )}
 
@@ -140,7 +141,7 @@ export default function Sidebar({
                         isItemActive
                           ? "text-blue-600"
                           : "text-gray-400 group-hover:text-gray-600",
-                        isCollapsed ? "mx-auto" : "mr-3"
+                        isCollapsed ? "mx-auto" : "mr-5"
                       )}
                     />
 
@@ -148,7 +149,7 @@ export default function Sidebar({
                       <>
                         <span className="truncate">{item.name}</span>
                         {item.badge && (
-                          <span className="ml-auto bg-blue-100 text-blue-600 text-xs px-2 py-0.5 rounded-full font-medium">
+                          <span className="ml-auto bg-blue-100 text-blue-600 text-xs px-4 py-0.5 rounded-full font-medium">
                             {item.badge}
                           </span>
                         )}
@@ -162,7 +163,7 @@ export default function Sidebar({
 
                     {/* Tooltip for collapsed state */}
                     {isCollapsed && (
-                      <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50">
+                      <div className="absolute left-full ml-2 px-4 py-1 bg-gray-900 text-white text-xs rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50">
                         {item.name}
                         <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 border-4 border-transparent border-r-gray-900" />
                       </div>
