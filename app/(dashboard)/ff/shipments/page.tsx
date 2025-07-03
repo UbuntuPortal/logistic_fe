@@ -66,7 +66,7 @@ export default function TrackingDetailPage({
   ];
 
   return (
-    <div className="container mx-auto mt-20 py-6 px-4 max-w-6xl">
+    <div className="container mx-auto py-6 px-4 max-w-6xl">
       {/* Search Bar */}
       <div className="relative mb-8">
         <Input
