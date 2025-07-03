@@ -9,7 +9,7 @@ const MessageBar = () => {
   return (
     <div className="text-[#323F4B]">
       <h3 className="sr-only">Messages</h3>
-      <div className="flex gap-4  overflow-auto pb-3">
+      <div className="flex flex-col md:flex-row gap-4 overflow-auto pb-3">
         {messagesData.map(({ id, name, message, avatar, time }) => (
           <div key={id} className="flex items-start gap-3">
             <Avatar className="size-9">
