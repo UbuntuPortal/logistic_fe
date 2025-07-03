@@ -1,0 +1,213 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Plus, ArrowRight, ArrowLeft, Check } from "lucide-react";
+import { useWorkflowForm } from "@/hooks/use-workflow-form";
+import { DescriptionStep } from "./description-step";
+import { ShipmentStep } from "./shipment-step";
+import { ModeTypeStep } from "./mode-type-step";
+import { AddonStep } from "./addon-step";
+
+const WORKFLOW_STEPS = [
+  { id: "description", label: "Description", title: "Workflow Details" },
+  { id: "shipment", label: "Shipment", title: "Shipment Information" },
+  { id: "mode-type", label: "Mode & Type", title: "Shipment Mode & Type" },
+  { id: "addons", label: "Add-ons", title: "Additional Services" },
+];
+
+export default function CreateWorkflowButton() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+  const { formData, updateFormData, submitWorkflow, isSubmitting, resetForm } =
+    useWorkflowForm();
+
+  const handleNext = () => {
+    if (currentStep < WORKFLOW_STEPS.length - 1) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const handleSubmit = async () => {
+    const success = await submitWorkflow();
+    if (success) {
+      setDialogOpen(false);
+      setCurrentStep(0);
+    }
+  };
+
+  const handleDialogClose = (open: boolean) => {
+    setDialogOpen(open);
+    if (!open) {
+      setCurrentStep(0);
+      resetForm();
+    }
+  };
+
+  const isLastStep = currentStep === WORKFLOW_STEPS.length - 1;
+  const isFirstStep = currentStep === 0;
+
+  return (
+    <Dialog open={dialogOpen} onOpenChange={handleDialogClose}>
+      <DialogTrigger asChild>
+        <Button className="bg-blue-600 hover:bg-blue-700">
+          <Plus className="h-4 w-4 mr-2" />
+          Add Workflow
+        </Button>
+      </DialogTrigger>
+
+      <DialogContent className="w-[95vw] max-w-2xl max-h-[95vh] overflow-y-auto p-4 sm:p-6">
+        <DialogHeader className="space-y-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="space-y-1">
+              <DialogTitle className="text-lg sm:text-xl">
+                {WORKFLOW_STEPS[currentStep].title}
+              </DialogTitle>
+              <DialogDescription className="text-sm">
+                Create a new shipment workflow
+              </DialogDescription>
+            </div>
+            <Badge variant="secondary" className="text-xs w-fit">
+              Step {currentStep + 1} of {WORKFLOW_STEPS.length}
+            </Badge>
+          </div>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Progress Indicator */}
+          <div className="space-y-4">
+            {/* Mobile Progress Bar */}
+            <div className="sm:hidden">
+              <div className="flex justify-between text-xs text-gray-500 mb-2">
+                <span>Step {currentStep + 1}</span>
+                <span>{WORKFLOW_STEPS.length} steps</span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div
+                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                  style={{
+                    width: `${
+                      ((currentStep + 1) / WORKFLOW_STEPS.length) * 100
+                    }%`,
+                  }}
+                />
+              </div>
+              <p className="text-sm font-medium mt-2 text-center">
+                {WORKFLOW_STEPS[currentStep].label}
+              </p>
+            </div>
+
+            {/* Desktop Progress Indicator */}
+            <div className="hidden sm:flex items-center justify-between">
+              {WORKFLOW_STEPS.map((step, index) => (
+                <div key={step.id} className="flex items-center">
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                      index < currentStep
+                        ? "bg-green-100 text-green-700"
+                        : index === currentStep
+                        ? "bg-blue-100 text-blue-700"
+                        : "bg-gray-100 text-gray-400"
+                    }`}
+                  >
+                    {index < currentStep ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      index + 1
+                    )}
+                  </div>
+                  <span
+                    className={`ml-2 text-sm ${
+                      index <= currentStep ? "text-gray-900" : "text-gray-400"
+                    }`}
+                  >
+                    {step.label}
+                  </span>
+                  {index < WORKFLOW_STEPS.length - 1 && (
+                    <div
+                      className={`w-8 h-px mx-4 ${
+                        index < currentStep ? "bg-green-200" : "bg-gray-200"
+                      }`}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Step Content */}
+          <div className="min-h-[250px] sm:min-h-[300px]">
+            {currentStep === 0 && (
+              <DescriptionStep
+                formData={formData}
+                updateFormData={updateFormData}
+              />
+            )}
+            {currentStep === 1 && (
+              <ShipmentStep
+                formData={formData}
+                updateFormData={updateFormData}
+              />
+            )}
+            {currentStep === 2 && (
+              <ModeTypeStep
+                formData={formData}
+                updateFormData={updateFormData}
+              />
+            )}
+            {currentStep === 3 && (
+              <AddonStep formData={formData} updateFormData={updateFormData} />
+            )}
+          </div>
+
+          {/* Navigation Buttons */}
+          <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-0 pt-4 border-t">
+            <Button
+              variant="outline"
+              onClick={handlePrevious}
+              disabled={isFirstStep}
+              className="w-full sm:w-auto order-2 sm:order-1"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Previous
+            </Button>
+
+            {isLastStep ? (
+              <Button
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                className="bg-green-600 hover:bg-green-700 w-full sm:w-auto order-1 sm:order-2"
+              >
+                {isSubmitting ? "Creating..." : "Create Workflow"}
+                <Check className="h-4 w-4 ml-2" />
+              </Button>
+            ) : (
+              <Button
+                onClick={handleNext}
+                className="w-full sm:w-auto order-1 sm:order-2"
+              >
+                Next
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

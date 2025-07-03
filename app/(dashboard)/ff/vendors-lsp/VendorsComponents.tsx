@@ -21,7 +21,7 @@ interface Vendor {
 export const VendorsButton = () => {
   return (
     <Link
-      className="mt-20 text-xs float-right bg-[#A5C4D4] hover:bg-[#6d95a9] text-black rounded-md px-6 py-4 flex items-center justify-center space-x-2"
+      className="text-xs float-right bg-[#A5C4D4] hover:bg-[#6d95a9] text-black rounded-md px-6 py-4 flex items-center justify-center space-x-2"
       href="/ff/vendors-lsp/add-vendor"
     >
       <Image src="/plus.png" width={15} height={15} alt="plus sign" />
@@ -32,7 +32,7 @@ export const VendorsButton = () => {
 
 export const VendorForm = () => {
   return (
-    <form className="mt-40 space-y-4 font-poppins">
+    <form className="mt-20 space-y-4 font-poppins">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label className="block text-xs font-normal mb-2 text-gray-700">
