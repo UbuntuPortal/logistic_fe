@@ -21,6 +21,10 @@ body {
     font-size: 9px;
   }
 
+  .smallestText {
+    font-size: 6px;
+  }
+
   .smallHr {
     height: 2px;
   }
