@@ -1,10 +1,10 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
-import { Loader, Edit, Trash2 } from "lucide-react";
+import { Loader, Edit, Trash2, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface Vendor {
   id: number;
@@ -20,13 +20,15 @@ interface Vendor {
 
 export const VendorsButton = () => {
   return (
-    <Link
-      className="text-xs float-right bg-[#A5C4D4] hover:bg-[#6d95a9] text-black rounded-md px-6 py-4 flex items-center justify-center space-x-2"
-      href="/ff/vendors-lsp/add-vendor"
+    <Button
+      asChild
+      className="text-xs float-right bg-primary hover:bg-purple-950 text-white rounded-md px-4 py-6"
     >
-      <Image src="/plus.png" width={15} height={15} alt="plus sign" />
-      <h6 className="font-bold">Add Vendor</h6>
-    </Link>
+      <Link href="/ff/vendors-lsp/add-vendor">
+        <Plus />
+        <h6 className="font-bold">Add Vendor</h6>
+      </Link>
+    </Button>
   );
 };
 
@@ -66,11 +68,11 @@ export const VendorForm = () => {
         </div>
         <div>
           <label className="block text-xs font-normal mb-2 text-gray-700">
-            Date
+            Payment Term
           </label>
           <input
             type="text"
-            placeholder="Date"
+            placeholder="Payment Term"
             className="w-full px-4 text-xs py-3 mt-1 border rounded-xs focus:outline-none"
           />
         </div>
