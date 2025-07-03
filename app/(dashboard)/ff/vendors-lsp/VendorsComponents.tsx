@@ -153,6 +153,18 @@ export const VendorTable = () => {
     );
   }
 
+  if (vendors.length === 0) {
+    return (
+      <div className="flex flex-col justify-center items-center h-64 text-gray-500 text-lg font-semibold gap-4">
+        <span>
+          No vendors have been added yet. Get started by adding your first
+          vendor!
+        </span>
+        <VendorsButton />
+      </div>
+    );
+  }
+
   return (
     <div className="mt-8 relative">
       <table className="table-fixed h-auto w-full mt-2 bg-[#FFFFFF]">
