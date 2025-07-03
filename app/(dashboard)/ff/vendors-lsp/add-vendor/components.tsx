@@ -3,7 +3,6 @@ import Image from "next/image";
 import {
   ArrowRight,
   BookText,
-  Banknote,
   ChevronDown,
   Loader,
   Circle,
@@ -12,11 +11,11 @@ import { useState } from "react";
 
 export const AddVendorHeader = () => {
   return (
-    <div className="w-[100%] bg-[#A5C4D4] px-10 py-4 h-[10vh] md:h-[5vh] lg:h-[10vh]">
+    <div className="w-[100%] bg-primary px-10 py-4 h-[10vh] md:h-[5vh] lg:h-[10vh] flex items-center">
       <Image
-        src="/ubuntu-logo.png"
-        width={100}
-        height={100}
+        src="/ubuntu-logo-new.png"
+        width={200}
+        height={200}
         alt="Ubuntu Logo"
       />
     </div>
@@ -34,53 +33,56 @@ export const AddVendorSideNav = ({
 }: AddVendorSideNavProps) => {
   return (
     <div
-      className="w-[100px] md:w-[250px] lg:w-[400px] inset-0 bg-[#000000]/40 h-[90vh] flex px-4 py-4 md:py-20 justify-center text-white bg-cover bg-center"
+      className="relative w-[100px] md:w-[250px] lg:w-[400px] inset-0 h-[90vh] flex px-4 py-4 md:py-20 justify-center text-white bg-cover bg-center"
       style={{
         backgroundImage: `url(/96358ff10bd8de071032dbafe45d3a20.png)`,
       }}
     >
-      <div className="hidden md:block">
-        <h1 className="font-bold text-2xl underline">Add a Vendor</h1>
-        <h6 className="text-xs font-normal font-Be_Vietnam_Pro">
-          Create a new vendor profile
-        </h6>
-        <div className="my-8 md:my-16 text-left flex items-center gap-3">
-          <div className="h-14 w-1 flex flex-col rounded-full border-none">
-            <div
-              className={`h-1/2 ${
-                currentStep === 1 ? "bg-[#A5C4D4]" : "bg-white"
-              }`}
-            ></div>
-            <div
-              className={`h-1/2 ${
-                currentStep === 2 ? "bg-[#A5C4D4]" : "bg-white"
-              }`}
-            ></div>
-          </div>
-          <div className="flex flex-col items-start gap-3 font-Be_Vietnam_Pro">
-            <div
-              className={`flex items-center gap-1 cursor-pointer ${
-                currentStep === 1 ? "text-white" : "text-[#969BA0]"
-              }`}
-              onClick={() => setCurrentStep(1)}
-            >
-              <BookText
-                size={15}
-                color={currentStep === 1 ? "#FFF" : "#969BA0"}
-              />
-              <h6 className="font-normal text-xs">Vendor Details</h6>
+      <div className="absolute inset-0 bg-black/50 z-0" />
+      <div className="relative z-10 w-full">
+        <div className="hidden md:block text-center">
+          <h1 className="font-bold text-2xl underline">Add a Vendor</h1>
+          <h6 className="text-xs font-normal font-Be_Vietnam_Pro">
+            Create a new vendor profile
+          </h6>
+          <div className="my-8 md:my-16 text-left flex justify-center items-center gap-3">
+            <div className="h-14 w-1 flex flex-col rounded-full border-none">
+              <div
+                className={`h-1/2 ${
+                  currentStep === 1 ? "bg-primary" : "bg-white"
+                } rounded-md`}
+              ></div>
+              <div
+                className={`h-1/2 ${
+                  currentStep === 2 ? "bg-primary" : "bg-white"
+                } rounded-md`}
+              ></div>
             </div>
-            <div
-              className={`flex items-center gap-1 cursor-pointer ${
-                currentStep === 2 ? "text-white" : "text-[#969BA0]"
-              }`}
-              onClick={() => setCurrentStep(2)}
-            >
-              <Banknote
-                size={15}
-                color={currentStep === 2 ? "#FFF" : "#969BA0"}
-              />
-              <h6 className="font-normal text-xs">Finance Info</h6>
+            <div className="flex flex-col items-start gap-3 font-Be_Vietnam_Pro">
+              <div
+                className={`flex items-center gap-1 cursor-pointer ${
+                  currentStep === 1 ? "text-white" : "text-[#969BA0]"
+                }`}
+                onClick={() => setCurrentStep(1)}
+              >
+                <BookText
+                  size={15}
+                  color={currentStep === 1 ? "#FFF" : "#969BA0"}
+                />
+                <h6 className="font-normal text-xs">Vendor Details</h6>
+              </div>
+              <div
+                className={`flex items-center gap-1 cursor-pointer ${
+                  currentStep === 2 ? "text-white" : "text-[#a0a3a6]"
+                }`}
+                onClick={() => setCurrentStep(2)}
+              >
+                <BookText
+                  size={15}
+                  color={currentStep === 2 ? "#FFF" : "#a0a3a6"}
+                />
+                <h6 className="font-normal text-xs">Finance Info</h6>
+              </div>
             </div>
           </div>
         </div>
@@ -118,7 +120,9 @@ export const AddVendorDetailsForm = ({
     <div className="px-4 lg:px-28 py-4">
       <p className="font-normal text-xs text-right">Step 1 of 2</p>
       <h1 className="font-extrabold text-3xl mt-8">Vendor Details</h1>
-      <p className="font-normal text-xs">Provide specific vendor information</p>
+      <p className="font-normal text-xs mt-1">
+        Provide specific vendor information
+      </p>
       <form className="my-12 md:w-[90%] lg:w-[70%] flex flex-col gap-4 font-Be_Vietnam_Pro">
         <div>
           <label htmlFor="name" className="block text-base font-semibold">
@@ -169,7 +173,7 @@ export const AddVendorDetailsForm = ({
         <button
           type="button"
           onClick={nextStep}
-          className="flex items-center justify-center gap-2 mt-16 bg-[#A5C4D4] px-12 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+          className="flex items-center justify-center gap-2 mt-16 bg-primary px-20 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
         >
           <h6>NEXT</h6>
           <ArrowRight size={15} />
@@ -242,7 +246,7 @@ export const AddVendorFinanceForm = ({
     <div className="px-4 lg:px-28 py-4">
       <div className="flex items-center justify-between md:hidden">
         <button
-          className="text-xs px-3 py-2 bg-[#A5C4D4] cursor-pointer text-[#FFF] font-semibold rounded-md hover:bg-[#90afbd] transition-colors duration-300"
+          className="text-xs px-3 py-2 bg-primary cursor-pointer text-[#FFF] font-semibold rounded-md hover:bg-[#90afbd] transition-colors duration-300"
           onClick={prevStep}
         >
           Back
@@ -547,7 +551,7 @@ export const AddVendorFinanceForm = ({
         <div className="flex items-center justify-center">
           <button
             type="submit"
-            className="flex items-center justify-center gap-2 mt-16 bg-[#A5C4D4] px-12 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+            className="flex items-center justify-center gap-2 mt-16 bg-primary px-12 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
           >
             {isSubmitting ? (
               <span className="flex items-center gap-4">
