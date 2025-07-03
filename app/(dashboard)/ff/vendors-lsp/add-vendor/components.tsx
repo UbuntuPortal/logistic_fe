@@ -49,12 +49,12 @@ export const AddVendorSideNav = ({
             <div className="h-14 w-1 flex flex-col rounded-full border-none">
               <div
                 className={`h-1/2 ${
-                  currentStep === 1 ? "bg-primary" : "bg-white"
+                  currentStep === 1 ? "bg-primary" : "bg-[#FCFCFD]"
                 } rounded-md`}
               ></div>
               <div
                 className={`h-1/2 ${
-                  currentStep === 2 ? "bg-primary" : "bg-white"
+                  currentStep === 2 ? "bg-primary" : "bg-[#FCFCFD]"
                 } rounded-md`}
               ></div>
             </div>
@@ -134,7 +134,7 @@ export const AddVendorDetailsForm = ({
             value={formData.name}
             onChange={handleInputChange}
             placeholder="Please Enter Name"
-            className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border rounded-sm focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
+            className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border border-[#F1F1F3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
           />
         </div>
         <div>
@@ -148,7 +148,7 @@ export const AddVendorDetailsForm = ({
             value={formData.email}
             onChange={handleInputChange}
             placeholder="Please Enter Email Address"
-            className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border rounded-sm focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
+            className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border border-[#F1F1F3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
           />
         </div>
         <div>
@@ -163,7 +163,7 @@ export const AddVendorDetailsForm = ({
             name="service_ids"
             value={formData.service_ids[0]}
             onChange={handleServiceChange}
-            className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border rounded-sm focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
+            className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border border-[#F1F1F3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
           >
             <option disabled>Select Service</option>
             <option value={1}>Port to Port</option>
@@ -173,7 +173,7 @@ export const AddVendorDetailsForm = ({
         <button
           type="button"
           onClick={nextStep}
-          className="flex items-center justify-center gap-2 mt-16 bg-primary px-20 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+          className="flex items-center justify-center gap-2 mt-16 bg-primary px-20 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-purple-950"
         >
           <h6>NEXT</h6>
           <ArrowRight size={15} />
@@ -257,10 +257,10 @@ export const AddVendorFinanceForm = ({
         Step 2 of 2
       </p>
       <h1 className="font-extrabold text-3xl mt-8">Finance Information</h1>
-      <p className="font-normal text-xs">Add Vendor Payment Details</p>
+      <p className="font-normal text-xs mt-1">Add Vendor Payment Details</p>
       <form
         onSubmit={handleSubmit}
-        className="my-12 md:w-[90%] lg:w-[70%] flex flex-col gap-4 font-Be_Vietnam_Pro"
+        className="my-12 flex flex-col gap-4 font-Be_Vietnam_Pro"
       >
         <div>
           <h6 className="text-[#656567] text-xs font-semibold mb-3">
@@ -270,26 +270,42 @@ export const AddVendorFinanceForm = ({
           <div className="flex mt-2 space-x-2">
             <button
               type="button"
-              className={`flex items-center justify-center gap-1 px-2 md:px-4 py-2 rounded-sm text-xs md:text-sm ${
+              className={`flex items-center justify-center gap-1 px-2 py-2 rounded-lg smallestText md:text-sm ${
                 paymentTiming === "BEFORE"
-                  ? "bg-[#0DF940]/10 text-[#03B42A] border border-[#03B42A]"
+                  ? "bg-primary/10 text-primary border border-primary"
                   : "bg-gray-100 text-gray-500"
               }`}
               onClick={() => updatePaymentTiming("BEFORE")}
             >
-              <Circle size={12} />
+              {paymentTiming === "BEFORE" ? (
+                <Circle
+                  size={12}
+                  color="hsl(var(--primary))"
+                  fill="hsl(var(--primary))"
+                />
+              ) : (
+                <Circle size={12} />
+              )}
               Before Service
             </button>
             <button
               type="button"
-              className={`flex items-center justify-center gap-1 px-2 md:px-4 py-2 rounded-sm text-xs md:text-sm ${
+              className={`flex items-center justify-center gap-1 px-2 py-2 rounded-lg smallestText md:text-sm ${
                 paymentTiming === "AFTER"
-                  ? "bg-[#0DF940]/10 text-[#03B42A] border border-[#03B42A]"
+                  ? "bg-primary/10 text-primary border border-primary"
                   : "bg-gray-100 text-gray-500"
               }`}
               onClick={() => updatePaymentTiming("AFTER")}
             >
-              <Circle size={12} />
+              {paymentTiming === "AFTER" ? (
+                <Circle
+                  size={12}
+                  color="hsl(var(--primary))"
+                  fill="hsl(var(--primary))"
+                />
+              ) : (
+                <Circle size={12} />
+              )}
               After Service
             </button>
           </div>
@@ -314,10 +330,10 @@ export const AddVendorFinanceForm = ({
                   value={formData.days_due}
                   onChange={handleInputChange}
                   placeholder="Please enter"
-                  className="flex-grow p-2 border rounded-l"
+                  className="flex-grow p-2 bg-transparent border border-[#8080808C] text-xs rounded-l"
                   min="0"
                 />
-                <span className="bg-gray-100 px-3 py-2 border border-l-0 text-xs rounded-r flex items-center">
+                <span className="px-3 py-2 bg-transparent border border-l-0 text-xs rounded-r flex items-center">
                   Days
                 </span>
               </div>
@@ -339,11 +355,11 @@ export const AddVendorFinanceForm = ({
                   value={formData.percentage_due}
                   onChange={handleInputChange}
                   placeholder="Please enter"
-                  className="flex-grow p-2 border rounded-l"
+                  className="flex-grow p-2 bg-transparent border border-[#8080808C] text-xs rounded-l"
                   min="0"
                   max="100"
                 />
-                <span className="bg-gray-100 px-3 py-2 border border-l-0 rounded-r flex items-center">
+                <span className="px-3 py-2 bg-transparent border border-l-0 rounded-r text-xs flex items-center">
                   %
                 </span>
               </div>
@@ -364,7 +380,7 @@ export const AddVendorFinanceForm = ({
                 className={`rounded px-3 py-1 flex items-center ${
                   selectedPaymentMethods.includes("BANK")
                     ? "bg-gray-100"
-                    : "bg-white border border-gray-300"
+                    : "bg-[#FCFCFD] border border-gray-300"
                 }`}
               >
                 <span className="mr-2 text-sm">Bank Account</span>
@@ -376,7 +392,7 @@ export const AddVendorFinanceForm = ({
                       ? "Remove Bank Account"
                       : "Add Bank Account"
                   }
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-red-500 hover:text-red-700"
                 >
                   {selectedPaymentMethods.includes("BANK") ? "×" : "+"}
                 </button>
@@ -447,7 +463,7 @@ export const AddVendorFinanceForm = ({
                 title="Country"
                 value={formData.country}
                 onChange={handleInputChange}
-                className="w-full p-2 border rounded appearance-none bg-white"
+                className="w-full p-2 text-xs border rounded-lg appearance-none bg-[#FCFCFD]"
               >
                 <option value="" disabled>
                   Please select
@@ -475,7 +491,7 @@ export const AddVendorFinanceForm = ({
               placeholder="Please enter"
               value={formData.bank_name}
               onChange={handleInputChange}
-              className="w-full p-2 border rounded"
+              className="w-full p-2 text-xs border rounded-lg bg-[#FCFCFD]"
             />
             {/* <select id="bank_name" className="w-full p-2 border rounded">
               <option>Please select</option>
@@ -495,7 +511,7 @@ export const AddVendorFinanceForm = ({
               placeholder="Please enter"
               value={formData.account_number}
               onChange={handleInputChange}
-              className="w-full p-2 border rounded"
+              className="w-full p-2 text-xs border rounded-lg bg-[#FCFCFD]"
             />
           </div>
 
@@ -516,11 +532,11 @@ export const AddVendorFinanceForm = ({
                 placeholder="Please enter"
                 value={formData.mobile_network}
                 onChange={handleInputChange}
-                className="w-full p-2 border rounded"
+                className="w-full p-2 text-xs border rounded-lg bg-[#FCFCFD]"
               />
               {/* <div className="relative">
                 <select
-                  className="w-full p-2 border rounded appearance-none bg-white"
+                  className="w-full p-2 border rounded appearance-none bg-[#FCFCFD]"
                   title="Select a network"
                 >
                   <option>Please select</option>
@@ -542,7 +558,7 @@ export const AddVendorFinanceForm = ({
                 placeholder="Please enter"
                 value={formData.mobile_code}
                 onChange={handleInputChange}
-                className="w-full p-2 border rounded"
+                className="w-full p-2 text-xs border rounded-lg bg-[#FCFCFD]"
               />
             </div>
           </div>
