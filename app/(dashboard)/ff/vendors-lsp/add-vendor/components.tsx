@@ -567,7 +567,7 @@ export const AddVendorFinanceForm = ({
         <div className="flex items-center justify-center">
           <button
             type="submit"
-            className="flex items-center justify-center gap-2 mt-16 bg-primary px-12 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+            className="flex items-center justify-center gap-2 mt-16 bg-primary px-12 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-purple-950"
           >
             {isSubmitting ? (
               <span className="flex items-center gap-4">
