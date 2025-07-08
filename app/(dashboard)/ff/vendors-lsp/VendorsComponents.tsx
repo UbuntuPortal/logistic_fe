@@ -18,6 +18,181 @@ interface Vendor {
   service_ids: number[];
 }
 
+interface VendorActionPopupProps {
+  isVisible: boolean;
+  position: { top: number; left: number };
+  vendor: Vendor;
+  index: number;
+  onEdit: (vendorId: string) => void;
+  onRemove: (vendorId: string) => void;
+  onClose: () => void;
+}
+
+const VendorActionPopup = ({
+  isVisible,
+  position,
+  vendor,
+  index,
+  onEdit,
+  onRemove,
+  onClose,
+}: VendorActionPopupProps) => {
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest(".vendor-popup")) {
+        onClose();
+      }
+    };
+
+    if (isVisible) {
+      document.addEventListener("click", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, [isVisible, onClose]);
+
+  if (!isVisible) return null;
+
+  return (
+    <div
+      className="vendor-popup fixed z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-2"
+      style={{
+        top: position.top,
+        left: position.left,
+        minWidth: "200px",
+      }}
+    >
+      <div className="flex flex-col space-y-2">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove(String(vendor.id) || `vendor-${index}`);
+            onClose();
+          }}
+          className="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded text-xs font-medium transition-colors duration-200 flex items-center space-x-2"
+          title="Remove Vendor"
+        >
+          <Trash2 size={14} />
+          <span>Remove</span>
+        </button>
+
+        <Link
+          href={`/ff/vendors-lsp/preview/${index + 1}`}
+          className="px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded text-xs font-medium transition-colors duration-200 flex items-center space-x-2"
+          title="View Vendor"
+          onClick={onClose}
+        >
+          <span>👁️</span>
+          <span>View</span>
+        </Link>
+
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit(String(vendor.id) || `vendor-${index}`);
+            onClose();
+          }}
+          className="px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded text-xs font-medium transition-colors duration-200 flex items-center space-x-2"
+          title="Edit Vendor"
+        >
+          <Edit size={14} />
+          <span>Edit</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+interface VendorTableRowProps {
+  vendor: Vendor;
+  index: number;
+  handleEdit: (vendorId: string) => void;
+  handleRemove: (vendorId: string) => void;
+  onShowPopup: (
+    vendor: Vendor,
+    index: number,
+    position: { top: number; left: number }
+  ) => void;
+  onHidePopup: () => void;
+}
+
+const VendorTableRow = ({
+  vendor,
+  index,
+  handleEdit,
+  handleRemove,
+  onShowPopup,
+  onHidePopup,
+}: VendorTableRowProps) => {
+  const [hoverTimer, setHoverTimer] = useState<NodeJS.Timeout | null>(null);
+
+  const handleMouseEnter = (e: React.MouseEvent) => {
+    // Clear any existing timer
+    if (hoverTimer) {
+      clearTimeout(hoverTimer);
+    }
+
+    // Set a small delay before showing popup to prevent flickering
+    const timer = setTimeout(() => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const position = {
+        top: rect.top + window.scrollY,
+        left: rect.right + 10,
+      };
+      onShowPopup(vendor, index, position);
+    }, 300);
+
+    setHoverTimer(timer);
+  };
+
+  const handleMouseLeave = () => {
+    // Clear the timer if mouse leaves before popup shows
+    if (hoverTimer) {
+      clearTimeout(hoverTimer);
+      setHoverTimer(null);
+    }
+
+    // Hide popup with a small delay to allow moving to popup
+    setTimeout(() => {
+      onHidePopup();
+    }, 200);
+  };
+
+  return (
+    <tr
+      className="border-b border-[#F2F2F2] smallerText md:text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide hover:bg-gray-50 transition-colors duration-200"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      <td className="text-left px-2 md:px-4 py-4 w-8 md:w-1/12 bg-[#FFFFFF]">
+        <input
+          type="checkbox"
+          id="select"
+          title="Select all"
+          className="w-3 h-3 md:w-4 md:h-4"
+        />
+      </td>
+      <td className="text-left py-4 bg-[#FFFFFF] text-primary">#AHGA68</td>
+      <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
+        {vendor.payment_timing === "AFTER" ? "After Service" : "Before Service"}
+      </td>
+      <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
+        {vendor.name}
+      </td>
+      <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">Port-To-Port</td>
+      <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
+        {vendor.days_due}
+      </td>
+      <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
+        {Math.min(Math.round(Number(vendor.percentage_due)))}%
+      </td>
+    </tr>
+  );
+};
+
 export const VendorsButton = () => {
   return (
     <Button
@@ -84,7 +259,18 @@ export const VendorForm = () => {
 export const VendorTable = () => {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [popupState, setPopupState] = useState<{
+    isVisible: boolean;
+    vendor: Vendor | null;
+    index: number;
+    position: { top: number; left: number };
+  }>({
+    isVisible: false,
+    vendor: null,
+    index: -1,
+    position: { top: 0, left: 0 },
+  });
+
   const session = useSession();
 
   useEffect(() => {
@@ -123,26 +309,37 @@ export const VendorTable = () => {
     fetchVendors();
   }, [session.data?.user?.accessToken]);
 
-  // const handleView = (vendorId: string) => {
-  //   // Navigate to preview page
-  //   console.log(`Viewing vendor ${vendorId}`);
-  //   // Example: router.push(`/vendors/preview/${vendorId}`);
-  // };
-
   const handleEdit = (vendorId: string) => {
-    // Navigate to edit page
     console.log(`Editing vendor ${vendorId}`);
     // Example: router.push(`/vendors/edit/${vendorId}`);
   };
 
   const handleRemove = async (vendorId: string) => {
-    // Handle vendor removal
     console.log(`Removing vendor ${vendorId}`);
-    // Add confirmation dialog and API call here
     if (window.confirm("Are you sure you want to remove this vendor?")) {
       // API call to remove vendor
       // setVendors(vendors.filter(vendor => vendor.id !== vendorId));
     }
+  };
+
+  const handleShowPopup = (
+    vendor: Vendor,
+    index: number,
+    position: { top: number; left: number }
+  ) => {
+    setPopupState({
+      isVisible: true,
+      vendor,
+      index,
+      position,
+    });
+  };
+
+  const handleHidePopup = () => {
+    setPopupState((prev) => ({
+      ...prev,
+      isVisible: false,
+    }));
   };
 
   if (isLoading) {
@@ -198,89 +395,32 @@ export const VendorTable = () => {
           </tr>
         </thead>
         <tbody className="scrollbar-hide">
-          {vendors.map(
-            ({ id, name, payment_timing, days_due, percentage_due }, index) => (
-              <tr
-                key={index}
-                className="border-b border-[#F2F2F2] smallerText md:text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide hover:bg-gray-50 transition-colors duration-200 relative"
-                onMouseEnter={() => setHoveredRow(index)}
-                onMouseLeave={() => setHoveredRow(null)}
-              >
-                <td className="text-left px-2 md:px-4 py-4 w-8 md:w-1/12 bg-[#FFFFFF]">
-                  <input
-                    type="checkbox"
-                    id="select"
-                    title="Select all"
-                    className="w-3 h-3 md:w-4 md:h-4"
-                  />
-                </td>
-                <td className="text-left py-4 bg-[#FFFFFF] text-[#0B63F8]">
-                  #AHGA68
-                </td>
-                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
-                  {payment_timing === "AFTER"
-                    ? "After Service"
-                    : "Before Service"}
-                </td>
-                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
-                  {name}
-                </td>
-                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
-                  Port-To-Port
-                  {/* {service_ids[0] === 1 ? "Port-To-Port" : "Land-To-Port"} */}
-                </td>
-                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
-                  {days_due}
-                </td>
-                <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
-                  {Math.min(Math.round(Number(percentage_due)))}%
-                </td>
-
-                {/* Hover Popup */}
-                {hoveredRow === index && (
-                  <td className="absolute right-0 top-0 h-full">
-                    <div className="flex items-center h-full bg-white shadow-lg border border-gray-200 rounded-l-md px-2 py-2 space-x-2 z-10">
-                      {/* <button
-                        onClick={() =>
-                          handleView(String(id) || `vendor-${index}`)
-                        }
-                        className="flex items-center justify-center w-8 h-8 bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors duration-200"
-                        title="View Vendor"
-                      >
-                        <Eye size={14} />
-                      </button> */}
-                      <Link
-                        href={`/ff/vendors-lsp/preview/${index + 1}`}
-                        className="flex items-center justify-center w-8 h-8 bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors duration-200"
-                      >
-                        View
-                      </Link>
-                      <button
-                        onClick={() =>
-                          handleEdit(String(id) || `vendor-${index}`)
-                        }
-                        className="flex items-center justify-center w-8 h-8 bg-green-500 hover:bg-green-600 text-white rounded transition-colors duration-200"
-                        title="Edit Vendor"
-                      >
-                        <Edit size={14} />
-                      </button>
-                      <button
-                        onClick={() =>
-                          handleRemove(String(id) || `vendor-${index}`)
-                        }
-                        className="flex items-center justify-center w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded transition-colors duration-200"
-                        title="Remove Vendor"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
-                )}
-              </tr>
-            )
-          )}
+          {vendors.map((vendor, index) => (
+            <VendorTableRow
+              key={vendor.id || index}
+              vendor={vendor}
+              index={index}
+              handleEdit={handleEdit}
+              handleRemove={handleRemove}
+              onShowPopup={handleShowPopup}
+              onHidePopup={handleHidePopup}
+            />
+          ))}
         </tbody>
       </table>
+
+      {/* Popup Component */}
+      {popupState.vendor && (
+        <VendorActionPopup
+          isVisible={popupState.isVisible}
+          position={popupState.position}
+          vendor={popupState.vendor}
+          index={popupState.index}
+          onEdit={handleEdit}
+          onRemove={handleRemove}
+          onClose={handleHidePopup}
+        />
+      )}
     </div>
   );
 };

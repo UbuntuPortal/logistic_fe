@@ -463,7 +463,7 @@ export const AddVendorFinanceForm = ({
                 title="Country"
                 value={formData.country}
                 onChange={handleInputChange}
-                className="w-full p-2 text-xs border rounded-lg appearance-none bg-[#FCFCFD]"
+                className="w-full px-2 py-3 text-xs border rounded-lg appearance-none bg-[#FCFCFD]"
               >
                 <option value="" disabled>
                   Please select
@@ -491,7 +491,7 @@ export const AddVendorFinanceForm = ({
               placeholder="Please enter"
               value={formData.bank_name}
               onChange={handleInputChange}
-              className="w-full p-2 text-xs border rounded-lg bg-[#FCFCFD]"
+              className="w-full px-2 py-3 text-xs border rounded-lg bg-[#FCFCFD]"
             />
             {/* <select id="bank_name" className="w-full p-2 border rounded">
               <option>Please select</option>
@@ -511,7 +511,7 @@ export const AddVendorFinanceForm = ({
               placeholder="Please enter"
               value={formData.account_number}
               onChange={handleInputChange}
-              className="w-full p-2 text-xs border rounded-lg bg-[#FCFCFD]"
+              className="w-full px-2 py-3 text-xs border rounded-lg bg-[#FCFCFD]"
             />
           </div>
 
@@ -532,7 +532,7 @@ export const AddVendorFinanceForm = ({
                 placeholder="Please enter"
                 value={formData.mobile_network}
                 onChange={handleInputChange}
-                className="w-full p-2 text-xs border rounded-lg bg-[#FCFCFD]"
+                className="w-full px-2 py-3 text-xs border rounded-lg bg-[#FCFCFD]"
               />
               {/* <div className="relative">
                 <select
@@ -558,7 +558,7 @@ export const AddVendorFinanceForm = ({
                 placeholder="Please enter"
                 value={formData.mobile_code}
                 onChange={handleInputChange}
-                className="w-full p-2 text-xs border rounded-lg bg-[#FCFCFD]"
+                className="w-full px-2 py-3 text-xs border rounded-lg bg-[#FCFCFD]"
               />
             </div>
           </div>
