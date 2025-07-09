@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
-import { Loader, Edit, Trash2, Plus } from "lucide-react";
+import { Loader, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Vendor {
@@ -18,105 +18,11 @@ interface Vendor {
   service_ids: number[];
 }
 
-interface VendorActionPopupProps {
-  isVisible: boolean;
-  position: { top: number; left: number };
-  vendor: Vendor;
-  index: number;
-  onEdit: (vendorId: string) => void;
-  onRemove: (vendorId: string) => void;
-  onClose: () => void;
-}
-
-const VendorActionPopup = ({
-  isVisible,
-  position,
-  vendor,
-  index,
-  onEdit,
-  onRemove,
-  onClose,
-}: VendorActionPopupProps) => {
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (!target.closest(".vendor-popup")) {
-        onClose();
-      }
-    };
-
-    if (isVisible) {
-      document.addEventListener("click", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("click", handleClickOutside);
-    };
-  }, [isVisible, onClose]);
-
-  if (!isVisible) return null;
-
-  return (
-    <div
-      className="vendor-popup fixed z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-2"
-      style={{
-        top: position.top,
-        left: position.left,
-        minWidth: "200px",
-      }}
-    >
-      <div className="flex flex-col space-y-2">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove(String(vendor.id) || `vendor-${index}`);
-            onClose();
-          }}
-          className="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded text-xs font-medium transition-colors duration-200 flex items-center space-x-2"
-          title="Remove Vendor"
-        >
-          <Trash2 size={14} />
-          <span>Remove</span>
-        </button>
-
-        <Link
-          href={`/ff/vendors-lsp/preview/${index + 1}`}
-          className="px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded text-xs font-medium transition-colors duration-200 flex items-center space-x-2"
-          title="View Vendor"
-          onClick={onClose}
-        >
-          <span>👁️</span>
-          <span>View</span>
-        </Link>
-
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onEdit(String(vendor.id) || `vendor-${index}`);
-            onClose();
-          }}
-          className="px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded text-xs font-medium transition-colors duration-200 flex items-center space-x-2"
-          title="Edit Vendor"
-        >
-          <Edit size={14} />
-          <span>Edit</span>
-        </button>
-      </div>
-    </div>
-  );
-};
-
 interface VendorTableRowProps {
   vendor: Vendor;
   index: number;
   handleEdit: (vendorId: string) => void;
   handleRemove: (vendorId: string) => void;
-  onShowPopup: (
-    vendor: Vendor,
-    index: number,
-    position: { top: number; left: number }
-  ) => void;
-  onHidePopup: () => void;
 }
 
 const VendorTableRow = ({
@@ -124,48 +30,21 @@ const VendorTableRow = ({
   index,
   handleEdit,
   handleRemove,
-  onShowPopup,
-  onHidePopup,
 }: VendorTableRowProps) => {
-  const [hoverTimer, setHoverTimer] = useState<NodeJS.Timeout | null>(null);
-
-  const handleMouseEnter = (e: React.MouseEvent) => {
-    // Clear any existing timer
-    if (hoverTimer) {
-      clearTimeout(hoverTimer);
+  const handleRowClick = (e: React.MouseEvent) => {
+    // Don't navigate if clicking on checkbox
+    if ((e.target as HTMLElement).closest('input[type="checkbox"]')) {
+      return;
     }
 
-    // Set a small delay before showing popup to prevent flickering
-    const timer = setTimeout(() => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const position = {
-        top: rect.top + window.scrollY,
-        left: rect.right + 10,
-      };
-      onShowPopup(vendor, index, position);
-    }, 300);
-
-    setHoverTimer(timer);
-  };
-
-  const handleMouseLeave = () => {
-    // Clear the timer if mouse leaves before popup shows
-    if (hoverTimer) {
-      clearTimeout(hoverTimer);
-      setHoverTimer(null);
-    }
-
-    // Hide popup with a small delay to allow moving to popup
-    setTimeout(() => {
-      onHidePopup();
-    }, 200);
+    // Navigate to preview page
+    window.location.href = `/ff/vendors-lsp/preview/${index + 1}`;
   };
 
   return (
     <tr
-      className="border-b border-[#F2F2F2] smallerText md:text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide hover:bg-gray-50 transition-colors duration-200"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      className="border-b border-[#F2F2F2] smallerText md:text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+      onClick={handleRowClick}
     >
       <td className="text-left px-2 md:px-4 py-4 w-8 md:w-1/12 bg-[#FFFFFF]">
         <input
@@ -259,18 +138,8 @@ export const VendorForm = () => {
 export const VendorTable = () => {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [popupState, setPopupState] = useState<{
-    isVisible: boolean;
-    vendor: Vendor | null;
-    index: number;
-    position: { top: number; left: number };
-  }>({
-    isVisible: false,
-    vendor: null,
-    index: -1,
-    position: { top: 0, left: 0 },
-  });
-
+  const [error, setError] = useState<string | null>(null);
+  const [hasInitialized, setHasInitialized] = useState(false);
   const session = useSession();
 
   useEffect(() => {
@@ -279,10 +148,12 @@ export const VendorTable = () => {
       if (!token) {
         toast.error("Authentication required");
         setIsLoading(false);
+        setHasInitialized(true);
         return;
       }
 
       try {
+        setError(null); // Clear any previous errors
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/`,
           {
@@ -293,16 +164,22 @@ export const VendorTable = () => {
         );
 
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          throw new Error(
+            `Failed to fetch vendors: ${response.status} ${response.statusText}`
+          );
         }
 
         const data = await response.json();
         setVendors(data);
       } catch (error) {
         console.error("Failed to fetch vendors:", error);
+        setError(
+          error instanceof Error ? error.message : "Failed to load vendors"
+        );
         toast.error("Failed to load vendors");
       } finally {
         setIsLoading(false);
+        setHasInitialized(true);
       }
     };
 
@@ -322,27 +199,16 @@ export const VendorTable = () => {
     }
   };
 
-  const handleShowPopup = (
-    vendor: Vendor,
-    index: number,
-    position: { top: number; left: number }
-  ) => {
-    setPopupState({
-      isVisible: true,
-      vendor,
-      index,
-      position,
-    });
+  const handleRetry = () => {
+    setIsLoading(true);
+    setError(null);
+    setHasInitialized(false);
+    // Trigger re-fetch by updating a dependency or calling fetchVendors directly
+    window.location.reload();
   };
 
-  const handleHidePopup = () => {
-    setPopupState((prev) => ({
-      ...prev,
-      isVisible: false,
-    }));
-  };
-
-  if (isLoading) {
+  // Show loading state during initial fetch or when not initialized
+  if (isLoading || !hasInitialized) {
     return (
       <div className="flex justify-center items-center h-64">
         <Loader className="animate-spin" />
@@ -350,6 +216,25 @@ export const VendorTable = () => {
     );
   }
 
+  // Show error state if there was an error fetching data
+  if (error) {
+    return (
+      <div className="flex flex-col justify-center items-center h-64 text-gray-500 text-lg font-semibold gap-4">
+        <div className="text-red-500 text-center">
+          <p className="text-xl mb-2">⚠️ Failed to load vendors</p>
+          <p className="text-sm font-normal">{error}</p>
+        </div>
+        <button
+          onClick={handleRetry}
+          className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium transition-colors duration-200"
+        >
+          Try Again
+        </button>
+      </div>
+    );
+  }
+
+  // Only show empty state if successfully fetched but no data
   if (vendors.length === 0) {
     return (
       <div className="flex flex-col justify-center items-center h-64 text-gray-500 text-lg font-semibold gap-4">
@@ -402,25 +287,10 @@ export const VendorTable = () => {
               index={index}
               handleEdit={handleEdit}
               handleRemove={handleRemove}
-              onShowPopup={handleShowPopup}
-              onHidePopup={handleHidePopup}
             />
           ))}
         </tbody>
       </table>
-
-      {/* Popup Component */}
-      {popupState.vendor && (
-        <VendorActionPopup
-          isVisible={popupState.isVisible}
-          position={popupState.position}
-          vendor={popupState.vendor}
-          index={popupState.index}
-          onEdit={handleEdit}
-          onRemove={handleRemove}
-          onClose={handleHidePopup}
-        />
-      )}
     </div>
   );
 };
