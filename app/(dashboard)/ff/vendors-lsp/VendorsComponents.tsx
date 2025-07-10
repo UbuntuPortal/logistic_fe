@@ -3,11 +3,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
-import { Loader, Plus } from "lucide-react";
+import { Loader, Plus, EditIcon, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Vendor {
-  id: number;
+  vendor_id: string;
   name: string;
   email: string;
   payment_timing: string;
@@ -21,8 +21,8 @@ interface Vendor {
 interface VendorTableRowProps {
   vendor: Vendor;
   index: number;
-  handleEdit: (vendorId: string) => void;
-  handleRemove: (vendorId: string) => void;
+  handleEdit: (index: number) => void;
+  handleRemove: (index: number) => void;
 }
 
 const VendorTableRow = ({
@@ -36,6 +36,10 @@ const VendorTableRow = ({
     if ((e.target as HTMLElement).closest('input[type="checkbox"]')) {
       return;
     }
+    // Don't navigate if clicking on edit or remove button
+    if ((e.target as HTMLElement).closest("button")) {
+      return;
+    }
 
     // Navigate to preview page
     window.location.href = `/ff/vendors-lsp/preview/${index + 1}`;
@@ -43,7 +47,7 @@ const VendorTableRow = ({
 
   return (
     <tr
-      className="border-b border-[#F2F2F2] smallerText md:text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+      className="border-b border-[#F2F2F2] smallerText md:text-xs font-semibold md:font-bold font-poppins text-[#000000] scrollbar-hide hover:bg-primary transition-colors duration-200 cursor-pointer"
       onClick={handleRowClick}
     >
       <td className="text-left px-2 md:px-4 py-4 w-8 md:w-1/12 bg-[#FFFFFF]">
@@ -54,7 +58,9 @@ const VendorTableRow = ({
           className="w-3 h-3 md:w-4 md:h-4"
         />
       </td>
-      <td className="text-left py-4 bg-[#FFFFFF] text-primary">#AHGA68</td>
+      <td className="text-left py-4 bg-[#FFFFFF] text-primary">
+        {vendor.vendor_id}
+      </td>
       <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
         {vendor.payment_timing === "AFTER" ? "After Service" : "Before Service"}
       </td>
@@ -67,6 +73,26 @@ const VendorTableRow = ({
       </td>
       <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
         {Math.min(Math.round(Number(vendor.percentage_due)))}%
+      </td>
+      <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
+        <div className="flex items-center space-x-2">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => handleEdit(index)}
+          >
+            <span className="sr-only">Edit</span>
+            <EditIcon className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="destructive"
+            size="icon"
+            onClick={() => handleRemove(index)}
+          >
+            <span className="sr-only">Remove</span>
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       </td>
     </tr>
   );
@@ -140,6 +166,10 @@ export const VendorTable = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hasInitialized, setHasInitialized] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [vendorToRemove, setVendorToRemove] = useState<number | null>(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [vendorToEdit, setVendorToEdit] = useState<Vendor | null>(null);
   const session = useSession();
 
   useEffect(() => {
@@ -186,17 +216,117 @@ export const VendorTable = () => {
     fetchVendors();
   }, [session.data?.user?.accessToken]);
 
-  const handleEdit = (vendorId: string) => {
-    console.log(`Editing vendor ${vendorId}`);
-    // Example: router.push(`/vendors/edit/${vendorId}`);
+  const handleEdit = (index: number) => {
+    setVendorToEdit(vendors[index]);
+    setEditModalOpen(true);
   };
 
-  const handleRemove = async (vendorId: string) => {
-    console.log(`Removing vendor ${vendorId}`);
-    if (window.confirm("Are you sure you want to remove this vendor?")) {
-      // API call to remove vendor
-      // setVendors(vendors.filter(vendor => vendor.id !== vendorId));
+  const handleRemove = (index: number) => {
+    setVendorToRemove(index);
+    setModalOpen(true);
+  };
+
+  const confirmRemove = async () => {
+    if (vendorToRemove === null) return;
+    try {
+      const token = session.data?.user?.accessToken;
+      if (!token) {
+        toast.error("Authentication required");
+        setModalOpen(false);
+        return;
+      }
+      const vendor = vendors[vendorToRemove];
+      if (!vendor) {
+        toast.error("Vendor not found");
+        setModalOpen(false);
+        return;
+      }
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/${vendor.vendor_id}/`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error(
+          `Failed to remove vendor: ${response.status} ${response.statusText}`
+        );
+      }
+      setVendors((prev) => prev.filter((_, idx) => idx !== vendorToRemove));
+      toast.success("Vendor removed successfully");
+    } catch (error) {
+      console.error("Failed to remove vendor:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to remove vendor"
+      );
+    } finally {
+      setModalOpen(false);
+      setVendorToRemove(null);
     }
+  };
+
+  const cancelRemove = () => {
+    setModalOpen(false);
+    setVendorToRemove(null);
+  };
+
+  // Edit modal form handlers
+  const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!vendorToEdit) return;
+    setVendorToEdit({ ...vendorToEdit, [e.target.name]: e.target.value });
+  };
+
+  const confirmEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!vendorToEdit) return;
+    try {
+      const token = session.data?.user?.accessToken;
+      if (!token) {
+        toast.error("Authentication required");
+        setEditModalOpen(false);
+        return;
+      }
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/${vendorToEdit.vendor_id}/`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(vendorToEdit),
+        }
+      );
+      if (!response.ok) {
+        throw new Error(
+          `Failed to update vendor: ${response.status} ${response.statusText}`
+        );
+      }
+      // Update local state
+      setVendors((prev) =>
+        prev.map((v) =>
+          v.vendor_id === vendorToEdit.vendor_id ? vendorToEdit : v
+        )
+      );
+      toast.success("Vendor updated successfully");
+    } catch (error) {
+      console.error("Failed to update vendor:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update vendor"
+      );
+    } finally {
+      setEditModalOpen(false);
+      setVendorToEdit(null);
+    }
+  };
+
+  const cancelEdit = () => {
+    setEditModalOpen(false);
+    setVendorToEdit(null);
   };
 
   const handleRetry = () => {
@@ -249,13 +379,139 @@ export const VendorTable = () => {
 
   return (
     <div className="mt-8 relative">
+      {/* Edit Vendor Modal */}
+      {editModalOpen && vendorToEdit && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <form
+            className="bg-white rounded-lg shadow-lg p-6 w-full max-w-sm"
+            onSubmit={confirmEdit}
+          >
+            <h2 className="text-lg font-bold mb-4 text-gray-900">
+              Edit Vendor
+            </h2>
+            <div className="mb-4">
+              <label className="block text-xs font-normal mb-1 text-gray-700">
+                Name
+              </label>
+              <input
+                name="name"
+                value={vendorToEdit.name}
+                onChange={handleEditChange}
+                className="w-full px-3 py-2 border rounded"
+                required
+                title="Enter vendor name"
+                placeholder="Enter vendor name"
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block text-xs font-normal mb-1 text-gray-700">
+                Email
+              </label>
+              <input
+                name="email"
+                value={vendorToEdit.email}
+                onChange={handleEditChange}
+                className="w-full px-3 py-2 border rounded"
+                required
+                title="Enter vendor email"
+                placeholder="Enter vendor email"
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block text-xs font-normal mb-1 text-gray-700">
+                Payment Timing
+              </label>
+              <input
+                name="payment_timing"
+                value={vendorToEdit.payment_timing}
+                onChange={handleEditChange}
+                className="w-full px-3 py-2 border rounded"
+                required
+                title="Enter payment timing"
+                placeholder="Enter payment timing"
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block text-xs font-normal mb-1 text-gray-700">
+                Days Due
+              </label>
+              <input
+                name="days_due"
+                value={vendorToEdit.days_due}
+                onChange={handleEditChange}
+                className="w-full px-3 py-2 border rounded"
+                required
+                title="Enter Days Due"
+                placeholder="Enter Days Due"
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block text-xs font-normal mb-1 text-gray-700">
+                Percentage Due
+              </label>
+              <input
+                name="percentage_due"
+                value={vendorToEdit.percentage_due}
+                onChange={handleEditChange}
+                className="w-full px-3 py-2 border rounded"
+                required
+                title="Enter percentage due"
+                placeholder="Enter percentage due"
+              />
+            </div>
+            {/* Add more fields as needed */}
+            <div className="flex justify-end gap-2 mt-4">
+              <button
+                type="button"
+                onClick={cancelEdit}
+                className="px-4 py-2 rounded bg-gray-200 text-gray-800 hover:bg-gray-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded bg-blue-500 text-white hover:bg-blue-600"
+              >
+                Save
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+      {/* Remove Confirmation Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-sm">
+            <h2 className="text-lg font-bold mb-4 text-gray-900">
+              Remove Vendor
+            </h2>
+            <p className="mb-6 text-gray-700">
+              Are you sure you want to remove this vendor?
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={cancelRemove}
+                className="px-4 py-2 rounded bg-gray-200 text-gray-800 hover:bg-gray-300"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmRemove}
+                className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <table className="table-fixed h-auto w-full mt-2 bg-[#FFFFFF]">
         <thead>
           <tr className="border-b border-[#F2F2F2] text-[#000000]">
             <th className="text-left px-2 md:px-4 py-4 font-semibold w-8 md:w-1/12 bg-[#FFFFFF]">
               <input
                 type="checkbox"
-                title="Select"
+                title="Select all vendors"
                 className="w-3 h-3 md:w-4 md:h-4"
               />
             </th>
@@ -277,12 +533,15 @@ export const VendorTable = () => {
             <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
               Due
             </th>
+            <th className="font-lato text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-xs bg-[#FFFFFF]">
+              Actions
+            </th>
           </tr>
         </thead>
         <tbody className="scrollbar-hide">
           {vendors.map((vendor, index) => (
             <VendorTableRow
-              key={vendor.id || index}
+              key={vendor.vendor_id || index}
               vendor={vendor}
               index={index}
               handleEdit={handleEdit}
