@@ -20,7 +20,6 @@ interface Vendor {
   bank_name: string;
   account_number: string;
   service_ids: number[];
-  // Add any additional fields from your API response
 }
 
 interface PreviewPageProps {
