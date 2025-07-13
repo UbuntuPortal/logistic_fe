@@ -99,7 +99,7 @@ export default function LoginPage() {
           <CardTitle className="text-2xl font-bold text-center">
             Login to your account
           </CardTitle>
-          <CardDescription className="text-center">
+          <CardDescription className="text-center text-primary">
             Enter your email and password to access your logistics dashboard
           </CardDescription>
         </CardHeader>
@@ -133,7 +133,7 @@ export default function LoginPage() {
                       <FormLabel>Password</FormLabel>
                       <Link
                         href="/forgot-password"
-                        className="text-xs text-blue-600 hover:underline"
+                        className="text-xs text-primary hover:underline"
                       >
                         Forgot password?
                       </Link>
@@ -190,10 +190,7 @@ export default function LoginPage() {
               />
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">
-              <Button
-                type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700"
-              >
+              <Button type="submit" className="w-full bg-primary ">
                 {isLoading ? (
                   <Loader className="animate-spin" />
                 ) : (
@@ -204,7 +201,7 @@ export default function LoginPage() {
                 Don&apos;t have an account?{" "}
                 <Link
                   href="/register"
-                  className="font-medium text-blue-600 hover:underline"
+                  className="font-medium text-primary hover:underline"
                 >
                   Sign up
                 </Link>

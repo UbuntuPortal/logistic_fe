@@ -265,7 +265,7 @@ export default function SignupPage() {
           <CardTitle className="text-xl font-bold text-center">
             Create an account
           </CardTitle>
-          <CardDescription className="text-center">
+          <CardDescription className="text-center text-primary">
             {currentStep === 1
               ? "Enter your information to get started with LogiTrack"
               : "Please provide additional company information"}
@@ -280,19 +280,19 @@ export default function SignupPage() {
               <div className="flex items-center">
                 <div
                   className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                    currentStep >= 1 ? "bg-blue-600 text-white" : "bg-gray-200"
+                    currentStep >= 1 ? "bg-primary text-white" : "bg-gray-200"
                   }`}
                 >
                   {currentStep > 1 ? <Check className="h-4 w-4" /> : "1"}
                 </div>
                 <div
                   className={`h-1 w-10 ${
-                    currentStep > 1 ? "bg-blue-600" : "bg-gray-200"
+                    currentStep > 1 ? "bg-primary" : "bg-gray-200"
                   }`}
                 />
                 <div
                   className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                    currentStep >= 2 ? "bg-blue-600 text-white" : "bg-gray-200"
+                    currentStep >= 2 ? "bg-primary text-white" : "bg-gray-200"
                   }`}
                 >
                   2
@@ -487,14 +487,14 @@ export default function SignupPage() {
                           I agree to the{" "}
                           <Link
                             href="/terms"
-                            className="text-blue-600 hover:underline"
+                            className="text-primary hover:underline"
                           >
                             terms of service
                           </Link>{" "}
                           and{" "}
                           <Link
                             href="/privacy"
-                            className="text-blue-600 hover:underline"
+                            className="text-primary hover:underline"
                           >
                             privacy policy
                           </Link>
@@ -508,7 +508,7 @@ export default function SignupPage() {
               <CardFooter className="flex flex-col space-y-2">
                 <Button
                   type="submit"
-                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  className="w-full bg-primary"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -527,7 +527,7 @@ export default function SignupPage() {
                   Already have an account?{" "}
                   <Link
                     href="/login"
-                    className="font-medium text-blue-600 hover:underline"
+                    className="font-medium text-primary hover:underline"
                   >
                     Sign in
                   </Link>
@@ -634,7 +634,7 @@ export default function SignupPage() {
                   </Button>
                   <Button
                     type="submit"
-                    className="flex-1 bg-blue-600 hover:bg-blue-700"
+                    className="flex-1 bg-primary"
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? (
@@ -650,7 +650,7 @@ export default function SignupPage() {
                   Already have an account?{" "}
                   <Link
                     href="/login"
-                    className="font-medium text-blue-600 hover:underline"
+                    className="font-medium text-primary hover:underline"
                   >
                     Sign in
                   </Link>
