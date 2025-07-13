@@ -17,6 +17,7 @@ import { DescriptionStep } from "./description-step";
 import { ShipmentStep } from "./shipment-step";
 import { ModeTypeStep } from "./mode-type-step";
 import { AddonStep } from "./addon-step";
+import { toast } from "sonner";
 
 const WORKFLOW_STEPS = [
   { id: "description", label: "Description", title: "Workflow Details" },
@@ -47,7 +48,16 @@ export default function CreateWorkflowButton() {
     const success = await submitWorkflow();
     if (success) {
       setDialogOpen(false);
+
+      toast("Workflow has been created", {
+        description: `${new Date().getDay}`,
+      });
+
       setCurrentStep(0);
+    }
+
+    if (!success) {
+      console.log("failed");
     }
   };
 
@@ -65,7 +75,7 @@ export default function CreateWorkflowButton() {
   return (
     <Dialog open={dialogOpen} onOpenChange={handleDialogClose}>
       <DialogTrigger asChild>
-        <Button className="bg-blue-600 hover:bg-blue-700">
+        <Button className="bg-primary">
           <Plus className="h-4 w-4 mr-2" />
           Add Workflow
         </Button>
@@ -121,7 +131,7 @@ export default function CreateWorkflowButton() {
                       index < currentStep
                         ? "bg-green-100 text-green-700"
                         : index === currentStep
-                        ? "bg-blue-100 text-blue-700"
+                        ? "bg-primary/20 text-primary"
                         : "bg-gray-100 text-gray-400"
                     }`}
                   >
@@ -191,7 +201,7 @@ export default function CreateWorkflowButton() {
               <Button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="bg-green-600 hover:bg-green-700 w-full sm:w-auto order-1 sm:order-2"
+                className="bg-primary w-full sm:w-auto order-1 sm:order-2"
               >
                 {isSubmitting ? "Creating..." : "Create Workflow"}
                 <Check className="h-4 w-4 ml-2" />
