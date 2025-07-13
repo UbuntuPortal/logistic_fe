@@ -54,15 +54,15 @@ export function ModeTypeStep({ formData, updateFormData }: ModeTypeStepProps) {
             </Label>
           </div>
           <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50">
-            <RadioGroupItem value="SEA_FCL" id="seafcl" />
-            <Label htmlFor="seafcl" className="cursor-pointer flex-1">
-              Sea FCL
+            <RadioGroupItem value="EXPRESS" id="express" />
+            <Label htmlFor="express" className="cursor-pointer flex-1">
+              Express
             </Label>
           </div>
           <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50">
-            <RadioGroupItem value="SEA_LCL" id="sealcl" />
-            <Label htmlFor="sealcl" className="cursor-pointer flex-1">
-              Sea LCL
+            <RadioGroupItem value="SEA" id="sea" />
+            <Label htmlFor="sea" className="cursor-pointer flex-1">
+              Sea Freight
             </Label>
           </div>
         </RadioGroup>
