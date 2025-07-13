@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import type { WorkflowFormData, ValidationError } from "../types/workflow";
+import { getSession } from "next-auth/react";
 
 const initialFormData: WorkflowFormData = {
   workflow_name: "",
@@ -94,14 +95,16 @@ export function useWorkflowForm() {
       return false;
     }
 
+    console.log("Submitting workflow with data:", formData);
+
     setIsSubmitting(true);
 
     try {
       // Note: This would need to be implemented with your actual session management
-      // const session = await getSession();
-      // if (!session) {
-      //   throw new Error("No Session Found");
-      // }
+      const session = await getSession();
+      if (!session) {
+        throw new Error("No Session Found");
+      }
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/workflows/`,
@@ -109,7 +112,7 @@ export function useWorkflowForm() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            // Authorization: `Bearer ${session?.user.accessToken}`,
+            Authorization: `Bearer ${session?.user.accessToken}`,
           },
           body: JSON.stringify(formData),
         }
