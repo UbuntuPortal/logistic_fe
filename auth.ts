@@ -9,6 +9,7 @@ interface CustomUser {
   accessToken: string;
   refreshToken: string;
   username: string;
+  country: string;
   role: string;
   accessTokenExpires: number;
 }
@@ -97,6 +98,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
           const user: CustomUser = {
             id: data.user.id,
+            country: data.user.country,
             email: data.user.email,
             username: data.user.username,
             role: data.user.role,
@@ -142,6 +144,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             user.accessTokenExpires ?? token.accessTokenExpires,
           id: user.id ?? token.id,
           username: user.username ?? token.username,
+          country: user.country ?? token.country,
           role: user.role ?? token.role,
         };
       }
@@ -162,6 +165,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }): Promise<Session> {
       session.user = {
         id: token.id as string,
+        country: token.country,
         email: session.user?.email || "",
         username: token.username as string,
         role: token.role as string,
