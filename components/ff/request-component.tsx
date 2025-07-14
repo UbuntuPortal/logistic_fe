@@ -11,7 +11,7 @@ import {
 import { Search, Filter } from "lucide-react";
 import { RequestCard } from "@/components/ff/request-card";
 import { RequestTable } from "@/components/ff/request-table";
-import MultiStepDialog from "./muilti-steps";
+// import MultiStepDialog from "./muilti-steps";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { useRouter } from "next/navigation";
 
@@ -113,17 +113,9 @@ const sampleRequests: RequestData[] = [
 
 interface RequestProps {
   requests?: RequestData[];
-  onViewRequest?: (id: number) => void;
-  onEditRequest?: (id: number) => void;
-  onDeleteRequest?: (id: number) => void;
 }
 
-export default function Request({
-  requests = sampleRequests,
-  onViewRequest,
-  onEditRequest,
-  onDeleteRequest,
-}: RequestProps) {
+export default function Request({ requests = sampleRequests }: RequestProps) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   // const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -157,27 +149,22 @@ export default function Request({
     console.log("Viewing request:", id);
     // Navigate to the request details page
     router.push(`/ff/request/${id}`);
-    onViewRequest?.(id);
   };
 
   const handleEdit = (id: number) => {
     console.log("Editing request:", id);
-    onEditRequest?.(id);
   };
 
   const handleAssign = (id: number) => {
     console.log("Assigning request:", id);
-    onEditRequest?.(id);
   };
 
   const handleAccept = (id: number) => {
     console.log("Asssigning request:", id);
-    onEditRequest?.(id);
   };
 
   const handleDelete = (id: number) => {
     console.log("Deleting request:", id);
-    onDeleteRequest?.(id);
   };
 
   return (
@@ -193,7 +180,7 @@ export default function Request({
               Manage all your shipment requests and quotations
             </p>
           </div>
-          <MultiStepDialog />
+          {/* <MultiStepDialog /> */}
         </div>
 
         {/* Filters */}
@@ -249,7 +236,7 @@ export default function Request({
         <TabsList>
           <TabsTrigger value="requests">Clients RFQs</TabsTrigger>
           <TabsTrigger value="acceptedRequest">Accepted RFQs</TabsTrigger>
-          <TabsTrigger value="myRequest">My Requests</TabsTrigger>
+          {/* <TabsTrigger value="myRequest">My Requests</TabsTrigger> */}
         </TabsList>
         <TabsContent value="requests">
           {/* Mobile Cards */}
@@ -278,9 +265,9 @@ export default function Request({
             />
           </div>
         </TabsContent>
-        <TabsContent value="myRequest">
-          {/* Mobile Cards */}
-          <div className="block lg:hidden space-y-4">
+        {/* <TabsContent value="myRequest"> */}
+        {/* Mobile Cards */}
+        {/* <div className="block lg:hidden space-y-4">
             {filteredRequests.map((request) => (
               <RequestCard
                 key={request.id}
@@ -296,10 +283,10 @@ export default function Request({
                 <p>No requests match your current filters</p>
               </div>
             )}
-          </div>
+          </div> */}
 
-          {/* Desktop Table */}
-          <div className="hidden lg:block">
+        {/* Desktop Table */}
+        {/* <div className="hidden lg:block">
             <RequestTable
               requests={filteredRequests}
               onView={handleView}
@@ -307,8 +294,8 @@ export default function Request({
               onDelete={handleDelete}
               onAssign={handleAssign}
             />
-          </div>
-        </TabsContent>
+          </div> */}
+        {/* </TabsContent> */}
         <TabsContent value="acceptedRequest">
           {/* Mobile Cards */}
           <div className="block lg:hidden space-y-4">
