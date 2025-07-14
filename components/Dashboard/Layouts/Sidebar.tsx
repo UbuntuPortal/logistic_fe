@@ -116,7 +116,7 @@ export default function Sidebar({
 
         {/* Navigation */}
         <nav className="flex-1 p-4 overflow-y-auto">
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {menuItems.map((item) => {
               const isItemActive = isActive(item.href);
               return (
