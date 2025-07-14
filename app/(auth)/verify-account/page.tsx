@@ -48,7 +48,7 @@ export default function VerifyAccount() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="text-center space-y-2">
-            <Icons.mail className="mx-auto h-12 w-12 text-blue-500" />
+            <Icons.mail className="mx-auto h-12 w-12 text-primary" />
             <p className="text-base text-gray-600">
               Please check your email to verify your account. We&apos;ve sent
               you a message with a verification link.

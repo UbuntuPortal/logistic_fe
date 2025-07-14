@@ -16,7 +16,7 @@ export default function WorkflowUI() {
     const signal = controller.signal;
 
     async function getWorkflow() {
-      if (!session?.user?.accessToken) {
+      if (!session?.data?.user.accessToken) {
         setError("No access token found in session");
         return;
       }
