@@ -6,6 +6,7 @@ declare module "next-auth" {
       id: string;
       username: string;
       role: string;
+      country: string;
       accessToken: string;
       refreshToken: string;
       accessTokenExpires: number;
@@ -17,6 +18,7 @@ declare module "next-auth" {
     username: string;
     role: string;
     accessToken: string;
+    country: string;
     refreshToken: string;
     accessTokenExpires: number;
   }
@@ -27,6 +29,7 @@ declare module "next-auth/jwt" {
     id: string;
     username: string;
     role: string;
+    country: string;
     accessToken: string;
     refreshToken: string;
     accessTokenExpires: number;

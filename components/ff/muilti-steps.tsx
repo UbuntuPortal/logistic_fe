@@ -511,6 +511,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { FileUploadField } from "./file-upload-field";
 import { CommoditySection } from "./commodity-section";
+import { useSession } from "next-auth/react";
 
 const steps = [
   { id: "upload", title: "Upload Docs" },
@@ -527,19 +528,19 @@ type SelectedFiles = {
 };
 
 type RequestInfo = {
-  originPort: string;
-  destinationPort: string;
+  origin_port: string;
+  destination_port: string;
   shipper: string;
   consignee: string;
-  shipmentType: string;
-  shipmentMode: string;
+  shipment_type: string;
+  shipment_mode: string;
 };
 
 type ShippingInfo = {
-  blNumber: string;
-  containerNumber: string;
-  shippingLine: string;
-  vesselName: string;
+  bl_number: string;
+  container_numbers: string;
+  shipping_line: string;
+  vessel_name: string;
 };
 
 type ServiceInfo = {
@@ -566,6 +567,40 @@ type FormData = {
 
 export default function MultiStepDialog() {
   const [currentStep, setCurrentStep] = useState(0);
+  const session = useSession();
+  console.log("Session Data:", session.data);
+
+  useEffect(() => {
+    async function getFFCountry() {
+      if (!session.data?.user?.country) {
+        console.error("No country found in session data");
+        return;
+      }
+
+      try {
+        const country = encodeURIComponent(session.data.user.country);
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/freight-forwarders/?country=${country}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${session.data.user.accessToken}`,
+            },
+          }
+        );
+        if (!response.ok) {
+          throw new Error("Failed to fetch country data");
+        }
+        const data = await response.json();
+        console.log("Country Data:", data);
+      } catch (error) {
+        console.error("Error fetching country data:", error);
+      }
+    }
+    getFFCountry();
+  }, [session]);
+
   const [selectedFiles, setSelectedFiles] = useState<SelectedFiles>({
     credentialInvoice: null,
     packingList: null,
@@ -573,19 +608,19 @@ export default function MultiStepDialog() {
   });
 
   const [requestInfo, setRequestInfo] = useState<RequestInfo>({
-    originPort: "",
-    destinationPort: "",
+    origin_port: "",
+    destination_port: "",
     shipper: "",
     consignee: "",
-    shipmentType: "",
-    shipmentMode: "",
+    shipment_type: "",
+    shipment_mode: "",
   });
 
   const [shippingInfo, setShippingInfo] = useState<ShippingInfo>({
-    blNumber: "",
-    containerNumber: "",
-    shippingLine: "",
-    vesselName: "",
+    bl_number: "",
+    container_numbers: "",
+    shipping_line: "",
+    vessel_name: "",
   });
 
   const [serviceInfo, setServiceInfo] = useState<ServiceInfo>({
@@ -671,18 +706,18 @@ export default function MultiStepDialog() {
       billOfLading: null,
     });
     setRequestInfo({
-      originPort: "",
-      destinationPort: "",
+      origin_port: "",
+      destination_port: "",
       shipper: "",
       consignee: "",
-      shipmentType: "",
-      shipmentMode: "",
+      shipment_type: "",
+      shipment_mode: "",
     });
     setShippingInfo({
-      blNumber: "",
-      containerNumber: "",
-      shippingLine: "",
-      vesselName: "",
+      bl_number: "",
+      container_numbers: "",
+      shipping_line: "",
+      vessel_name: "",
     });
     setServiceInfo({
       requiredServices: "",
@@ -714,15 +749,46 @@ export default function MultiStepDialog() {
         serviceInfo,
       };
 
-      // Console log each piece of data separately for better debugging
-      console.log("=== COMPLETE FORM DATA ===");
-      console.log("1. Files:", selectedFiles);
-      console.log("2. Request Info:", requestInfo);
-      console.log("3. Commodities:", commodities);
-      console.log("4. Shipping Info:", shippingInfo);
-      console.log("5. Service Info:", serviceInfo);
-      console.log(formData6);
-      console.log("=== END FORM DATA ===");
+      const primaryCommodity = commodities[0] || {
+        type: "",
+        weight: "0",
+        value: "",
+        description: "",
+      };
+
+      const payload = {
+        origin_port: requestInfo.origin_port,
+        destination_port: requestInfo.destination_port,
+        shipper: requestInfo.shipper,
+        consignee: requestInfo.consignee,
+        shipment_type: requestInfo.shipment_type,
+        shipment_mode: requestInfo.shipment_mode,
+        shipment_date: new Date().toISOString().split("T")[0], // or a date picker
+        commodity_name: primaryCommodity.description,
+        package_type: primaryCommodity.type,
+        package_weight_net: parseFloat(primaryCommodity.weight) || 0,
+        package_weight_gross: parseFloat(primaryCommodity.weight) || 0,
+        cargo_value: primaryCommodity.value,
+        bl_number: shippingInfo.bl_number,
+        container_numbers: shippingInfo.container_numbers,
+        shipping_line: shippingInfo.shipping_line,
+        vessel_name: shippingInfo.vessel_name,
+        service_type: serviceInfo.requiredServices,
+        bco_type: serviceInfo.bcoShipment,
+        freight_forwarders_ids: [serviceInfo.freightForwarder],
+      };
+
+      console.log("🚀 Payload ready to be sent:", payload);
+
+      // // Console log each piece of data separately for better debugging
+      // console.log("=== COMPLETE FORM DATA ===");
+      // console.log("1. Files:", selectedFiles);
+      // console.log("2. Request Info:", requestInfo);
+      // console.log("3. Commodities:", commodities);
+      // console.log("4. Shipping Info:", shippingInfo);
+      // console.log("5. Service Info:", serviceInfo);
+      // console.log(formData);
+      // console.log("=== END FORM DATA ===");
 
       // Comment out the API call for now to focus on data collection
       /*
@@ -917,9 +983,9 @@ export default function MultiStepDialog() {
                   <Input
                     id="origin-port"
                     placeholder="Enter Origin Port"
-                    value={requestInfo.originPort}
+                    value={requestInfo.origin_port}
                     onChange={(e) =>
-                      updateRequestInfo("originPort", e.target.value)
+                      updateRequestInfo("origin_port", e.target.value)
                     }
                   />
                 </div>
@@ -928,9 +994,9 @@ export default function MultiStepDialog() {
                   <Input
                     id="destination-port"
                     placeholder="Enter Destination Port"
-                    value={requestInfo.destinationPort}
+                    value={requestInfo.destination_port}
                     onChange={(e) =>
-                      updateRequestInfo("destinationPort", e.target.value)
+                      updateRequestInfo("destination_port", e.target.value)
                     }
                   />
                 </div>
@@ -976,9 +1042,9 @@ export default function MultiStepDialog() {
                   <div>
                     <Label>Shipment Type</Label>
                     <Select
-                      value={requestInfo.shipmentType}
+                      value={requestInfo.shipment_type}
                       onValueChange={(value) =>
-                        updateRequestInfo("shipmentType", value)
+                        updateRequestInfo("shipment_type", value)
                       }
                     >
                       <SelectTrigger className="w-[150px]">
@@ -993,9 +1059,9 @@ export default function MultiStepDialog() {
                   <div>
                     <Label>Shipment Mode</Label>
                     <Select
-                      value={requestInfo.shipmentMode}
+                      value={requestInfo.shipment_mode}
                       onValueChange={(value) =>
-                        updateRequestInfo("shipmentMode", value)
+                        updateRequestInfo("shipment_mode", value)
                       }
                     >
                       <SelectTrigger className="w-[150px]">
@@ -1036,9 +1102,9 @@ export default function MultiStepDialog() {
                   <Input
                     id="bl-number"
                     placeholder="Enter BL Number"
-                    value={shippingInfo.blNumber}
+                    value={shippingInfo.bl_number}
                     onChange={(e) =>
-                      updateShippingInfo("blNumber", e.target.value)
+                      updateShippingInfo("bl_number", e.target.value)
                     }
                   />
                 </div>
@@ -1047,9 +1113,9 @@ export default function MultiStepDialog() {
                   <Input
                     id="container-number"
                     placeholder="Enter container number"
-                    value={shippingInfo.containerNumber}
+                    value={shippingInfo.container_numbers}
                     onChange={(e) =>
-                      updateShippingInfo("containerNumber", e.target.value)
+                      updateShippingInfo("container_numbers", e.target.value)
                     }
                   />
                 </div>
@@ -1059,9 +1125,9 @@ export default function MultiStepDialog() {
                     <Input
                       id="shipping-line"
                       placeholder="Enter shipping line"
-                      value={shippingInfo.shippingLine}
+                      value={shippingInfo.shipping_line}
                       onChange={(e) =>
-                        updateShippingInfo("shippingLine", e.target.value)
+                        updateShippingInfo("shipping_line", e.target.value)
                       }
                     />
                   </div>
@@ -1070,9 +1136,9 @@ export default function MultiStepDialog() {
                     <Input
                       id="vessel-name"
                       placeholder="Enter vessel name"
-                      value={shippingInfo.vesselName}
+                      value={shippingInfo.vessel_name}
                       onChange={(e) =>
-                        updateShippingInfo("vesselName", e.target.value)
+                        updateShippingInfo("vessel_name", e.target.value)
                       }
                     />
                   </div>
