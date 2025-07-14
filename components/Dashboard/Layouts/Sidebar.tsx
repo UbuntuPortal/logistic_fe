@@ -68,7 +68,7 @@ export default function Sidebar({
         className={cn(
           "bg-white border-r border-gray-200 h-screen flex flex-col fixed z-50 md:static shadow-lg md:shadow-none transition-all duration-300 ease-in-out",
           isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
-          isCollapsed ? "w-16" : "w-64"
+          isCollapsed ? "w-20" : "w-64"
         )}
       >
         {/* Header */}
@@ -84,7 +84,7 @@ export default function Sidebar({
                   className="h-8 w-auto"
                   priority
                 />
-                <h1 className="">Ubuntu Africa</h1>
+                <h1 className="text-primary font-semibold">Ubuntu Africa</h1>
               </div>
             )}
 
@@ -131,7 +131,7 @@ export default function Sidebar({
                     className={cn(
                       "flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group relative",
                       isItemActive
-                        ? "bg-blue-50 text-blue-700 shadow-sm"
+                        ? "bg-primary/20 text-primary shadow-sm"
                         : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
                     )}
                   >
@@ -139,7 +139,7 @@ export default function Sidebar({
                       className={cn(
                         "h-5 w-5 flex-shrink-0 transition-colors",
                         isItemActive
-                          ? "text-blue-600"
+                          ? "text-primary"
                           : "text-gray-400 group-hover:text-gray-600",
                         isCollapsed ? "mx-auto" : "mr-5"
                       )}
@@ -149,7 +149,7 @@ export default function Sidebar({
                       <>
                         <span className="truncate">{item.name}</span>
                         {item.badge && (
-                          <span className="ml-auto bg-blue-100 text-blue-600 text-xs px-4 py-0.5 rounded-full font-medium">
+                          <span className="ml-auto bg-blue-100 text-primary text-xs px-4 py-0.5 rounded-full font-medium">
                             {item.badge}
                           </span>
                         )}
@@ -158,14 +158,14 @@ export default function Sidebar({
 
                     {/* Active indicator */}
                     {isItemActive && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-blue-600 rounded-r-full" />
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-r-full" />
                     )}
 
                     {/* Tooltip for collapsed state */}
                     {isCollapsed && (
-                      <div className="absolute left-full ml-2 px-4 py-1 bg-gray-900 text-white text-xs rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50">
+                      <div className="absolute left-full ml-2 px-4 py-1 bg-primary text-white text-xs rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50">
                         {item.name}
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 border-4 border-transparent border-r-gray-900" />
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 border-4 border-transparent border-r-primary" />
                       </div>
                     )}
                   </Link>
