@@ -1,8 +1,66 @@
+"use client";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import CreateWorkflowButton from "@/components/workflow-steps/create-workflow-button";
+import { useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
 
 export default function WorkflowUI() {
+  const session = useSession();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<null | string>(null);
+  const [workflows, setWorkflows] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+
+    async function getWorkflow() {
+      if (!session?.user?.accessToken) {
+        setError("No access token found in session");
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        const res = await fetch(
+          `http://ubuntu-logistics-backend-lmyi.onrender.com/api/workflow/workflows/`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            signal,
+          }
+        );
+
+        if (!res.ok) {
+          const errorText = await res.text();
+          throw new Error(`Fetch failed: ${res.status} - ${errorText}`);
+        }
+
+        const data = await res.json();
+        console.log(data);
+        setWorkflows(data);
+      } catch (err: any) {
+        if (err.name !== "AbortError") {
+          console.error(err);
+          setError(err.message || "An error occurred");
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    getWorkflow();
+
+    return () => controller.abort(); // cleanup fetch if component unmounts
+  }, [session]);
+
+  // console.log(workflows);
+
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
@@ -12,19 +70,19 @@ export default function WorkflowUI() {
               <TabsList className="bg-transparent border-b w-auto h-auto p-0 space-x-6">
                 <TabsTrigger
                   value="workflows"
-                  className="data-[state=active]:text-sky-400 font-medium data-[state=active]:border-b-2 data-[state=active]:border-sky-400 rounded-none px-0 py-2 h-auto bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  className="data-[state=active]:text-primary font-medium data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-0 py-2 h-auto bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
                   Workflows
                 </TabsTrigger>
                 <TabsTrigger
                   value="draft"
-                  className="data-[state=active]:text-sky-400 text-gray-500 font-medium data-[state=active]:border-b-2 data-[state=active]:border-sky-400 rounded-none px-0 py-2 h-auto bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  className="data-[state=active]:text-primary text-gray-500 font-medium data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-0 py-2 h-auto bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
                   Draft
                 </TabsTrigger>
                 <TabsTrigger
                   value="archeive"
-                  className="data-[state=active]:text-sky-400 text-gray-500 font-medium data-[state=active]:border-b-2 data-[state=active]:border-sky-400 rounded-none px-0 py-2 h-auto bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  className="data-[state=active]:text-primary text-gray-500 font-medium data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-0 py-2 h-auto bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
                   Archive
                 </TabsTrigger>
@@ -51,10 +109,10 @@ export default function WorkflowUI() {
                       key={index}
                       className="flex justify-between items-center border-b pb-3"
                     >
-                      <span className="text-blue-600 font-medium">
+                      <span className="text-primary font-medium">
                         {workflow}
                       </span>
-                      <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                      <span className="text-xs bg-blue-50 text-primary px-2 py-1 rounded">
                         Specified Workflow
                       </span>
                     </div>
@@ -65,7 +123,7 @@ export default function WorkflowUI() {
               <Card className="col-span-1 bg-white shadow-sm rounded-lg border border-blue-400 p-0 overflow-hidden">
                 <div className="border-b p-4 flex justify-between items-center">
                   <span className="font-medium">Export</span>
-                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                  <span className="text-xs bg-blue-50 text-primary px-2 py-1 rounded">
                     SPECIFIED WORKFLOW
                   </span>
                 </div>
@@ -88,7 +146,7 @@ export default function WorkflowUI() {
 
                 <div className="border-b p-4 flex justify-between items-center">
                   <span className="font-medium">Import</span>
-                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                  <span className="text-xs bg-blue-50 text-primary px-2 py-1 rounded">
                     SPECIFIED WORKFLOW
                   </span>
                 </div>
@@ -111,7 +169,7 @@ export default function WorkflowUI() {
 
                 <div className="border-b p-4 flex justify-between items-center">
                   <span className="font-medium">Export</span>
-                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                  <span className="text-xs bg-blue-50 text-primary px-2 py-1 rounded">
                     SPECIFIED WORKFLOW
                   </span>
                 </div>
