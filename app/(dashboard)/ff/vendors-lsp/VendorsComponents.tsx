@@ -20,14 +20,12 @@ interface Vendor {
 
 interface VendorTableRowProps {
   vendor: Vendor;
-  index: number;
-  handleEdit: (index: number) => void;
-  handleRemove: (index: number) => void;
+  handleEdit: (id: string) => void;
+  handleRemove: (id: string) => void;
 }
 
 const VendorTableRow = ({
   vendor,
-  index,
   handleEdit,
   handleRemove,
 }: VendorTableRowProps) => {
@@ -42,7 +40,7 @@ const VendorTableRow = ({
     }
 
     // Navigate to preview page
-    window.location.href = `/ff/vendors-lsp/preview/${index + 1}`;
+    window.location.href = `/ff/vendors-lsp/preview/${vendor.vendor_id}`;
   };
 
   return (
@@ -58,8 +56,8 @@ const VendorTableRow = ({
           className="w-3 h-3 md:w-4 md:h-4"
         />
       </td>
-      <td className="text-left py-4 bg-[#FFFFFF] text-primary">
-        {vendor.vendor_id}
+      <td className="text-left py-4 bg-[#FFFFFF] text-primary uppercase">
+        #{vendor.vendor_id.substring(0, 8)}
       </td>
       <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
         {vendor.payment_timing === "AFTER" ? "After Service" : "Before Service"}
@@ -79,7 +77,7 @@ const VendorTableRow = ({
           <Button
             variant="outline"
             size="icon"
-            onClick={() => handleEdit(index)}
+            onClick={() => handleEdit(vendor.vendor_id)}
           >
             <span className="sr-only">Edit</span>
             <EditIcon className="h-4 w-4" />
@@ -87,7 +85,7 @@ const VendorTableRow = ({
           <Button
             variant="destructive"
             size="icon"
-            onClick={() => handleRemove(index)}
+            onClick={() => handleRemove(vendor.vendor_id)}
           >
             <span className="sr-only">Remove</span>
             <Trash2 className="h-4 w-4" />
@@ -167,7 +165,7 @@ export const VendorTable = () => {
   const [error, setError] = useState<string | null>(null);
   const [hasInitialized, setHasInitialized] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [vendorToRemove, setVendorToRemove] = useState<number | null>(null);
+  const [vendorToRemove, setVendorToRemove] = useState<string | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [vendorToEdit, setVendorToEdit] = useState<Vendor | null>(null);
   const session = useSession();
@@ -216,13 +214,16 @@ export const VendorTable = () => {
     fetchVendors();
   }, [session.data?.user?.accessToken]);
 
-  const handleEdit = (index: number) => {
-    setVendorToEdit(vendors[index]);
-    setEditModalOpen(true);
+  const handleEdit = (id: string) => {
+    const vendor = vendors.find((v) => v.vendor_id === id);
+    if (vendor) {
+      setVendorToEdit(vendor);
+      setEditModalOpen(true);
+    }
   };
 
-  const handleRemove = (index: number) => {
-    setVendorToRemove(index);
+  const handleRemove = (id: string) => {
+    setVendorToRemove(id);
     setModalOpen(true);
   };
 
@@ -235,14 +236,8 @@ export const VendorTable = () => {
         setModalOpen(false);
         return;
       }
-      const vendor = vendors[vendorToRemove];
-      if (!vendor) {
-        toast.error("Vendor not found");
-        setModalOpen(false);
-        return;
-      }
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/${vendor.vendor_id}/`,
+        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/${vendorToRemove}/`,
         {
           method: "DELETE",
           headers: {
@@ -256,7 +251,9 @@ export const VendorTable = () => {
           `Failed to remove vendor: ${response.status} ${response.statusText}`
         );
       }
-      setVendors((prev) => prev.filter((_, idx) => idx !== vendorToRemove));
+      setVendors((prev) =>
+        prev.filter((vendor) => vendor.vendor_id !== vendorToRemove)
+      );
       toast.success("Vendor removed successfully");
     } catch (error) {
       console.error("Failed to remove vendor:", error);
@@ -470,7 +467,7 @@ export const VendorTable = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded bg-blue-500 text-white hover:bg-blue-600"
+                className="px-4 py-2 rounded bg-primary text-white hover:bg-purple-950"
               >
                 Save
               </button>
@@ -539,11 +536,10 @@ export const VendorTable = () => {
           </tr>
         </thead>
         <tbody className="scrollbar-hide">
-          {vendors.map((vendor, index) => (
+          {vendors.map((vendor) => (
             <VendorTableRow
-              key={vendor.vendor_id || index}
+              key={vendor.vendor_id}
               vendor={vendor}
-              index={index}
               handleEdit={handleEdit}
               handleRemove={handleRemove}
             />
