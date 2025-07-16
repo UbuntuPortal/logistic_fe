@@ -168,6 +168,8 @@ export const VendorTable = () => {
   const [vendorToRemove, setVendorToRemove] = useState<string | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [vendorToEdit, setVendorToEdit] = useState<Vendor | null>(null);
+  const [isEditLoading, setIsEditLoading] = useState(false);
+  const [isRemoveLoading, setIsRemoveLoading] = useState(false);
   const session = useSession();
 
   useEffect(() => {
@@ -229,6 +231,7 @@ export const VendorTable = () => {
 
   const confirmRemove = async () => {
     if (vendorToRemove === null) return;
+    setIsRemoveLoading(true);
     try {
       const token = session.data?.user?.accessToken;
       if (!token) {
@@ -262,6 +265,7 @@ export const VendorTable = () => {
       );
     } finally {
       setModalOpen(false);
+      setIsRemoveLoading(false);
       setVendorToRemove(null);
     }
   };
@@ -280,6 +284,9 @@ export const VendorTable = () => {
   const confirmEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!vendorToEdit) return;
+
+    setIsEditLoading(true);
+
     try {
       const token = session.data?.user?.accessToken;
       if (!token) {
@@ -287,6 +294,7 @@ export const VendorTable = () => {
         setEditModalOpen(false);
         return;
       }
+
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/${vendorToEdit.vendor_id}/`,
         {
@@ -298,11 +306,13 @@ export const VendorTable = () => {
           body: JSON.stringify(vendorToEdit),
         }
       );
+
       if (!response.ok) {
         throw new Error(
           `Failed to update vendor: ${response.status} ${response.statusText}`
         );
       }
+
       // Update local state
       setVendors((prev) =>
         prev.map((v) =>
@@ -316,6 +326,7 @@ export const VendorTable = () => {
         error instanceof Error ? error.message : "Failed to update vendor"
       );
     } finally {
+      setIsEditLoading(false);
       setEditModalOpen(false);
       setVendorToEdit(null);
     }
@@ -469,7 +480,13 @@ export const VendorTable = () => {
                 type="submit"
                 className="px-4 py-2 rounded bg-primary text-white hover:bg-purple-950"
               >
-                Save
+                {isEditLoading ? (
+                  <span className="flex items-center gap-4">
+                    <Loader className="animate-spin" />
+                  </span>
+                ) : (
+                  "Save"
+                )}
               </button>
             </div>
           </form>
@@ -496,7 +513,13 @@ export const VendorTable = () => {
                 onClick={confirmRemove}
                 className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600"
               >
-                Remove
+                {isRemoveLoading ? (
+                  <span className="flex items-center gap-4">
+                    <Loader className="animate-spin" />
+                  </span>
+                ) : (
+                  "Remove"
+                )}
               </button>
             </div>
           </div>
