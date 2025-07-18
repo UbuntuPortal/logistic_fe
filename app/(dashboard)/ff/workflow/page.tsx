@@ -26,11 +26,12 @@ export default function WorkflowUI() {
         setError(null);
 
         const res = await fetch(
-          `http://ubuntu-logistics-backend-lmyi.onrender.com/api/workflow/workflows/`,
+          `https://ubuntu-logistics-backend-lmyi.onrender.com/api/workflow/workflows/`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
+              authorization: `Bearer ${session.data.user.accessToken}`,
             },
             signal,
           }
@@ -59,7 +60,7 @@ export default function WorkflowUI() {
     return () => controller.abort(); // cleanup fetch if component unmounts
   }, [session]);
 
-  // console.log(workflows);
+  console.log(workflows);
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">

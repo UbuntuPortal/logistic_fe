@@ -512,6 +512,7 @@ import { cn } from "@/lib/utils";
 import { FileUploadField } from "./file-upload-field";
 import { CommoditySection } from "./commodity-section";
 import { useSession } from "next-auth/react";
+import { toast } from "sonner";
 
 const steps = [
   { id: "upload", title: "Upload Docs" },
@@ -534,6 +535,15 @@ type RequestInfo = {
   consignee: string;
   shipment_type: string;
   shipment_mode: string;
+};
+
+type Country = {
+  company_name: string | null;
+  company_website: string | null;
+  country: string | null;
+  email: string | null;
+  id: string;
+  role: string | null;
 };
 
 type ShippingInfo = {
@@ -567,6 +577,7 @@ type FormData = {
 
 export default function MultiStepDialog() {
   const [currentStep, setCurrentStep] = useState(0);
+  const [ffCountry, setFfCountry] = useState<Country[]>([]);
   const session = useSession();
   console.log("Session Data:", session.data);
 
@@ -593,6 +604,8 @@ export default function MultiStepDialog() {
           throw new Error("Failed to fetch country data");
         }
         const data = await response.json();
+
+        setFfCountry(data);
         console.log("Country Data:", data);
       } catch (error) {
         console.error("Error fetching country data:", error);
@@ -813,19 +826,32 @@ export default function MultiStepDialog() {
       submitData.append("serviceInfo", JSON.stringify(formData.serviceInfo))
 
       // Example API call
-      const response = await fetch("/api/shipment-request", {
-        method: "POST",
-        body: submitData,
-      })
+      
+      */
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_REQUEST_BACKEND_API_URL}/api/create/`,
+        {
+          method: "POST",
+          body: JSON.stringify(payload),
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.data?.user?.accessToken}`,
+          },
+        }
+      );
 
       if (response.ok) {
-        const result = await response.json()
-        console.log("Submission successful:", result)
-        resetForm()
+        const result = await response.json();
+        toast("Request submitted successfully!", {
+          description: "Your shipment request has been created.",
+          duration: 3000,
+        });
+        console.log("Submission successful:", result);
+        resetForm();
       } else {
-        console.error("Submission failed:", response.statusText)
+        console.error("Submission failed:", response.statusText);
       }
-      */
 
       console.log("=== FORM SUBMISSION COMPLETED (API CALL DISABLED) ===");
     } catch (error) {
@@ -1169,8 +1195,10 @@ export default function MultiStepDialog() {
                     </SelectContent>
                   </Select>
                 </div>
+
                 <div>
                   <Label>Select your freight forwarder</Label>
+
                   <Select
                     value={serviceInfo.freightForwarder}
                     onValueChange={(value) =>
@@ -1181,8 +1209,11 @@ export default function MultiStepDialog() {
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="forwarder1">Forwarder 1</SelectItem>
-                      <SelectItem value="forwarder2">Forwarder 2</SelectItem>
+                      {ffCountry.map((country) => (
+                        <SelectItem key={country.id} value={country.id}>
+                          {country.company_name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
