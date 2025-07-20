@@ -19,7 +19,7 @@ interface Vendor {
   country: string;
   bank_name: string;
   account_number: string;
-  service_ids: number[];
+  service_ids: string[];
 }
 
 interface PreviewPageProps {
@@ -36,7 +36,6 @@ const PreviewPage = ({ params: { id } }: PreviewPageProps) => {
 
   useEffect(() => {
     const fetchVendorDetails = async () => {
-      // Don't proceed if session is still loading
       if (session.status === "loading") {
         return;
       }
@@ -75,7 +74,7 @@ const PreviewPage = ({ params: { id } }: PreviewPageProps) => {
     };
 
     fetchVendorDetails();
-  }, [id, session.data?.user?.accessToken, session.status]); // Add session.status to dependencies
+  }, [id, session.data?.user?.accessToken, session.status]);
 
   if (isLoading) {
     return (
