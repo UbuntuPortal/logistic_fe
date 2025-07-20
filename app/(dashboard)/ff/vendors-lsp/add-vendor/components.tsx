@@ -7,7 +7,7 @@ import {
   Loader,
   Circle,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export const AddVendorHeader = () => {
   return (
@@ -94,7 +94,7 @@ interface AddVendorDetailsFormProps {
   formData: {
     name: string;
     email: string;
-    service_ids: number[];
+    service_ids: string[];
   };
   handleInputChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -107,15 +107,57 @@ export const AddVendorDetailsForm = ({
   handleInputChange,
   nextStep,
 }: AddVendorDetailsFormProps) => {
+  const [services, setServices] = useState<{ id: number; name: string }[]>([]);
+  const [showAddService, setShowAddService] = useState(false);
+  const [newServiceName, setNewServiceName] = useState("");
+  const [isAddingService, setIsAddingService] = useState(false);
+  // Add loading state for services
+  const [servicesLoading, setServicesLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      setServicesLoading(true);
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/services`
+        );
+        const data: { id: number; name: string }[] = await response.json();
+        if (Array.isArray(data)) {
+          setServices(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch services:", error);
+      } finally {
+        setServicesLoading(false);
+      }
+    };
+    fetchServices();
+  }, []);
+
   const handleServiceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = parseInt(e.target.value);
+    const value = e.target.value;
+    if (value === "add-service") {
+      setShowAddService(true);
+      return;
+    }
+    // If value is empty, clear selection
+    if (!value) {
+      handleInputChange({
+        target: {
+          name: "service_ids",
+          value: JSON.stringify([]),
+        },
+      } as React.ChangeEvent<HTMLInputElement>);
+      return;
+    }
     handleInputChange({
       target: {
         name: "service_ids",
-        value: JSON.stringify([value]),
+        value: JSON.stringify([value]), // keep as string
       },
     } as React.ChangeEvent<HTMLInputElement>);
   };
+
   return (
     <div className="px-4 lg:px-28 py-4">
       <p className="font-normal text-xs text-right">Step 1 of 2</p>
@@ -158,17 +200,91 @@ export const AddVendorDetailsForm = ({
           >
             Services
           </label>
-          <select
-            id="service_ids"
-            name="service_ids"
-            value={formData.service_ids[0]}
-            onChange={handleServiceChange}
-            className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border border-[#F1F1F3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
-          >
-            <option disabled>Select Service</option>
-            <option value={1}>Port to Port</option>
-            <option value={2}>Land to Port</option>
-          </select>
+          {servicesLoading ? (
+            <div className="w-full px-4 py-3 mt-1 text-xs bg-[#FCFCFD] border border-[#F1F1F3] rounded-lg text-gray-400">
+              Loading services...
+            </div>
+          ) : (
+            <select
+              id="service_ids"
+              name="service_ids"
+              value={formData.service_ids?.[0] ?? ""}
+              onChange={handleServiceChange}
+              className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border border-[#F1F1F3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
+            >
+              <option value="" disabled>
+                Select Service
+              </option>
+              {services.map((service) => (
+                <option key={service.id} value={service.id.toString()}>
+                  {service.name}
+                </option>
+              ))}
+              <option value="add-service">+ Add a Service</option>
+            </select>
+          )}
+          {showAddService && (
+            <div className="mt-2 flex gap-2">
+              <input
+                type="text"
+                value={newServiceName}
+                onChange={(e) => setNewServiceName(e.target.value)}
+                placeholder="Enter new service name"
+                className="px-2 py-1 border rounded text-xs"
+                required
+              />
+              <button
+                type="button"
+                className="px-4 py-1 bg-primary text-white rounded text-xs"
+                disabled={isAddingService}
+                onClick={async () => {
+                  if (!newServiceName.trim()) return;
+                  setIsAddingService(true);
+                  try {
+                    const response = await fetch(
+                      `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/services`,
+                      {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ name: newServiceName }),
+                      }
+                    );
+                    const data = await response.json();
+                    if (data && data.id) {
+                      setServices((prev) => [
+                        ...prev,
+                        { id: data.id, name: data.name },
+                      ]);
+                      handleInputChange({
+                        target: {
+                          name: "service_ids",
+                          value: JSON.stringify([data.id.toString()]),
+                        },
+                      } as React.ChangeEvent<HTMLInputElement>);
+                      setShowAddService(false);
+                      setNewServiceName("");
+                    }
+                  } catch (error) {
+                    console.error("Failed to add service:", error);
+                  } finally {
+                    setIsAddingService(false);
+                  }
+                }}
+              >
+                {isAddingService ? "Adding..." : "Add"}
+              </button>
+              <button
+                type="button"
+                className="px-2 py-1 text-xs text-gray-500"
+                onClick={() => {
+                  setShowAddService(false);
+                  setNewServiceName("");
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          )}
         </div>
         <button
           type="button"
@@ -191,8 +307,8 @@ interface AddVendorFinanceFormProps {
     country: string;
     bank_name: string;
     account_number: string;
-    mobile_network: string;
-    mobile_code: string;
+    mobile_network?: string;
+    mobile_code?: string;
   };
   handleInputChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -211,9 +327,29 @@ export const AddVendorFinanceForm = ({
   const [paymentTiming, setPaymentTiming] = useState(
     formData.payment_timing || "BEFORE"
   );
-  const [selectedPaymentMethods, setSelectedPaymentMethods] = useState<
-    string[]
-  >(["BANK", "MOBILE", "BOTH"]);
+  const [countryOptions, setCountryOptions] = useState<string[]>([]);
+  // Add loading state for countries
+  const [countryLoading, setCountryLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCountries = async () => {
+      setCountryLoading(true);
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/countries/`
+        );
+        const data: { name: string }[] = await response.json();
+        if (Array.isArray(data)) {
+          setCountryOptions(data.map((c) => c.name));
+        }
+      } catch (error) {
+        console.error("Failed to fetch countries:", error);
+      } finally {
+        setCountryLoading(false);
+      }
+    };
+    fetchCountries();
+  }, []);
 
   const updatePaymentTiming = (value: string) => {
     setPaymentTiming(value);
@@ -223,23 +359,6 @@ export const AddVendorFinanceForm = ({
         value: value,
       },
     } as React.ChangeEvent<HTMLInputElement>);
-  };
-
-  const updatePaymentMethods = (methods: string[]) => {
-    setSelectedPaymentMethods(methods);
-    handleInputChange({
-      target: {
-        name: "payment_method",
-        value: methods.join(","),
-      },
-    } as React.ChangeEvent<HTMLInputElement>);
-  };
-
-  const togglePaymentMethod = (method: string) => {
-    const newMethods = selectedPaymentMethods.includes(method)
-      ? selectedPaymentMethods.filter((m: string) => m !== method)
-      : [...selectedPaymentMethods, method];
-    updatePaymentMethods(newMethods);
   };
 
   return (
@@ -372,78 +491,23 @@ export const AddVendorFinanceForm = ({
           <h6 className="text-[#656567] text-xs font-semibold mb-3">
             Payment Method
           </h6>
-          <label className="block font-semibold mb-2">Add Payment</label>
+          <label className="block font-semibold mb-2">Payment Method</label>
           <div className="relative">
-            <div className="p-2 border rounded flex flex-wrap gap-2">
-              {/* Bank Account Option */}
-              <div
-                className={`rounded px-3 py-1 flex items-center ${
-                  selectedPaymentMethods.includes("BANK")
-                    ? "bg-gray-100"
-                    : "bg-[#FCFCFD] border border-gray-300"
-                }`}
-              >
-                <span className="mr-2 text-sm">Bank Account</span>
-                <button
-                  type="button"
-                  onClick={() => togglePaymentMethod("BANK")}
-                  aria-label={
-                    selectedPaymentMethods.includes("BANK")
-                      ? "Remove Bank Account"
-                      : "Add Bank Account"
-                  }
-                  className="text-red-500 hover:text-red-700"
-                >
-                  {selectedPaymentMethods.includes("BANK") ? "×" : "+"}
-                </button>
-              </div>
-
-              {/* Mobile Money Option */}
-              <div
-                className={`rounded px-3 py-1 flex items-center ${
-                  selectedPaymentMethods.includes("MOBILE")
-                    ? "bg-gray-100"
-                    : "bg-white border border-gray-300"
-                }`}
-              >
-                <span className="mr-2 text-sm">Mobile Money</span>
-                <button
-                  type="button"
-                  onClick={() => togglePaymentMethod("MOBILE")}
-                  aria-label={
-                    selectedPaymentMethods.includes("MOBILE")
-                      ? "Remove Mobile Money"
-                      : "Add Mobile Money"
-                  }
-                  className="text-gray-500 hover:text-gray-700"
-                >
-                  {selectedPaymentMethods.includes("MOBILE") ? "×" : "+"}
-                </button>
-              </div>
-
-              {/* Both Option */}
-              <div
-                className={`rounded px-3 py-1 flex items-center ${
-                  selectedPaymentMethods.includes("BOTH")
-                    ? "bg-gray-100"
-                    : "bg-white border border-gray-300"
-                }`}
-              >
-                <span className="mr-2 text-sm">Both</span>
-                <button
-                  type="button"
-                  onClick={() => togglePaymentMethod("BOTH")}
-                  aria-label={
-                    selectedPaymentMethods.includes("BOTH")
-                      ? "Remove Both"
-                      : "Add Both"
-                  }
-                  className="text-gray-500 hover:text-gray-700"
-                >
-                  {selectedPaymentMethods.includes("BOTH") ? "×" : "+"}
-                </button>
-              </div>
-            </div>
+            <select
+              id="payment_method"
+              name="payment_method"
+              title="Payment Method"
+              value={formData.payment_method}
+              onChange={handleInputChange}
+              className="w-full px-2 py-3 text-xs border rounded-lg bg-[#FCFCFD]"
+            >
+              <option value="" disabled>
+                Please select
+              </option>
+              <option value="BANK">Bank Account</option>
+              <option value="MOBILE_MONEY">Mobile Money</option>
+              <option value="BOTH">Both</option>
+            </select>
           </div>
         </div>
 
@@ -457,26 +521,35 @@ export const AddVendorFinanceForm = ({
               <label htmlFor="country" className="sr-only">
                 Country
               </label>
-              <select
-                id="country"
-                name="country"
-                title="Country"
-                value={formData.country}
-                onChange={handleInputChange}
-                className="w-full px-2 py-3 text-xs border rounded-lg appearance-none bg-[#FCFCFD]"
-              >
-                <option value="" disabled>
-                  Please select
-                </option>
-                <option value="ghana">Ghana</option>
-                <option value="nigeria">Nigeria</option>
-                <option value="ivory-coast">Ivory Coast</option>
-                <option value="others">Others</option>
-              </select>
-              <ChevronDown
-                size={18}
-                className="absolute right-3 top-3 text-gray-400"
-              />
+              {countryLoading ? (
+                <div className="w-full px-2 py-3 text-xs border rounded-lg bg-[#FCFCFD] text-gray-400">
+                  Loading countries...
+                </div>
+              ) : (
+                <>
+                  <select
+                    id="country"
+                    name="country"
+                    title="Country"
+                    value={formData.country}
+                    onChange={handleInputChange}
+                    className="w-full px-2 py-3 text-xs border rounded-lg appearance-none bg-[#FCFCFD]"
+                  >
+                    <option value="" disabled>
+                      Please select
+                    </option>
+                    {countryOptions.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    size={18}
+                    className="absolute right-3 top-3 text-gray-400"
+                  />
+                </>
+              )}
             </div>
           </div>
 
@@ -493,16 +566,11 @@ export const AddVendorFinanceForm = ({
               onChange={handleInputChange}
               className="w-full px-2 py-3 text-xs border rounded-lg bg-[#FCFCFD]"
             />
-            {/* <select id="bank_name" className="w-full p-2 border rounded">
-              <option>Please select</option>
-            </select> */}
           </div>
 
           <div className="mb-4">
-            <label
-              htmlFor="account_number"
-              className="block font-semibold mb-2"
-            >
+            <label className="block font-semibold mb-2">Account Number</label>
+            <label htmlFor="account_number" className="sr-only">
               Account Number
             </label>
             <input
@@ -524,39 +592,27 @@ export const AddVendorFinanceForm = ({
                 htmlFor="mobile_network"
                 className="block font-semibold mb-2"
               >
-                Network
+                Network <span className="font-normal text-xs">(optional)</span>
               </label>
               <input
                 type="text"
                 name="mobile_network"
                 placeholder="Please enter"
-                value={formData.mobile_network}
+                value={formData.mobile_network ?? ""}
                 onChange={handleInputChange}
                 className="w-full px-2 py-3 text-xs border rounded-lg bg-[#FCFCFD]"
               />
-              {/* <div className="relative">
-                <select
-                  className="w-full p-2 border rounded appearance-none bg-[#FCFCFD]"
-                  title="Select a network"
-                >
-                  <option>Please select</option>
-                </select>
-                <ChevronDown
-                  size={18}
-                  className="absolute right-3 top-3 text-gray-400"
-                />
-              </div> */}
             </div>
-
             <div className="mb-4">
               <label htmlFor="mobile_code" className="block font-semibold mb-2">
-                Mobile Money Code
+                Mobile Money Code{" "}
+                <span className="font-normal text-xs">(optional)</span>
               </label>
               <input
                 type="text"
                 name="mobile_code"
                 placeholder="Please enter"
-                value={formData.mobile_code}
+                value={formData.mobile_code ?? ""}
                 onChange={handleInputChange}
                 className="w-full px-2 py-3 text-xs border rounded-lg bg-[#FCFCFD]"
               />
