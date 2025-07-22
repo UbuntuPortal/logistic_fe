@@ -16,6 +16,7 @@ interface Vendor {
   payment_method: string;
   date_created: string;
   service_ids: number[];
+  services: Array<{ id: string; name: string }>;
   country?: string;
   bank_name?: string;
   account_number?: string;
@@ -70,7 +71,9 @@ const VendorTableRow = ({
       <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
         {vendor.name}
       </td>
-      <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">Port-To-Port</td>
+      <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
+        {vendor.services[0]?.name}
+      </td>
       <td className="text-left px-2 md:px-0 py-4 bg-[#FFFFFF]">
         {vendor.days_due}
       </td>

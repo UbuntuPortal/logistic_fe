@@ -8,6 +8,8 @@ import {
   Circle,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { useToast } from "@/hooks/use-toast";
 
 export const AddVendorHeader = () => {
   return (
@@ -107,6 +109,8 @@ export const AddVendorDetailsForm = ({
   handleInputChange,
   nextStep,
 }: AddVendorDetailsFormProps) => {
+  const { data: session } = useSession();
+  const { toast } = useToast();
   const [services, setServices] = useState<{ id: number; name: string }[]>([]);
   const [showAddService, setShowAddService] = useState(false);
   const [newServiceName, setNewServiceName] = useState("");
@@ -117,9 +121,25 @@ export const AddVendorDetailsForm = ({
   useEffect(() => {
     const fetchServices = async () => {
       setServicesLoading(true);
+      const token = session?.user?.accessToken;
+      if (!token) {
+        toast({
+          title: "Authentication Error",
+          description: "You must be logged in to fetch services.",
+          variant: "destructive",
+        });
+        setServicesLoading(false);
+        return;
+      }
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/services`
+          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/services`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
         const data: { id: number; name: string }[] = await response.json();
         if (Array.isArray(data)) {
@@ -127,12 +147,17 @@ export const AddVendorDetailsForm = ({
         }
       } catch (error) {
         console.error("Failed to fetch services:", error);
+        toast({
+          title: "Error",
+          description: "Failed to fetch services. Please try again.",
+          variant: "destructive",
+        });
       } finally {
         setServicesLoading(false);
       }
     };
     fetchServices();
-  }, []);
+  }, [session?.user?.accessToken, toast]);
 
   const handleServiceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
@@ -239,13 +264,25 @@ export const AddVendorDetailsForm = ({
                 disabled={isAddingService}
                 onClick={async () => {
                   if (!newServiceName.trim()) return;
+                  const token = session?.user?.accessToken;
+                  if (!token) {
+                    toast({
+                      title: "Authentication Error",
+                      description: "You must be logged in to add a service.",
+                      variant: "destructive",
+                    });
+                    return;
+                  }
                   setIsAddingService(true);
                   try {
                     const response = await fetch(
                       `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/services`,
                       {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
+                        headers: {
+                          "Content-Type": "application/json",
+                          Authorization: `Bearer ${token}`,
+                        },
                         body: JSON.stringify({ name: newServiceName }),
                       }
                     );
@@ -324,6 +361,8 @@ export const AddVendorFinanceForm = ({
   prevStep,
   isSubmitting,
 }: AddVendorFinanceFormProps) => {
+  const { data: session } = useSession();
+  const { toast } = useToast();
   const [paymentTiming, setPaymentTiming] = useState(
     formData.payment_timing || "BEFORE"
   );
@@ -334,9 +373,25 @@ export const AddVendorFinanceForm = ({
   useEffect(() => {
     const fetchCountries = async () => {
       setCountryLoading(true);
+      const token = session?.user?.accessToken;
+      if (!token) {
+        toast({
+          title: "Authentication Error",
+          description: "You must be logged in to fetch countries.",
+          variant: "destructive",
+        });
+        setCountryLoading(false);
+        return;
+      }
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/countries/`
+          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/countries/`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
         const data: { name: string }[] = await response.json();
         if (Array.isArray(data)) {
@@ -349,7 +404,7 @@ export const AddVendorFinanceForm = ({
       }
     };
     fetchCountries();
-  }, []);
+  }, [session?.user?.accessToken, toast]);
 
   const updatePaymentTiming = (value: string) => {
     setPaymentTiming(value);
