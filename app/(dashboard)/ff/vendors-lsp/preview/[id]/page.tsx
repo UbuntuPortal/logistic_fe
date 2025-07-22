@@ -16,6 +16,7 @@ interface Vendor {
   percentage_due: string;
   payment_method: string;
   date_created: string;
+  services: Array<{ id: string; name: string }>;
   country: string;
   bank_name: string;
   account_number: string;
@@ -162,9 +163,8 @@ const PreviewPage = ({ params: { id } }: PreviewPageProps) => {
           <div className="bg-[#C0DBFB]/70 smallHr w-[40%] mt-2"></div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 w-[60%] mt-6 ml-8 gap-4">
-          <h3 className="font-medium text-xs">Port to Port Logistics</h3>
+          <h3 className="font-medium text-xs">{vendor.services[0]?.name}</h3>
 
-          <h3 className="font-medium text-xs">Last Mile</h3>
           <h3></h3>
         </div>
       </div>
