@@ -1,30 +1,32 @@
-import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
+import type {Metadata} from "next";
+import {Be_Vietnam_Pro} from "next/font/google";
 import "./globals.css";
-import { Toaster } from "@/components/ui/sonner";
-import { SessionProvider } from "next-auth/react";
-const roboto = Roboto({
+import {Toaster} from "@/components/ui/sonner";
+import {SessionProvider} from "next-auth/react";
+
+const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin"],
-  weight: ["100", "300", "400", "500", "700", "900"], // valid weights only
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
+
 export const metadata: Metadata = {
   title: "UbuntuPortal - Your Logistics Hub",
   description: "Explore a wide range of products from verified sellers.",
 };
 
 export default function RootLayout({
-  children,
-}: Readonly<{
+                                     children,
+                                   }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+      <html lang="en" className={beVietnamPro.className}>
       <SessionProvider>
-        <body className={roboto.className}>
-          <main>{children}</main>
-          <Toaster />
+        <body>
+        <main>{children}</main>
+        <Toaster/>
         </body>
       </SessionProvider>
-    </html>
+      </html>
   );
 }
