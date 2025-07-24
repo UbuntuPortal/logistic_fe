@@ -1,21 +1,17 @@
 import HeroSection from "@/components/home/HeroSection";
-import InfoCards from "@/components/home/InfoCards";
-import BannerSection from "@/components/home/BannerSection";
 import IntroductionSection from "@/components/home/IntroductionSection";
 import ServicesSection from "@/components/home/ServicesSection";
-import CompanyBanner from "@/components/home/CompanyBanner";
-import FeatureNews from "@/components/home/FeatureNews";
+import PlatformSection from "@/components/home/PlatformSection";
+import NewsSection from "@/components/home/NewsSection";
 
 export default function Home() {
   return (
       <div className="min-h-screen">
         <HeroSection />
-        <InfoCards />
-        <BannerSection />
         <IntroductionSection />
         <ServicesSection />
-        <CompanyBanner />
-        <FeatureNews />
+        <PlatformSection />
+        <NewsSection />
       </div>
   );
 }
