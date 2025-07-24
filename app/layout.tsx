@@ -1,10 +1,10 @@
 import type {Metadata} from "next";
-import {Be_Vietnam_Pro} from "next/font/google";
+import {Inter} from "next/font/google";
 import "./globals.css";
 import {Toaster} from "@/components/ui/sonner";
 import {SessionProvider} from "next-auth/react";
 
-const beVietnamPro = Be_Vietnam_Pro({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
@@ -20,13 +20,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-      <html lang="en" className={beVietnamPro.className}>
+      <html lang="en" className={inter.className}>
+      <body>
       <SessionProvider>
-        <body>
-        <main>{children}</main>
+        <>{children}</>
         <Toaster/>
-        </body>
       </SessionProvider>
+      </body>
       </html>
   );
 }

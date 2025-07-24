@@ -1,24 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { ChevronDown, Play, Pause } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {ArrowRight, ChevronDown} from "lucide-react";
+import {Button} from "@/components/ui/button";
+import Image from "next/image";
 
 export default function HeroSection() {
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [videoRef, setVideoRef] = useState<HTMLVideoElement | null>(null);
-
-  const toggleVideo = () => {
-    if (videoRef) {
-      if (isPlaying) {
-        videoRef.pause();
-      } else {
-        videoRef.play();
-      }
-      setIsPlaying(!isPlaying);
-    }
-  };
-
   const scrollToNext = () => {
     window.scrollTo({
       top: window.innerHeight,
@@ -27,78 +13,117 @@ export default function HeroSection() {
   };
 
   return (
-      <section className="relative h-screen overflow-hidden">
-        {/* Background Video */}
-        <video
-            ref={setVideoRef}
-            className="absolute top-0 left-0 w-full h-full object-cover"
-            autoPlay
-            loop
-            muted
-            playsInline
-        >
-          <source src="/herovid.mp4" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
+      <section className="relative min-h-screen bg-gradient-to-br from-slate-50 to-white overflow-hidden">
+        {/* Background Elements */}
+        <div className="absolute inset-0">
+          <div className="absolute top-20 right-20 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-20 left-20 w-80 h-80 bg-primary-700/5 rounded-full blur-3xl"></div>
+        </div>
 
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/60" />
+        <div className="relative z-10 container mx-auto px-4 pt-32 pb-20">
+          <div className="grid lg:grid-cols-2 gap-16 items-center min-h-[70vh]">
+            {/* Content Side */}
+            <div className="space-y-8 max-w-2xl">
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 bg-white border border-primary-200 rounded-full px-4 py-2 text-sm font-medium text-primary-700">
+                <div className="w-2 h-2 bg-primary-500 rounded-full animate-pulse"></div>
+                Award-winning logistics services
+              </div>
 
-        {/* Content */}
-        <div className="relative z-10 h-full flex flex-col justify-center items-center text-white">
-          <div className="text-center max-w-5xl mx-auto px-4 space-y-6">
-            {/* Main Heading */}
-            <h1 className="text-5xl md:text-7xl font-bold leading-tight">
-              Welcome to{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">
-              UBUNTU LOGISTICS
-            </span>
-            </h1>
+              {/* Main Heading */}
+              <div className="space-y-4">
+                <h1 className="text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
+                  Your trusted{" "}
+                  <span className="text-gradient-primary">
+                  African logistics
+                </span>{" "}
+                  partner
+                </h1>
 
-            {/* Subheading */}
-            <p className="text-xl md:text-2xl font-light text-gray-200 max-w-3xl mx-auto leading-relaxed">
-              Integrated logistics solutions for Africa's fast-growing market.
-              Part of Indo-Trans Logistics Corporation, delivering excellence across the continent.
-            </p>
+                <p className="text-xl text-gray-600 leading-relaxed max-w-lg">
+                  Global experts in container shipping, warehousing and supply chain management,
+                  backed by our proven technology and African market expertise.
+                </p>
+              </div>
 
-            {/* Call to Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-8">
-              <Button
-                  size="lg"
-                  className="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white px-8 py-3 text-lg font-semibold rounded-full shadow-2xl transform hover:scale-105 transition-all duration-300"
-              >
-                Explore Our Services
-              </Button>
-              <Button
-                  variant="outline"
-                  size="lg"
-                  className="border-2 border-white text-white hover:bg-white hover:text-black px-8 py-3 text-lg font-semibold rounded-full backdrop-blur-sm transition-all duration-300"
-              >
-                Get Quote
-              </Button>
+              {/* CTA Buttons */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button
+                    size="lg"
+                    className="bg-gradient-primary hover:bg-primary-700 text-white px-8 py-4 text-lg font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                >
+                  Explore Our Services
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+
+                <Button
+                    variant="outline"
+                    size="lg"
+                    className="border-2 border-gray-300 text-gray-700 hover:border-primary-600 hover:text-primary-600 px-8 py-4 text-lg font-semibold rounded-full transition-all duration-300"
+                >
+                  Get Quote
+                </Button>
+              </div>
+
+              {/* Trust Indicators */}
+              <div className="flex items-center gap-8 pt-8 border-t border-gray-200">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-gray-900">500+</div>
+                  <div className="text-sm text-gray-600">Containers Shipped</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-gray-900">15+</div>
+                  <div className="text-sm text-gray-600">Countries Served</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-gray-900">99.9%</div>
+                  <div className="text-sm text-gray-600">On-Time Delivery</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Image Side */}
+            <div className="relative">
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl">
+                <Image
+                    src="/Banner.png"
+                    alt="Ubuntu Logistics Operations"
+                    width={600}
+                    height={400}
+                    className="w-full h-auto object-cover"
+                    priority
+                />
+
+                {/* Overlay Card */}
+                <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-sm p-6 rounded-2xl shadow-xl">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-sm text-gray-600 mb-1">Next Shipment</div>
+                      <div className="font-semibold text-gray-900">Nairobi → Dar es Salaam</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm text-gray-600 mb-1">Status</div>
+                      <div className="inline-flex items-center gap-2 text-green-600 font-semibold">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        On Track
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Video Controls */}
-          <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleVideo}
-              className="absolute bottom-8 left-8 text-white hover:bg-white/20 rounded-full"
-          >
-            {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
-          </Button>
-
           {/* Scroll Indicator */}
           <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center space-y-2 animate-bounce">
-            <span className="text-white text-sm font-medium">Scroll to explore</span>
+            <span className="text-gray-500 text-sm font-medium">Scroll to find out more</span>
             <Button
                 variant="ghost"
                 size="icon"
                 onClick={scrollToNext}
-                className="text-white hover:bg-white/20 rounded-full"
+                className="text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-full"
             >
-              <ChevronDown className="h-6 w-6" />
+              <ChevronDown className="h-5 w-5" />
             </Button>
           </div>
         </div>
