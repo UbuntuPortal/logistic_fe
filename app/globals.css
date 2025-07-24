@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-
+/* Remove the Google Fonts import since we're using Next.js font optimization */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -30,52 +29,12 @@
   --color-900: #0b0618;
 }
 
-body {
-  font-family: "Inter", sans-serif;
-  font-optical-sizing: auto;
-  font-style: normal;
-}
-
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
 
-  /* Primary color utilities */
-  .bg-primary-50 { background-color: var(--primary-50); }
-  .bg-primary-100 { background-color: var(--primary-100); }
-  .bg-primary-200 { background-color: var(--primary-200); }
-  .bg-primary-300 { background-color: var(--primary-300); }
-  .bg-primary-400 { background-color: var(--primary-400); }
-  .bg-primary-500 { background-color: var(--primary-500); }
-  .bg-primary-600 { background-color: var(--primary-600); }
-  .bg-primary-700 { background-color: var(--primary-700); }
-  .bg-primary-800 { background-color: var(--primary-800); }
-  .bg-primary-900 { background-color: var(--primary-900); }
-
-  .text-primary-50 { color: var(--primary-50); }
-  .text-primary-100 { color: var(--primary-100); }
-  .text-primary-200 { color: var(--primary-200); }
-  .text-primary-300 { color: var(--primary-300); }
-  .text-primary-400 { color: var(--primary-400); }
-  .text-primary-500 { color: var(--primary-500); }
-  .text-primary-600 { color: var(--primary-600); }
-  .text-primary-700 { color: var(--primary-700); }
-  .text-primary-800 { color: var(--primary-800); }
-  .text-primary-900 { color: var(--primary-900); }
-
-  .border-primary-50 { border-color: var(--primary-50); }
-  .border-primary-100 { border-color: var(--primary-100); }
-  .border-primary-200 { border-color: var(--primary-200); }
-  .border-primary-300 { border-color: var(--primary-300); }
-  .border-primary-400 { border-color: var(--primary-400); }
-  .border-primary-500 { border-color: var(--primary-500); }
-  .border-primary-600 { border-color: var(--primary-600); }
-  .border-primary-700 { border-color: var(--primary-700); }
-  .border-primary-800 { border-color: var(--primary-800); }
-  .border-primary-900 { border-color: var(--primary-900); }
-
-  /* Gradient utilities */
+  /* Custom gradient utilities for convenience */
   .bg-gradient-primary {
     background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
   }
@@ -90,6 +49,17 @@ body {
     background-clip: text;
     color: transparent;
   }
+
+  /* Font weight utilities for Inter */
+  .font-thin { font-weight: 100; }
+  .font-extralight { font-weight: 200; }
+  .font-light { font-weight: 300; }
+  .font-normal { font-weight: 400; }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .font-bold { font-weight: 700; }
+  .font-extrabold { font-weight: 800; }
+  .font-black { font-weight: 900; }
 }
 
 @layer components {
@@ -99,6 +69,36 @@ body {
 
   .smallHr {
     height: 2px;
+  }
+
+  /* Typography scale using Inter */
+  .text-display {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .text-headline {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .text-title {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 600;
+  }
+
+  .text-body {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .text-caption {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 500;
+    font-size: 0.875rem;
   }
 }
 
@@ -130,6 +130,7 @@ body {
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
   }
+
   .dark {
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
@@ -156,22 +157,27 @@ body {
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
-}
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+    font-variation-settings: 'opsz' auto;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Ensure consistent font across all elements */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  }
+
+  p, span, div, a, button, input, textarea, select {
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
   }
 }
