@@ -19,7 +19,7 @@ const AddVendorPage = () => {
     // Vendor Details (Step 1)
     name: "",
     email: "",
-    service_ids: [1],
+    service_ids: [""],
 
     // Finance Info (Step 2)
     payment_timing: "BEFORE",
@@ -39,7 +39,12 @@ const AddVendorPage = () => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: name === "service_ids" ? JSON.parse(value) : value,
+      [name]:
+        name === "service_ids"
+          ? JSON.parse(value)
+          : name === "days_due"
+          ? value.replace(/[^0-9]/g, "") // only allow digits
+          : value,
     });
   };
 
@@ -61,8 +66,14 @@ const AddVendorPage = () => {
       setIsSubmitting(false);
       return;
     }
-
     const url = `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/`;
+    const body = {
+      ...formData,
+      days_due:
+        formData.days_due === "" ? undefined : parseInt(formData.days_due, 10),
+    };
+
+    console.log(body);
 
     try {
       const response = await fetch(url, {
@@ -71,7 +82,7 @@ const AddVendorPage = () => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(body),
       });
 
       let data;

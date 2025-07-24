@@ -18,7 +18,7 @@ const BcoRequest = () => {
         <RequestsTable />
       </div>
 
-      <div className="h-fit w-full bg-white rounded-xl shadow-md px-4 py-2">
+      <div className="md:h-fit w-full bg-white rounded-xl shadow-md px-4 py-2">
         <MessageBar />
       </div>
     </div>
