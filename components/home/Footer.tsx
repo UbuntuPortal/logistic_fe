@@ -1,20 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  ArrowRight,
-  Linkedin,
-  Twitter,
-  Package,
-  Warehouse,
-  Truck,
-  Navigation,
-  ExternalLink
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {ArrowRight, ExternalLink, Linkedin, Mail, MapPin, Phone, Twitter} from "lucide-react";
+import {Button} from "@/components/ui/button";
+import {Input} from "@/components/ui/input";
 
 export default function Footer() {
   const services = [
@@ -53,15 +41,15 @@ export default function Footer() {
   ];
 
   return (
-      <footer className="bg-white border-t border-gray-200">
+      <footer className="bg-primary-800 border-t border-gray-200">
         {/* Newsletter Section */}
         <div className="bg-gradient-primary-light border-b border-gray-200">
           <div className="container mx-auto px-4 py-12">
             <div className="max-w-4xl mx-auto text-center">
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">
+              <h3 className="text-2xl font-bold text-black mb-4">
                 Stay updated with Ubuntu Logistics
               </h3>
-              <p className="text-gray-600 mb-8 max-w-2xl mx-auto">
+              <p className="text-black mb-8 max-w-2xl mx-auto">
                 Get the latest insights on African logistics, supply chain optimization,
                 and industry trends delivered to your inbox.
               </p>
@@ -91,12 +79,12 @@ export default function Footer() {
                     width={40}
                     height={40}
                 />
-                <div className="text-xl font-bold text-gray-900">
-                  Ubuntu<span className="text-primary-600">Logistics</span>
+                <div className="text-xl font-bold text-white">
+                  Ubuntu<span className="text-primary-50">Logistics</span>
                 </div>
               </div>
 
-              <p className="text-gray-600 leading-relaxed max-w-md">
+              <p className="text-white leading-relaxed max-w-md">
                 Your trusted digital freight and supply chain partner across Africa.
                 Part of Indo-Trans Logistics Corporation, delivering excellence
                 through technology and local expertise.
@@ -109,8 +97,8 @@ export default function Footer() {
                     <Phone className="h-4 w-4 text-primary-600" />
                   </div>
                   <div>
-                    <div className="text-gray-500">24/7 Support</div>
-                    <div className="font-semibold text-gray-900">+254 700 123 456</div>
+                    <div className="text-gray-50">24/7 Support</div>
+                    <div className="font-semibold text-white">+254 700 123 456</div>
                   </div>
                 </div>
 
@@ -119,8 +107,8 @@ export default function Footer() {
                     <Mail className="h-4 w-4 text-primary-600" />
                   </div>
                   <div>
-                    <div className="text-gray-500">Email Us</div>
-                    <div className="font-semibold text-gray-900">info@ubuntulogistics.com</div>
+                    <div className="text-gray-50">Email Us</div>
+                    <div className="font-semibold text-white">info@ubuntulogistics.com</div>
                   </div>
                 </div>
 
@@ -129,29 +117,29 @@ export default function Footer() {
                     <MapPin className="h-4 w-4 text-primary-600" />
                   </div>
                   <div>
-                    <div className="text-gray-500">Headquarters</div>
-                    <div className="font-semibold text-gray-900">Nairobi, Kenya</div>
+                    <div className="text-gray-50">Headquarters</div>
+                    <div className="font-semibold text-white">Nairobi, Kenya</div>
                   </div>
                 </div>
               </div>
 
               {/* Social Media */}
               <div className="space-y-3">
-                <div className="text-sm font-semibold text-gray-900">Follow Us</div>
+                <div className="text-sm font-semibold text-white">Follow Us</div>
                 <div className="flex space-x-3">
                   <Link
                       href="#"
                       className="bg-gray-100 hover:bg-primary-100 p-2 rounded-lg transition-colors duration-300 group"
                       aria-label="LinkedIn"
                   >
-                    <Linkedin className="h-5 w-5 text-gray-600 group-hover:text-primary-600" />
+                    <Linkedin className="h-5 w-5 text-primary group-hover:text-primary-600" />
                   </Link>
                   <Link
                       href="#"
                       className="bg-gray-100 hover:bg-primary-100 p-2 rounded-lg transition-colors duration-300 group"
                       aria-label="Twitter"
                   >
-                    <Twitter className="h-5 w-5 text-gray-600 group-hover:text-primary-600" />
+                    <Twitter className="h-5 w-5 text-primary group-hover:text-primary-600" />
                   </Link>
                 </div>
               </div>
@@ -159,7 +147,7 @@ export default function Footer() {
 
             {/* Services */}
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">
+              <h4 className="text-sm font-semibold text-white uppercase tracking-wide">
                 Services
               </h4>
               <ul className="space-y-3">
@@ -167,7 +155,7 @@ export default function Footer() {
                     <li key={service.name}>
                       <Link
                           href={service.href}
-                          className="text-sm text-gray-600 hover:text-primary-600 transition-colors duration-200 flex items-center group"
+                          className="text-sm text-white hover:text-primary-600 transition-colors duration-200 flex items-center group"
                       >
                         <span>{service.name}</span>
                         <ArrowRight className="h-3 w-3 ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
@@ -179,7 +167,7 @@ export default function Footer() {
 
             {/* Company */}
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">
+              <h4 className="text-sm font-semibold text-white uppercase tracking-wide">
                 Company
               </h4>
               <ul className="space-y-3">
@@ -187,7 +175,7 @@ export default function Footer() {
                     <li key={item.name}>
                       <Link
                           href={item.href}
-                          className="text-sm text-gray-600 hover:text-primary-600 transition-colors duration-200 flex items-center group"
+                          className="text-sm text-white hover:text-primary-600 transition-colors duration-200 flex items-center group"
                       >
                         <span>{item.name}</span>
                         <ArrowRight className="h-3 w-3 ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
@@ -199,7 +187,7 @@ export default function Footer() {
 
             {/* Support */}
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">
+              <h4 className="text-sm font-semibold text-white uppercase tracking-wide">
                 Support
               </h4>
               <ul className="space-y-3">
@@ -207,7 +195,7 @@ export default function Footer() {
                     <li key={item.name}>
                       <Link
                           href={item.href}
-                          className="text-sm text-gray-600 hover:text-primary-600 transition-colors duration-200 flex items-center group"
+                          className="text-sm text-white hover:text-primary-600 transition-colors duration-200 flex items-center group"
                       >
                         <span>{item.name}</span>
                         {item.name === "System Status" && (
@@ -226,10 +214,10 @@ export default function Footer() {
           {/* Service Locations */}
           <div className="border-t border-gray-200 mt-12 pt-8">
             <div className="text-center">
-              <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-4">
+              <h4 className="text-sm font-semibold text-white uppercase tracking-wide mb-4">
                 Service Locations
               </h4>
-              <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-600">
+              <div className="flex flex-wrap justify-center gap-6 text-sm text-white">
                 {locations.map((location, index) => (
                     <div key={location} className="flex items-center">
                       <span>{location}</span>
@@ -244,23 +232,23 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-gray-200 bg-gray-50">
+        <div className="bg-primary-800 border-t border-gray-200 bg-gray-50">
           <div className="container mx-auto px-4 py-6">
             <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-white">
                 © {new Date().getFullYear()} Ubuntu Logistics. All rights reserved. | Part of Indo-Trans Logistics Corporation
               </div>
               <div className="flex flex-wrap justify-center gap-6 text-sm">
-                <Link href="/privacy" className="text-gray-600 hover:text-primary-600 transition-colors">
+                <Link href="/privacy" className="text-white hover:text-primary-600 transition-colors">
                   Privacy Policy
                 </Link>
-                <Link href="/terms" className="text-gray-600 hover:text-primary-600 transition-colors">
+                <Link href="/terms" className="text-white hover:text-primary-600 transition-colors">
                   Terms of Service
                 </Link>
-                <Link href="/cookies" className="text-gray-600 hover:text-primary-600 transition-colors">
+                <Link href="/cookies" className="text-white hover:text-primary-600 transition-colors">
                   Cookie Policy
                 </Link>
-                <Link href="/security" className="text-gray-600 hover:text-primary-600 transition-colors">
+                <Link href="/security" className="text-white hover:text-primary-600 transition-colors">
                   Security
                 </Link>
               </div>
