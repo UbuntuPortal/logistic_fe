@@ -1,9 +1,312 @@
-export default function Page({ params: { id } }: { params: { id: string } }) {
+"use client";
+
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import {
+  CalendarDays,
+  Package,
+  Truck,
+  DollarSign,
+  Clock,
+  Shield,
+  TrendingUp,
+  MoveLeft,
+  Loader,
+} from "lucide-react";
+
+import { useWorkflowData } from "@/hooks/useWorkflowData";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+
+// ======================
+// 🔧 Utility Functions
+// ======================
+
+const getStatusColor = (status: string) =>
+  ({
+    DRAFT: "bg-gray-100 text-gray-800 hover:bg-gray-100",
+    SUBMITTED: "bg-yellow-100 text-yellow-800 hover:bg-yellow-100",
+    APPROVED: "bg-green-100 text-green-800 hover:bg-green-100",
+  }[status] || "bg-gray-100 text-gray-800 hover:bg-gray-100");
+
+const getModeColor = (mode: string) =>
+  ({
+    AIR: "bg-blue-100 text-blue-800 hover:bg-blue-100",
+    SEA: "bg-cyan-100 text-cyan-800 hover:bg-cyan-100",
+    LAND: "bg-green-100 text-green-800 hover:bg-green-100",
+  }[mode] || "bg-gray-100 text-gray-800 hover:bg-gray-100");
+
+const getTypeColor = (type: string) =>
+  ({
+    IMPORT: "bg-purple-100 text-purple-800 hover:bg-purple-100",
+    EXPORT: "bg-orange-100 text-orange-800 hover:bg-orange-100",
+  }[type] || "bg-gray-100 text-gray-800 hover:bg-gray-100");
+
+const formatDate = (date: Date | string | null | undefined): string => {
+  const parsed = new Date(date || "");
+  if (isNaN(parsed.getTime())) return "Invalid date";
+
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(parsed);
+};
+
+const formatCurrency = (amount: string, currency: string): string => {
+  const value = parseFloat(amount);
+  return isNaN(value)
+    ? "-"
+    : new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency,
+      }).format(value);
+};
+
+const calculateDaysSince = (createdDate: string | Date): number | string => {
+  const now = new Date();
+  const then = new Date(createdDate);
+  if (isNaN(then.getTime())) return "-";
+  const diff = now.getTime() - then.getTime();
+  return Math.floor(diff / (1000 * 60 * 60 * 24));
+};
+
+// ======================
+// 📦 Component
+// ======================
+
+export default function Page() {
+  const { id } = useParams() as { id: string };
+  const { workflow, loading, error } = useWorkflowData(id);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-white text-gray-600">
+        <div className="flex flex-col items-center space-y-4">
+          <Loader size={48} className="animate-spin text-blue-500" />
+          <p className="text-sm font-medium">Loading workflow...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error)
+    return (
+      <p className="text-red-500 text-center p-4">
+        Error: Please reload the page
+      </p>
+    );
+  if (!workflow) return <p className="text-center p-4">No workflow found</p>;
+
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Workflow Details for ID: {id}</h1>
-      {/* Add your workflow details and components here */}
-      <p>Details for workflow with ID: {id} will be displayed here.</p>
+    <div className="container mx-auto max-w-6xl p-6">
+      {/* 🔙 Back Button & Header */}
+      <div className="mb-8">
+        <Button variant="outline" className="mb-4">
+          <Link href="/ff/workflow" className="flex items-center gap-2">
+            <MoveLeft size={16} />
+            Back
+          </Link>
+        </Button>
+
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">
+              {workflow.workflow_name}
+            </h1>
+            <p className="text-sm text-gray-600 mt-1">
+              Workflow ID: {workflow.id}
+            </p>
+          </div>
+          <Badge
+            className={getStatusColor(workflow.status)}
+            variant="secondary"
+          >
+            {workflow.status}
+          </Badge>
+        </div>
+
+        <p className="text-gray-700 leading-relaxed">{workflow.description}</p>
+      </div>
+
+      {/* 🧱 Grid Layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Left Section */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* 🚚 Shipment Info */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Package className="h-5 w-5" />
+                Shipment Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <p className="text-sm font-medium text-gray-500">
+                  Shipment Type
+                </p>
+                <Badge
+                  className={getTypeColor(workflow.shipment_type)}
+                  variant="secondary"
+                >
+                  {workflow.shipment_type}
+                </Badge>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-500">
+                  Shipment Mode
+                </p>
+                <Badge
+                  className={getModeColor(workflow.shipment_mode)}
+                  variant="secondary"
+                >
+                  <Truck className="h-3 w-3 mr-1" />
+                  {workflow.shipment_mode}
+                </Badge>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-500">Duration</p>
+                <div className="flex items-center gap-1 text-gray-900">
+                  <Clock className="h-4 w-4 text-gray-400" />
+                  {workflow.shipment_duration}
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-500">
+                  Anticipated Amount
+                </p>
+                <div className="flex items-center gap-1 text-gray-900 font-semibold">
+                  <DollarSign className="h-4 w-4 text-gray-400" />
+                  {formatCurrency(
+                    workflow.anticipated_amount,
+                    workflow.currency
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* 🕒 Timeline */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CalendarDays className="h-5 w-5" />
+                Timeline
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {[
+                {
+                  label: "Created",
+                  color: "bg-blue-500",
+                  date: workflow.created_at,
+                },
+                {
+                  label: "Submitted",
+                  color: "bg-yellow-500",
+                  date: workflow.submitted_date,
+                },
+                {
+                  label: "Last Updated",
+                  color: "bg-green-500",
+                  date: workflow.updated_at,
+                },
+              ].map(({ label, color, date }) => (
+                <div key={label} className="flex items-start gap-4">
+                  <div className={`mt-2 h-2 w-2 rounded-full ${color}`} />
+                  <div>
+                    <p className="font-medium">{label}</p>
+                    <p className="text-sm text-gray-600">{formatDate(date)}</p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-6">
+          {/* 📊 Status Overview */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Status Overview</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">Current Status</span>
+                <Badge
+                  className={getStatusColor(workflow.status)}
+                  variant="secondary"
+                >
+                  {workflow.status}
+                </Badge>
+              </div>
+              <Separator />
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600">Premium Support</span>
+                  <div className="flex items-center gap-1">
+                    {workflow.premium_support ? (
+                      <>
+                        <Shield className="h-4 w-4 text-green-500" />
+                        <span className="text-sm text-green-600">Enabled</span>
+                      </>
+                    ) : (
+                      <span className="text-sm text-gray-500">Disabled</span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600">
+                    Finance Tracking
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {workflow.track_finance ? (
+                      <>
+                        <TrendingUp className="h-4 w-4 text-blue-500" />
+                        <span className="text-sm text-blue-600">Active</span>
+                      </>
+                    ) : (
+                      <span className="text-sm text-gray-500">Inactive</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* 📌 Quick Stats */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Quick Stats</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Workflow ID</span>
+                <span className="font-mono bg-gray-100 px-2 py-1 rounded">
+                  {workflow.id}
+                </span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Currency</span>
+                <span className="font-semibold">{workflow.currency}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Days Since Created</span>
+                <span className="font-semibold">
+                  {calculateDaysSince(workflow.created_at)}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }
