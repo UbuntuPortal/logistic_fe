@@ -85,7 +85,7 @@ export default function LoginPage() {
     } catch (error: unknown) {
       if (error instanceof Error)
         toast.error("An error occurred during login. Please try again.");
-      console.log(error);
+      // console.log(error);
     } finally {
       setIsLoading(false);
     }
