@@ -17,7 +17,7 @@ import {
   MessageSquareText,
 } from "lucide-react";
 
-export default function Rootayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
