@@ -66,7 +66,6 @@ export default function LoginPage() {
       } else {
         toast.success("Login successful");
         const session = await getSession();
-        // console.log("Login successful:", session);
         // Redirect based on user role
         if (!session || !session.user) {
           toast.error("Session not found. Please log in again.");
