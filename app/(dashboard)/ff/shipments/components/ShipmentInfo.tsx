@@ -1,69 +1,78 @@
-import { MapPin, Truck, Package, Calendar } from "lucide-react"
-import { ShipmentData } from "../types"
-
+import { MapPin, Truck, Package, Calendar } from "lucide-react";
+import { ShipmentData } from "../types";
 
 interface ShipmentInfoProps {
-  data: ShipmentData
+  data: ShipmentData;
 }
 
 export function ShipmentInfo({ data }: ShipmentInfoProps) {
   return (
-    <div className="bg-[#f2f5f3] h-full rounded-lg p-6 mb-6 relative">
+    <div className="relative mb-6 h-full rounded-lg bg-[#f2f5f3] p-6">
       {/* Background Network Graphic */}
-      <div className="absolute right-0 top-0 w-1/2 h-full opacity-10">
-        <div className="relative w-full h-full">
-          <div className="absolute w-16 h-16 rounded-full border border-[#8bc5e3] top-20 right-20"></div>
-          <div className="absolute w-24 h-24 rounded-full border border-[#8bc5e3] top-40 right-40"></div>
-          <div className="absolute w-12 h-12 rounded-full border border-[#8bc5e3] top-60 right-10"></div>
-          <div className="absolute w-20 h-20 rounded-full border border-[#8bc5e3] top-10 right-60"></div>
-          <div className="absolute w-8 h-8 rounded-full border border-[#8bc5e3] top-80 right-30"></div>
-          <div className="absolute w-4 h-4 rounded-full bg-[#8bc5e3] top-30 right-50"></div>
-          <div className="absolute w-4 h-4 rounded-full bg-[#8bc5e3] top-50 right-20"></div>
-          <div className="absolute w-4 h-4 rounded-full bg-[#8bc5e3] top-70 right-60"></div>
+      <div className="absolute right-0 top-0 h-full w-1/2 opacity-10">
+        <div className="relative h-full w-full">
+          <div className="absolute right-20 top-20 h-16 w-16 rounded-full border border-[#8bc5e3]"></div>
+          <div className="absolute right-40 top-40 h-24 w-24 rounded-full border border-[#8bc5e3]"></div>
+          <div className="absolute right-10 top-60 h-12 w-12 rounded-full border border-[#8bc5e3]"></div>
+          <div className="absolute right-60 top-10 h-20 w-20 rounded-full border border-[#8bc5e3]"></div>
+          <div className="right-30 absolute top-80 h-8 w-8 rounded-full border border-[#8bc5e3]"></div>
+          <div className="top-30 right-50 absolute h-4 w-4 rounded-full bg-[#8bc5e3]"></div>
+          <div className="top-50 absolute right-20 h-4 w-4 rounded-full bg-[#8bc5e3]"></div>
+          <div className="top-70 absolute right-60 h-4 w-4 rounded-full bg-[#8bc5e3]"></div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-6 mb-6">
+      <div className="mb-6 grid grid-cols-2 gap-6">
         <div>
-          <div className="flex items-center gap-2 text-[#969ba0] text-sm mb-1">
+          <div className="mb-1 flex items-center gap-2 text-sm text-[#969ba0]">
             <MapPin size={16} />
             <span>ORIGIN PORT</span>
           </div>
-          <div className="text-[#1e1e1e] font-semibold text-lg">{data.origin}</div>
+          <div className="text-lg font-semibold text-[#1e1e1e]">
+            {data.origin}
+          </div>
         </div>
         <div>
-          <div className="flex items-center gap-2 text-[#969ba0] text-sm mb-1">
+          <div className="mb-1 flex items-center gap-2 text-sm text-[#969ba0]">
             <MapPin size={16} />
             <span>DESTINATION PORT</span>
           </div>
-          <div className="text-[#1e1e1e] font-semibold text-lg">{data.destination}</div>
+          <div className="text-lg font-semibold text-[#1e1e1e]">
+            {data.destination}
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-6">
         <div>
-          <div className="flex items-center gap-2 text-[#969ba0] text-sm mb-1">
+          <div className="mb-1 flex items-center gap-2 text-sm text-[#969ba0]">
             <Truck size={16} />
             <span>SHIPPER</span>
           </div>
-          <div className="text-[#1e1e1e] font-semibold text-lg">{data.shipper}</div>
+          <div className="text-lg font-semibold text-[#1e1e1e]">
+            {data.shipper}
+          </div>
         </div>
         <div>
-          <div className="flex items-center gap-2 text-[#969ba0] text-sm mb-1">
+          <div className="mb-1 flex items-center gap-2 text-sm text-[#969ba0]">
             <Calendar size={16} />
             <span>BOOKING DATE</span>
           </div>
-          <div className="text-[#1e1e1e] font-semibold text-lg">{data.bookingDate}</div>
+          <div className="text-lg font-semibold text-[#1e1e1e]">
+            {data.bookingDate}
+          </div>
         </div>
       </div>
 
       <div className="mt-6">
-        <div className="flex items-center gap-2 text-[#969ba0] text-sm mb-1">
+        <div className="mb-1 flex items-center gap-2 text-sm text-[#969ba0]">
           <Package size={16} />
           <span>CONSIGNEE</span>
         </div>
-        <div className="text-[#1e1e1e] font-semibold text-lg">{data.consignee}</div>
+        <div className="text-lg font-semibold text-[#1e1e1e]">
+          {data.consignee}
+        </div>
       </div>
     </div>
-  )
+  );
 }

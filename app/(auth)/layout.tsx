@@ -13,8 +13,8 @@ function AuthLayout({
     <main className="min-h-screen">
       <header>
         <nav className="bg-primary shadow">
-          <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-6">
-            <div className="flex justify-between h-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-6">
+            <div className="flex h-16 justify-between">
               <div className="flex items-center">
                 <div className="text-xl font-bold text-white">UbuntuPortal</div>
               </div>

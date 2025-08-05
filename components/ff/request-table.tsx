@@ -82,7 +82,7 @@ export function RequestTable({
           variant="ghost"
           size="sm"
           onClick={() => onAccept?.(request.id)}
-          className="h-8 w-8 p-0 hover:bg-green-200 focus:bg-green-200 active:bg-green-200 disabled:opacity-50 disabled:pointer-events-none"
+          className="h-8 w-8 p-0 hover:bg-green-200 focus:bg-green-200 active:bg-green-200 disabled:pointer-events-none disabled:opacity-50"
         >
           <Check className="h-4 w-4" />
           <span className="sr-only">Accept</span>
@@ -152,7 +152,7 @@ export function RequestTable({
           </TableHeader>
           <TableBody>
             {requests.length > 0 ? (
-              requests.map((request) => (
+              requests.map(request => (
                 <TableRow key={request.id} className="hover:bg-gray-50">
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -228,7 +228,7 @@ export function RequestTable({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={7} className="text-center h-24">
+                <TableCell colSpan={7} className="h-24 text-center">
                   <div className="flex flex-col items-center gap-2 text-gray-500">
                     <Package className="h-8 w-8" />
                     <p>No requests found</p>

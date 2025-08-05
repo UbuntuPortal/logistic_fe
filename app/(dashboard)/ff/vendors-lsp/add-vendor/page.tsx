@@ -43,8 +43,8 @@ const AddVendorPage = () => {
         name === "service_ids"
           ? JSON.parse(value)
           : name === "days_due"
-          ? value.replace(/[^0-9]/g, "") // only allow digits
-          : value,
+            ? value.replace(/[^0-9]/g, "") // only allow digits
+            : value,
     });
   };
 
@@ -111,7 +111,7 @@ const AddVendorPage = () => {
     <>
       <AddVendorHeader />
       <div className="flex h-[90vh]">
-        <div className="w-[100px] md:w-[250px] lg:w-[400px] shrink-0">
+        <div className="w-[100px] shrink-0 md:w-[250px] lg:w-[400px]">
           <AddVendorSideNav
             currentStep={currentStep}
             setCurrentStep={setCurrentStep}

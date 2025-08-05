@@ -66,41 +66,41 @@ export default function TrackingDetailPage({
   ];
 
   return (
-    <div className="container mx-auto py-6 px-4 max-w-6xl">
+    <div className="container mx-auto max-w-6xl px-4 py-6">
       {/* Search Bar */}
       <div className="relative mb-8">
         <Input
           type="text"
           placeholder="Enter tracking number"
-          className="pl-10 pr-4 py-2 rounded-md w-full md:w-1/3"
+          className="w-full rounded-md py-2 pl-10 pr-4 md:w-1/3"
           value={trackingNumber}
-          onChange={(e) => setTrackingNumber(e.target.value)}
+          onChange={e => setTrackingNumber(e.target.value)}
         />
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-        <Button className="absolute right-2 top-1/2 transform -translate-y-1/2 h-8 py-0 px-3">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
+        <Button className="absolute right-2 top-1/2 h-8 -translate-y-1/2 transform px-3 py-0">
           Track
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {/* Main Tracking Info */}
         <div className="col-span-2">
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-            <div className="flex justify-between items-start mb-6">
+          <div className="mb-6 rounded-lg bg-white p-6 shadow-md">
+            <div className="mb-6 flex items-start justify-between">
               <div>
                 <div className="flex items-center">
-                  <span className="text-gray-500 mr-2">#</span>
+                  <span className="mr-2 text-gray-500">#</span>
                   <span className="font-bold">{trackingNumber}</span>
                 </div>
                 <div className="mt-6">
                   <h2 className="text-3xl font-bold">03:50</h2>
-                  <div className="flex items-center text-gray-500 text-sm mt-1">
-                    <Clock className="h-3 w-3 mr-1" />
+                  <div className="mt-1 flex items-center text-sm text-gray-500">
+                    <Clock className="mr-1 h-3 w-3" />
                     <span>Estimated Delivery Time</span>
                   </div>
                 </div>
                 <div className="mt-4 flex items-center">
-                  <div className="h-2 w-2 rounded-full bg-gray-300 mr-2"></div>
+                  <div className="mr-2 h-2 w-2 rounded-full bg-gray-300"></div>
                   <span className="text-sm text-gray-500">
                     FCL Express, Asia
                   </span>
@@ -109,7 +109,7 @@ export default function TrackingDetailPage({
               <div className="text-right">
                 <Badge
                   variant="outline"
-                  className="bg-yellow-50 text-yellow-700 border-yellow-200"
+                  className="border-yellow-200 bg-yellow-50 text-yellow-700"
                 >
                   In Transit
                 </Badge>
@@ -117,36 +117,36 @@ export default function TrackingDetailPage({
               </div>
             </div>
 
-            <div className="flex items-center justify-between py-4 border-t border-gray-100">
+            <div className="flex items-center justify-between border-t border-gray-100 py-4">
               <div className="flex items-center">
-                <div className="w-8 h-8 bg-gray-200 rounded-full mr-3"></div>
+                <div className="mr-3 h-8 w-8 rounded-full bg-gray-200"></div>
                 <span className="font-medium">Supplier XY</span>
               </div>
               <div className="flex space-x-2">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-full w-8 h-8 p-0"
+                  className="h-8 w-8 rounded-full p-0"
                 >
                   <Phone className="h-4 w-4" />
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-full w-8 h-8 p-0"
+                  className="h-8 w-8 rounded-full p-0"
                 >
                   <MessageSquare className="h-4 w-4" />
                 </Button>
               </div>
             </div>
 
-            <Button variant="default" className="w-full mt-4">
+            <Button variant="default" className="mt-4 w-full">
               Track
             </Button>
           </div>
 
           {/* Map */}
-          <div className="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+          <div className="mb-6 overflow-hidden rounded-lg bg-white shadow-md">
             <div className="h-64 bg-gray-200">
               <iframe
                 src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d6122065.651254484!2d-132.6449429078125!3d37.39460349999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x808f7e8a54f9d273%3A0xaa7d6d15e89d301!2sSan%20Francisco%2C%20CA!3m2!1d37.7749295!2d-122.4194155!4m5!1s0x80c2c75ddc27da13%3A0xe22fdf6f254608f4!2sLos%20Angeles%2C%20CA!3m2!1d34.0522342!2d-118.2436849!5e0!3m2!1sen!2sus!4v1715695012!5m2!1sen!2sus"
@@ -161,30 +161,30 @@ export default function TrackingDetailPage({
           </div>
 
           {/* Shipping Info and Route Details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h3 className="font-bold mb-4">Shipping Info</h3>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="rounded-lg bg-white p-6 shadow-md">
+              <h3 className="mb-4 font-bold">Shipping Info</h3>
               <div className="grid grid-cols-3 gap-4 text-sm">
                 <div>
-                  <div className="text-gray-500 mb-1">Method</div>
+                  <div className="mb-1 text-gray-500">Method</div>
                   <div className="font-medium">FCL Express</div>
                 </div>
                 <div>
-                  <div className="text-gray-500 mb-1">Packages</div>
+                  <div className="mb-1 text-gray-500">Packages</div>
                   <div className="font-medium">1</div>
                 </div>
                 <div>
-                  <div className="text-gray-500 mb-1">Weight</div>
+                  <div className="mb-1 text-gray-500">Weight</div>
                   <div className="font-medium">250.00 kg</div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h3 className="font-bold mb-4">Driver Info</h3>
+            <div className="rounded-lg bg-white p-6 shadow-md">
+              <h3 className="mb-4 font-bold">Driver Info</h3>
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
-                  <div className="w-10 h-10 bg-gray-200 rounded-full mr-3"></div>
+                  <div className="mr-3 h-10 w-10 rounded-full bg-gray-200"></div>
                   <div>
                     <div className="font-medium">Mohammed Ali</div>
                     <div className="text-sm text-gray-500">ID #12345</div>
@@ -194,14 +194,14 @@ export default function TrackingDetailPage({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="rounded-full w-8 h-8 p-0"
+                    className="h-8 w-8 rounded-full p-0"
                   >
                     <Phone className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    className="rounded-full w-8 h-8 p-0"
+                    className="h-8 w-8 rounded-full p-0"
                   >
                     <MessageSquare className="h-4 w-4" />
                   </Button>
@@ -214,26 +214,26 @@ export default function TrackingDetailPage({
         {/* Right Sidebar */}
         <div className="col-span-1">
           {/* Other Trackings */}
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-            <h3 className="font-bold mb-4">Other Trackings</h3>
+          <div className="mb-6 rounded-lg bg-white p-6 shadow-md">
+            <h3 className="mb-4 font-bold">Other Trackings</h3>
             <div className="space-y-4">
-              {otherTrackings.map((tracking) => (
+              {otherTrackings.map(tracking => (
                 <div
                   key={tracking.id}
-                  className="flex justify-between items-center"
+                  className="flex items-center justify-between"
                 >
                   <div className="flex items-center">
-                    <Package className="h-5 w-5 mr-2 text-gray-400" />
+                    <Package className="mr-2 h-5 w-5 text-gray-400" />
                     <span className="font-medium">#{tracking.id}</span>
                   </div>
                   <Badge
                     variant="outline"
                     className={
                       tracking.status === "Delivered"
-                        ? "bg-green-50 text-green-700 border-green-200"
+                        ? "border-green-200 bg-green-50 text-green-700"
                         : tracking.status === "In Transit"
-                        ? "bg-yellow-50 text-yellow-700 border-yellow-200"
-                        : "bg-blue-50 text-blue-700 border-blue-200"
+                          ? "border-yellow-200 bg-yellow-50 text-yellow-700"
+                          : "border-blue-200 bg-blue-50 text-blue-700"
                     }
                   >
                     {tracking.status}
@@ -244,26 +244,26 @@ export default function TrackingDetailPage({
           </div>
 
           {/* Route Details */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="font-bold mb-4">Route Details</h3>
+          <div className="rounded-lg bg-white p-6 shadow-md">
+            <h3 className="mb-4 font-bold">Route Details</h3>
             <div className="relative">
               {trackingSteps.map((step, index) => (
-                <div key={index} className="flex mb-8 last:mb-0">
-                  <div className="mr-4 relative">
+                <div key={index} className="mb-8 flex last:mb-0">
+                  <div className="relative mr-4">
                     <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                      className={`flex h-6 w-6 items-center justify-center rounded-full ${
                         step.completed ? "bg-green-500" : "bg-gray-200"
                       }`}
                     >
                       {step.completed ? (
                         <CheckCircle className="h-6 w-6 text-white" />
                       ) : (
-                        <div className="w-2 h-2 rounded-full bg-gray-400"></div>
+                        <div className="h-2 w-2 rounded-full bg-gray-400"></div>
                       )}
                     </div>
                     {index < trackingSteps.length - 1 && (
                       <div
-                        className={`absolute top-6 left-3 w-0.5 h-16 ${
+                        className={`absolute left-3 top-6 h-16 w-0.5 ${
                           step.completed && trackingSteps[index + 1].completed
                             ? "bg-green-500"
                             : "bg-gray-200"
@@ -274,14 +274,14 @@ export default function TrackingDetailPage({
                   <div>
                     <div className="flex items-center">
                       <span className="font-medium">{step.date}</span>
-                      <span className="text-sm text-gray-500 ml-2">
+                      <span className="ml-2 text-sm text-gray-500">
                         {step.time}
                       </span>
                     </div>
-                    <div className="text-sm text-gray-500 mt-1">
+                    <div className="mt-1 text-sm text-gray-500">
                       {step.location}
                     </div>
-                    <div className="text-sm font-medium mt-1">
+                    <div className="mt-1 text-sm font-medium">
                       {step.status}
                     </div>
                   </div>

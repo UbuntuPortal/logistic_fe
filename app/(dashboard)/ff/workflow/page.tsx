@@ -100,12 +100,12 @@ export default function WorkflowUI() {
       <div className="mx-auto max-w-7xl">
         <Tabs defaultValue="workflows" className="w-full">
           <div className="mb-6 flex flex-col justify-between gap-3 md:flex-row md:items-center">
-            <TabsList className="w-auto border-b bg-transparent p-0 space-x-6">
-              {["workflows", "draft", "archive"].map((tab) => (
+            <TabsList className="w-auto space-x-6 border-b bg-transparent p-0">
+              {["workflows", "draft", "archive"].map(tab => (
                 <TabsTrigger
                   key={tab}
                   value={tab}
-                  className="data-[state=active]:text-primary font-medium data-[state=active]:border-b-2 data-[state=active]:border-primary px-0 py-2 h-auto rounded-none bg-transparent"
+                  className="h-auto rounded-none bg-transparent px-0 py-2 font-medium data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary"
                 >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)}
                 </TabsTrigger>
@@ -122,7 +122,7 @@ export default function WorkflowUI() {
                   My Workflows
                 </h2>
                 <div className="space-y-4">
-                  {workflows.map((workflow) => (
+                  {workflows.map(workflow => (
                     <div
                       key={workflow.id}
                       className="flex items-center justify-between border-b pb-3"
@@ -140,13 +140,13 @@ export default function WorkflowUI() {
 
               {/* Sidebar Cards */}
               <Card className="col-span-1 overflow-hidden rounded-lg border border-blue-400 bg-white p-0 shadow-sm">
-                {workflows.map((workflow) => (
+                {workflows.map(workflow => (
                   <Link
                     key={workflow.id}
                     href={`/ff/workflow/${workflow.id}`}
                     className="block border-b hover:bg-gray-50"
                   >
-                    <div className="flex items-center justify-between p-4 border-b">
+                    <div className="flex items-center justify-between border-b p-4">
                       <span className="font-medium">
                         {workflow.shipment_type}
                       </span>

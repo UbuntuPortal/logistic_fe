@@ -138,7 +138,7 @@ export const ProfileContent = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
+    setFormData(prev => ({
       ...prev,
       [name]: value || null,
     }));
@@ -185,12 +185,12 @@ export const ProfileContent = () => {
   const FreightForwarderContent = () => (
     <>
       {hasPermission(formData.role, "manage_company_info") && (
-        <Card className="p-6 mb-6 bg-white shadow-sm border-0">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <Building className="w-5 h-5 mr-2" />
+        <Card className="mb-6 border-0 bg-white p-6 shadow-sm">
+          <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
+            <Building className="mr-2 h-5 w-5" />
             Company Information
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="company_name">Company Name</Label>
               <Input
@@ -230,21 +230,21 @@ export const ProfileContent = () => {
       )}
 
       {hasPermission(formData.role, "view_service_areas") && (
-        <Card className="p-6 mb-6 bg-white shadow-sm border-0">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <BarChart3 className="w-5 h-5 mr-2" />
+        <Card className="mb-6 border-0 bg-white p-6 shadow-sm">
+          <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
+            <BarChart3 className="mr-2 h-5 w-5" />
             Service Overview
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-blue-50 p-4 rounded-lg text-center">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-lg bg-blue-50 p-4 text-center">
               <p className="text-2xl font-bold text-blue-600">25+</p>
               <p className="text-sm text-blue-800">Active Routes</p>
             </div>
-            <div className="bg-green-50 p-4 rounded-lg text-center">
+            <div className="rounded-lg bg-green-50 p-4 text-center">
               <p className="text-2xl font-bold text-green-600">150+</p>
               <p className="text-sm text-green-800">Clients Served</p>
             </div>
-            <div className="bg-purple-50 p-4 rounded-lg text-center">
+            <div className="rounded-lg bg-purple-50 p-4 text-center">
               <p className="text-2xl font-bold text-purple-600">98%</p>
               <p className="text-sm text-purple-800">On-Time Delivery</p>
             </div>
@@ -258,9 +258,9 @@ export const ProfileContent = () => {
   const BCOContent = () => (
     <>
       {hasPermission(formData.role, "manage_shipping_info") && (
-        <Card className="p-6 mb-6 bg-white shadow-sm border-0">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <Package className="w-5 h-5 mr-2" />
+        <Card className="mb-6 border-0 bg-white p-6 shadow-sm">
+          <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
+            <Package className="mr-2 h-5 w-5" />
             Shipping Information
           </h3>
           <div className="grid grid-cols-1 gap-6">
@@ -281,21 +281,21 @@ export const ProfileContent = () => {
       )}
 
       {hasPermission(formData.role, "view_cargo_tracking") && (
-        <Card className="p-6 mb-6 bg-white shadow-sm border-0">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <BarChart3 className="w-5 h-5 mr-2" />
+        <Card className="mb-6 border-0 bg-white p-6 shadow-sm">
+          <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
+            <BarChart3 className="mr-2 h-5 w-5" />
             Shipping Overview
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-orange-50 p-4 rounded-lg text-center">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-lg bg-orange-50 p-4 text-center">
               <p className="text-2xl font-bold text-orange-600">12</p>
               <p className="text-sm text-orange-800">Active Shipments</p>
             </div>
-            <div className="bg-teal-50 p-4 rounded-lg text-center">
+            <div className="rounded-lg bg-teal-50 p-4 text-center">
               <p className="text-2xl font-bold text-teal-600">$45K</p>
               <p className="text-sm text-teal-800">Monthly Spend</p>
             </div>
-            <div className="bg-indigo-50 p-4 rounded-lg text-center">
+            <div className="rounded-lg bg-indigo-50 p-4 text-center">
               <p className="text-2xl font-bold text-indigo-600">8</p>
               <p className="text-sm text-indigo-800">Preferred Carriers</p>
             </div>
@@ -307,19 +307,19 @@ export const ProfileContent = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6 md:p-8 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 p-6 md:p-8">
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-purple-600"></div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-8 border-b-2 border-dashed pb-4 border-primary">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-8 flex items-center justify-between border-b-2 border-dashed border-primary pb-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="mt-1 text-sm text-gray-500">
               View and manage your profile details based on your role.
             </p>
           </div>
@@ -329,7 +329,7 @@ export const ProfileContent = () => {
                 Cancel
               </Button>
               <Button
-                className="bg-purple-600 hover:bg-purple-700 text-white"
+                className="bg-purple-600 text-white hover:bg-purple-700"
                 onClick={handleSave}
               >
                 Save Changes
@@ -337,7 +337,7 @@ export const ProfileContent = () => {
             </div>
           ) : (
             <Button
-              className="bg-purple-600 hover:bg-purple-700 text-white"
+              className="bg-purple-600 text-white hover:bg-purple-700"
               onClick={() => setIsEditing(true)}
             >
               Edit Profile
@@ -345,21 +345,21 @@ export const ProfileContent = () => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           {/* Profile Summary Card */}
-          <Card className="p-6 h-fit bg-primary shadow-sm border-0">
+          <Card className="h-fit border-0 bg-primary p-6 shadow-sm">
             <div className="flex flex-col items-center">
-              <h1 className="text-2xl text-white font-semibold text-center">
+              <h1 className="text-center text-2xl font-semibold text-white">
                 {user?.username}
               </h1>
-              <div className="flex items-center gap-2 mt-2 mb-4">
+              <div className="mb-4 mt-2 flex items-center gap-2">
                 <span className="text-white">{getRoleIcon(formData.role)}</span>
-                <h3 className="text-xs text-white font-semibold">
+                <h3 className="text-xs font-semibold text-white">
                   {getRoleDisplayName(formData.role)}
                 </h3>
               </div>
 
-              <div className="relative w-50 h-50 rounded-full bg-white/20 flex items-center justify-center my-4">
+              <div className="w-50 h-50 relative my-4 flex items-center justify-center rounded-full bg-white/20">
                 <Image
                   src={
                     formData.company_logo
@@ -369,14 +369,14 @@ export const ProfileContent = () => {
                   alt="Profile"
                   width={180}
                   height={180}
-                  className="w-full h-full object-cover rounded-full"
+                  className="h-full w-full rounded-full object-cover"
                 />
               </div>
 
               {/* Show company name only for FF or if BCO has one */}
               {formData.company_name && (
                 <>
-                  <h2 className="text-lg font-semibold text-white mb-2 text-center">
+                  <h2 className="mb-2 text-center text-lg font-semibold text-white">
                     {formData.company_name}
                   </h2>
                   <Separator className="mb-6 w-full" />
@@ -385,7 +385,7 @@ export const ProfileContent = () => {
 
               <div className="w-full space-y-4">
                 <div className="flex items-start space-x-3">
-                  <div className="w-7 h-7 mt-1 rounded-full bg-purple-100 flex items-center justify-center">
+                  <div className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-purple-100">
                     <Mail size={14} className="text-purple-600" />
                   </div>
                   <div>
@@ -395,7 +395,7 @@ export const ProfileContent = () => {
                 </div>
 
                 <div className="flex items-start space-x-3">
-                  <div className="w-7 h-7 mt-1 rounded-full bg-purple-100 flex items-center justify-center">
+                  <div className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-purple-100">
                     <Phone size={14} className="text-purple-600" />
                   </div>
                   <div>
@@ -406,7 +406,7 @@ export const ProfileContent = () => {
 
                 {formData.address && (
                   <div className="flex items-start space-x-3">
-                    <div className="w-7 h-7 mt-1 rounded-full bg-purple-100 flex items-center justify-center">
+                    <div className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-purple-100">
                       <MapPin size={14} className="text-purple-600" />
                     </div>
                     <div>
@@ -418,12 +418,12 @@ export const ProfileContent = () => {
 
                 {formData.company_website && (
                   <div className="flex items-start space-x-3">
-                    <div className="w-7 h-7 mt-1 rounded-full bg-purple-100 flex items-center justify-center">
+                    <div className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-purple-100">
                       <Globe size={14} className="text-purple-600" />
                     </div>
                     <div>
                       <p className="text-sm font-medium text-black">Website</p>
-                      <p className="text-sm text-white break-all">
+                      <p className="break-all text-sm text-white">
                         {formData.company_website}
                       </p>
                     </div>
@@ -434,14 +434,14 @@ export const ProfileContent = () => {
           </Card>
 
           {/* Main Content Area */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="space-y-6 lg:col-span-2">
             {/* Basic Information Card */}
-            <Card className="p-6 bg-white shadow-sm border-0">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                <User className="w-5 h-5 mr-2" />
+            <Card className="border-0 bg-white p-6 shadow-sm">
+              <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
+                <User className="mr-2 h-5 w-5" />
                 Personal Information
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="username">Username</Label>
                   <Input
@@ -498,9 +498,9 @@ export const ProfileContent = () => {
             )}
 
             {/* Role Access Information */}
-            <Card className="p-6 bg-blue-50 border border-blue-200">
-              <h3 className="text-lg font-semibold text-blue-900 mb-3 flex items-center">
-                <FileText className="w-5 h-5 mr-2" />
+            <Card className="border border-blue-200 bg-blue-50 p-6">
+              <h3 className="mb-3 flex items-center text-lg font-semibold text-blue-900">
+                <FileText className="mr-2 h-5 w-5" />
                 Access Level
               </h3>
               <p className="text-sm text-blue-800">
@@ -513,7 +513,7 @@ export const ProfileContent = () => {
                 {PERMISSIONS[formData.role].features.map((feature, index) => (
                   <span
                     key={index}
-                    className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs"
+                    className="rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-800"
                   >
                     {feature.replace("_", " ")}
                   </span>

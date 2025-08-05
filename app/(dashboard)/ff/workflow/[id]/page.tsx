@@ -29,20 +29,20 @@ const getStatusColor = (status: string) =>
     DRAFT: "bg-gray-100 text-gray-800 hover:bg-gray-100",
     SUBMITTED: "bg-yellow-100 text-yellow-800 hover:bg-yellow-100",
     APPROVED: "bg-green-100 text-green-800 hover:bg-green-100",
-  }[status] || "bg-gray-100 text-gray-800 hover:bg-gray-100");
+  })[status] || "bg-gray-100 text-gray-800 hover:bg-gray-100";
 
 const getModeColor = (mode: string) =>
   ({
     AIR: "bg-blue-100 text-blue-800 hover:bg-blue-100",
     SEA: "bg-cyan-100 text-cyan-800 hover:bg-cyan-100",
     LAND: "bg-green-100 text-green-800 hover:bg-green-100",
-  }[mode] || "bg-gray-100 text-gray-800 hover:bg-gray-100");
+  })[mode] || "bg-gray-100 text-gray-800 hover:bg-gray-100";
 
 const getTypeColor = (type: string) =>
   ({
     IMPORT: "bg-purple-100 text-purple-800 hover:bg-purple-100",
     EXPORT: "bg-orange-100 text-orange-800 hover:bg-orange-100",
-  }[type] || "bg-gray-100 text-gray-800 hover:bg-gray-100");
+  })[type] || "bg-gray-100 text-gray-800 hover:bg-gray-100";
 
 const formatDate = (date: Date | string | null | undefined): string => {
   const parsed = new Date(date || "");
@@ -97,11 +97,11 @@ export default function Page() {
 
   if (error)
     return (
-      <p className="text-red-500 text-center p-4">
+      <p className="p-4 text-center text-red-500">
         Error: Please reload the page
       </p>
     );
-  if (!workflow) return <p className="text-center p-4">No workflow found</p>;
+  if (!workflow) return <p className="p-4 text-center">No workflow found</p>;
 
   return (
     <div className="container mx-auto max-w-6xl p-6">
@@ -119,7 +119,7 @@ export default function Page() {
             <h1 className="text-3xl font-bold text-gray-900">
               {workflow.workflow_name}
             </h1>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="mt-1 text-sm text-gray-600">
               Workflow ID: {workflow.id}
             </p>
           </div>
@@ -131,13 +131,13 @@ export default function Page() {
           </Badge>
         </div>
 
-        <p className="text-gray-700 leading-relaxed">{workflow.description}</p>
+        <p className="leading-relaxed text-gray-700">{workflow.description}</p>
       </div>
 
       {/* 🧱 Grid Layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left Section */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="space-y-6 lg:col-span-2">
           {/* 🚚 Shipment Info */}
           <Card>
             <CardHeader>
@@ -166,7 +166,7 @@ export default function Page() {
                   className={getModeColor(workflow.shipment_mode)}
                   variant="secondary"
                 >
-                  <Truck className="h-3 w-3 mr-1" />
+                  <Truck className="mr-1 h-3 w-3" />
                   {workflow.shipment_mode}
                 </Badge>
               </div>
@@ -181,7 +181,7 @@ export default function Page() {
                 <p className="text-sm font-medium text-gray-500">
                   Anticipated Amount
                 </p>
-                <div className="flex items-center gap-1 text-gray-900 font-semibold">
+                <div className="flex items-center gap-1 font-semibold text-gray-900">
                   <DollarSign className="h-4 w-4 text-gray-400" />
                   {formatCurrency(
                     workflow.anticipated_amount,
@@ -289,7 +289,7 @@ export default function Page() {
             <CardContent className="space-y-3">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Workflow ID</span>
-                <span className="font-mono bg-gray-100 px-2 py-1 rounded">
+                <span className="rounded bg-gray-100 px-2 py-1 font-mono">
                   {workflow.id}
                 </span>
               </div>

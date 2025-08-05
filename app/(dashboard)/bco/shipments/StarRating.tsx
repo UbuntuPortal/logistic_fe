@@ -23,12 +23,12 @@ const StarRating = ({ rating }: StarRatingProps) => {
       {[...Array(filledStars)].map((_, index) => (
         <Star
           key={index}
-          className="w-3 h-3 text-yellow-500 fill-yellow-500 text-xs"
+          className="h-3 w-3 fill-yellow-500 text-xs text-yellow-500"
         />
       ))}
       {hasHalfStar && (
         <StarHalf
-          className={`w-3 h-3 text-yellow-500 fill-yellow-500 text-xs ${halfStarOpacity(
+          className={`h-3 w-3 fill-yellow-500 text-xs text-yellow-500 ${halfStarOpacity(
             rating
           )}`}
         />

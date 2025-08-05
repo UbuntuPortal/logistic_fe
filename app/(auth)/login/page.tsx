@@ -92,10 +92,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen  bg-gray-50">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">
+          <CardTitle className="text-center text-2xl font-bold">
             Login to your account
           </CardTitle>
           <CardDescription className="text-center text-primary">
@@ -174,7 +174,7 @@ export default function LoginPage() {
                     <FormControl>
                       <Checkbox
                         checked={field.value}
-                        onCheckedChange={(checked) =>
+                        onCheckedChange={checked =>
                           field.onChange(checked === true)
                         }
                       />
@@ -189,7 +189,7 @@ export default function LoginPage() {
               />
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">
-              <Button type="submit" className="w-full bg-primary ">
+              <Button type="submit" className="w-full bg-primary">
                 {isLoading ? (
                   <Loader className="animate-spin" />
                 ) : (

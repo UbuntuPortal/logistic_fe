@@ -65,12 +65,12 @@ export default function ShippingRoutesPage() {
     <div className="flex min-h-screen bg-gray-50">
       {/* Filter Sidebar */}
       <div className="w-64 border-r border-gray-200 p-4">
-        <div className="border border-blue-500 rounded bg-white p-4">
-          <h2 className="text-gray-400 text-sm mb-4">FILTER</h2>
+        <div className="rounded border border-blue-500 bg-white p-4">
+          <h2 className="mb-4 text-sm text-gray-400">FILTER</h2>
 
           {/* Mode/Transshipment */}
           <div className="mb-6">
-            <p className="text-gray-500 text-xs mb-2">Mode/Transshipment</p>
+            <p className="mb-2 text-xs text-gray-500">Mode/Transshipment</p>
             <div className="space-y-2">
               <div className="flex items-center">
                 <Checkbox id="direct" className="mr-2 h-4 w-4" />
@@ -95,8 +95,8 @@ export default function ShippingRoutesPage() {
 
           {/* Transit Time */}
           <div className="mb-6">
-            <p className="text-gray-500 text-xs mb-2">Transit Time</p>
-            <div className="flex justify-between text-xs text-gray-500 mb-1">
+            <p className="mb-2 text-xs text-gray-500">Transit Time</p>
+            <div className="mb-1 flex justify-between text-xs text-gray-500">
               <span>1 Day</span>
               <span>50 Days</span>
             </div>
@@ -114,8 +114,8 @@ export default function ShippingRoutesPage() {
 
           {/* Shipment Line */}
           <div className="mb-6">
-            <p className="text-gray-500 text-xs mb-2">Shipment Line</p>
-            <div className="flex justify-between items-center border rounded p-2">
+            <p className="mb-2 text-xs text-gray-500">Shipment Line</p>
+            <div className="flex items-center justify-between rounded border p-2">
               <span className="text-sm">Select</span>
               <ChevronDown className="h-4 w-4 text-gray-500" />
             </div>
@@ -128,16 +128,16 @@ export default function ShippingRoutesPage() {
                 <Label htmlFor="start-date" className="text-xs text-gray-500">
                   7 MAR 2020
                 </Label>
-                <div className="h-8 border rounded flex items-center justify-center text-xs text-gray-500">
-                  <Calendar className="h-3 w-3 mr-1" />
+                <div className="flex h-8 items-center justify-center rounded border text-xs text-gray-500">
+                  <Calendar className="mr-1 h-3 w-3" />
                 </div>
               </div>
               <div>
                 <Label htmlFor="end-date" className="text-xs text-gray-500">
                   19 MAR 2020
                 </Label>
-                <div className="h-8 border rounded flex items-center justify-center text-xs text-gray-500">
-                  <Calendar className="h-3 w-3 mr-1" />
+                <div className="flex h-8 items-center justify-center rounded border text-xs text-gray-500">
+                  <Calendar className="mr-1 h-3 w-3" />
                 </div>
               </div>
             </div>
@@ -145,7 +145,7 @@ export default function ShippingRoutesPage() {
 
           {/* Port of Loading */}
           <div className="mb-6">
-            <p className="text-gray-500 text-xs mb-2">Port of Loading</p>
+            <p className="mb-2 text-xs text-gray-500">Port of Loading</p>
             <div className="space-y-2">
               <div className="flex items-center">
                 <Checkbox id="istanbul" className="mr-2 h-4 w-4" />
@@ -164,7 +164,7 @@ export default function ShippingRoutesPage() {
 
           {/* Port of Discharge */}
           <div className="mb-6">
-            <p className="text-gray-500 text-xs mb-2">Port of Discharge</p>
+            <p className="mb-2 text-xs text-gray-500">Port of Discharge</p>
             <div className="space-y-2">
               <div className="flex items-center">
                 <Checkbox id="portsaid" className="mr-2 h-4 w-4" />
@@ -183,7 +183,7 @@ export default function ShippingRoutesPage() {
 
           {/* Services */}
           <div>
-            <p className="text-gray-500 text-xs mb-2">Services</p>
+            <p className="mb-2 text-xs text-gray-500">Services</p>
             <div className="space-y-2">
               <div className="flex items-center">
                 <Checkbox id="med" className="mr-2 h-4 w-4" />
@@ -217,8 +217,8 @@ export default function ShippingRoutesPage() {
       {/* Main Content */}
       <div className="flex-1 p-4">
         {/* Search Bar */}
-        <div className="flex mb-6">
-          <div className="grid grid-cols-4 gap-0 flex-1">
+        <div className="mb-6 flex">
+          <div className="grid flex-1 grid-cols-4 gap-0">
             <div className="border p-2">
               <div className="text-xs text-gray-500">Origin</div>
               <div className="font-medium">Casablanca</div>
@@ -236,16 +236,16 @@ export default function ShippingRoutesPage() {
               <div className="font-medium">FCL 40&apos; ST</div>
             </div>
           </div>
-          <Button variant="outline" className="border ml-2 px-3">
+          <Button variant="outline" className="ml-2 border px-3">
             <Search className="h-4 w-4" />
           </Button>
         </div>
 
         {/* Week Info */}
-        <div className="flex justify-between items-center mb-6">
+        <div className="mb-6 flex items-center justify-between">
           <div>
             <span className="font-bold">Week 15</span>
-            <span className="text-gray-500 text-sm ml-4">
+            <span className="ml-4 text-sm text-gray-500">
               Transit time 10 days
             </span>
           </div>
@@ -254,34 +254,34 @@ export default function ShippingRoutesPage() {
 
         {/* Routes */}
         <div className="space-y-4">
-          {routes.map((route) => (
-            <div key={route.id} className="bg-white border rounded-md p-4">
-              <div className="flex justify-between items-center mb-2">
+          {routes.map(route => (
+            <div key={route.id} className="rounded-md border bg-white p-4">
+              <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center">
-                  <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center mr-2">
-                    <div className="w-2 h-2 rounded-full bg-white"></div>
+                  <div className="mr-2 flex h-6 w-6 items-center justify-center rounded-full bg-green-500">
+                    <div className="h-2 w-2 rounded-full bg-white"></div>
                   </div>
                   <span className="font-medium">{route.carrier}</span>
                 </div>
                 <div className="text-right">
-                  <div className="text-gray-500 text-sm">{route.days}</div>
+                  <div className="text-sm text-gray-500">{route.days}</div>
                   <div className="text-xs">{route.dateRange}</div>
                 </div>
               </div>
 
-              <div className="flex justify-between items-center">
+              <div className="flex items-center justify-between">
                 <div className="font-medium">{route.origin}</div>
                 <div className="font-medium">{route.destination}</div>
               </div>
 
-              <div className="mt-2 relative">
-                <div className="h-1 bg-gray-200 rounded-full w-full"></div>
+              <div className="relative mt-2">
+                <div className="h-1 w-full rounded-full bg-gray-200"></div>
                 <div
-                  className="absolute left-0 top-0 h-1 bg-green-500 rounded-full"
+                  className="absolute left-0 top-0 h-1 rounded-full bg-green-500"
                   style={{ width: "100%" }}
                 ></div>
-                <div className="absolute left-0 top-0 w-2 h-2 rounded-full bg-green-500 -mt-0.5"></div>
-                <div className="absolute right-0 top-0 w-2 h-2 rounded-full bg-green-500 -mt-0.5"></div>
+                <div className="absolute left-0 top-0 -mt-0.5 h-2 w-2 rounded-full bg-green-500"></div>
+                <div className="absolute right-0 top-0 -mt-0.5 h-2 w-2 rounded-full bg-green-500"></div>
               </div>
             </div>
           ))}

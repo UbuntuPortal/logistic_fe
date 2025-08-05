@@ -23,7 +23,7 @@ export function ShipmentStep({ formData, updateFormData }: ShipmentStepProps) {
         <Label className="text-sm font-medium">Shipment Duration *</Label>
         <Select
           value={formData.shipment_duration}
-          onValueChange={(value) => updateFormData("shipment_duration", value)}
+          onValueChange={value => updateFormData("shipment_duration", value)}
         >
           <SelectTrigger className="w-full">
             <SelectValue placeholder="Select shipment duration" />
@@ -47,7 +47,7 @@ export function ShipmentStep({ formData, updateFormData }: ShipmentStepProps) {
           type="number"
           placeholder="0.00"
           value={formData.anticipated_amount}
-          onChange={(e) => updateFormData("anticipated_amount", e.target.value)}
+          onChange={e => updateFormData("anticipated_amount", e.target.value)}
           min="0"
           step="0.01"
           className="w-full"

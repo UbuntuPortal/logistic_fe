@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
 interface TimelineItemProps {
-  title: string
-  time: string
-  active?: boolean
-  hasAction?: boolean
-  isLast?: boolean
-  onActionClick?: () => void
+  title: string;
+  time: string;
+  active?: boolean;
+  hasAction?: boolean;
+  isLast?: boolean;
+  onActionClick?: () => void;
 }
 
 export function TimelineItem({
@@ -21,24 +21,27 @@ export function TimelineItem({
     <div className={`flex gap-4 pb-8 ${isLast ? "" : ""}`}>
       <div className="relative">
         <div
-          className={`w-6 h-6 rounded-full ${
+          className={`h-6 w-6 rounded-full ${
             active ? "bg-[#8bc5e3]" : "bg-[#e1e5ea]"
-          } flex items-center justify-center z-10 relative`}
+          } relative z-10 flex items-center justify-center`}
         >
-          {active && <div className="w-2 h-2 rounded-full bg-white"></div>}
+          {active && <div className="h-2 w-2 rounded-full bg-white"></div>}
         </div>
       </div>
       <div className="flex-1">
-        <div className="text-[#1e1e1e] font-medium text-sm">{title}</div>
-        <div className="text-[#969ba0] text-xs">{time}</div>
+        <div className="text-sm font-medium text-[#1e1e1e]">{title}</div>
+        <div className="text-xs text-[#969ba0]">{time}</div>
         {hasAction && (
           <div className="mt-2">
-            <button className="text-[#2d9cdb] text-xs hover:underline" onClick={onActionClick}>
+            <button
+              className="text-xs text-[#2d9cdb] hover:underline"
+              onClick={onActionClick}
+            >
               View Quote Details
             </button>
           </div>
         )}
       </div>
     </div>
-  )
+  );
 }

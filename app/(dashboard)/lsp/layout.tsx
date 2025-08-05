@@ -41,8 +41,8 @@ export default function Rootayout({
   ];
 
   return (
-    <main className="bg-gray-100 min-h-screen">
-      <div className="h-screen flex">
+    <main className="min-h-screen bg-gray-100">
+      <div className="flex h-screen">
         {!shouldExclude && (
           <Sidebar
             isOpen={isSidebarOpen}
@@ -52,11 +52,11 @@ export default function Rootayout({
             onToggleCollapse={toggleCollapse}
           />
         )}
-        <div className="w-full overflow-hidden flex flex-col">
+        <div className="flex w-full flex-col overflow-hidden">
           {!shouldExclude && (
             <Header toggleSidebar={toggleSidebar} role="lsp" />
           )}
-          <section className="overflow-auto flex-1 hide-scrollbar">
+          <section className="hide-scrollbar flex-1 overflow-auto">
             {children}
           </section>
         </div>

@@ -24,37 +24,37 @@ import { Label } from "@/components/ui/label";
 export default function WorkflowUI() {
   return (
     <div className="mt-10 min-h-screen bg-gray-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
+      <div className="mx-auto max-w-7xl">
         <Tabs defaultValue="workflows" className="w-full">
-          <div className="flex justify-between items-center mb-6">
+          <div className="mb-6 flex items-center justify-between">
             <div>
-              <TabsList className="bg-transparent border-b w-auto h-auto p-0 space-x-6">
+              <TabsList className="h-auto w-auto space-x-6 border-b bg-transparent p-0">
                 <TabsTrigger
                   value="workflows"
-                  className="text-sky-400 font-medium data-[state=active]:border-b-2 data-[state=active]:border-sky-400 rounded-none px-0 py-2 h-auto bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  className="h-auto rounded-none bg-transparent px-0 py-2 font-medium text-sky-400 data-[state=active]:border-b-2 data-[state=active]:border-sky-400 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
                   Workflows
                 </TabsTrigger>
                 <TabsTrigger
                   value="draft"
-                  className="text-gray-500 font-medium data-[state=active]:border-b-2 data-[state=active]:border-sky-400 rounded-none px-0 py-2 h-auto bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  className="h-auto rounded-none bg-transparent px-0 py-2 font-medium text-gray-500 data-[state=active]:border-b-2 data-[state=active]:border-sky-400 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
                   Draft
                 </TabsTrigger>
                 <TabsTrigger
                   value="archeive"
-                  className="text-gray-500 font-medium data-[state=active]:border-b-2 data-[state=active]:border-sky-400 rounded-none px-0 py-2 h-auto bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  className="h-auto rounded-none bg-transparent px-0 py-2 font-medium text-gray-500 data-[state=active]:border-b-2 data-[state=active]:border-sky-400 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
                   Archeive
                 </TabsTrigger>
               </TabsList>
-              <h1 className="text-gray-700 font-medium text-lg">
+              <h1 className="text-lg font-medium text-gray-700">
                 UPL Workflows
               </h1>
             </div>
             <Dialog>
-              <DialogTrigger className="flex items-center justify-center bg-blue-300 p-2 rounded-md">
-                <Plus className="h-4 w-4 mr-1" /> Add Workflow
+              <DialogTrigger className="flex items-center justify-center rounded-md bg-blue-300 p-2">
+                <Plus className="mr-1 h-4 w-4" /> Add Workflow
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader className="items-center">
@@ -120,9 +120,9 @@ export default function WorkflowUI() {
           </div>
 
           <TabsContent value="workflows">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <Card className="col-span-1 bg-white shadow-sm rounded-lg p-6 border-0">
-                <h2 className="text-gray-700 font-medium text-xl mb-6 text-center">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <Card className="col-span-1 rounded-lg border-0 bg-white p-6 shadow-sm">
+                <h2 className="mb-6 text-center text-xl font-medium text-gray-700">
                   My Workflows
                 </h2>
 
@@ -135,12 +135,12 @@ export default function WorkflowUI() {
                   ].map((workflow, index) => (
                     <div
                       key={index}
-                      className="flex justify-between items-center border-b pb-3"
+                      className="flex items-center justify-between border-b pb-3"
                     >
-                      <span className="text-blue-600 font-medium">
+                      <span className="font-medium text-blue-600">
                         {workflow}
                       </span>
-                      <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                      <span className="rounded bg-blue-50 px-2 py-1 text-xs text-blue-600">
                         Specified Workflow
                       </span>
                     </div>
@@ -148,71 +148,71 @@ export default function WorkflowUI() {
                 </div>
               </Card>
 
-              <Card className="col-span-1 lg:col-span-2 bg-white shadow-sm rounded-lg border border-blue-400 p-0 overflow-hidden">
-                <div className="border-b p-4 flex justify-between items-center">
+              <Card className="col-span-1 overflow-hidden rounded-lg border border-blue-400 bg-white p-0 shadow-sm lg:col-span-2">
+                <div className="flex items-center justify-between border-b p-4">
                   <span className="font-medium">Export</span>
-                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                  <span className="rounded bg-blue-50 px-2 py-1 text-xs text-blue-600">
                     SPECIFIED WORKFLOW
                   </span>
                 </div>
 
-                <div className="p-4 border-b">
+                <div className="border-b p-4">
                   <div className="mb-1 font-medium">Sugar Imports</div>
-                  <div className="text-xs text-gray-500 mb-4">
+                  <div className="mb-4 text-xs text-gray-500">
                     Specified workflow type
                   </div>
 
                   <div className="flex space-x-4">
-                    <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded text-sm">
+                    <span className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-800">
                       Trade FINANCE
                     </span>
-                    <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded text-sm">
+                    <span className="rounded bg-blue-100 px-3 py-1 text-sm text-blue-800">
                       SEA FREIGHT FCL
                     </span>
                   </div>
                 </div>
 
-                <div className="border-b p-4 flex justify-between items-center">
+                <div className="flex items-center justify-between border-b p-4">
                   <span className="font-medium">Import</span>
-                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                  <span className="rounded bg-blue-50 px-2 py-1 text-xs text-blue-600">
                     SPECIFIED WORKFLOW
                   </span>
                 </div>
 
-                <div className="p-4 border-b">
+                <div className="border-b p-4">
                   <div className="mb-1 font-medium">Sugar Imports</div>
-                  <div className="text-xs text-gray-500 mb-4">
+                  <div className="mb-4 text-xs text-gray-500">
                     Specified workflow type
                   </div>
 
                   <div className="flex space-x-4">
-                    <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded text-sm">
+                    <span className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-800">
                       Trade FINANCE
                     </span>
-                    <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded text-sm">
+                    <span className="rounded bg-blue-100 px-3 py-1 text-sm text-blue-800">
                       SEA FREIGHT FCL
                     </span>
                   </div>
                 </div>
 
-                <div className="border-b p-4 flex justify-between items-center">
+                <div className="flex items-center justify-between border-b p-4">
                   <span className="font-medium">Export</span>
-                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                  <span className="rounded bg-blue-50 px-2 py-1 text-xs text-blue-600">
                     SPECIFIED WORKFLOW
                   </span>
                 </div>
 
                 <div className="p-4">
                   <div className="mb-1 font-medium">Sugar Imports</div>
-                  <div className="text-xs text-gray-500 mb-4">
+                  <div className="mb-4 text-xs text-gray-500">
                     Specified workflow type
                   </div>
 
                   <div className="flex space-x-4">
-                    <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded text-sm">
+                    <span className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-800">
                       Trade FINANCE
                     </span>
-                    <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded text-sm">
+                    <span className="rounded bg-blue-100 px-3 py-1 text-sm text-blue-800">
                       SEA FREIGHT FCL
                     </span>
                   </div>

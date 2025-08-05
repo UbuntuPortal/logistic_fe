@@ -26,7 +26,7 @@ const api = axios.create({
 
 // Add request interceptor for authentication
 api.interceptors.request.use(
-  (config) => {
+  config => {
     // You can add auth token here
     const token = localStorage.getItem("token");
     if (token) {
@@ -34,17 +34,17 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => {
+  error => {
     return Promise.reject(error);
   }
 );
 
 // Add response interceptor for error handling
 api.interceptors.response.use(
-  (response) => {
+  response => {
     return response;
   },
-  (error) => {
+  error => {
     // Handle common errors
     if (error.response) {
       // Server responded with an error status

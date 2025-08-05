@@ -8,21 +8,21 @@ export default function DocumentsTab() {
     <div className="flex gap-6">
       {/* Documents Section */}
       <div className="flex-1">
-        <div className="flex items-center gap-2 mb-4">
+        <div className="mb-4 flex items-center gap-2">
           <Image src="/icons/info.svg" alt="" width={20} height={20} />
-          <span className="text-[#000] font-semibold">Shipment Details</span>
+          <span className="font-semibold text-[#000]">Shipment Details</span>
         </div>
 
         <div className="mb-6 grid grid-cols-2 gap-4">
           <div>
-            <div className="text-[#000] font-medium mb-2">
+            <div className="mb-2 font-medium text-[#000]">
               Commercial Invoice
             </div>
             <div className="flex items-center gap-6 p-3">
-              <FileText className="w-5 h-5 text-[#000]" />
+              <FileText className="h-5 w-5 text-[#000]" />
               <div>
-                <div className="text-[#000] font-bold">Document.Jpg</div>
-                <a href="#" className="text-[#000] text-sm underline">
+                <div className="font-bold text-[#000]">Document.Jpg</div>
+                <a href="#" className="text-sm text-[#000] underline">
                   View File
                 </a>
               </div>
@@ -30,12 +30,12 @@ export default function DocumentsTab() {
           </div>
 
           <div>
-            <div className="text-[#000] font-medium mb-2">Packing List</div>
+            <div className="mb-2 font-medium text-[#000]">Packing List</div>
             <div className="flex items-center gap-2 p-3">
-              <FileText className="w-5 h-5 text-[#000]" />
+              <FileText className="h-5 w-5 text-[#000]" />
               <div>
-                <div className="text-[#000] font-bold">Document.Jpg</div>
-                <a href="#" className="text-[#000] underline text-sm">
+                <div className="font-bold text-[#000]">Document.Jpg</div>
+                <a href="#" className="text-sm text-[#000] underline">
                   View File
                 </a>
               </div>
@@ -44,24 +44,24 @@ export default function DocumentsTab() {
         </div>
 
         <div className="mb-6">
-          <div className="text-[#000] font-medium mb-2">Bill of Loading</div>
-          <div className="text-[#000] font-bold">N/A</div>
+          <div className="mb-2 font-medium text-[#000]">Bill of Loading</div>
+          <div className="font-bold text-[#000]">N/A</div>
         </div>
 
         <div className="mb-6">
-          <div className="flex items-center gap-2 mb-4">
+          <div className="mb-4 flex items-center gap-2">
             <Image src="/icons/info.svg" alt="" width={20} height={20} />
-            <span className="text-[#000] font-semibold">Other Documents</span>
+            <span className="font-semibold text-[#000]">Other Documents</span>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <div className="text-[#000] font-medium mb-2">Document Title</div>
-              <div className="flex items-center gap-2 p-3 ">
-                <FileText className="w-5 h-5 text-[#000]" />
+              <div className="mb-2 font-medium text-[#000]">Document Title</div>
+              <div className="flex items-center gap-2 p-3">
+                <FileText className="h-5 w-5 text-[#000]" />
                 <div>
-                  <div className="text-[#000] font-bold">Document.Jpg</div>
-                  <a href="#" className="text-[#000] text-sm underline">
+                  <div className="font-bold text-[#000]">Document.Jpg</div>
+                  <a href="#" className="text-sm text-[#000] underline">
                     View File
                   </a>
                 </div>
@@ -69,12 +69,12 @@ export default function DocumentsTab() {
             </div>
 
             <div>
-              <div className="text-[#000] font-medium mb-2">Document Title</div>
+              <div className="mb-2 font-medium text-[#000]">Document Title</div>
               <div className="flex items-center gap-2 p-3">
-                <FileText className="w-5 h-5 text-[#000]" />
+                <FileText className="h-5 w-5 text-[#000]" />
                 <div>
-                  <div className="text-[#000] font-bold">Document.Jpg</div>
-                  <a href="#" className="text-[#000] text-sm underline">
+                  <div className="font-bold text-[#000]">Document.Jpg</div>
+                  <a href="#" className="text-sm text-[#000] underline">
                     View File
                   </a>
                 </div>
@@ -85,15 +85,15 @@ export default function DocumentsTab() {
       </div>
 
       {/* Upload Document Section */}
-      <div className="w-[350px] bg-[#C0DBFB5E] rounded-lg p-6">
-        <h2 className="text-[#000] text-center text-lg font-bold mb-2">
+      <div className="w-[350px] rounded-lg bg-[#C0DBFB5E] p-6">
+        <h2 className="mb-2 text-center text-lg font-bold text-[#000]">
           Upload Document
         </h2>
-        <p className="text-[#000] text-center text-sm mb-6">
+        <p className="mb-6 text-center text-sm text-[#000]">
           Upload the specified and approved document format.
         </p>
 
-        <div className="bg-[#C0DBFB5E] border-2 border-dashed border-[#C0DBFB5E] rounded-lg p-6 flex flex-col items-center justify-center mb-6">
+        <div className="mb-6 flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#C0DBFB5E] bg-[#C0DBFB5E] p-6">
           <div className="text-center">
             <Image
               src="/icons/downloadimg.svg"
@@ -102,24 +102,24 @@ export default function DocumentsTab() {
               height={60}
               className="mx-auto mb-2"
             />
-            <div className="text-[#2d9cdb] font-bold">Document.pdf</div>
-            <button className="text-[#2d9cdb] text-sm">Select File</button>
+            <div className="font-bold text-[#2d9cdb]">Document.pdf</div>
+            <button className="text-sm text-[#2d9cdb]">Select File</button>
           </div>
         </div>
 
         <div className="mb-6">
-          <label className="block text-[#000] font-bold mb-2">
+          <label className="mb-2 block font-bold text-[#000]">
             Document Title{" "}
-            <span className="text-[#969ba0] text-sm font-bold">Optional</span>
+            <span className="text-sm font-bold text-[#969ba0]">Optional</span>
           </label>
           <input
             type="text"
             placeholder="Please Enter"
-            className="w-full p-3 border border-[#d0d6de] rounded-md focus:outline-none focus:border-[#2d9cdb]"
+            className="w-full rounded-md border border-[#d0d6de] p-3 focus:border-[#2d9cdb] focus:outline-none"
           />
         </div>
 
-        <button className="w-full py-3 bg-[#a5c4d4] text-white rounded-md font-medium hover:bg-[#8bc5e3] transition-colors">
+        <button className="w-full rounded-md bg-[#a5c4d4] py-3 font-medium text-white transition-colors hover:bg-[#8bc5e3]">
           PROCEED
         </button>
       </div>

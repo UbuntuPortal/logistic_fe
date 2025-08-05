@@ -51,12 +51,12 @@ export default function BackToTopButton() {
   return (
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-8 right-8 bg-gradient-primary hover:bg-primary-700 text-white p-4 rounded-full shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300 z-40 opacity-0 invisible"
+      className="bg-gradient-primary invisible fixed bottom-8 right-8 z-40 transform rounded-full p-4 text-white opacity-0 shadow-lg transition-all duration-300 hover:scale-110 hover:bg-primary-700 hover:shadow-xl"
       id="back-to-top"
       aria-label="Back to top"
     >
       <svg
-        className="w-6 h-6"
+        className="h-6 w-6"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

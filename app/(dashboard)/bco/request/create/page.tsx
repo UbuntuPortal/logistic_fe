@@ -51,7 +51,7 @@ function CreateRequest() {
   ];
 
   const nextStep = () => {
-    setCurrentStep((prev) => Math.min(prev + 1, steps.length));
+    setCurrentStep(prev => Math.min(prev + 1, steps.length));
   };
 
   const onSuccessToggle = () => {
@@ -60,9 +60,9 @@ function CreateRequest() {
 
   return (
     <>
-      <div className="relative w-full h-screen">
+      <div className="relative h-screen w-full">
         {showSuccessfulUpload && (
-          <div className="absolute inset-0 z-50 w-full h-full flex flex-col">
+          <div className="absolute inset-0 z-50 flex h-full w-full flex-col">
             <div className="flex-1">
               <SuccessfulUpload
                 nextStep={nextStep}
@@ -72,7 +72,7 @@ function CreateRequest() {
           </div>
         )}
 
-        <div className="relative z-10 flex flex-col h-full">
+        <div className="relative z-10 flex h-full flex-col">
           <BCOHeader />
           <div className="flex h-[90vh]">
             <div className="w-[500px] shrink-0">
