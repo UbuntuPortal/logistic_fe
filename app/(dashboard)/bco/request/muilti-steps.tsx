@@ -104,7 +104,7 @@ const CommoditySection = ({
   };
 
   const removeCommodity = (id: string) => {
-    setCommodities(commodities.filter((c) => c.id !== id));
+    setCommodities(commodities.filter(c => c.id !== id));
   };
 
   const handleCommodityChange = (
@@ -113,7 +113,7 @@ const CommoditySection = ({
     value: string
   ) => {
     setCommodities(
-      commodities.map((c) => (c.id === id ? { ...c, [field]: value } : c))
+      commodities.map(c => (c.id === id ? { ...c, [field]: value } : c))
     );
   };
 
@@ -125,13 +125,13 @@ const CommoditySection = ({
         return (
           <div
             key={commodity.id}
-            className="p-4 border rounded-md space-y-4 relative"
+            className="relative space-y-4 rounded-md border p-4"
           >
             {commodities.length > 1 && (
               <Button
                 variant="ghost"
                 size="sm"
-                className="absolute top-2 right-2 h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                className="absolute right-2 top-2 h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
                 onClick={() => removeCommodity(commodity.id)}
               >
                 <X className="h-4 w-4" />
@@ -143,7 +143,7 @@ const CommoditySection = ({
                 id={`commodity-name-${index}`}
                 placeholder="e.g., Electronics"
                 value={commodity.commodity_name}
-                onChange={(e) =>
+                onChange={e =>
                   handleCommodityChange(
                     commodity.id,
                     "commodity_name",
@@ -160,14 +160,14 @@ const CommoditySection = ({
                 </p>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor={`package-type-${index}`}>Package Type</Label>
                 <Input
                   id={`package-type-${index}`}
                   placeholder="e.g., Boxes, Pallets"
                   value={commodity.package_type}
-                  onChange={(e) =>
+                  onChange={e =>
                     handleCommodityChange(
                       commodity.id,
                       "package_type",
@@ -190,7 +190,7 @@ const CommoditySection = ({
                   id={`cargo-value-${index}`}
                   placeholder="e.g., 5000"
                   value={commodity.cargo_value}
-                  onChange={(e) =>
+                  onChange={e =>
                     handleCommodityChange(
                       commodity.id,
                       "cargo_value",
@@ -208,7 +208,7 @@ const CommoditySection = ({
                 )}
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor={`net-weight-${index}`}>Net Weight (kg)</Label>
                 <Input
@@ -216,7 +216,7 @@ const CommoditySection = ({
                   type="number"
                   placeholder="e.g., 100"
                   value={commodity.package_weight_net}
-                  onChange={(e) =>
+                  onChange={e =>
                     handleCommodityChange(
                       commodity.id,
                       "package_weight_net",
@@ -242,7 +242,7 @@ const CommoditySection = ({
                   type="number"
                   placeholder="e.g., 110"
                   value={commodity.package_weight_gross}
-                  onChange={(e) =>
+                  onChange={e =>
                     handleCommodityChange(
                       commodity.id,
                       "package_weight_gross",
@@ -320,23 +320,23 @@ const ACCEPTED_FILE_TYPES = [
 const fileUploadSchema = z.object({
   credentialInvoice: z
     .instanceof(File, { message: "Credential Invoice is required." })
-    .refine((file) => file.size <= MAX_FILE_SIZE, "Max file size is 10MB.")
+    .refine(file => file.size <= MAX_FILE_SIZE, "Max file size is 10MB.")
     .refine(
-      (file) => ACCEPTED_FILE_TYPES.includes(file.type),
+      file => ACCEPTED_FILE_TYPES.includes(file.type),
       "Unsupported file format. Please use PDF, DOC, DOCX, JPG, or PNG."
     ),
   packingList: z
     .instanceof(File, { message: "Packing List is required." })
-    .refine((file) => file.size <= MAX_FILE_SIZE, "Max file size is 10MB.")
+    .refine(file => file.size <= MAX_FILE_SIZE, "Max file size is 10MB.")
     .refine(
-      (file) => ACCEPTED_FILE_TYPES.includes(file.type),
+      file => ACCEPTED_FILE_TYPES.includes(file.type),
       "Unsupported file format. Please use PDF, DOC, DOCX, JPG, or PNG."
     ),
   billOfLading: z
     .instanceof(File, { message: "Bill of Lading is required." })
-    .refine((file) => file.size <= MAX_FILE_SIZE, "Max file size is 10MB.")
+    .refine(file => file.size <= MAX_FILE_SIZE, "Max file size is 10MB.")
     .refine(
-      (file) => ACCEPTED_FILE_TYPES.includes(file.type),
+      file => ACCEPTED_FILE_TYPES.includes(file.type),
       "Unsupported file format. Please use PDF, DOC, DOCX, JPG, or PNG."
     ),
 });
@@ -469,7 +469,7 @@ export default function MultiStepDialog() {
     setHasSelectedFiles(hasFiles);
   }, [selectedFiles]);
 
-  const setRequestData = useRequestStore((state) => state.setRequestData);
+  const setRequestData = useRequestStore(state => state.setRequestData);
 
   const handleCreateRequest = async () => {
     setIsCreatingRequest(true);
@@ -610,12 +610,12 @@ export default function MultiStepDialog() {
     fileType: keyof SelectedFiles,
     file: File | null
   ) => {
-    setSelectedFiles((prev) => ({
+    setSelectedFiles(prev => ({
       ...prev,
       [fileType]: file,
     }));
     if (fileErrors && fileErrors[fileType]) {
-      setFileErrors((prev) => {
+      setFileErrors(prev => {
         if (!prev) return null;
         const newErrors = { ...prev };
         delete newErrors[fileType];
@@ -629,9 +629,9 @@ export default function MultiStepDialog() {
     field: keyof RequestInfoData,
     value: string
   ) => {
-    setRequestInfo((prev) => ({ ...prev, [field]: value }));
+    setRequestInfo(prev => ({ ...prev, [field]: value }));
     if (requestInfoErrors && requestInfoErrors[field]) {
-      setRequestInfoErrors((prev) => {
+      setRequestInfoErrors(prev => {
         if (!prev) return null;
         const newErrors = { ...prev };
         delete newErrors[field];
@@ -645,9 +645,9 @@ export default function MultiStepDialog() {
     field: keyof typeof shippingInfo,
     value: string
   ) => {
-    setShippingInfo((prev) => ({ ...prev, [field]: value }));
+    setShippingInfo(prev => ({ ...prev, [field]: value }));
     if (shippingInfoErrors && shippingInfoErrors[field]) {
-      setShippingInfoErrors((prev) => {
+      setShippingInfoErrors(prev => {
         if (!prev) return null;
         const newErrors = { ...prev };
         delete newErrors[field];
@@ -661,9 +661,9 @@ export default function MultiStepDialog() {
     field: keyof typeof serviceInfo,
     value: string
   ) => {
-    setServiceInfo((prev) => ({ ...prev, [field]: value }));
+    setServiceInfo(prev => ({ ...prev, [field]: value }));
     if (serviceInfoErrors && serviceInfoErrors[field]) {
-      setServiceInfoErrors((prev) => {
+      setServiceInfoErrors(prev => {
         if (!prev) return null;
         const newErrors = { ...prev };
         delete newErrors[field];
@@ -673,7 +673,7 @@ export default function MultiStepDialog() {
   };
 
   const removeFile = (fileType: keyof SelectedFiles) => {
-    setSelectedFiles((prev) => ({
+    setSelectedFiles(prev => ({
       ...prev,
       [fileType]: null,
     }));
@@ -835,7 +835,7 @@ export default function MultiStepDialog() {
 
         // Send a request for each commodity
         await Promise.all(
-          commodities.map((commodity) => {
+          commodities.map(commodity => {
             const payload = {
               commodity_name: commodity.commodity_name,
               package_type: commodity.package_type,
@@ -927,7 +927,7 @@ export default function MultiStepDialog() {
         return (
           <div className="space-y-6">
             <h3 className="text-lg font-medium">Upload Documents</h3>
-            <div className="text-sm text-muted-foreground mb-4">
+            <div className="mb-4 text-sm text-muted-foreground">
               Please upload the required documents for your shipment request.
             </div>
 
@@ -935,7 +935,7 @@ export default function MultiStepDialog() {
               <FileUploadField
                 label="Credential Invoice"
                 value={selectedFiles.credentialInvoice}
-                onChange={(file) =>
+                onChange={file =>
                   handleSingleFileChange("credentialInvoice", file)
                 }
                 error={fileErrors?.credentialInvoice?._errors[0]}
@@ -945,7 +945,7 @@ export default function MultiStepDialog() {
               <FileUploadField
                 label="Packing List"
                 value={selectedFiles.packingList}
-                onChange={(file) => handleSingleFileChange("packingList", file)}
+                onChange={file => handleSingleFileChange("packingList", file)}
                 error={fileErrors?.packingList?._errors[0]}
                 disabled={isUploading}
               />
@@ -953,9 +953,7 @@ export default function MultiStepDialog() {
               <FileUploadField
                 label="Bill of Lading"
                 value={selectedFiles.billOfLading}
-                onChange={(file) =>
-                  handleSingleFileChange("billOfLading", file)
-                }
+                onChange={file => handleSingleFileChange("billOfLading", file)}
                 error={fileErrors?.billOfLading?._errors[0]}
                 disabled={isUploading}
               />
@@ -964,11 +962,11 @@ export default function MultiStepDialog() {
             {hasSelectedFiles && (
               <div className="mt-6 space-y-3">
                 <h4 className="text-sm font-medium">Selected Documents</h4>
-                <div className="border rounded-md p-3 space-y-2">
+                <div className="space-y-2 rounded-md border p-3">
                   {selectedFiles.credentialInvoice && (
                     <div className="flex items-center justify-between text-sm">
                       <div className="flex items-center truncate">
-                        <FileText className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
+                        <FileText className="mr-2 h-4 w-4 flex-shrink-0 text-muted-foreground" />
                         <span className="truncate">
                           {selectedFiles.credentialInvoice.name}
                         </span>
@@ -987,7 +985,7 @@ export default function MultiStepDialog() {
                   {selectedFiles.packingList && (
                     <div className="flex items-center justify-between text-sm">
                       <div className="flex items-center truncate">
-                        <FileText className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
+                        <FileText className="mr-2 h-4 w-4 flex-shrink-0 text-muted-foreground" />
                         <span className="truncate">
                           {selectedFiles.packingList.name}
                         </span>
@@ -1006,7 +1004,7 @@ export default function MultiStepDialog() {
                   {selectedFiles.billOfLading && (
                     <div className="flex items-center justify-between text-sm">
                       <div className="flex items-center truncate">
-                        <FileText className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
+                        <FileText className="mr-2 h-4 w-4 flex-shrink-0 text-muted-foreground" />
                         <span className="truncate">
                           {selectedFiles.billOfLading.name}
                         </span>
@@ -1041,7 +1039,7 @@ export default function MultiStepDialog() {
                   id="origin-port"
                   placeholder="Enter Origin Port"
                   value={requestInfo.originPort}
-                  onChange={(e) =>
+                  onChange={e =>
                     handleRequestInfoChange("originPort", e.target.value)
                   }
                   className={cn(
@@ -1060,7 +1058,7 @@ export default function MultiStepDialog() {
                   id="destination-port"
                   placeholder="Enter Destination Port"
                   value={requestInfo.destinationPort}
-                  onChange={(e) =>
+                  onChange={e =>
                     handleRequestInfoChange("destinationPort", e.target.value)
                   }
                   className={cn(
@@ -1073,12 +1071,12 @@ export default function MultiStepDialog() {
                   </p>
                 )}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label>Shipper</Label>
                   <Select
                     value={requestInfo.shipper}
-                    onValueChange={(value) =>
+                    onValueChange={value =>
                       handleRequestInfoChange("shipper", value || "")
                     }
                   >
@@ -1106,7 +1104,7 @@ export default function MultiStepDialog() {
                   <Label>Consignee</Label>
                   <Select
                     value={requestInfo.consignee}
-                    onValueChange={(value) =>
+                    onValueChange={value =>
                       handleRequestInfoChange("consignee", value || "")
                     }
                   >
@@ -1130,12 +1128,12 @@ export default function MultiStepDialog() {
                   )}
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label>Shipment Type</Label>
                   <Select
                     value={requestInfo.shipmentType}
-                    onValueChange={(value) =>
+                    onValueChange={value =>
                       handleRequestInfoChange("shipmentType", value || "")
                     }
                   >
@@ -1162,7 +1160,7 @@ export default function MultiStepDialog() {
                   <Label>Shipment Mode</Label>
                   <Select
                     value={requestInfo.shipmentMode}
-                    onValueChange={(value) =>
+                    onValueChange={value =>
                       handleRequestInfoChange("shipmentMode", value || "")
                     }
                   >
@@ -1197,7 +1195,7 @@ export default function MultiStepDialog() {
                   id="shipment-date"
                   type="date"
                   value={requestInfo.shipmentDate}
-                  onChange={(e) =>
+                  onChange={e =>
                     handleRequestInfoChange("shipmentDate", e.target.value)
                   }
                   className={cn(
@@ -1232,7 +1230,7 @@ export default function MultiStepDialog() {
                   id="bl-number"
                   placeholder="Enter BL Number"
                   value={shippingInfo.bl_number}
-                  onChange={(e) =>
+                  onChange={e =>
                     handleShippingInfoChange("bl_number", e.target.value)
                   }
                   className={cn(
@@ -1251,7 +1249,7 @@ export default function MultiStepDialog() {
                   id="container-number"
                   placeholder="Enter container number"
                   value={shippingInfo.container_numbers}
-                  onChange={(e) =>
+                  onChange={e =>
                     handleShippingInfoChange(
                       "container_numbers",
                       e.target.value
@@ -1267,14 +1265,14 @@ export default function MultiStepDialog() {
                   </p>
                 )}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label htmlFor="shipping-line">Shipping line</Label>
                   <Input
                     id="shipping-line"
                     placeholder="Enter shipping line"
                     value={shippingInfo.shipping_line}
-                    onChange={(e) =>
+                    onChange={e =>
                       handleShippingInfoChange("shipping_line", e.target.value)
                     }
                     className={cn(
@@ -1293,7 +1291,7 @@ export default function MultiStepDialog() {
                     id="vessel-name"
                     placeholder="Enter vessel name"
                     value={shippingInfo.vessel_name}
-                    onChange={(e) =>
+                    onChange={e =>
                       handleShippingInfoChange("vessel_name", e.target.value)
                     }
                     className={cn(
@@ -1314,12 +1312,12 @@ export default function MultiStepDialog() {
         return (
           <div className="space-y-4">
             <h3 className="text-lg font-medium">Service Information</h3>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label>What Services do you require</Label>
                 <Select
                   value={serviceInfo.service_type}
-                  onValueChange={(value) =>
+                  onValueChange={value =>
                     handleServiceInfoChange("service_type", value || "")
                   }
                   disabled={isSubmitting}
@@ -1347,7 +1345,7 @@ export default function MultiStepDialog() {
                 <Label>What is your role</Label>
                 <Select
                   value={serviceInfo.bco_type}
-                  onValueChange={(value) =>
+                  onValueChange={value =>
                     handleServiceInfoChange("bco_type", value || "")
                   }
                   disabled={isSubmitting}
@@ -1388,26 +1386,26 @@ export default function MultiStepDialog() {
       >
         {isCreatingRequest ? "Creating..." : "Create Request"}
       </Button>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[600px]">
         <DialogHeader className="mt-2 items-center">
           <DialogTitle>Send a new request</DialogTitle>
           <DialogDescription>Initiate a new shipment request</DialogDescription>
         </DialogHeader>
 
-        <div className="flex justify-between mb-4 mt-4 relative">
+        <div className="relative mb-4 mt-4 flex justify-between">
           {steps.map((step, index) => (
             <div
               key={step.id}
-              className="flex flex-col items-center z-10 w-1/5"
+              className="z-10 flex w-1/5 flex-col items-center"
             >
               <div
                 className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center border-2 text-xs font-medium bg-background",
+                  "flex h-8 w-8 items-center justify-center rounded-full border-2 bg-background text-xs font-medium",
                   currentStep > index
-                    ? "bg-primary text-primary-foreground border-primary"
+                    ? "border-primary bg-primary text-primary-foreground"
                     : currentStep === index
-                    ? "border-primary text-primary"
-                    : "border-muted-foreground text-muted-foreground"
+                      ? "border-primary text-primary"
+                      : "border-muted-foreground text-muted-foreground"
                 )}
               >
                 {currentStep > index ? (
@@ -1418,9 +1416,9 @@ export default function MultiStepDialog() {
               </div>
               <span
                 className={cn(
-                  "text-xs text-center mt-1 hidden sm:block",
+                  "mt-1 hidden text-center text-xs sm:block",
                   currentStep >= index
-                    ? "text-primary font-medium"
+                    ? "font-medium text-primary"
                     : "text-muted-foreground"
                 )}
               >
@@ -1429,7 +1427,7 @@ export default function MultiStepDialog() {
             </div>
           ))}
           <div
-            className="absolute top-4 left-0 w-full h-px bg-muted-foreground sm:block hidden"
+            className="absolute left-0 top-4 hidden h-px w-full bg-muted-foreground sm:block"
             style={{ transform: "translateY(-50%)", zIndex: 0 }}
           >
             <div
@@ -1441,7 +1439,7 @@ export default function MultiStepDialog() {
 
         <div className="pb-4">{renderStepContent()}</div>
 
-        <div className="flex justify-between mt-6">
+        <div className="mt-6 flex justify-between">
           <Button
             variant="outline"
             onClick={prevStep}

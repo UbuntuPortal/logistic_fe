@@ -9,81 +9,81 @@ interface ShipmentHeaderProps {
 
 export default function ShipmentHeader({ shipmentData }: ShipmentHeaderProps) {
   return (
-    <div className="flex-1 p-6 mt-16">
+    <div className="mt-16 flex-1 p-6">
       <div
-        className="w-full bg-[#C0DBFB5E] rounded-lg  px-6 py-6 pt-10  mb-6 relative"
+        className="relative mb-6 w-full rounded-lg bg-[#C0DBFB5E] px-6 py-6 pt-10"
         style={{
           backgroundImage: "url('/shippingbgimg.svg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16">
+        <div className="grid grid-cols-1 gap-16 md:grid-cols-2 lg:grid-cols-3">
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <div className="mb-2 flex items-center gap-2">
               <Image src="/icons/map.svg" alt="" width={24} height={24} />
-              <span className="text-[#464255] font-medium">ORIGIN PORT</span>
+              <span className="font-medium text-[#464255]">ORIGIN PORT</span>
             </div>
-            <div className="text-[#1e1e1e] text-lg font-semibold">
+            <div className="text-lg font-semibold text-[#1e1e1e]">
               {shipmentData.origin}
             </div>
           </div>
 
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <div className="mb-2 flex items-center gap-2">
               <Image
                 src="/icons/Destination.svg"
                 alt=""
                 width={24}
                 height={24}
               />
-              <span className="text-[#464255] font-medium">
+              <span className="font-medium text-[#464255]">
                 DESTINATION PORT
               </span>
             </div>
-            <div className="text-[#1e1e1e] text-lg font-semibold">
+            <div className="text-lg font-semibold text-[#1e1e1e]">
               {shipmentData.destination}
             </div>
           </div>
 
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <div className="mb-2 flex items-center gap-2">
               <Image src="/icons/shipper.svg" alt="" width={24} height={24} />
-              <span className="text-[#464255] font-medium">SHIPPER</span>
+              <span className="font-medium text-[#464255]">SHIPPER</span>
             </div>
-            <div className="text-[#1e1e1e] text-lg font-semibold">
+            <div className="text-lg font-semibold text-[#1e1e1e]">
               {shipmentData.shipper}
             </div>
           </div>
 
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <div className="mb-2 flex items-center gap-2">
               <Image
                 src="/icons/profile-sharing.svg"
                 alt=""
                 width={24}
                 height={24}
               />
-              <span className="text-[#464255] font-medium">CONSIGNEE</span>
+              <span className="font-medium text-[#464255]">CONSIGNEE</span>
             </div>
-            <div className="text-[#1e1e1e] text-lg font-semibold">
+            <div className="text-lg font-semibold text-[#1e1e1e]">
               {shipmentData.consignee}
             </div>
           </div>
 
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <div className="mb-2 flex items-center gap-2">
               <Image src="/icons/info.svg" alt="" width={24} height={24} />
-              <span className="text-[#464255] font-medium">BOOKING DATE</span>
+              <span className="font-medium text-[#464255]">BOOKING DATE</span>
             </div>
-            <div className="text-[#1e1e1e] text-lg font-semibold">
+            <div className="text-lg font-semibold text-[#1e1e1e]">
               {shipmentData.bookingDate}
             </div>
           </div>
         </div>
 
         {/* Network Diagram (simplified) */}
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-20">
+        <div className="absolute bottom-0 right-0 top-0 w-1/3 opacity-20">
           <div className="relative h-full w-full">
             {[...Array(10)].map((_, i) => (
               <div

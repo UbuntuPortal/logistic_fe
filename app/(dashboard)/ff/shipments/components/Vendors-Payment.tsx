@@ -41,7 +41,7 @@ export default function VendorPayments() {
     } else {
       const lowercaseQuery = searchQuery.toLowerCase();
       const filtered = vendorPayments.filter(
-        (payment) =>
+        payment =>
           payment.service.toLowerCase().includes(lowercaseQuery) ||
           payment.vendor.toLowerCase().includes(lowercaseQuery) ||
           payment.amount.toLowerCase().includes(lowercaseQuery) ||
@@ -64,33 +64,33 @@ export default function VendorPayments() {
   };
 
   return (
-    <div className="bg-white rounded-lg overflow-hidden">
+    <div className="overflow-hidden rounded-lg bg-white">
       {/* Search Input */}
       <div className="p-4">
         <input
           type="text"
           placeholder="Search payments..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-200"
+          onChange={e => setSearchQuery(e.target.value)}
+          className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200"
         />
       </div>
       <Table>
         <TableHeader>
           <TableRow className="bg-[#8BC5E326]">
-            <TableHead className="text-[#464255] font-medium">
+            <TableHead className="font-medium text-[#464255]">
               Services
             </TableHead>
-            <TableHead className="text-[#464255] font-medium">Amount</TableHead>
-            <TableHead className="text-[#464255] font-medium">Vendor</TableHead>
-            <TableHead className="text-[#464255] font-medium">Status</TableHead>
-            <TableHead className="text-[#464255] font-medium">
+            <TableHead className="font-medium text-[#464255]">Amount</TableHead>
+            <TableHead className="font-medium text-[#464255]">Vendor</TableHead>
+            <TableHead className="font-medium text-[#464255]">Status</TableHead>
+            <TableHead className="font-medium text-[#464255]">
               Trade Force
             </TableHead>
-            <TableHead className="text-[#464255] font-medium">
+            <TableHead className="font-medium text-[#464255]">
               Payment Date
             </TableHead>
-            <TableHead className="text-[#464255] font-medium"></TableHead>
+            <TableHead className="font-medium text-[#464255]"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -107,7 +107,7 @@ export default function VendorPayments() {
               </TableCell>
               <TableCell className="py-4">
                 <span
-                  className={`px-3 py-1 rounded-full text-sm ${
+                  className={`rounded-full px-3 py-1 text-sm ${
                     payment.status === "Paid"
                       ? "bg-[#f2f5f3] text-[#81d17c]"
                       : "bg-[#fff8f3] text-[#fb5b01]"
@@ -117,14 +117,14 @@ export default function VendorPayments() {
                 </span>
               </TableCell>
               <TableCell className="py-4">
-                <div className="w-6 h-6 rounded-full flex items-center justify-center">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full">
                   {payment.status === "Paid" ? (
-                    <div className="w-6 h-6 rounded-full bg-[#81d17c] flex items-center justify-center">
-                      <div className="w-2 h-2 bg-white rounded-full"></div>
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#81d17c]">
+                      <div className="h-2 w-2 rounded-full bg-white"></div>
                     </div>
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-[#fb5b01] flex items-center justify-center">
-                      <div className="w-2 h-2 bg-white rounded-full"></div>
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#fb5b01]">
+                      <div className="h-2 w-2 rounded-full bg-white"></div>
                     </div>
                   )}
                 </div>
@@ -135,7 +135,7 @@ export default function VendorPayments() {
               <TableCell className="py-4">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="text-[#969ba0] hover:text-[#464255] transition-colors">
+                    <button className="text-[#969ba0] transition-colors hover:text-[#464255]">
                       <MoreHorizontal size={20} />
                     </button>
                   </DropdownMenuTrigger>
@@ -186,18 +186,16 @@ export default function VendorPayments() {
                 />
               </PaginationItem>
 
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                (page) => (
-                  <PaginationItem key={page}>
-                    <PaginationLink
-                      onClick={() => handlePageChange(page)}
-                      isActive={page === currentPage}
-                    >
-                      {page}
-                    </PaginationLink>
-                  </PaginationItem>
-                )
-              )}
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                <PaginationItem key={page}>
+                  <PaginationLink
+                    onClick={() => handlePageChange(page)}
+                    isActive={page === currentPage}
+                  >
+                    {page}
+                  </PaginationLink>
+                </PaginationItem>
+              ))}
 
               <PaginationItem>
                 <PaginationNext

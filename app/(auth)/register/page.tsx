@@ -69,7 +69,7 @@ const step1Schema = z.object({
     }
   ),
   country: z.string().min(2, "Country is required"),
-  terms: z.boolean().refine((val) => val === true, {
+  terms: z.boolean().refine(val => val === true, {
     message: "You must accept the terms and conditions",
   }),
 });
@@ -258,10 +258,10 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center  bg-gray-50">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50">
       <Card className="my-10 w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-xl font-bold text-center">
+          <CardTitle className="text-center text-xl font-bold">
             Create an account
           </CardTitle>
           <CardDescription className="text-center text-primary">
@@ -273,7 +273,7 @@ export default function SignupPage() {
           {selectedRole === "freight_forwarder" && (
             <div
               aria-live="polite"
-              className="flex items-center justify-center mt-2"
+              className="mt-2 flex items-center justify-center"
             >
               <span className="sr-only">Step {currentStep} of 2</span>
               <div className="flex items-center">
@@ -458,7 +458,7 @@ export default function SignupPage() {
                       </FormControl>
                       <div
                         id="password-requirements"
-                        className="text-xs text-muted-foreground mt-1"
+                        className="mt-1 text-xs text-muted-foreground"
                       >
                         Must be 8+ chars with uppercase, number, and special
                         char

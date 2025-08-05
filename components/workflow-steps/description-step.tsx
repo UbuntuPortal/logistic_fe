@@ -24,7 +24,7 @@ export function DescriptionStep({
           id="workflow-name"
           placeholder="Enter workflow name"
           value={formData.workflow_name}
-          onChange={(e) => updateFormData("workflow_name", e.target.value)}
+          onChange={e => updateFormData("workflow_name", e.target.value)}
           className="w-full"
         />
       </div>
@@ -37,8 +37,8 @@ export function DescriptionStep({
           id="workflow-description"
           placeholder="Describe your workflow"
           value={formData.description}
-          onChange={(e) => updateFormData("description", e.target.value)}
-          className="w-full min-h-[100px] resize-none"
+          onChange={e => updateFormData("description", e.target.value)}
+          className="min-h-[100px] w-full resize-none"
         />
       </div>
     </div>

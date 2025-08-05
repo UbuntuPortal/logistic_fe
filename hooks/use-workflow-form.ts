@@ -23,7 +23,7 @@ export function useWorkflowForm() {
   const { toast } = useToast();
 
   const updateFormData = (field: keyof WorkflowFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const resetForm = () => {

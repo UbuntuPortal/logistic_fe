@@ -48,8 +48,8 @@ export function CommoditySection({
   };
 
   const removeCommodity = (id: string) => {
-    setCommodities(commodities.filter((commodity) => commodity.id !== id));
-    setExpandedItems(expandedItems.filter((item) => item !== id));
+    setCommodities(commodities.filter(commodity => commodity.id !== id));
+    setExpandedItems(expandedItems.filter(item => item !== id));
   };
 
   const updateCommodity = (
@@ -58,7 +58,7 @@ export function CommoditySection({
     value: string
   ) => {
     setCommodities(
-      commodities.map((commodity) => {
+      commodities.map(commodity => {
         if (commodity.id === id) {
           return { ...commodity, [field]: value };
         }
@@ -87,8 +87,8 @@ export function CommoditySection({
       </div>
 
       {commodities.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-8 border border-dashed rounded-md">
-          <p className="text-muted-foreground mb-4">No commodities added yet</p>
+        <div className="flex flex-col items-center justify-center rounded-md border border-dashed p-8">
+          <p className="mb-4 text-muted-foreground">No commodities added yet</p>
           <Button
             onClick={addCommodity}
             variant="default"
@@ -104,7 +104,7 @@ export function CommoditySection({
           type="multiple"
           value={expandedItems}
           onValueChange={handleAccordionChange}
-          className="border rounded-md"
+          className="rounded-md border"
         >
           {commodities.map((commodity, index) => (
             <AccordionItem
@@ -113,7 +113,7 @@ export function CommoditySection({
               className="border-b last:border-b-0"
             >
               <AccordionTrigger className="px-4 hover:no-underline">
-                <div className="flex items-center justify-between w-full pr-4">
+                <div className="flex w-full items-center justify-between pr-4">
                   <div className="flex items-center gap-2">
                     <span className="font-medium">Commodity {index + 1}</span>
                     {commodity.type && (
@@ -146,7 +146,7 @@ export function CommoditySection({
                       id={`commodity-type-${commodity.id}`}
                       placeholder="Select commodity type"
                       value={commodity.type}
-                      onChange={(e) =>
+                      onChange={e =>
                         updateCommodity(commodity.id, "type", e.target.value)
                       }
                     />
@@ -161,7 +161,7 @@ export function CommoditySection({
                         type="number"
                         placeholder="0.00"
                         value={commodity.weight}
-                        onChange={(e) =>
+                        onChange={e =>
                           updateCommodity(
                             commodity.id,
                             "weight",
@@ -177,7 +177,7 @@ export function CommoditySection({
                         type="number"
                         placeholder="0.00"
                         value={commodity.value}
-                        onChange={(e) =>
+                        onChange={e =>
                           updateCommodity(commodity.id, "value", e.target.value)
                         }
                       />
@@ -191,7 +191,7 @@ export function CommoditySection({
                       id={`commodity-description-${commodity.id}`}
                       placeholder="Describe the commodity"
                       value={commodity.description}
-                      onChange={(e) =>
+                      onChange={e =>
                         updateCommodity(
                           commodity.id,
                           "description",

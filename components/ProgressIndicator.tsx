@@ -16,29 +16,29 @@ export function ProgressIndicator({
   currentStep,
 }: ProgressIndicatorProps) {
   return (
-    <div className="flex justify-between mb-4 mt-4">
+    <div className="mb-4 mt-4 flex justify-between">
       {steps.map((step, index) => (
         <div
           key={step.id}
-          className="relative flex flex-col items-center flex-1"
+          className="relative flex flex-1 flex-col items-center"
         >
           <div
             className={cn(
-              "w-8 h-8 rounded-full flex items-center justify-center border-2 text-xs font-medium",
+              "flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-medium",
               currentStep > index
-                ? "bg-primary text-primary-foreground border-primary"
+                ? "border-primary bg-primary text-primary-foreground"
                 : currentStep === index
-                ? "border-primary text-primary"
-                : "border-muted-foreground text-muted-foreground"
+                  ? "border-primary text-primary"
+                  : "border-muted-foreground text-muted-foreground"
             )}
           >
             {currentStep > index ? <Check className="h-4 w-4" /> : index + 1}
           </div>
           <span
             className={cn(
-              "text-xs mt-1 hidden sm:block",
+              "mt-1 hidden text-xs sm:block",
               currentStep >= index
-                ? "text-primary font-medium"
+                ? "font-medium text-primary"
                 : "text-muted-foreground"
             )}
           >
@@ -46,7 +46,7 @@ export function ProgressIndicator({
           </span>
           {index < steps.length - 1 && (
             <div
-              className="absolute top-4 left-1/2 w-full h-0.5 bg-muted-foreground"
+              className="absolute left-1/2 top-4 h-0.5 w-full bg-muted-foreground"
               style={{ transform: "translateX(0%)" }}
             />
           )}

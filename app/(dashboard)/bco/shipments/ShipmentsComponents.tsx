@@ -4,13 +4,13 @@ import StarRating from "./StarRating";
 
 export const ShipmentsDetail = () => {
   return (
-    <div className="text-[#323F4B] space-y-4">
+    <div className="space-y-4 text-[#323F4B]">
       <h3 className="font-semibold">Requests {`(${shipmentsData.length})`}</h3>
       {shipmentsData.map(
         ({ id, name, date, room, star, quantity, weight, price, avatar }) => (
           <div
             key={id}
-            className="flex flex-col md:flex-row items-start md:items-center justify-between space-y-4 md:space-y-0 md:space-x-4 py-2 border-b lg:border-none"
+            className="flex flex-col items-start justify-between space-y-4 border-b py-2 md:flex-row md:items-center md:space-x-4 md:space-y-0 lg:border-none"
           >
             <div className="flex items-start space-x-3">
               <Image
@@ -26,7 +26,7 @@ export const ShipmentsDetail = () => {
                   <StarRating rating={star} />
                 </div>
                 <p className="text-xs text-[#7B8794]">{date}</p>
-                <p className="font-semibold text-xs bg-[#F5F7FA] p-1 rounded-full inline-block">
+                <p className="inline-block rounded-full bg-[#F5F7FA] p-1 text-xs font-semibold">
                   {room}
                 </p>
               </div>
@@ -52,10 +52,10 @@ export const ShipmentsDetail = () => {
             </div>
 
             <div className="flex items-center space-x-2">
-              <button className="text-xs font-semibold text-[#1F2933] hover:text-[#DA127D] transition-all">
+              <button className="text-xs font-semibold text-[#1F2933] transition-all hover:text-[#DA127D]">
                 Decline
               </button>
-              <button className="border border-[#DA127D] text-[#DA127D] font-semibold text-xs rounded px-3 py-1 hover:bg-[#DA127D] hover:text-white transition-all">
+              <button className="rounded border border-[#DA127D] px-3 py-1 text-xs font-semibold text-[#DA127D] transition-all hover:bg-[#DA127D] hover:text-white">
                 Accept
               </button>
             </div>
@@ -68,37 +68,37 @@ export const ShipmentsDetail = () => {
 
 export const ShipmetsNotification = () => {
   return (
-    <div className="text-[#323F4B] space-y-4">
+    <div className="space-y-4 text-[#323F4B]">
       <h3 className="font-semibold"></h3>
       {messageData.map(({ id, name, message, time, status, avatar }) => (
         <div
           key={id}
-          className="flex items-center p-2 space-x-2 hover:bg-[#F5F7FA] rounded-md transition-all cursor-pointer"
+          className="flex cursor-pointer items-center space-x-2 rounded-md p-2 transition-all hover:bg-[#F5F7FA]"
         >
           <div className="relative">
             {status === "unread" && (
-              <div className="absolute top-4 -left-3 bg-[#BA2525] w-2 h-2 rounded-full"></div>
+              <div className="absolute -left-3 top-4 h-2 w-2 rounded-full bg-[#BA2525]"></div>
             )}
-            <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm">
+            <div className="h-10 w-10 overflow-hidden rounded-full shadow-sm">
               <Image
                 src={avatar}
                 alt={name}
                 width={30}
                 height={30}
-                className="w-full h-full object-cover"
+                className="h-full w-full object-cover"
               />
             </div>
           </div>
 
-          <div className="space-y-1 w-full">
+          <div className="w-full space-y-1">
             <div className="flex items-center justify-between">
-              <h6 className="text-sm text-[#1F2933] font-medium">{name}</h6>
+              <h6 className="text-sm font-medium text-[#1F2933]">{name}</h6>
               <p className="text-xs font-normal text-[#7B8794]">{time}</p>
             </div>
             <p
               className={`text-xs ${
                 status === "unread"
-                  ? "text-[#52606D] font-semibold"
+                  ? "font-semibold text-[#52606D]"
                   : "font-normal text-[#7B8794]"
               }`}
             >

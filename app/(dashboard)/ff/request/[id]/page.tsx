@@ -6,9 +6,9 @@ import Link from "next/link";
 
 export default function RequestDetailsPage() {
   return (
-    <div className="container mx-auto py-6 max-w-5xl ">
+    <div className="container mx-auto max-w-5xl py-6">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <Link
           href="/ff/request"
           className="flex items-center text-lg font-medium"
@@ -20,7 +20,7 @@ export default function RequestDetailsPage() {
           <Button variant="default">DECLINE REQUEST</Button>
           <Button
             variant="default"
-            className="bg-green-500 hover:bg-green-400 border-0"
+            className="border-0 bg-green-500 hover:bg-green-400"
           >
             ACCEPT REQUEST
           </Button>
@@ -28,24 +28,24 @@ export default function RequestDetailsPage() {
       </div>
 
       {/* Export Type */}
-      <div className="flex items-center gap-4 mb-6">
+      <div className="mb-6 flex items-center gap-4">
         <span className="font-medium">Export</span>
-        <div className="bg-primary text-white px-4 py-2 rounded-full text-sm font-medium">
+        <div className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-white">
           SEA FREIGHT LCL
         </div>
       </div>
 
       {/* Shipping Information */}
-      <div className="bg-sky-100 rounded-lg p-6 mb-6 relative overflow-hidden">
-        <div className="absolute right-0 top-0 h-full w-1/3 pointer-events-none"></div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+      <div className="relative mb-6 overflow-hidden rounded-lg bg-sky-100 p-6">
+        <div className="pointer-events-none absolute right-0 top-0 h-full w-1/3"></div>
+        <div className="relative z-10 grid grid-cols-1 gap-8 md:grid-cols-2">
           {/* Origin Port */}
           <div className="flex items-start">
-            <div className="bg-white p-2 rounded-full mr-3">
+            <div className="mr-3 rounded-full bg-white p-2">
               <MapPin className="h-5 w-5 text-gray-600" />
             </div>
             <div>
-              <div className="text-sm text-gray-500 uppercase mb-1">
+              <div className="mb-1 text-sm uppercase text-gray-500">
                 ORIGIN PORT
               </div>
               <div className="font-medium">Kaduna, Nigeria</div>
@@ -54,11 +54,11 @@ export default function RequestDetailsPage() {
 
           {/* Destination Port */}
           <div className="flex items-start">
-            <div className="bg-white p-2 rounded-full mr-3">
+            <div className="mr-3 rounded-full bg-white p-2">
               <MapPin className="h-5 w-5 text-gray-600" />
             </div>
             <div>
-              <div className="text-sm text-gray-500 uppercase mb-1">
+              <div className="mb-1 text-sm uppercase text-gray-500">
                 DESTINATION PORT
               </div>
               <div className="font-medium">Marrakech, Morocco</div>
@@ -67,11 +67,11 @@ export default function RequestDetailsPage() {
 
           {/* Shipper */}
           <div className="flex items-start">
-            <div className="bg-white p-2 rounded-full mr-3">
+            <div className="mr-3 rounded-full bg-white p-2">
               <Building className="h-5 w-5 text-gray-600" />
             </div>
             <div>
-              <div className="text-sm text-gray-500 uppercase mb-1">
+              <div className="mb-1 text-sm uppercase text-gray-500">
                 Shipper
               </div>
               <div className="font-medium">LORRI EXPORT</div>
@@ -80,11 +80,11 @@ export default function RequestDetailsPage() {
 
           {/* Consignee */}
           <div className="flex items-start">
-            <div className="bg-white p-2 rounded-full mr-3">
+            <div className="mr-3 rounded-full bg-white p-2">
               <Building className="h-5 w-5 text-gray-600" />
             </div>
             <div>
-              <div className="text-sm text-gray-500 uppercase mb-1">
+              <div className="mb-1 text-sm uppercase text-gray-500">
                 Consignee
               </div>
               <div className="font-medium">BERNELAD IMPORT</div>
@@ -93,10 +93,10 @@ export default function RequestDetailsPage() {
         </div>
 
         {/* Network Diagram */}
-        <div className="absolute right-0 top-0 h-full w-1/3 pointer-events-none">
+        <div className="pointer-events-none absolute right-0 top-0 h-full w-1/3">
           <div className="relative h-full w-full">
             {/* Connection Lines (simplified) */}
-            <div className="absolute top-0 right-0 h-full w-full opacity-20">
+            <div className="absolute right-0 top-0 h-full w-full opacity-20">
               <svg
                 width="330"
                 height="245"
@@ -119,7 +119,7 @@ export default function RequestDetailsPage() {
 
       {/* Commodity Details */}
       <div className="mb-6">
-        <div className="flex items-center gap-2 mb-4">
+        <div className="mb-4 flex items-center gap-2">
           <svg
             width="20"
             height="20"
@@ -150,57 +150,57 @@ export default function RequestDetailsPage() {
         <div className="space-y-6">
           {/* First Commodity */}
           <div className="border-b pb-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+            <div className="mb-4 grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
-                <div className="text-sm text-gray-500 mb-1">
+                <div className="mb-1 text-sm text-gray-500">
                   Commercial/Package Name
                 </div>
                 <div className="font-medium">Cashew Nuts</div>
               </div>
               <div>
-                <div className="text-sm text-gray-500 mb-1">Package Type</div>
+                <div className="mb-1 text-sm text-gray-500">Package Type</div>
                 <div className="font-medium">Pallets</div>
               </div>
               <div>
-                <div className="text-sm text-gray-500 mb-1">
+                <div className="mb-1 text-sm text-gray-500">
                   Package Weight (NET)
                 </div>
                 <div className="font-medium">25.000 kg</div>
               </div>
               <div>
-                <div className="text-sm text-gray-500 mb-1">
+                <div className="mb-1 text-sm text-gray-500">
                   Package Weight (GROSS)
                 </div>
                 <div className="font-medium">25.200 kg</div>
               </div>
             </div>
             <div>
-              <div className="text-sm text-gray-500 mb-1">Cargo Value</div>
+              <div className="mb-1 text-sm text-gray-500">Cargo Value</div>
               <div className="font-medium">45.00 USD</div>
             </div>
           </div>
 
           {/* Second Commodity */}
           <div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
-                <div className="text-sm text-gray-500 mb-1">
+                <div className="mb-1 text-sm text-gray-500">
                   Commercial/Package Name
                 </div>
                 <div className="font-medium">Cashew Nuts</div>
               </div>
               <div>
-                <div className="text-sm text-gray-500 mb-1">Package Type</div>
+                <div className="mb-1 text-sm text-gray-500">Package Type</div>
                 <div className="font-medium">Pallets</div>
               </div>
               <div>
-                <div className="text-sm text-gray-500 mb-1">
+                <div className="mb-1 text-sm text-gray-500">
                   Package Weight (NET)
                 </div>
                 <div className="font-medium">25.000 kg</div>
               </div>
               <div>
-                <div className="text-sm text-gray-500 mb-1">
+                <div className="mb-1 text-sm text-gray-500">
                   Package Weight (GROSS)
                 </div>
                 <div className="font-medium">25.200 kg</div>

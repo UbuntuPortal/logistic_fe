@@ -11,7 +11,7 @@ const RequestInfoStep = ({ formData, setFormData }: any) => {
         <Input
           id="shipmentType"
           value={formData.shipmentType}
-          onChange={(e) =>
+          onChange={e =>
             setFormData({ ...formData, shipmentType: e.target.value })
           }
         />
@@ -21,7 +21,7 @@ const RequestInfoStep = ({ formData, setFormData }: any) => {
         <Input
           id="shipmentMode"
           value={formData.shipmentMode}
-          onChange={(e) =>
+          onChange={e =>
             setFormData({ ...formData, shipmentMode: e.target.value })
           }
         />

@@ -1,11 +1,16 @@
-"use client"
+"use client";
 
-import { InvoiceContent } from "../components/InvoiceContent"
-import { useShipment } from "../context/ShipmentContext"
-
+import { InvoiceContent } from "../components/InvoiceContent";
+import { useShipment } from "../context/ShipmentContext";
 
 export default function InvoiceTab() {
-  const { shipmentData, timelineData, handleRecordPayment, handleMakePayment, handleViewQuoteDetails } = useShipment()
+  const {
+    shipmentData,
+    timelineData,
+    handleRecordPayment,
+    handleMakePayment,
+    handleViewQuoteDetails,
+  } = useShipment();
 
   return (
     <InvoiceContent
@@ -15,5 +20,5 @@ export default function InvoiceTab() {
       onMakePayment={handleMakePayment}
       onViewQuoteDetails={handleViewQuoteDetails}
     />
-  )
+  );
 }

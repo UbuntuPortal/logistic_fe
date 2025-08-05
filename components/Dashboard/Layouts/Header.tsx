@@ -47,7 +47,7 @@ function Header({
   const initials = username
     ?.split(" ")
     .filter(Boolean)
-    .map((word) => word[0])
+    .map(word => word[0])
     .join("")
     .toUpperCase();
 
@@ -90,8 +90,8 @@ function Header({
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 transition-all duration-200",
-        isScrolled ? "shadow-sm border-gray-200" : "border-transparent"
+        "sticky top-0 z-30 w-full border-b bg-white/95 backdrop-blur transition-all duration-200 supports-[backdrop-filter]:bg-white/60",
+        isScrolled ? "border-gray-200 shadow-sm" : "border-transparent"
       )}
     >
       <div className="flex h-16 items-center justify-between px-4 md:px-6">
@@ -100,7 +100,7 @@ function Header({
           {/* Mobile menu button */}
           <button
             onClick={toggleSidebar}
-            className="inline-flex items-center justify-center rounded-md p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 md:hidden transition-colors"
+            className="inline-flex items-center justify-center rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 md:hidden"
             aria-label="Open sidebar"
           >
             <Menu className="h-5 w-5" />
@@ -122,7 +122,7 @@ function Header({
         </div>
 
         {/* Center section - Search */}
-        <div className="flex-1 flex justify-center px-4">
+        <div className="flex flex-1 justify-center px-4">
           <div
             className={cn(
               "w-full max-w-lg transition-all duration-200",
@@ -137,8 +137,8 @@ function Header({
                   type="text"
                   placeholder="Search anything..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-gray-50 py-2 pl-10 pr-4 text-sm placeholder:text-gray-500 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
+                  onChange={e => setSearchQuery(e.target.value)}
+                  className="w-full rounded-lg border border-gray-300 bg-gray-50 py-2 pl-10 pr-4 text-sm transition-colors placeholder:text-gray-500 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
                 {searchOpen && (
                   <button
@@ -163,7 +163,7 @@ function Header({
           {!searchOpen && (
             <button
               onClick={() => setSearchOpen(true)}
-              className="inline-flex items-center justify-center rounded-md p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:hidden transition-colors"
+              className="inline-flex items-center justify-center rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:hidden"
               aria-label="Open search"
             >
               <Search className="h-5 w-5" />
@@ -171,10 +171,10 @@ function Header({
           )}
 
           {/* Notifications */}
-          <button className="relative inline-flex items-center justify-center rounded-md p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+          <button className="relative inline-flex items-center justify-center rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
             <Bell className="h-5 w-5" />
             {notifications > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-medium text-white">
+              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-medium text-white">
                 {notifications > 9 ? "9+" : notifications}
               </span>
             )}
@@ -187,7 +187,7 @@ function Header({
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="flex items-center gap-2 rounded-md p-2 text-sm hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+              className="flex items-center gap-2 rounded-md p-2 text-sm transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
               aria-expanded={dropdownOpen}
               aria-haspopup="true"
             >
@@ -217,16 +217,16 @@ function Header({
             {/* Dropdown menu */}
             {dropdownOpen && (
               <div className="absolute right-0 mt-2 w-56 origin-top-right rounded-lg bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                <div className="px-4 py-3 border-b border-gray-100">
+                <div className="border-b border-gray-100 px-4 py-3">
                   <p className="text-sm font-medium text-gray-900">
                     {username}
                   </p>
-                  <p className="text-sm text-gray-500 truncate">{email}</p>
+                  <p className="truncate text-sm text-gray-500">{email}</p>
                 </div>
 
                 <Link
                   href={`/profile`}
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
                   onClick={() => setDropdownOpen(false)}
                 >
                   <User className="h-4 w-4" />
@@ -235,14 +235,14 @@ function Header({
 
                 <Link
                   href={`/${role}/settings`}
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
                   onClick={() => setDropdownOpen(false)}
                 >
                   <Settings className="h-4 w-4" />
                   Settings
                 </Link>
 
-                <div className="border-t border-gray-100 mt-1 pt-1">
+                <div className="mt-1 border-t border-gray-100 pt-1">
                   <LogoutButton />
                 </div>
               </div>

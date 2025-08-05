@@ -13,8 +13,8 @@ export default function UserProfile() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-[#FCFCFD] p-6 md:p-8 lg:p-10 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="flex min-h-screen items-center justify-center bg-[#FCFCFD] p-6 md:p-8 lg:p-10">
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
       </div>
     );
   }

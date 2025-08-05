@@ -11,167 +11,179 @@ export default function IntroductionSection() {
       icon: Award,
       value: "15+",
       label: "Years Experience",
-      description: "Proven track record across African markets"
+      description: "Proven track record across African markets",
     },
     {
       icon: Users,
       value: "500+",
       label: "Happy Clients",
-      description: "Businesses trusting our solutions"
+      description: "Businesses trusting our solutions",
     },
     {
       icon: Globe,
       value: "15+",
       label: "Countries",
-      description: "Connected across Africa"
+      description: "Connected across Africa",
     },
     {
       icon: TrendingUp,
       value: "99.9%",
       label: "Reliability",
-      description: "On-time delivery performance"
-    }
+      description: "On-time delivery performance",
+    },
   ];
 
   const benefits = [
     {
       title: "Personalised Solutions",
-      description: "Tailored to African market needs"
+      description: "Tailored to African market needs",
     },
     {
       title: "Technology-Driven",
-      description: "AI-powered logistics platform"
+      description: "AI-powered logistics platform",
     },
     {
       title: "Local Expertise",
-      description: "Deep understanding of African logistics"
+      description: "Deep understanding of African logistics",
     },
     {
       title: "Global Standards",
-      description: "International quality and reliability"
-    }
+      description: "International quality and reliability",
+    },
   ];
 
   return (
-      <section className="py-20 bg-background">
-        <div className="max-w-7xl mx-auto px-4">
-          {/* Main Content */}
-          <div className="grid lg:grid-cols-2 gap-16 items-center mb-20">
-            {/* Content Side */}
-            <div className="space-y-8">
-              <div className="space-y-6">
-                <Badge variant="secondary" className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20">
-                  <div className="w-2 h-2 bg-primary rounded-full"></div>
-                  Ubuntu Logistics - Part of Indo-Trans Corporation
-                </Badge>
+    <section className="bg-background py-20">
+      <div className="mx-auto max-w-7xl px-4">
+        {/* Main Content */}
+        <div className="mb-20 grid items-center gap-16 lg:grid-cols-2">
+          {/* Content Side */}
+          <div className="space-y-8">
+            <div className="space-y-6">
+              <Badge
+                variant="secondary"
+                className="inline-flex items-center gap-2 border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
+              >
+                <div className="h-2 w-2 rounded-full bg-primary"></div>
+                Ubuntu Logistics - Part of Indo-Trans Corporation
+              </Badge>
 
-                <h2 className="text-4xl md:text-5xl font-bold text-foreground leading-tight">
-                  Ubuntu Logistics is a{" "}
-                  <span className="bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+              <h2 className="text-4xl font-bold leading-tight text-foreground md:text-5xl">
+                Ubuntu Logistics is a{" "}
+                <span className="bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
                   global digital
                 </span>{" "}
-                  freight forwarder
-                </h2>
-                <Separator className="w-20 h-1 bg-primary" />
-              </div>
+                freight forwarder
+              </h2>
+              <Separator className="h-1 w-20 bg-primary" />
+            </div>
 
-              <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
-                <p>
-                  Ubuntu Logistics is empowering businesses across Africa to make their
-                  supply chain a competitive advantage. As part of Indo-Trans Logistics
-                  Corporation, we combine global expertise with deep local knowledge.
-                </p>
-                <p>
-                  We do this by providing personalised solutions and technology-driven
-                  insights to help our customers make smarter decisions for their African
-                  supply chain operations.
-                </p>
-              </div>
+            <div className="space-y-6 text-lg leading-relaxed text-muted-foreground">
+              <p>
+                Ubuntu Logistics is empowering businesses across Africa to make
+                their supply chain a competitive advantage. As part of
+                Indo-Trans Logistics Corporation, we combine global expertise
+                with deep local knowledge.
+              </p>
+              <p>
+                We do this by providing personalised solutions and
+                technology-driven insights to help our customers make smarter
+                decisions for their African supply chain operations.
+              </p>
+            </div>
 
-              {/* Key Benefits */}
-              <div className="grid sm:grid-cols-2 gap-4">
-                {benefits.map((benefit, index) => (
-                    <Card key={index} className="border-0 shadow-sm">
-                      <CardContent className="p-4">
-                        <div className="flex items-start gap-3">
-                          <div className="w-2 h-2 bg-primary rounded-full mt-3 flex-shrink-0"></div>
-                          <div>
-                            <div className="font-semibold text-foreground mb-1">{benefit.title}</div>
-                            <div className="text-sm text-muted-foreground">{benefit.description}</div>
-                          </div>
+            {/* Key Benefits */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {benefits.map((benefit, index) => (
+                <Card key={index} className="border-0 shadow-sm">
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="mt-3 h-2 w-2 flex-shrink-0 rounded-full bg-primary"></div>
+                      <div>
+                        <div className="mb-1 font-semibold text-foreground">
+                          {benefit.title}
                         </div>
-                      </CardContent>
-                    </Card>
-                ))}
-              </div>
-
-              <Button
-                  size="lg"
-                  className="px-8 py-4 rounded-full font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-              >
-                Learn more about us
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </div>
-
-            {/* Image Side */}
-            <div className="relative">
-              <Card className="overflow-hidden shadow-2xl border-0">
-                <div className="relative">
-                  <Image
-                      src="/BannerTruck.png"
-                      alt="Ubuntu Logistics Team"
-                      width={600}
-                      height={500}
-                      className="w-full h-auto object-cover"
-                      priority
-                  />
-
-                  {/* Overlay Card */}
-                  <Card className="absolute bottom-6 left-6 right-6 bg-background/95 backdrop-blur-sm border shadow-xl">
-                    <CardContent className="p-6 text-center">
-                      <div className="text-sm text-muted-foreground mb-2">Trusted by businesses across</div>
-                      <div className="font-bold text-foreground text-lg">15+ African Countries</div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </Card>
-            </div>
-          </div>
-
-          {/* Achievements Grid */}
-          <Card className="bg-gradient-to-br from-muted/50 to-background border shadow-lg">
-            <CardContent className="p-12">
-              <div className="text-center mb-12">
-                <h3 className="text-3xl font-bold text-foreground mb-4">
-                  Our Impact Across Africa
-                </h3>
-                <p className="text-lg text-muted-foreground">
-                  Building stronger supply chains with measurable results
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-                {achievements.map((achievement, index) => (
-                    <div key={index} className="text-center group">
-                      <div className="bg-primary p-4 rounded-2xl w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
-                        <achievement.icon className="h-8 w-8 text-primary-foreground" />
-                      </div>
-                      <div className="text-3xl font-bold text-foreground mb-2">
-                        {achievement.value}
-                      </div>
-                      <div className="font-semibold text-foreground mb-1">
-                        {achievement.label}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        {achievement.description}
+                        <div className="text-sm text-muted-foreground">
+                          {benefit.description}
+                        </div>
                       </div>
                     </div>
-                ))}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            <Button
+              size="lg"
+              className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+            >
+              Learn more about us
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+          </div>
+
+          {/* Image Side */}
+          <div className="relative">
+            <Card className="overflow-hidden border-0 shadow-2xl">
+              <div className="relative">
+                <Image
+                  src="/BannerTruck.png"
+                  alt="Ubuntu Logistics Team"
+                  width={600}
+                  height={500}
+                  className="h-auto w-full object-cover"
+                  priority
+                />
+
+                {/* Overlay Card */}
+                <Card className="absolute bottom-6 left-6 right-6 border bg-background/95 shadow-xl backdrop-blur-sm">
+                  <CardContent className="p-6 text-center">
+                    <div className="mb-2 text-sm text-muted-foreground">
+                      Trusted by businesses across
+                    </div>
+                    <div className="text-lg font-bold text-foreground">
+                      15+ African Countries
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
-            </CardContent>
-          </Card>
+            </Card>
+          </div>
         </div>
-      </section>
+
+        {/* Achievements Grid */}
+        <Card className="border bg-gradient-to-br from-muted/50 to-background shadow-lg">
+          <CardContent className="p-12">
+            <div className="mb-12 text-center">
+              <h3 className="mb-4 text-3xl font-bold text-foreground">
+                Our Impact Across Africa
+              </h3>
+              <p className="text-lg text-muted-foreground">
+                Building stronger supply chains with measurable results
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+              {achievements.map((achievement, index) => (
+                <div key={index} className="group text-center">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary p-4 transition-transform duration-300 group-hover:scale-110">
+                    <achievement.icon className="h-8 w-8 text-primary-foreground" />
+                  </div>
+                  <div className="mb-2 text-3xl font-bold text-foreground">
+                    {achievement.value}
+                  </div>
+                  <div className="mb-1 font-semibold text-foreground">
+                    {achievement.label}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    {achievement.description}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </section>
   );
 }
