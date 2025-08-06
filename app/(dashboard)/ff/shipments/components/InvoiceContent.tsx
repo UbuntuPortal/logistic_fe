@@ -2,9 +2,9 @@
 
 import { FileText } from "lucide-react";
 import { useState } from "react";
-import { TimelineItem } from "./TimelineItem";
 import { ShipmentData, TimelineItemType } from "../types";
 import { MakePaymentModal, RecordPaymentModal } from "../modals/PaymentModal";
+import { TimelineItem } from "@/app/(dashboard)/ff/shipments/components/common/TimelineItem";
 
 // Import the PaymentFormData type from PaymentModal
 interface PaymentFormData {

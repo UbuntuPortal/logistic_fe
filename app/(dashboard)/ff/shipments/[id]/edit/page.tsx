@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -37,13 +37,10 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  CreateShipmentData,
-  shipmentApi,
-  ShipmentResponse,
-} from "../../services/shipmentApi";
 
-// Form validation schema (same as create)
+import { useShipment } from "../../context/ShipmentContext";
+
+// Form validation schema (same as original)
 const editShipmentSchema = z.object({
   // Basic Information
   origin_port: z.string().min(1, "Origin port is required"),
@@ -119,9 +116,14 @@ interface ShipmentEditPageProps {
 
 export default function ShipmentEditPage({ params }: ShipmentEditPageProps) {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
-  const [isFetching, setIsFetching] = useState(true);
-  const [shipment, setShipment] = useState<ShipmentResponse | null>(null);
+  const {
+    currentShipment,
+    currentShipmentLoading,
+    currentShipmentError,
+    fetchShipmentById,
+    updateShipment,
+    clearCurrentShipment,
+  } = useShipment();
 
   const form = useForm<EditShipmentForm>({
     resolver: zodResolver(editShipmentSchema),
@@ -133,90 +135,91 @@ export default function ShipmentEditPage({ params }: ShipmentEditPageProps) {
     },
   });
 
+  // Fetch shipment data and populate form
   useEffect(() => {
-    const fetchShipment = async () => {
-      try {
-        setIsFetching(true);
-        const response = await shipmentApi.getShipment(params.id);
-        setShipment(response);
+    fetchShipmentById(params.id);
 
-        // Populate form with existing data
-        form.reset({
-          origin_port: response.origin_port,
-          destination_port: response.destination_port,
-          shipper: response.shipper,
-          consignee_number: response.consignee_number,
-          commodity_name: response.commodity_name,
-          cargo_description: response.cargo_description,
-          total_cargo_weight: response.total_cargo_weight,
-          cargo_quantity: response.cargo_quantity,
-          cargo_weight_measurement:
-            response.cargo_weight_measurement || "Kilograms (kg)",
-          packaging: response.packaging || "Boxes and cartons",
-          shipment_type: response.shipment_type,
-          shipment_mode: response.shipment_mode,
-          bl_number: response.bl_number,
-          container_number: response.container_number,
-          shipment_start_date: response.shipment_start_date,
-          shipment_start_time: response.shipment_start_time,
-          estimated_delivery: response.estimated_delivery,
-          estimated_delivery_time: response.estimated_delivery_time,
-          bco_name: response.bco_name,
-          bco_email: response.bco_email,
-          shipping_line: response.shipping_line || "",
-          vessel_name: response.vessel_name || "",
-          insurance: response.insurance || false,
-          timezone: response.timezone || "UTC",
-        });
-      } catch (error: any) {
-        console.error("Error fetching shipment:", error);
-        toast.error("Failed to load shipment", {
-          description:
-            error.response?.data?.message || "Please try again later",
-        });
-        router.back();
-      } finally {
-        setIsFetching(false);
-      }
+    return () => {
+      clearCurrentShipment();
     };
+  }, [params.id, fetchShipmentById, clearCurrentShipment]);
 
-    fetchShipment();
-  }, [params.id, form, router]);
+  // Update form when shipment data is loaded
+  useEffect(() => {
+    if (currentShipment) {
+      form.reset({
+        origin_port: currentShipment.origin_port,
+        destination_port: currentShipment.destination_port,
+        shipper: currentShipment.shipper,
+        consignee_number: currentShipment.consignee_number,
+        commodity_name: currentShipment.commodity_name,
+        cargo_description: currentShipment.cargo_description,
+        total_cargo_weight: currentShipment.total_cargo_weight,
+        cargo_quantity: currentShipment.cargo_quantity,
+        cargo_weight_measurement:
+          currentShipment.cargo_weight_measurement || "Kilograms (kg)",
+        packaging: currentShipment.packaging || "Boxes and cartons",
+        shipment_type: currentShipment.shipment_type,
+        shipment_mode: currentShipment.shipment_mode,
+        bl_number: currentShipment.bl_number,
+        container_number: currentShipment.container_number,
+        shipment_start_date: currentShipment.shipment_start_date,
+        shipment_start_time: currentShipment.shipment_start_time,
+        estimated_delivery: currentShipment.estimated_delivery,
+        estimated_delivery_time: currentShipment.estimated_delivery_time,
+        bco_name: currentShipment.bco_name,
+        bco_email: currentShipment.bco_email,
+        shipping_line: currentShipment.shipping_line || "",
+        vessel_name: currentShipment.vessel_name || "",
+        insurance: currentShipment.insurance || false,
+        timezone: currentShipment.timezone || "UTC",
+      });
+    }
+  }, [currentShipment, form]);
 
   const onSubmit = async (data: EditShipmentForm) => {
-    setIsLoading(true);
     try {
-      const shipmentData: Partial<CreateShipmentData> = {
+      const shipmentData = {
         ...data,
         insurance: data.insurance || false,
       };
 
-      const response = await shipmentApi.updateShipment(
-        params.id,
-        shipmentData
-      );
+      const response = await updateShipment(params.id, shipmentData);
 
       toast.success("Shipment updated successfully!");
 
       // Redirect to the shipment view page
-      router.push(`/ff/shipments/${response.id}/view`);
+      router.push(`/ff/shipments/${response.id}`);
     } catch (error: any) {
       console.error("Error updating shipment:", error);
       toast.error("Failed to update shipment", {
-        description: error.response?.data?.message || "Please try again later",
+        description: error.message || "Please try again later",
       });
-    } finally {
-      setIsLoading(false);
     }
   };
 
-  if (isFetching) {
+  // Handle loading state
+  if (currentShipmentLoading && !currentShipment) {
     return (
       <div className="container mx-auto max-w-6xl px-4 py-6">
         <div className="flex min-h-[400px] items-center justify-center">
           <div className="text-center">
             <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             <p className="text-gray-600">Loading shipment details...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Handle error state
+  if (currentShipmentError && !currentShipment) {
+    return (
+      <div className="container mx-auto max-w-6xl px-4 py-6">
+        <div className="flex min-h-[400px] items-center justify-center">
+          <div className="text-center">
+            <p className="mb-4 text-red-600">{currentShipmentError}</p>
+            <Button onClick={() => router.back()}>Go Back</Button>
           </div>
         </div>
       </div>
@@ -240,7 +243,7 @@ export default function ShipmentEditPage({ params }: ShipmentEditPageProps) {
           <div>
             <h1 className="text-2xl font-bold">Edit Shipment</h1>
             <p className="text-gray-600">
-              Update shipment details - {shipment?.tracking_id}
+              Update shipment details - {currentShipment?.tracking_id}
             </p>
           </div>
         </div>
@@ -778,16 +781,16 @@ export default function ShipmentEditPage({ params }: ShipmentEditPageProps) {
               type="button"
               variant="outline"
               onClick={() => router.back()}
-              disabled={isLoading}
+              disabled={currentShipmentLoading}
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              disabled={isLoading}
+              disabled={currentShipmentLoading}
               className="min-w-[120px]"
             >
-              {isLoading ? (
+              {currentShipmentLoading ? (
                 <div className="flex items-center space-x-2">
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
                   <span>Updating...</span>

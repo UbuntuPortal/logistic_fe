@@ -5,7 +5,7 @@ import {
   shipmentData,
   vendorPaymentsData,
 } from "../lib/data";
-import { TimelineItemType, ShipmentData } from "../types";
+import { ShipmentData, TimelineItemType, VendorPaymentType } from "../types";
 
 // Define shipment types based on your API schema
 export type ShipmentType = "Import" | "Export";
@@ -73,15 +73,6 @@ export interface ShipmentResponse extends CreateShipmentData {
   tracking_id: string;
   status: ShipmentStatus;
 }
-
-// Define a type for vendor payments
-export type VendorPaymentType = {
-  id: string;
-  vendorName: string;
-  amount: number;
-  status: string;
-  date: string;
-};
 
 // Create an axios instance with default config for Next.js API routes
 // Authentication is now handled server-side in the API routes
