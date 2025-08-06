@@ -1,296 +1,721 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
-  Search,
-  Phone,
-  MessageSquare,
-  Clock,
+  Calendar,
+  Edit,
+  ExternalLink,
+  Eye,
+  Filter,
+  List,
+  Map,
+  MapPin,
+  MoreHorizontal,
   Package,
-  CheckCircle,
+  Plus,
+  Search,
+  Ship,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
+import {
+  shipmentApi,
+  ShipmentResponse,
+} from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
 
-interface TrackingStep {
-  date: string;
-  time: string;
-  location: string;
-  status: string;
-  completed: boolean;
-}
+export default function ShipmentsListPage() {
+  const router = useRouter();
+  const [shipments, setShipments] = useState<ShipmentResponse[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [modeFilter, setModeFilter] = useState<string>("all");
+  const [viewMode, setViewMode] = useState<"list" | "map">("list");
+  const [selectedShipment, setSelectedShipment] =
+    useState<ShipmentResponse | null>(null);
 
-export default function TrackingDetailPage({
-  params,
-}: {
-  params: { id: string };
-}) {
-  const [trackingNumber, setTrackingNumber] = useState(params.id || "5878390");
+  useEffect(() => {
+    const fetchShipments = async () => {
+      try {
+        setIsLoading(true);
+        const response = await shipmentApi.getShipments();
+        setShipments(response);
+      } catch (error: any) {
+        console.error("Error fetching shipments:", error);
+        toast.error("Failed to load shipments", {
+          description:
+            error.response?.data?.message || "Please try again later",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const otherTrackings = [
-    { id: "5407775", status: "Awaiting Pickup" },
-    { id: "2201896", status: "In Transit" },
-    { id: "6886766", status: "Delivered" },
-  ];
+    fetchShipments();
+  }, []);
 
-  const trackingSteps: TrackingStep[] = [
-    {
-      date: "Dec 10, 2023",
-      time: "09:30 AM",
-      location: "Shanghai, China",
-      status: "Shipment picked up",
-      completed: true,
-    },
-    {
-      date: "Dec 12, 2023",
-      time: "11:45 AM",
-      location: "In Transit Center",
-      status: "Processing at facility",
-      completed: true,
-    },
-    {
-      date: "Dec 15, 2023",
-      time: "02:15 PM",
-      location: "San Francisco, CA",
-      status: "Out for delivery",
-      completed: false,
-    },
-    {
-      date: "Dec 17, 2023",
-      time: "03:50 PM",
-      location: "Destination",
-      status: "Estimated delivery",
-      completed: false,
-    },
-  ];
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "Delivered":
+        return "border-green-200 bg-green-50 text-green-700";
+      case "In Transit":
+        return "border-yellow-200 bg-yellow-50 text-yellow-700";
+      case "Pending":
+        return "border-blue-200 bg-blue-50 text-blue-700";
+      case "Cancelled":
+        return "border-red-200 bg-red-50 text-red-700";
+      default:
+        return "border-gray-200 bg-gray-50 text-gray-700";
+    }
+  };
+
+  const filteredShipments = shipments.filter(shipment => {
+    const matchesSearch =
+      shipment.tracking_id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      shipment.shipper.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      shipment.commodity_name
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
+      shipment.origin_port.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      shipment.destination_port
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
+
+    const matchesStatus =
+      statusFilter === "all" || shipment.status === statusFilter;
+    const matchesType =
+      typeFilter === "all" || shipment.shipment_type === typeFilter;
+    const matchesMode =
+      modeFilter === "all" || shipment.shipment_mode === modeFilter;
+
+    return matchesSearch && matchesStatus && matchesType && matchesMode;
+  });
+
+  const handleDeleteShipment = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this shipment?")) return;
+
+    try {
+      await shipmentApi.deleteShipment(id);
+      setShipments(shipments.filter(s => s.id !== id));
+      toast.success("Shipment deleted successfully");
+    } catch (error: any) {
+      console.error("Error deleting shipment:", error);
+      toast.error("Failed to delete shipment", {
+        description: error.response?.data?.message || "Please try again later",
+      });
+    }
+  };
+
+  // Generate map URL based on shipment route
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const generateMapUrl = (originPort: string, destinationPort: string) => {
+    const encodedOrigin = encodeURIComponent(originPort);
+    const encodedDestination = encodeURIComponent(destinationPort);
+    return `https://www.google.com/maps/embed/v1/directions?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dKVnYoANkOjkZI&origin=${encodedOrigin}&destination=${encodedDestination}&mode=driving`;
+  };
+
+  // Get coordinates for shipment markers (simplified - in real app you'd geocode)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const getShipmentMarkers = () => {
+    return filteredShipments.map((shipment, index) => ({
+      ...shipment,
+      // Mock coordinates - in real app, geocode the ports
+      lat: 37.7749 + index * 0.1,
+      lng: -122.4194 + index * 0.1,
+    }));
+  };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto max-w-7xl px-4 py-6">
+        <div className="flex min-h-[400px] items-center justify-center">
+          <div className="text-center">
+            <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            <p className="text-gray-600">Loading shipments...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-6">
-      {/* Search Bar */}
-      <div className="relative mb-8">
-        <Input
-          type="text"
-          placeholder="Enter tracking number"
-          className="w-full rounded-md py-2 pl-10 pr-4 md:w-1/3"
-          value={trackingNumber}
-          onChange={e => setTrackingNumber(e.target.value)}
-        />
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
-        <Button className="absolute right-2 top-1/2 h-8 -translate-y-1/2 transform px-3 py-0">
-          Track
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {/* Main Tracking Info */}
-        <div className="col-span-2">
-          <div className="mb-6 rounded-lg bg-white p-6 shadow-md">
-            <div className="mb-6 flex items-start justify-between">
-              <div>
-                <div className="flex items-center">
-                  <span className="mr-2 text-gray-500">#</span>
-                  <span className="font-bold">{trackingNumber}</span>
-                </div>
-                <div className="mt-6">
-                  <h2 className="text-3xl font-bold">03:50</h2>
-                  <div className="mt-1 flex items-center text-sm text-gray-500">
-                    <Clock className="mr-1 h-3 w-3" />
-                    <span>Estimated Delivery Time</span>
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center">
-                  <div className="mr-2 h-2 w-2 rounded-full bg-gray-300"></div>
-                  <span className="text-sm text-gray-500">
-                    FCL Express, Asia
-                  </span>
-                </div>
-              </div>
-              <div className="text-right">
-                <Badge
-                  variant="outline"
-                  className="border-yellow-200 bg-yellow-50 text-yellow-700"
-                >
-                  In Transit
-                </Badge>
-                <div className="mt-2 text-sm text-gray-500">Dec 17, 2023</div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between border-t border-gray-100 py-4">
-              <div className="flex items-center">
-                <div className="mr-3 h-8 w-8 rounded-full bg-gray-200"></div>
-                <span className="font-medium">Supplier XY</span>
-              </div>
-              <div className="flex space-x-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8 w-8 rounded-full p-0"
-                >
-                  <Phone className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8 w-8 rounded-full p-0"
-                >
-                  <MessageSquare className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-
-            <Button variant="default" className="mt-4 w-full">
-              Track
+    <div className="container mx-auto max-w-7xl px-4 py-6">
+      {/* Header */}
+      <div className="mb-6 flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+        <div>
+          <h1 className="text-2xl font-bold">Shipments</h1>
+          <p className="text-gray-600">Manage and track all your shipments</p>
+        </div>
+        <div className="flex space-x-2">
+          <div className="flex rounded-lg border">
+            <Button
+              variant={viewMode === "list" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("list")}
+              className="rounded-r-none"
+            >
+              <List className="mr-2 h-4 w-4" />
+              List
+            </Button>
+            <Button
+              variant={viewMode === "map" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("map")}
+              className="rounded-l-none"
+            >
+              <Map className="mr-2 h-4 w-4" />
+              Map
             </Button>
           </div>
-
-          {/* Map */}
-          <div className="mb-6 overflow-hidden rounded-lg bg-white shadow-md">
-            <div className="h-64 bg-gray-200">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d6122065.651254484!2d-132.6449429078125!3d37.39460349999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x808f7e8a54f9d273%3A0xaa7d6d15e89d301!2sSan%20Francisco%2C%20CA!3m2!1d37.7749295!2d-122.4194155!4m5!1s0x80c2c75ddc27da13%3A0xe22fdf6f254608f4!2sLos%20Angeles%2C%20CA!3m2!1d34.0522342!2d-118.2436849!5e0!3m2!1sen!2sus!4v1715695012!5m2!1sen!2sus"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen={false}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              ></iframe>
-            </div>
-          </div>
-
-          {/* Shipping Info and Route Details */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="rounded-lg bg-white p-6 shadow-md">
-              <h3 className="mb-4 font-bold">Shipping Info</h3>
-              <div className="grid grid-cols-3 gap-4 text-sm">
-                <div>
-                  <div className="mb-1 text-gray-500">Method</div>
-                  <div className="font-medium">FCL Express</div>
-                </div>
-                <div>
-                  <div className="mb-1 text-gray-500">Packages</div>
-                  <div className="font-medium">1</div>
-                </div>
-                <div>
-                  <div className="mb-1 text-gray-500">Weight</div>
-                  <div className="font-medium">250.00 kg</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-lg bg-white p-6 shadow-md">
-              <h3 className="mb-4 font-bold">Driver Info</h3>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
-                  <div className="mr-3 h-10 w-10 rounded-full bg-gray-200"></div>
-                  <div>
-                    <div className="font-medium">Mohammed Ali</div>
-                    <div className="text-sm text-gray-500">ID #12345</div>
-                  </div>
-                </div>
-                <div className="flex space-x-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 w-8 rounded-full p-0"
-                  >
-                    <Phone className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 w-8 rounded-full p-0"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Sidebar */}
-        <div className="col-span-1">
-          {/* Other Trackings */}
-          <div className="mb-6 rounded-lg bg-white p-6 shadow-md">
-            <h3 className="mb-4 font-bold">Other Trackings</h3>
-            <div className="space-y-4">
-              {otherTrackings.map(tracking => (
-                <div
-                  key={tracking.id}
-                  className="flex items-center justify-between"
-                >
-                  <div className="flex items-center">
-                    <Package className="mr-2 h-5 w-5 text-gray-400" />
-                    <span className="font-medium">#{tracking.id}</span>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className={
-                      tracking.status === "Delivered"
-                        ? "border-green-200 bg-green-50 text-green-700"
-                        : tracking.status === "In Transit"
-                          ? "border-yellow-200 bg-yellow-50 text-yellow-700"
-                          : "border-blue-200 bg-blue-50 text-blue-700"
-                    }
-                  >
-                    {tracking.status}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Route Details */}
-          <div className="rounded-lg bg-white p-6 shadow-md">
-            <h3 className="mb-4 font-bold">Route Details</h3>
-            <div className="relative">
-              {trackingSteps.map((step, index) => (
-                <div key={index} className="mb-8 flex last:mb-0">
-                  <div className="relative mr-4">
-                    <div
-                      className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                        step.completed ? "bg-green-500" : "bg-gray-200"
-                      }`}
-                    >
-                      {step.completed ? (
-                        <CheckCircle className="h-6 w-6 text-white" />
-                      ) : (
-                        <div className="h-2 w-2 rounded-full bg-gray-400"></div>
-                      )}
-                    </div>
-                    {index < trackingSteps.length - 1 && (
-                      <div
-                        className={`absolute left-3 top-6 h-16 w-0.5 ${
-                          step.completed && trackingSteps[index + 1].completed
-                            ? "bg-green-500"
-                            : "bg-gray-200"
-                        }`}
-                      ></div>
-                    )}
-                  </div>
-                  <div>
-                    <div className="flex items-center">
-                      <span className="font-medium">{step.date}</span>
-                      <span className="ml-2 text-sm text-gray-500">
-                        {step.time}
-                      </span>
-                    </div>
-                    <div className="mt-1 text-sm text-gray-500">
-                      {step.location}
-                    </div>
-                    <div className="mt-1 text-sm font-medium">
-                      {step.status}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <Button onClick={() => router.push("/ff/shipments/create")}>
+            <Plus className="mr-2 h-4 w-4" />
+            Create Shipment
+          </Button>
         </div>
       </div>
+
+      {/* Statistics Cards */}
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardContent className="flex items-center justify-between p-6">
+            <div>
+              <p className="text-sm font-medium text-gray-600">
+                Total Shipments
+              </p>
+              <p className="text-2xl font-bold">{shipments.length}</p>
+            </div>
+            <Package className="h-8 w-8 text-blue-600" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex items-center justify-between p-6">
+            <div>
+              <p className="text-sm font-medium text-gray-600">In Transit</p>
+              <p className="text-2xl font-bold">
+                {shipments.filter(s => s.status === "In Transit").length}
+              </p>
+            </div>
+            <Ship className="h-8 w-8 text-yellow-600" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex items-center justify-between p-6">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Delivered</p>
+              <p className="text-2xl font-bold">
+                {shipments.filter(s => s.status === "Delivered").length}
+              </p>
+            </div>
+            <MapPin className="h-8 w-8 text-green-600" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex items-center justify-between p-6">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Pending</p>
+              <p className="text-2xl font-bold">
+                {shipments.filter(s => s.status === "Pending").length}
+              </p>
+            </div>
+            <Calendar className="h-8 w-8 text-blue-600" />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters and Search */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Filter className="h-5 w-5" />
+            <span>Filters</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Input
+                placeholder="Search shipments..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="All Statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="Pending">Pending</SelectItem>
+                <SelectItem value="In Transit">In Transit</SelectItem>
+                <SelectItem value="Delivered">Delivered</SelectItem>
+                <SelectItem value="Cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="All Types" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="Import">Import</SelectItem>
+                <SelectItem value="Export">Export</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={modeFilter} onValueChange={setModeFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="All Modes" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Modes</SelectItem>
+                <SelectItem value="Air Freight">Air Freight</SelectItem>
+                <SelectItem value="Land Freight">Land Freight</SelectItem>
+                <SelectItem value="Sea Freight SSL">Sea Freight SSL</SelectItem>
+                <SelectItem value="Sea Freight LCL">Sea Freight LCL</SelectItem>
+                <SelectItem value="Sea Freight FCL">Sea Freight FCL</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Content Area - List or Map View */}
+      {viewMode === "list" ? (
+        /* Shipments Table */
+        <Card>
+          <CardHeader>
+            <CardTitle>Shipments ({filteredShipments.length})</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {filteredShipments.length === 0 ? (
+              <div className="py-8 text-center">
+                <Package className="mx-auto mb-4 h-12 w-12 text-gray-400" />
+                <p className="text-lg font-medium text-gray-900">
+                  No shipments found
+                </p>
+                <p className="text-gray-600">
+                  {searchQuery ||
+                  statusFilter !== "all" ||
+                  typeFilter !== "all" ||
+                  modeFilter !== "all"
+                    ? "Try adjusting your filters"
+                    : "Create your first shipment to get started"}
+                </p>
+                {!searchQuery &&
+                  statusFilter === "all" &&
+                  typeFilter === "all" &&
+                  modeFilter === "all" && (
+                    <Button
+                      className="mt-4"
+                      onClick={() => router.push("/ff/shipments/create")}
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      Create Shipment
+                    </Button>
+                  )}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Tracking ID</TableHead>
+                      <TableHead>Route</TableHead>
+                      <TableHead>Commodity</TableHead>
+                      <TableHead>Shipper</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Mode</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Delivery Date</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredShipments.map(shipment => (
+                      <TableRow key={shipment.id}>
+                        <TableCell className="font-mono font-medium">
+                          {shipment.tracking_id}
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            <div className="font-medium">
+                              {shipment.origin_port}
+                            </div>
+                            <div className="text-gray-500">
+                              → {shipment.destination_port}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            <div className="font-medium">
+                              {shipment.commodity_name}
+                            </div>
+                            <div className="text-gray-500">
+                              {shipment.cargo_quantity} units,{" "}
+                              {shipment.total_cargo_weight}{" "}
+                              {shipment.cargo_weight_measurement || "kg"}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {shipment.shipper}
+                        </TableCell>
+                        <TableCell>{shipment.shipment_type}</TableCell>
+                        <TableCell>{shipment.shipment_mode}</TableCell>
+                        <TableCell>
+                          <Badge className={getStatusColor(shipment.status)}>
+                            {shipment.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {new Date(
+                            shipment.estimated_delivery
+                          ).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  router.push(
+                                    `/ff/shipments/${shipment.id}/view`
+                                  )
+                                }
+                              >
+                                <Eye className="mr-2 h-4 w-4" />
+                                View Details
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  router.push(`/ff/shipments/${shipment.id}`)
+                                }
+                              >
+                                <ExternalLink className="mr-2 h-4 w-4" />
+                                Track Shipment
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedShipment(shipment);
+                                  setViewMode("map");
+                                }}
+                              >
+                                <MapPin className="mr-2 h-4 w-4" />
+                                View on Map
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  router.push(
+                                    `/ff/shipments/${shipment.id}/edit`
+                                  )
+                                }
+                              >
+                                <Edit className="mr-2 h-4 w-4" />
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  handleDeleteShipment(shipment.id)
+                                }
+                                className="text-red-600"
+                              >
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ) : (
+        /* Map View */
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {/* Map */}
+          <div className="lg:col-span-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <MapPin className="h-5 w-5" />
+                  <span>Shipment Routes</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="h-96 overflow-hidden rounded-b-lg bg-gray-200">
+                  {selectedShipment ? (
+                    <iframe
+                      // placeholder image url
+                      src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d6122065.651254484!2d-132.6449429078125!3d37.39460349999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x808f7e8a54f9d273%3A0xaa7d6d15e89d301!2sSan%20Francisco%2C%20CA!3m2!1d37.7749295!2d-122.4194155!4m5!1s0x80c2c75ddc27da13%3A0xe22fdf6f254608f4!2sLos%20Angeles%2C%20CA!3m2!1d34.0522342!2d-118.2436849!5e0!3m2!1sen!2sus!4v1715695012!5m2!1sen!2sus"
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      allowFullScreen={false}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <div className="text-center">
+                        <MapPin className="mx-auto mb-2 h-8 w-8 text-gray-400" />
+                        <p className="text-gray-600">
+                          Select a shipment to view its route
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Shipment List Sidebar */}
+          <div className="lg:col-span-1">
+            <Card>
+              <CardHeader>
+                <CardTitle>Shipments ({filteredShipments.length})</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="max-h-96 overflow-y-auto">
+                  {filteredShipments.length === 0 ? (
+                    <div className="p-6 text-center">
+                      <Package className="mx-auto mb-2 h-8 w-8 text-gray-400" />
+                      <p className="text-gray-600">No shipments found</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 p-4">
+                      {filteredShipments.map(shipment => (
+                        <div
+                          key={shipment.id}
+                          className={`cursor-pointer rounded-lg border p-4 transition-colors hover:bg-gray-50 ${
+                            selectedShipment?.id === shipment.id
+                              ? "border-blue-300 bg-blue-50"
+                              : "border-gray-200"
+                          }`}
+                          onClick={() => setSelectedShipment(shipment)}
+                        >
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="font-mono text-sm font-medium">
+                                #{shipment.tracking_id}
+                              </div>
+                              <div className="mt-1 text-sm text-gray-600">
+                                {shipment.origin_port} →{" "}
+                                {shipment.destination_port}
+                              </div>
+                              <div className="mt-1 text-xs text-gray-500">
+                                {shipment.commodity_name}
+                              </div>
+                              <div className="mt-2">
+                                <Badge
+                                  className={getStatusColor(shipment.status)}
+                                >
+                                  {shipment.status}
+                                </Badge>
+                              </div>
+                            </div>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    router.push(
+                                      `/ff/shipments/${shipment.id}/view`
+                                    )
+                                  }
+                                >
+                                  <Eye className="mr-2 h-4 w-4" />
+                                  View Details
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    router.push(`/ff/shipments/${shipment.id}`)
+                                  }
+                                >
+                                  <ExternalLink className="mr-2 h-4 w-4" />
+                                  Track Shipment
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    router.push(
+                                      `/ff/shipments/${shipment.id}/edit`
+                                    )
+                                  }
+                                >
+                                  <Edit className="mr-2 h-4 w-4" />
+                                  Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleDeleteShipment(shipment.id)
+                                  }
+                                  className="text-red-600"
+                                >
+                                  Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* Selected Shipment Details (when in map view) */}
+      {viewMode === "map" && selectedShipment && (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>
+              Shipment Details - #{selectedShipment.tracking_id}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              <div>
+                <h4 className="mb-2 font-medium">Route Information</h4>
+                <div className="space-y-2 text-sm">
+                  <div>
+                    <span className="text-gray-500">Origin:</span>{" "}
+                    <span className="font-medium">
+                      {selectedShipment.origin_port}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Destination:</span>{" "}
+                    <span className="font-medium">
+                      {selectedShipment.destination_port}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Mode:</span>{" "}
+                    <span className="font-medium">
+                      {selectedShipment.shipment_mode}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4 className="mb-2 font-medium">Cargo Information</h4>
+                <div className="space-y-2 text-sm">
+                  <div>
+                    <span className="text-gray-500">Commodity:</span>{" "}
+                    <span className="font-medium">
+                      {selectedShipment.commodity_name}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Quantity:</span>{" "}
+                    <span className="font-medium">
+                      {selectedShipment.cargo_quantity} units
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Weight:</span>{" "}
+                    <span className="font-medium">
+                      {selectedShipment.total_cargo_weight}{" "}
+                      {selectedShipment.cargo_weight_measurement || "kg"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4 className="mb-2 font-medium">Status & Delivery</h4>
+                <div className="space-y-2 text-sm">
+                  <div>
+                    <span className="text-gray-500">Status:</span>{" "}
+                    <Badge className={getStatusColor(selectedShipment.status)}>
+                      {selectedShipment.status}
+                    </Badge>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Shipper:</span>{" "}
+                    <span className="font-medium">
+                      {selectedShipment.shipper}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Est. Delivery:</span>{" "}
+                    <span className="font-medium">
+                      {new Date(
+                        selectedShipment.estimated_delivery
+                      ).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 flex space-x-2">
+              <Button
+                variant="outline"
+                onClick={() =>
+                  router.push(`/ff/shipments/${selectedShipment.id}`)
+                }
+              >
+                <ExternalLink className="mr-2 h-4 w-4" />
+                Full Tracking Details
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  router.push(`/ff/shipments/${selectedShipment.id}/edit`)
+                }
+              >
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Shipment
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

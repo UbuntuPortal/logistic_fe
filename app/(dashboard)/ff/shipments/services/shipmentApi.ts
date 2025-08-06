@@ -7,6 +7,73 @@ import {
 } from "../lib/data";
 import { TimelineItemType, ShipmentData } from "../types";
 
+// Define shipment types based on your API schema
+export type ShipmentType = "Import" | "Export";
+export type ShipmentMode =
+  | "Air Freight"
+  | "Land Freight"
+  | "Sea Freight SSL"
+  | "Sea Freight LCL"
+  | "Sea Freight FCL";
+export type ShipmentStatus =
+  | "Pending"
+  | "In Transit"
+  | "Delivered"
+  | "Cancelled";
+export type PackagingType =
+  | "Boxes and cartons"
+  | "Plates & Crates"
+  | "Drums and barrels"
+  | "Bags and Sacks"
+  | "International Bulk"
+  | "container(IBCs)"
+  | "Tank Container"
+  | "Pallets"
+  | "Rolls"
+  | "Loose Cargo"
+  | "Dunnage"
+  | "Protective Material( bubble wrap, padding)"
+  | "Freed cargo"
+  | "Other";
+export type CargoWeightMeasurement =
+  | "Kilograms (kg)"
+  | "Pounds (lbs)"
+  | "Tons (t)";
+
+export interface CreateShipmentData {
+  origin_port: string;
+  destination_port: string;
+  shipper: string;
+  consignee_number: string;
+  commodity_name: string;
+  cargo_description: string;
+  total_cargo_weight: string;
+  shipment_type: ShipmentType;
+  shipment_mode: ShipmentMode;
+  bl_number: string;
+  container_number: string;
+  shipment_start_time: string;
+  estimated_delivery_time: string;
+  shipment_start_date: string;
+  bco_name: string;
+  estimated_delivery: string;
+  bco_email: string;
+  cargo_quantity: number;
+  shipping_line?: string;
+  vessel_name?: string;
+  insurance?: boolean;
+  packaging?: PackagingType;
+  cargo_weight_measurement?: CargoWeightMeasurement;
+  timezone?: string;
+}
+
+export interface ShipmentResponse extends CreateShipmentData {
+  id: string;
+  user_id: string;
+  tracking_id: string;
+  status: ShipmentStatus;
+}
+
 // Define a type for vendor payments
 export type VendorPaymentType = {
   id: string;
@@ -16,28 +83,14 @@ export type VendorPaymentType = {
   date: string;
 };
 
-// Create an axios instance with default config
+// Create an axios instance with default config for Next.js API routes
+// Authentication is now handled server-side in the API routes
 const api = axios.create({
-  baseURL: "/api",
+  baseURL: "/api", // Use Next.js API routes
   headers: {
     "Content-Type": "application/json",
   },
 });
-
-// Add request interceptor for authentication
-api.interceptors.request.use(
-  config => {
-    // You can add auth token here
-    const token = localStorage.getItem("token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  error => {
-    return Promise.reject(error);
-  }
-);
 
 // Add response interceptor for error handling
 api.interceptors.response.use(
@@ -49,9 +102,11 @@ api.interceptors.response.use(
     if (error.response) {
       // Server responded with an error status
       if (error.response.status === 401) {
-        // Handle unauthorized
-        console.error("Unauthorized access");
-        // Redirect to login or refresh token
+        // Handle unauthorized - redirect to login
+        console.error("Unauthorized access - redirecting to login");
+        window.location.href = "/login";
+      } else if (error.response.status === 403) {
+        console.error("Forbidden - insufficient permissions");
       } else if (error.response.status === 404) {
         console.error("Resource not found");
       } else if (error.response.status >= 500) {
@@ -70,7 +125,77 @@ api.interceptors.response.use(
 
 // Shipment API service
 export const shipmentApi = {
-  // Get shipment data
+  // Create a new shipment
+  createShipment: async (
+    shipmentData: CreateShipmentData
+  ): Promise<ShipmentResponse> => {
+    try {
+      const response = await api.post("/shipments", shipmentData);
+      return response.data;
+    } catch (error) {
+      console.error("Error creating shipment:", error);
+      throw error;
+    }
+  },
+
+  // Get all shipments
+  getShipments: async (): Promise<ShipmentResponse[]> => {
+    try {
+      const response = await api.get("/shipments");
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching shipments:", error);
+      throw error;
+    }
+  },
+
+  // Get single shipment by ID
+  getShipment: async (id: string): Promise<ShipmentResponse> => {
+    try {
+      const response = await api.get(`/shipments/${id}`);
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching shipment:", error);
+      throw error;
+    }
+  },
+
+  // Update shipment
+  updateShipment: async (
+    id: string,
+    shipmentData: Partial<CreateShipmentData>
+  ): Promise<ShipmentResponse> => {
+    try {
+      const response = await api.patch(`/shipments/${id}`, shipmentData);
+      return response.data;
+    } catch (error) {
+      console.error("Error updating shipment:", error);
+      throw error;
+    }
+  },
+
+  // Delete shipment
+  deleteShipment: async (id: string): Promise<void> => {
+    try {
+      await api.delete(`/shipments/${id}`);
+    } catch (error) {
+      console.error("Error deleting shipment:", error);
+      throw error;
+    }
+  },
+
+  // Run scheduled task
+  runScheduledTask: async (): Promise<any> => {
+    try {
+      const response = await api.post("/shipments/scheduled-task");
+      return response.data;
+    } catch (error) {
+      console.error("Error running scheduled task:", error);
+      throw error;
+    }
+  },
+
+  // Get shipment data (existing method - keeping for backward compatibility)
   getShipmentData: async (): Promise<ShipmentData> => {
     try {
       // In a real app, this would be an API call
