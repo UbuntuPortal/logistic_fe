@@ -1,13 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { ShipmentData } from "../types";
+import { useShipment } from "@/app/(dashboard)/ff/shipments/context/ShipmentContext";
 
-interface ShipmentHeaderProps {
-  shipmentData: ShipmentData;
-}
+export default function ShipmentHeader() {
+  const { shipmentData } = useShipment();
 
-export default function ShipmentHeader({ shipmentData }: ShipmentHeaderProps) {
   return (
     <div className="mt-16 flex-1 p-6">
       <div
