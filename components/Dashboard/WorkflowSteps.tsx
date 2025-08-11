@@ -6,6 +6,8 @@ import {
 } from "@/components/ui/card";
 import { FiPlus, FiX } from "react-icons/fi";
 import { FaTruck, FaMoneyBillWave } from "react-icons/fa";
+import { useSession } from "next-auth/react";
+import axios from "axios";
 
 interface WorkflowStepsProps {
   workflowId: string;
@@ -14,11 +16,9 @@ interface WorkflowStepsProps {
 const logisticSteps: Array<{ label: string; status: string }> = [];
 const financeSteps: Array<{ label: string; status: string }> = [];
 
-export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
-  {
-    /*workflowId*/
-  }
-) => {
+export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
+  const { data: session } = useSession();
+  const token = session?.user?.accessToken;
   const [activeTab, setActiveTab] = useState<"logistic" | "finance">(
     "logistic"
   );
@@ -26,25 +26,12 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
   const [vendors, setVendors] = useState<Array<{ id: string; name: string }>>(
     []
   );
-  const [token, setToken] = useState<string>("");
-
-  useEffect(() => {
-    // Get token from sessionStorage (or localStorage, or context)
-    const session =
-      typeof window !== "undefined"
-        ? window.sessionStorage.getItem("token")
-        : "";
-    if (session) {
-      setToken(session);
-      console.log("Token from sessionStorage:", session);
-    }
-  }, []);
 
   useEffect(() => {
     if (!token) return;
     const fetchVendors = async () => {
       try {
-        const res = await fetch(
+        const res = await axios.get(
           `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/`,
           {
             headers: {
@@ -52,16 +39,93 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
             },
           }
         );
-        if (res.ok) {
-          const data = await res.json();
-          setVendors(data.vendors || []);
-        }
+        setVendors(res.data.vendors || []);
       } catch {
         // handle error silently
       }
     };
     fetchVendors();
   }, [token]);
+
+  // Form state for logistic step
+  const [logisticForm, setLogisticForm] = useState({
+    name: "",
+    description: "",
+    estimatedDurationValue: "",
+    estimatedDurationUnit: "days",
+    logistics_service_provider: "",
+    startAlertDaysBefore: "",
+    notifyEmail: false,
+    notifySms: false,
+  });
+  const [loading, setLoading] = useState(false);
+
+  // Handle input changes
+  const handleLogisticChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
+    const { name, value, type } = e.target as
+      | HTMLInputElement
+      | HTMLTextAreaElement
+      | HTMLSelectElement;
+    setLogisticForm((prev) => ({
+      ...prev,
+      [name]:
+        type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
+    }));
+  };
+
+  // Submit handler
+  const handleLogisticSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const estimated_duration = `${logisticForm.estimatedDurationValue} ${logisticForm.estimatedDurationUnit}`;
+      await axios.post(
+        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/logistics-steps/`,
+        {
+          workflow: workflowId,
+          theme_title: logisticForm.name,
+          description: logisticForm.description,
+          estimated_duration,
+          logistics_service_provider: logisticForm.logistics_service_provider,
+          start_alert_days_before: parseInt(
+            logisticForm.startAlertDaysBefore,
+            10
+          ),
+          notify_email: logisticForm.notifyEmail,
+          notify_sms: logisticForm.notifySms,
+        },
+        {
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      setShowModal(false);
+      // Optionally reset form and refresh steps
+    } catch {
+      // Optionally show error
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // DRY: Vendor select options
+  const renderVendorOptions = () => {
+    if (vendors.length === 0) {
+      return <option value="default">Default Vendor</option>;
+    }
+    return vendors.map((vendor) => (
+      <option key={vendor.id} value={vendor.id}>
+        {vendor.name}
+      </option>
+    ));
+  };
 
   const steps = activeTab === "logistic" ? logisticSteps : financeSteps;
 
@@ -162,7 +226,10 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
                 </p>
               </div>
 
-              <form className="px-6 py-5 space-y-3">
+              <form
+                className="px-6 py-5 space-y-3"
+                onSubmit={handleLogisticSubmit}
+              >
                 {activeTab === "logistic" ? (
                   <div className="space-y-3">
                     <div className="space-y-1">
@@ -171,8 +238,12 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
                       </label>
                       <input
                         type="text"
+                        name="name"
+                        value={logisticForm.name}
+                        onChange={handleLogisticChange}
                         className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
                         placeholder="e.g. Customs Clearance"
+                        required
                       />
                     </div>
                     <div className="space-y-1">
@@ -181,8 +252,12 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
                       </label>
                       <textarea
                         rows={3}
+                        name="description"
+                        value={logisticForm.description}
+                        onChange={handleLogisticChange}
                         className="w-full resize-none rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
                         placeholder="Brief description of this step"
+                        required
                       />
                     </div>
                     <div className="space-y-1">
@@ -190,33 +265,52 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
                         LSP
                       </label>
                       <select
+                        name="logistics_service_provider"
+                        value={logisticForm.logistics_service_provider}
+                        onChange={handleLogisticChange}
                         className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        defaultValue=""
+                        required
                       >
                         <option value="" disabled>
                           Select vendor
                         </option>
-                        {vendors.map((vendor) => (
-                          <option key={vendor.id} value={vendor.id}>
-                            {vendor.name}
-                          </option>
-                        ))}
+                        {renderVendorOptions()}
                       </select>
                       {vendors.length === 0 && (
-                        <div className="mt-2 text-green-700 text-sm font-bold bg-green-50 px-3 py-2 rounded text-center w-full shadow-sm border border-green-200 cursor-pointer">
-                          No vendors found. Create vendor
-                        </div>
+                        <>
+                          <div className="mt-2 text-green-700 text-sm font-bold bg-green-50 px-3 py-2 rounded text-center w-full shadow-sm border border-green-200 cursor-pointer">
+                            No vendors found. Create vendor
+                          </div>
+                        </>
                       )}
                     </div>
                     <div className="space-y-1">
                       <label className="text-sm font-bold text-black tracking-wide">
                         Estimated Duration
                       </label>
-                      <input
-                        type="text"
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        placeholder="e.g. 3 days"
-                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="number"
+                          name="estimatedDurationValue"
+                          min="1"
+                          value={logisticForm.estimatedDurationValue}
+                          onChange={handleLogisticChange}
+                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                          placeholder="e.g. 3"
+                          required
+                        />
+                        <select
+                          name="estimatedDurationUnit"
+                          value={logisticForm.estimatedDurationUnit}
+                          onChange={handleLogisticChange}
+                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                        >
+                          <option value="days">Days</option>
+                          <option value="weeks">Weeks</option>
+                          <option value="months">Months</option>
+                          <option value="years">Years</option>
+                        </select>
+                      </div>
                     </div>
                     <div className="space-y-1">
                       <label className="text-sm font-bold text-black tracking-wide">
@@ -224,8 +318,12 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
                       </label>
                       <input
                         type="number"
+                        name="startAlertDaysBefore"
+                        value={logisticForm.startAlertDaysBefore}
+                        onChange={handleLogisticChange}
                         className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
                         placeholder="e.g. 2"
+                        required
                       />
                     </div>
                     <div className="space-y-1">
@@ -236,6 +334,9 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
                         <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
                           <input
                             type="checkbox"
+                            name="notifyEmail"
+                            checked={logisticForm.notifyEmail}
+                            onChange={handleLogisticChange}
                             className="rounded border-gray-300 text-blue-600 focus:ring-blue-400"
                           />{" "}
                           Email
@@ -243,6 +344,9 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
                         <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
                           <input
                             type="checkbox"
+                            name="notifySms"
+                            checked={logisticForm.notifySms}
+                            onChange={handleLogisticChange}
                             className="rounded border-gray-300 text-blue-600 focus:ring-blue-400"
                           />{" "}
                           SMS
@@ -343,8 +447,9 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = (
                   <button
                     type="submit"
                     className="px-5 py-2 text-sm font-semibold text-green-700 bg-green-50 hover:bg-green-100 rounded-md border border-green-200 shadow-sm transition"
+                    disabled={loading}
                   >
-                    Save Step
+                    {loading ? "Saving..." : "Save Step"}
                   </button>
                 </div>
               </form>
