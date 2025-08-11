@@ -180,15 +180,17 @@ export default function Header() {
             {/* Track Shipment */}
             <Button
               variant="ghost"
-              className="text-sm font-medium text-white hover:bg-primary-50 hover:text-primary-50"
+              className="text-sm font-medium text-white hover:bg-primary-50 hover:text-primary-700"
             >
               Track Shipment
             </Button>
 
             {/* CTA Button */}
-            <Button className="h-9 rounded-full bg-primary-50 px-6 text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:bg-primary-100 hover:shadow-md">
-              Get Quote
-            </Button>
+            <Link href="/register">
+              <Button className="h-9 bg-primary-50 px-6 text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:bg-primary-100 hover:shadow-md">
+                Get Started
+              </Button>
+            </Link>
           </div>
 
           {/* Mobile Menu */}
@@ -272,9 +274,11 @@ export default function Header() {
                     >
                       Track Shipment
                     </Button>
-                    <Button className="w-full bg-primary-600 font-semibold text-white hover:bg-primary-700">
-                      Get Quote
-                    </Button>
+                    <Link href="/register">
+                      <Button className="w-full bg-primary-600 font-semibold text-white hover:bg-primary-700">
+                        Get Started
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               </SheetContent>
