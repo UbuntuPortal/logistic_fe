@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { WorkflowSteps } from "@/components/Dashboard/WorkflowSteps/WorkflowSteps";
 
 // ======================
 // 🔧 Utility Functions
@@ -66,14 +67,6 @@ const formatCurrency = (amount: string, currency: string): string => {
         style: "currency",
         currency,
       }).format(value);
-};
-
-const calculateDaysSince = (createdDate: string | Date): number | string => {
-  const now = new Date();
-  const then = new Date(createdDate);
-  if (isNaN(then.getTime())) return "-";
-  const diff = now.getTime() - then.getTime();
-  return Math.floor(diff / (1000 * 60 * 60 * 24));
 };
 
 // ======================
@@ -281,30 +274,8 @@ export default function Page() {
             </CardContent>
           </Card>
 
-          {/* 📌 Quick Stats */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Stats</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Workflow ID</span>
-                <span className="font-mono bg-gray-100 px-2 py-1 rounded">
-                  {workflow.id}
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Currency</span>
-                <span className="font-semibold">{workflow.currency}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Days Since Created</span>
-                <span className="font-semibold">
-                  {calculateDaysSince(workflow.created_at)}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
+          {/* 📌 Workflow Steps */}
+          <WorkflowSteps workflowId={workflow.id} />
         </div>
       </div>
     </div>
