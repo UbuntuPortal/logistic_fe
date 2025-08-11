@@ -378,8 +378,10 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
     activeTab === "logistic" ? (
       <div className="w-full max-w-md p-4 rounded bg-blue-50 border border-blue-100 text-blue-700 text-center mb-4 flex flex-col items-center">
         <FaTruck className="text-4xl mb-2 text-blue-400 animate-bounce" />
-        <div className="font-bold text-lg mb-1">No logistic steps yet</div>
-        <div className="text-sm mb-2">
+        <div className="font-semibold text-base mb-1">
+          No logistic steps yet
+        </div>
+        <div className="text-xs mb-2">
           Workflow steps will appear here once added or available from backend.
         </div>
         <FaRegSmileBeam className="text-2xl text-blue-300" />
@@ -387,8 +389,8 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
     ) : (
       <div className="w-full max-w-md p-4 rounded bg-green-50 border border-green-100 text-green-700 text-center mb-4 flex flex-col items-center">
         <FaMoneyBillWave className="text-4xl mb-2 text-green-400 animate-bounce" />
-        <div className="font-bold text-lg mb-1">No finance steps yet</div>
-        <div className="text-sm mb-2">
+        <div className="font-semibold text-base mb-1">No finance steps yet</div>
+        <div className="text-xs mb-2">
           Finance workflow steps will appear here once added or available from
           backend.
         </div>
@@ -399,12 +401,12 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
   return (
     <Card>
       <CardHeader>
-        <div className="flex gap-1 mb-1 justify-center items-center">
+        <div className="flex gap-4 mb-0 justify-center items-center">
           <button
             className={`px-2 py-1 rounded text-sm font-medium flex items-center gap-1 border ${
               activeTab === "logistic"
                 ? "bg-blue-100 text-blue-700 border-blue-300"
-                : "bg-gray-100 text-gray-600 border-gray-300"
+                : "bg-gray-100 text-gray-500 border-gray-300"
             }`}
             onClick={() => setActiveTab("logistic")}
           >
@@ -414,24 +416,24 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
           <button
             className={`px-2 py-1 rounded text-sm font-medium flex items-center gap-1 border ${
               activeTab === "finance"
-                ? "bg-blue-100 text-blue-700 border-blue-300"
-                : "bg-gray-100 text-gray-600 border-gray-300"
+                ? "bg-blue-100 text-green-700 border-blue-300"
+                : "bg-gray-100 text-gray-500 border-gray-300"
             }`}
             onClick={() => setActiveTab("finance")}
           >
-            <FaMoneyBillWave className="text-blue-700" />
+            <FaMoneyBillWave className="text-green-700" />
             Finance Step
           </button>
         </div>
       </CardHeader>
-      <CardContent className="space flex flex-col items-center justify-center p-2">
+      <CardContent className=" flex flex-col items-center justify-center p-1 pt-0">
         {steps.length === 0 ? (
           <>{placeholderContent}</>
         ) : (
           <StepList steps={steps} />
         )}
         <button
-          className="px-3 py-1 text-green-600 rounded font-semibold hover:bg-green-50 transition flex items-center gap-1 mt-2"
+          className="px-2 py-1 text-green-600 rounded font-semibold hover:bg-green-50 transition flex items-center gap-1 mt-1"
           onClick={() => setShowModal(true)}
         >
           <FiPlus className="text-green-600 text-lg" />
@@ -446,6 +448,8 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
               loading={loading}
               handleLogisticSubmit={handleLogisticSubmit}
               setShowModal={setShowModal}
+              fieldClassName="mb-1 h-8 text-sm px-2 py-1"
+              labelClassName="mb-0 text-xs"
             />
           ) : (
             <FinanceStepModal
@@ -454,6 +458,8 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
               loading={loading}
               handleFinanceSubmit={handleFinanceSubmit}
               setShowModal={setShowModal}
+              fieldClassName="mb-1 h-8 text-sm px-2 py-1"
+              labelClassName="mb-0 text-xs"
             />
           ))}
       </CardContent>
