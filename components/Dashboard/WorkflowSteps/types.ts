@@ -59,3 +59,36 @@ export interface StepModalProps {
   ) => void;
   handleFinanceSubmit: (e: React.FormEvent) => Promise<void>;
 }
+
+export interface LogisticStepModalProps {
+  logisticForm: LogisticForm;
+  handleLogisticChange: (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => void;
+  vendors: Vendor[];
+  loading: boolean;
+  handleLogisticSubmit: (e: React.FormEvent) => void;
+  setShowModal: (show: boolean) => void;
+  fieldClassName?: string;
+  labelClassName?: string;
+}
+
+export interface FinanceStepModalProps {
+  financeForm: {
+    name: string;
+    finance_category: string;
+    amount: string;
+    reminder_before_days: number;
+    auto_remind: boolean;
+  };
+  handleFinanceChange: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => void;
+  loading: boolean;
+  handleFinanceSubmit: (e: React.FormEvent) => void;
+  setShowModal: (show: boolean) => void;
+  fieldClassName?: string;
+  labelClassName?: string;
+}

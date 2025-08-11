@@ -160,7 +160,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
       <CardContent className="space flex flex-col items-center justify-center">
         <div className="flex justify-between text-sm w-full">
           {/* <span className="text-gray-600">Workflow ID</span>
-          <span className="font-mono bg-gray-100 px-2 py-1 rounded">
+          <span className=" bg-gray-100 px-2 py-1 rounded">
             {workflowId}
           </span> */}
         </div>

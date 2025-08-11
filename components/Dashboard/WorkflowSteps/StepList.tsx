@@ -14,14 +14,14 @@ interface StepListProps {
 }
 
 export const StepList: React.FC<StepListProps> = ({ steps }) => (
-  <div className="space-y-4 mt-2 w-full flex flex-col items-center">
+  <div className="space-y-4  w-full flex flex-col items-center">
     {steps.length === 0 ? (
       <div className="text-gray-400 text-sm mb-2">No steps available.</div>
     ) : (
       steps.map((step, idx) => (
         <div
           key={step.label + idx}
-          className="flex items-center gap-4 p-4 rounded border border-gray-100 bg-white w-full max-w-md shadow-md hover:shadow-lg transition-all"
+          className="flex items-center gap-4 px-4 py-2 rounded border border-gray-100 bg-white w-full max-w-md shadow-md hover:shadow-lg transition-all"
         >
           <div className="flex flex-col items-center justify-center">
             {step.category ? (
@@ -32,27 +32,27 @@ export const StepList: React.FC<StepListProps> = ({ steps }) => (
             <FaRegCheckCircle className="text-gray-300 text-lg" />
           </div>
           <div className="flex-1 text-left">
-            <div className="font-bold text-gray-800 text-base">
+            <div className="font-medium text-gray-800 text-base">
               {step.label}
             </div>
             {step.category && (
               <div className="text-sm text-gray-600">
-                Category: <span className="font-mono">{step.category}</span>
+                Category: <span className="">{step.category}</span>
               </div>
             )}
             {step.amount && (
               <div className="text-sm text-gray-600">
-                Amount: <span className="font-mono">{step.amount}</span>
+                Amount: <span className="">{step.amount}</span>
               </div>
             )}
             {step.provider && !step.category && (
               <div className="text-sm text-gray-600">
-                Provider: <span className="font-mono">{step.provider}</span>
+                Provider: <span className="">{step.provider}</span>
               </div>
             )}
             {step.duration && !step.amount && (
               <div className="text-sm text-gray-600">
-                Duration: <span className="font-mono">{step.duration}</span>
+                Duration: <span className="">{step.duration}</span>
               </div>
             )}
           </div>
