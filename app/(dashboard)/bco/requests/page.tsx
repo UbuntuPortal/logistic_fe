@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import {
@@ -148,11 +149,11 @@ export default function Request() {
   };
 
   const handleCreateRequest = () => {
-    router.push("/bco/requests/new");
+    router.push("/bco/requests/create");
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-6">
+    <div className="mx-auto p-6">
       {/* Header */}
       <div className="mb-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

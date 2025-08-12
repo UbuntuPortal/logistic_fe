@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { StepProvider, useStepContext } from "./contexts/step-context";
+import { StepProvider, useStepContext } from "@/components/shared/StepContext";
 
 // Step configuration
 const steps = [
@@ -268,7 +268,7 @@ function RequestCreationLayoutInner({ children }: RequestCreationLayoutProps) {
         <div className="flex flex-1 flex-col overflow-hidden">
           {/* Content Area */}
           <div className="flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-6xl p-4 lg:p-8">{children}</div>
+            <div className="mx-auto p-4 lg:p-8">{children}</div>
           </div>
         </div>
       </div>
