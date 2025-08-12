@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import axios from "axios";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -21,13 +22,19 @@ export default function ForgotPasswordPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await axios.post(
+        `${process.env.NEXT_PUBLIC_AUTH_API_URL}/password-reset/`,
+        { email }
+      );
       toast.success(
         "If an account exists for this email, a reset link has been sent."
       );
-    }, 1200);
+    } catch {
+      toast.error("Failed to send reset link. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
