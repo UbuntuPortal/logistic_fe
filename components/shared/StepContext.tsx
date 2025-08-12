@@ -2,7 +2,6 @@
 
 import { createContext, ReactNode, useContext, useState } from "react";
 
-// Context interface
 interface StepContextType {
   currentStep: number;
   setCurrentStep: (step: number) => void;
@@ -12,10 +11,8 @@ interface StepContextType {
   totalSteps: number;
 }
 
-// Create context
 const StepContext = createContext<StepContextType | undefined>(undefined);
 
-// Custom hook to use the context
 export const useStepContext = () => {
   const context = useContext(StepContext);
   if (!context) {
@@ -24,14 +21,12 @@ export const useStepContext = () => {
   return context;
 };
 
-// Provider props interface
 interface StepProviderProps {
   children: ReactNode;
   totalSteps: number;
   initialStep?: number;
 }
 
-// Provider component
 export function StepProvider({
   children,
   totalSteps,
@@ -51,26 +46,25 @@ export function StepProvider({
   };
 
   const canNavigateToStep = (stepIndex: number) => {
-    // Can always go to first step
     if (stepIndex === 0) return true;
-
-    // Can navigate to a step if all previous steps are valid
     for (let i = 0; i < stepIndex; i++) {
       if (!stepValidation[i]) return false;
     }
     return true;
   };
 
-  const contextValue: StepContextType = {
-    currentStep,
-    setCurrentStep,
-    stepValidation,
-    setStepValidation,
-    canNavigateToStep,
-    totalSteps,
-  };
-
   return (
-    <StepContext.Provider value={contextValue}>{children}</StepContext.Provider>
+    <StepContext.Provider
+      value={{
+        currentStep,
+        setCurrentStep,
+        stepValidation,
+        setStepValidation,
+        canNavigateToStep,
+        totalSteps,
+      }}
+    >
+      {children}
+    </StepContext.Provider>
   );
 }

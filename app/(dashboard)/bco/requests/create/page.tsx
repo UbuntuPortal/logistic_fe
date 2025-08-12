@@ -10,26 +10,24 @@ import { useRouter } from "next/navigation";
 // Import step components
 import FreightForwarderStep, {
   FFSelectionInfo,
-} from "@/components/bco/new-request/steps/FreightForwarderStep";
+} from "@/components/bco/rfqs/create/steps/FreightForwarderStep";
 import CommodityInfoStep, {
   Commodity,
-} from "@/components/bco/new-request/steps/CommodityInfoStep";
+} from "@/components/bco/rfqs/create/steps/CommodityInfoStep";
 import ShippingInfoStep, {
   ShippingInfo,
-} from "@/components/bco/new-request/steps/ShippingInfoStep";
+} from "@/components/bco/rfqs/create/steps/ShippingInfoStep";
 import ServiceInfoStep, {
   ServiceInfo,
-} from "@/components/bco/new-request/steps/ServiceInfoStep";
+} from "@/components/bco/rfqs/create/steps/ServiceInfoStep";
 import UploadDocumentsStep, {
   SelectedFiles,
-} from "@/components/bco/new-request/steps/UploadDocumentsStep";
+} from "@/components/bco/rfqs/create/steps/UploadDocumentsStep";
 import RequestInfoStep, {
   RequestInfo,
-} from "@/components/bco/new-request/steps/RequestInfoStep";
-
-// Import layout context
-import { useStepContext } from "./contexts/step-context";
-import StepHeader from "@/components/bco/new-request/StepHeader";
+} from "@/components/bco/rfqs/create/steps/RequestInfoStep";
+import { useStepContext } from "@/components/shared/StepContext";
+import StepHeader from "@/components/shared/StepHeader";
 
 // Step configuration for headers
 const stepConfig = [
@@ -259,6 +257,14 @@ export default function NewRequestPage() {
 
   return (
     <div className="space-y-4">
+      {/* Step Header */}
+      <StepHeader
+        stepNumber={currentStep + 1}
+        totalSteps={totalSteps}
+        title={stepConfig[currentStep]?.title || ""}
+        description={stepConfig[currentStep]?.description || ""}
+      />
+
       {/* Step Content */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="p-4 lg:p-6">{renderCurrentStep()}</div>

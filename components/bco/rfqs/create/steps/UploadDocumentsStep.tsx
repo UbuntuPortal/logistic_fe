@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import FileUpload from "@/components/bco/new-request/FileUpload";
+import FileUpload from "@/components/shared/FileUpload";
 
 export type SelectedFiles = {
   credentialInvoice: File | null;

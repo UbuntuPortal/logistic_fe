@@ -5,13 +5,12 @@ import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 import { usePathname } from "next/navigation";
 import {
   ChartColumn,
-  User,
   HomeIcon,
-  // ShoppingCart,
+  MessageCircle,
+  MessageSquareText,
   ShipWheel,
   SlidersHorizontalIcon,
-  // Cable,
-  MessageSquareText,
+  User,
 } from "lucide-react";
 
 export default function Rootayout({
@@ -36,6 +35,7 @@ export default function Rootayout({
     { name: "Shipments", icon: ShipWheel, href: "/bco/shipments" },
     // { name: "Vendors/LSPs", icon: ShoppingCart, href: "/bco/vendors-lsp" },
     // { name: "Workflows", icon: Cable, href: "/bco/workflows" },
+    { name: "Messaging", icon: MessageCircle, href: "/bco/messaging" },
     { name: "Analytics", icon: ChartColumn, href: "/bco/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/bco/settings" },
     { name: "Help Center", icon: MessageSquareText, href: "/bco/help-center" },

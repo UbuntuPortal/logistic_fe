@@ -12,6 +12,7 @@ import {
   SlidersHorizontalIcon,
   Cable,
   MessageSquareText,
+  MessageCircle,
 } from "lucide-react";
 
 export default function Rootayout({
@@ -34,6 +35,7 @@ export default function Rootayout({
     { name: "Request", icon: User, href: "/lsp/request" },
     { name: "Shipments", icon: ShipWheel, href: "/lsp/shipments" },
     { name: "Vendors/LSPs", icon: ShoppingCart, href: "/lsp/vendors-lsp" },
+    { name: "Messaging", icon: MessageCircle, href: "/bco/messaging" },
     { name: "Workflows", icon: Cable, href: "/lsp/workflows" },
     { name: "Analytics", icon: ChartColumn, href: "/lsp/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/lsp/settings" },
