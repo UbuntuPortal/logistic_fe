@@ -129,35 +129,291 @@ export default function FreightForwarderStep({
     }
   }, [session.data?.user?.country]);
 
+  // Generate dummy data for testing
+  const generateDummyData = (country: string): FreightForwarder[] => {
+    const baseData = {
+      KE: [
+        // Kenya
+        {
+          id: "ff-ke-001",
+          company_name: "Nairobi Logistics Ltd",
+          email: "info@nairobilogistics.com",
+          company_website: "https://nairobilogistics.com",
+          company_logo:
+            "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=100&h=100&fit=crop&crop=face",
+          address: "Mombasa Road, Nairobi, Kenya",
+          phone: "+254 700 123 456",
+          country: "KE",
+          role: "freight_forwarder",
+          rating: 4.8,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+        {
+          id: "ff-ke-002",
+          company_name: "East Africa Freight Services",
+          email: "contact@eafreight.co.ke",
+          company_website: "https://eafreight.co.ke",
+          company_logo:
+            "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+          address: "Industrial Area, Nairobi, Kenya",
+          phone: "+254 722 987 654",
+          country: "KE",
+          role: "freight_forwarder",
+          rating: 4.5,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+        {
+          id: "ff-ke-003",
+          company_name: "Coastal Cargo Express",
+          email: "operations@coastalcargo.com",
+          company_website: "https://coastalcargo.com",
+          company_logo: null,
+          address: "Mombasa Port, Mombasa, Kenya",
+          phone: "+254 741 555 123",
+          country: "KE",
+          role: "freight_forwarder",
+          rating: 4.2,
+          verified: false,
+          document: null,
+          full_name: null,
+        },
+      ],
+      GH: [
+        // Ghana
+        {
+          id: "ff-gh-001",
+          company_name: "Gold Coast Logistics",
+          email: "info@goldcoastlogistics.gh",
+          company_website: "https://goldcoastlogistics.gh",
+          company_logo:
+            "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+          address: "Tema Port, Accra, Ghana",
+          phone: "+233 24 123 4567",
+          country: "GH",
+          role: "freight_forwarder",
+          rating: 4.7,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+        {
+          id: "ff-gh-002",
+          company_name: "West Africa Shipping Co",
+          email: "contact@wascgh.com",
+          company_website: "https://wascgh.com",
+          company_logo:
+            "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face",
+          address: "Airport City, Accra, Ghana",
+          phone: "+233 55 789 0123",
+          country: "GH",
+          role: "freight_forwarder",
+          rating: 4.3,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+        {
+          id: "ff-gh-003",
+          company_name: "Ashanti Express Freight",
+          email: "hello@ashantiexpress.com",
+          company_website: null,
+          company_logo: null,
+          address: "Kumasi, Ghana",
+          phone: "+233 20 456 7890",
+          country: "GH",
+          role: "freight_forwarder",
+          rating: 3.9,
+          verified: false,
+          document: null,
+          full_name: null,
+        },
+      ],
+      ZA: [
+        // South Africa
+        {
+          id: "ff-za-001",
+          company_name: "Cape Town Freight Solutions",
+          email: "info@ctfreight.co.za",
+          company_website: "https://ctfreight.co.za",
+          company_logo:
+            "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop&crop=face",
+          address: "V&A Waterfront, Cape Town, South Africa",
+          phone: "+27 21 123 4567",
+          country: "ZA",
+          role: "freight_forwarder",
+          rating: 4.9,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+        {
+          id: "ff-za-002",
+          company_name: "Johannesburg Logistics Hub",
+          email: "operations@jhblogistics.com",
+          company_website: "https://jhblogistics.com",
+          company_logo:
+            "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop&crop=face",
+          address: "OR Tambo International Airport, Johannesburg, South Africa",
+          phone: "+27 11 987 6543",
+          country: "ZA",
+          role: "freight_forwarder",
+          rating: 4.6,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+        {
+          id: "ff-za-003",
+          company_name: "Durban Port Forwarders",
+          email: "info@durbanport.co.za",
+          company_website: "https://durbanport.co.za",
+          company_logo:
+            "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+          address: "Durban Port, Durban, South Africa",
+          phone: "+27 31 555 1234",
+          country: "ZA",
+          role: "freight_forwarder",
+          rating: 4.4,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+        {
+          id: "ff-za-004",
+          company_name: "Rainbow Nation Cargo",
+          email: "support@rainbowcargo.africa",
+          company_website: null,
+          company_logo: null,
+          address: "Port Elizabeth, South Africa",
+          phone: "+27 41 333 2222",
+          country: "ZA",
+          role: "freight_forwarder",
+          rating: 4.1,
+          verified: false,
+          document: null,
+          full_name: null,
+        },
+      ],
+      EG: [
+        // Egypt
+        {
+          id: "ff-eg-001",
+          company_name: "Suez Canal Logistics",
+          email: "info@suezlogistics.eg",
+          company_website: "https://suezlogistics.eg",
+          company_logo:
+            "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&crop=face",
+          address: "Suez Canal Economic Zone, Egypt",
+          phone: "+20 10 1234 5678",
+          country: "EG",
+          role: "freight_forwarder",
+          rating: 4.8,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+        {
+          id: "ff-eg-002",
+          company_name: "Cairo International Freight",
+          email: "operations@cairofreight.com",
+          company_website: "https://cairofreight.com",
+          company_logo:
+            "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+          address: "Cairo International Airport, Egypt",
+          phone: "+20 12 9876 5432",
+          country: "EG",
+          role: "freight_forwarder",
+          rating: 4.5,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+      ],
+      RW: [
+        // Rwanda
+        {
+          id: "ff-rw-001",
+          company_name: "Kigali Express Logistics",
+          email: "info@kigaliexpress.rw",
+          company_website: "https://kigaliexpress.rw",
+          company_logo:
+            "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop&crop=face",
+          address: "Kigali Logistics Platform, Rwanda",
+          phone: "+250 788 123 456",
+          country: "RW",
+          role: "freight_forwarder",
+          rating: 4.6,
+          verified: true,
+          document: null,
+          full_name: null,
+        },
+        {
+          id: "ff-rw-002",
+          company_name: "Land of Thousand Hills Cargo",
+          email: "cargo@lothcargo.rw",
+          company_website: null,
+          company_logo: null,
+          address: "Gatuna Border, Rwanda",
+          phone: "+250 722 987 654",
+          country: "RW",
+          role: "freight_forwarder",
+          rating: 4.2,
+          verified: false,
+          document: null,
+          full_name: null,
+        },
+      ],
+    };
+
+    return baseData[country as keyof typeof baseData] || [];
+  };
+
   // Fetch freight forwarders when country changes
   useEffect(() => {
-    if (!data.selectedCountry || !session.data?.user?.accessToken) {
+    if (!data.selectedCountry) {
       setFreightForwarders([]);
       return;
     }
 
     const fetchData = async () => {
       setIsLoading(true);
-      try {
-        const country = encodeURIComponent(data.selectedCountry);
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/freight-forwarders/?country=${country}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${session.data.user.accessToken}`,
-            },
-          }
-        );
 
-        if (response.ok) {
-          const result = await response.json();
-          setFreightForwarders(result);
-        } else {
-          setFreightForwarders([]);
-          toast.error("Failed to load freight forwarders");
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      try {
+        // Use dummy data for now, but keep the API structure for later
+        const dummyData = generateDummyData(data.selectedCountry);
+        setFreightForwarders(dummyData);
+
+        // Uncomment below when ready to use real API
+        /*
+        if (session.data?.user?.accessToken) {
+          const country = encodeURIComponent(data.selectedCountry);
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/freight-forwarders/?country=${country}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${session.data.user.accessToken}`,
+              },
+            }
+          );
+
+          if (response.ok) {
+            const result = await response.json();
+            setFreightForwarders(result);
+          } else {
+            setFreightForwarders([]);
+            toast.error("Failed to load freight forwarders");
+          }
         }
+        */
       } catch (error) {
         console.error("Error:", error);
         setFreightForwarders([]);
@@ -168,7 +424,7 @@ export default function FreightForwarderStep({
     };
 
     fetchData();
-  }, [data.selectedCountry, session.data?.user?.accessToken]);
+  }, [data.selectedCountry]);
 
   // Validate selection - simple validation without complex dependencies
   useEffect(() => {
