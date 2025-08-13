@@ -4,24 +4,24 @@ import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  BarChart3,
-  Building,
-  FileText,
-  Globe,
+  Building2,
+  Camera,
+  Check,
+  Loader2,
   Mail,
   MapPin,
-  Package,
   Phone,
-  Truck,
   User,
+  X,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface ProfileFormData {
   username: string;
@@ -38,34 +38,29 @@ interface ProfileFormData {
   document: string | null;
 }
 
-// Role-based permissions
-const PERMISSIONS = {
-  freight_forwarder: {
-    profile: [
-      "manage_company_info",
-      "view_service_areas",
-      "manage_rates",
-      "view_client_portfolio",
-    ],
-    features: ["booking_management", "rate_quotes", "client_analytics"],
-  },
-  beneficial_cargo_owner: {
-    profile: [
-      "manage_shipping_info",
-      "view_cargo_tracking",
-      "manage_suppliers",
-      "view_cost_reports",
-    ],
-    features: ["shipment_tracking", "supplier_management", "cost_analytics"],
-  },
-};
-
-const hasPermission = (userRole: string, permission: string): boolean => {
-  return (
-    PERMISSIONS[userRole as keyof typeof PERMISSIONS]?.profile?.includes(
-      permission
-    ) || false
+// Cloudinary upload function
+const uploadToCloudinary = async (file: File): Promise<string> => {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append(
+    "upload_preset",
+    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "ubuntu"
   );
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/auto/upload`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to upload image");
+  }
+
+  const data = await response.json();
+  return data.secure_url;
 };
 
 const getRoleDisplayName = (role: string): string => {
@@ -74,12 +69,10 @@ const getRoleDisplayName = (role: string): string => {
     : "Beneficial Cargo Owner";
 };
 
-const getRoleIcon = (role: string) => {
-  return role === "freight_forwarder" ? (
-    <Truck size={16} />
-  ) : (
-    <Package size={16} />
-  );
+const getRoleBadgeColor = (role: string) => {
+  return role === "freight_forwarder"
+    ? "bg-blue-100 text-blue-700 border-blue-200"
+    : "bg-green-100 text-green-700 border-green-200";
 };
 
 export default function UserProfile() {
@@ -90,9 +83,14 @@ export default function UserProfile() {
     },
   });
   const { data: session } = useSession();
-  const { toast } = useToast();
+  const { toast: useToastHook } = useToast();
+
   const [user, setUser] = useState<ProfileFormData | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+
   const [formData, setFormData] = useState<ProfileFormData>({
     username: "",
     first_name: "",
@@ -107,7 +105,6 @@ export default function UserProfile() {
     role: "beneficial_cargo_owner",
     document: null,
   });
-  const [isLoading, setIsLoading] = useState(true);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -117,9 +114,42 @@ export default function UserProfile() {
     }));
   };
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size should be less than 5MB");
+      return;
+    }
+
+    setIsUploadingImage(true);
+    try {
+      const imageUrl = await uploadToCloudinary(file);
+      setFormData(prev => ({
+        ...prev,
+        company_logo: imageUrl,
+      }));
+      toast.success("Profile image uploaded successfully");
+    } catch (error) {
+      console.error("Image upload failed:", error);
+      toast.error("Failed to upload image");
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!session?.user?.accessToken) return;
 
+    setIsSaving(true);
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/profile/`,
@@ -141,142 +171,20 @@ export default function UserProfile() {
       setFormData(data);
       setUser(data);
       setIsEditing(false);
-      toast({
-        title: "Success",
-        description: "Profile updated successfully",
-      });
+      toast.success("Profile updated successfully");
     } catch {
-      toast({
-        title: "Error",
-        description: "Failed to update profile",
-        variant: "destructive",
-      });
+      toast.error("Failed to update profile");
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  // Freight Forwarder specific content
-  const FreightForwarderContent = () => (
-    <>
-      {hasPermission(formData.role, "manage_company_info") && (
-        <Card className="mb-6 border-0 bg-white p-6 shadow-sm">
-          <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
-            <Building className="mr-2 h-5 w-5" />
-            Company Information
-          </h3>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="company_name">Company Name</Label>
-              <Input
-                id="company_name"
-                name="company_name"
-                value={formData.company_name || ""}
-                onChange={handleInputChange}
-                disabled={!isEditing}
-                className="border border-gray-200"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="company_website">Company Website</Label>
-              <Input
-                id="company_website"
-                name="company_website"
-                value={formData.company_website || ""}
-                onChange={handleInputChange}
-                disabled={!isEditing}
-                className="border border-gray-200"
-                placeholder="https://example.com"
-              />
-            </div>
-            <div className="col-span-2 space-y-2">
-              <Label htmlFor="address">Company Address</Label>
-              <Input
-                id="address"
-                name="address"
-                value={formData.address || ""}
-                onChange={handleInputChange}
-                disabled={!isEditing}
-                className="border border-gray-200"
-              />
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {hasPermission(formData.role, "view_service_areas") && (
-        <Card className="mb-6 border-0 bg-white p-6 shadow-sm">
-          <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
-            <BarChart3 className="mr-2 h-5 w-5" />
-            Service Overview
-          </h3>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-lg bg-blue-50 p-4 text-center">
-              <p className="text-2xl font-bold text-blue-600">25+</p>
-              <p className="text-sm text-blue-800">Active Routes</p>
-            </div>
-            <div className="rounded-lg bg-green-50 p-4 text-center">
-              <p className="text-2xl font-bold text-green-600">150+</p>
-              <p className="text-sm text-green-800">Clients Served</p>
-            </div>
-            <div className="rounded-lg bg-purple-50 p-4 text-center">
-              <p className="text-2xl font-bold text-purple-600">98%</p>
-              <p className="text-sm text-purple-800">On-Time Delivery</p>
-            </div>
-          </div>
-        </Card>
-      )}
-    </>
-  );
-
-  // BCO specific content
-  const BCOContent = () => (
-    <>
-      {hasPermission(formData.role, "manage_shipping_info") && (
-        <Card className="mb-6 border-0 bg-white p-6 shadow-sm">
-          <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
-            <Package className="mr-2 h-5 w-5" />
-            Shipping Information
-          </h3>
-          <div className="grid grid-cols-1 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="address">Primary Shipping Address</Label>
-              <Input
-                id="address"
-                name="address"
-                value={formData.address || ""}
-                onChange={handleInputChange}
-                disabled={!isEditing}
-                className="border border-gray-200"
-                placeholder="Enter your primary shipping address"
-              />
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {hasPermission(formData.role, "view_cargo_tracking") && (
-        <Card className="mb-6 border-0 bg-white p-6 shadow-sm">
-          <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
-            <BarChart3 className="mr-2 h-5 w-5" />
-            Shipping Overview
-          </h3>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-lg bg-orange-50 p-4 text-center">
-              <p className="text-2xl font-bold text-orange-600">12</p>
-              <p className="text-sm text-orange-800">Active Shipments</p>
-            </div>
-            <div className="rounded-lg bg-teal-50 p-4 text-center">
-              <p className="text-2xl font-bold text-teal-600">$45K</p>
-              <p className="text-sm text-teal-800">Monthly Spend</p>
-            </div>
-            <div className="rounded-lg bg-indigo-50 p-4 text-center">
-              <p className="text-2xl font-bold text-indigo-600">8</p>
-              <p className="text-sm text-indigo-800">Preferred Carriers</p>
-            </div>
-          </div>
-        </Card>
-      )}
-    </>
-  );
+  const handleCancel = () => {
+    if (user) {
+      setFormData(user);
+    }
+    setIsEditing(false);
+  };
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -300,7 +208,7 @@ export default function UserProfile() {
         setFormData(data);
         setUser(data);
       } catch {
-        toast({
+        useToastHook({
           title: "Error",
           description: "Failed to fetch profile data",
           variant: "destructive",
@@ -311,145 +219,165 @@ export default function UserProfile() {
     };
 
     fetchProfile();
-  }, [session, toast]);
+  }, [session, useToastHook]);
 
   if (status === "loading" || isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FCFCFD] p-6 md:p-8 lg:p-10">
-        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <Loader2 className="mx-auto mb-4 h-8 w-8 animate-spin text-primary" />
+          <p className="text-gray-600">Loading profile...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 md:p-8">
-      <div className="mx-auto">
-        <div className="mb-8 flex items-center justify-between border-b-2 border-dashed border-primary pb-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
-            <p className="mt-1 text-sm text-gray-500">
-              View and manage your profile details based on your role.
-            </p>
-          </div>
-          {isEditing ? (
-            <div className="flex gap-4">
-              <Button variant="outline" onClick={() => setIsEditing(false)}>
-                Cancel
-              </Button>
-              <Button
-                className="bg-purple-600 text-white hover:bg-purple-700"
-                onClick={handleSave}
-              >
-                Save Changes
-              </Button>
+    <div className="min-h-screen bg-gray-50">
+      <div className="mx-auto p-6">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Profile</h1>
+              <p className="mt-2 text-gray-600">
+                Manage your personal and company information
+              </p>
             </div>
-          ) : (
-            <Button
-              className="bg-purple-600 text-white hover:bg-purple-700"
-              onClick={() => setIsEditing(true)}
-            >
-              Edit Profile
-            </Button>
-          )}
+            <div className="flex items-center gap-3">
+              {isEditing ? (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={handleCancel}
+                    disabled={isSaving}
+                  >
+                    <X className="mr-2 h-4 w-4" />
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="bg-primary hover:bg-primary/90"
+                  >
+                    {isSaving ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Check className="mr-2 h-4 w-4" />
+                    )}
+                    Save Changes
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  onClick={() => setIsEditing(true)}
+                  className="bg-primary hover:bg-primary/90"
+                >
+                  Edit Profile
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
-          {/* Profile Summary Card */}
-          <Card className="h-fit border-0 bg-primary p-6 shadow-sm">
-            <div className="flex flex-col items-center">
-              <h1 className="text-center text-2xl font-semibold text-white">
-                {user?.username}
-              </h1>
-              <div className="mb-4 mt-2 flex items-center gap-2">
-                <span className="text-white">{getRoleIcon(formData.role)}</span>
-                <h3 className="text-xs font-semibold text-white">
-                  {getRoleDisplayName(formData.role)}
-                </h3>
-              </div>
-
-              <div className="w-50 h-50 relative my-4 flex items-center justify-center rounded-full bg-white/20">
-                <Image
-                  src={
-                    formData.company_logo
-                      ? formData.company_logo
-                      : "https://github.com/shadcn.png"
-                  }
-                  alt="Profile"
-                  width={180}
-                  height={180}
-                  className="h-full w-full rounded-full object-cover"
-                />
-              </div>
-
-              {/* Show company name only for FF or if BCO has one */}
-              {formData.company_name && (
-                <>
-                  <h2 className="mb-2 text-center text-lg font-semibold text-white">
-                    {formData.company_name}
-                  </h2>
-                  <Separator className="mb-6 w-full" />
-                </>
-              )}
-
-              <div className="w-full space-y-4">
-                <div className="flex items-start space-x-3">
-                  <div className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-purple-100">
-                    <Mail size={14} className="text-purple-600" />
+        <div className="space-y-6">
+          {/* Profile Overview Card */}
+          <Card className="overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+                {/* Profile Image */}
+                <div className="relative">
+                  <div className="h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-gray-100 shadow-lg">
+                    {formData.company_logo ? (
+                      <img
+                        src={formData.company_logo}
+                        alt="Profile"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+                        <img
+                          src="https://github.com/shadcn.png"
+                          alt={`${formData.username} user avatar`}
+                        />
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-black">Email</p>
-                    <p className="text-sm text-white">{user?.email}</p>
-                  </div>
+
+                  {/* Image Upload Overlay */}
+                  {isEditing && (
+                    <label className="group absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/50 transition-colors hover:bg-black/60">
+                      {isUploadingImage ? (
+                        <Loader2 className="h-5 w-5 animate-spin text-white" />
+                      ) : (
+                        <Camera className="h-5 w-5 text-white transition-transform group-hover:scale-110" />
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                        disabled={isUploadingImage}
+                      />
+                    </label>
+                  )}
                 </div>
 
-                <div className="flex items-start space-x-3">
-                  <div className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-purple-100">
-                    <Phone size={14} className="text-purple-600" />
+                {/* User Info */}
+                <div className="flex-1">
+                  <div className="mb-2 flex items-center gap-3">
+                    <h2 className="text-2xl font-semibold text-gray-900">
+                      {formData.username || "User"}
+                    </h2>
+                    <Badge
+                      className={cn(
+                        "text-xs",
+                        getRoleBadgeColor(formData.role)
+                      )}
+                    >
+                      {getRoleDisplayName(formData.role)}
+                    </Badge>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-black">Phone</p>
-                    <p className="text-sm text-white">{user?.phone}</p>
+
+                  {formData.company_name && (
+                    <p className="mb-2 text-lg text-gray-600">
+                      {formData.company_name}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap gap-4 text-sm text-gray-500">
+                    <div className="flex items-center gap-1">
+                      <Mail className="h-4 w-4" />
+                      {formData.email}
+                    </div>
+                    {formData.phone && (
+                      <div className="flex items-center gap-1">
+                        <Phone className="h-4 w-4" />
+                        {formData.phone}
+                      </div>
+                    )}
+                    {formData.country && (
+                      <div className="flex items-center gap-1">
+                        <MapPin className="h-4 w-4" />
+                        {formData.country}
+                      </div>
+                    )}
                   </div>
                 </div>
-
-                {formData.address && (
-                  <div className="flex items-start space-x-3">
-                    <div className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-purple-100">
-                      <MapPin size={14} className="text-purple-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-black">Address</p>
-                      <p className="text-sm text-white">{formData.address}</p>
-                    </div>
-                  </div>
-                )}
-
-                {formData.company_website && (
-                  <div className="flex items-start space-x-3">
-                    <div className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-purple-100">
-                      <Globe size={14} className="text-purple-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-black">Website</p>
-                      <p className="break-all text-sm text-white">
-                        {formData.company_website}
-                      </p>
-                    </div>
-                  </div>
-                )}
               </div>
-            </div>
+            </CardContent>
           </Card>
 
-          {/* Main Content Area */}
-          <div className="space-y-6 lg:col-span-3">
-            {/* Basic Information Card */}
-            <Card className="border-0 bg-white p-6 shadow-sm">
-              <h3 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
-                <User className="mr-2 h-5 w-5" />
+          {/* Personal Information */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-5 w-5" />
                 Personal Information
-              </h3>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="username">Username</Label>
                   <Input
@@ -458,11 +386,12 @@ export default function UserProfile() {
                     value={formData.username}
                     onChange={handleInputChange}
                     disabled={!isEditing}
-                    className="border border-gray-200"
+                    className={cn(!isEditing && "bg-gray-50")}
                   />
                 </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">Email Address</Label>
                   <Input
                     id="email"
                     name="email"
@@ -470,20 +399,23 @@ export default function UserProfile() {
                     value={formData.email}
                     onChange={handleInputChange}
                     disabled={!isEditing}
-                    className="border border-gray-200"
+                    className={cn(!isEditing && "bg-gray-50")}
                   />
                 </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
+                  <Label htmlFor="phone">Phone Number</Label>
                   <Input
                     id="phone"
                     name="phone"
                     value={formData.phone}
                     onChange={handleInputChange}
                     disabled={!isEditing}
-                    className="border border-gray-200"
+                    className={cn(!isEditing && "bg-gray-50")}
+                    placeholder="+1 (555) 123-4567"
                   />
                 </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="country">Country</Label>
                   <Input
@@ -492,43 +424,103 @@ export default function UserProfile() {
                     value={formData.country}
                     onChange={handleInputChange}
                     disabled={!isEditing}
-                    className="border border-gray-200"
+                    className={cn(!isEditing && "bg-gray-50")}
+                    placeholder="United States"
                   />
                 </div>
               </div>
-            </Card>
+            </CardContent>
+          </Card>
 
-            {/* Role-specific content */}
-            {formData.role === "freight_forwarder" ? (
-              <FreightForwarderContent />
-            ) : (
-              <BCOContent />
-            )}
+          {/* Company Information */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Building2 className="h-5 w-5" />
+                Company Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="company_name">Company Name</Label>
+                  <Input
+                    id="company_name"
+                    name="company_name"
+                    value={formData.company_name || ""}
+                    onChange={handleInputChange}
+                    disabled={!isEditing}
+                    className={cn(!isEditing && "bg-gray-50")}
+                    placeholder="Your Company Ltd."
+                  />
+                </div>
 
-            {/* Role Access Information */}
-            <Card className="border border-blue-200 bg-blue-50 p-6">
-              <h3 className="mb-3 flex items-center text-lg font-semibold text-blue-900">
-                <FileText className="mr-2 h-5 w-5" />
-                Access Level
-              </h3>
-              <p className="text-sm text-blue-800">
-                Your account has{" "}
-                <strong>{getRoleDisplayName(formData.role)}</strong> privileges.
-                This determines what features and information you can access
-                within the platform.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {PERMISSIONS[formData.role].features.map((feature, index) => (
-                  <span
-                    key={index}
-                    className="rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-800"
-                  >
-                    {feature.replace("_", " ")}
-                  </span>
-                ))}
+                <div className="space-y-2">
+                  <Label htmlFor="company_website">Company Website</Label>
+                  <Input
+                    id="company_website"
+                    name="company_website"
+                    value={formData.company_website || ""}
+                    onChange={handleInputChange}
+                    disabled={!isEditing}
+                    className={cn(!isEditing && "bg-gray-50")}
+                    placeholder="https://example.com"
+                  />
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="address">Company Address</Label>
+                  <Input
+                    id="address"
+                    name="address"
+                    value={formData.address || ""}
+                    onChange={handleInputChange}
+                    disabled={!isEditing}
+                    className={cn(!isEditing && "bg-gray-50")}
+                    placeholder="123 Business Street, City, State, ZIP"
+                  />
+                </div>
               </div>
-            </Card>
-          </div>
+            </CardContent>
+          </Card>
+
+          {/* Quick Stats Card */}
+          <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-primary/10">
+            <CardContent className="p-6">
+              <div className="grid grid-cols-1 gap-6 text-center md:grid-cols-3">
+                <div>
+                  <div className="mb-1 text-2xl font-bold text-primary">
+                    {formData.role === "freight_forwarder" ? "25+" : "12"}
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    {formData.role === "freight_forwarder"
+                      ? "Active Routes"
+                      : "Active Shipments"}
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1 text-2xl font-bold text-primary">
+                    {formData.role === "freight_forwarder" ? "150+" : "$45K"}
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    {formData.role === "freight_forwarder"
+                      ? "Clients Served"
+                      : "Monthly Spend"}
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1 text-2xl font-bold text-primary">
+                    {formData.role === "freight_forwarder" ? "98%" : "8"}
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    {formData.role === "freight_forwarder"
+                      ? "On-Time Delivery"
+                      : "Preferred Carriers"}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
