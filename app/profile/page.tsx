@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 interface ProfileFormData {
   username: string;
@@ -164,7 +165,7 @@ export default function UserProfile() {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to update profile");
+        toast.error("Failed to update profile");
       }
 
       const data = await response.json();
@@ -201,18 +202,14 @@ export default function UserProfile() {
         );
 
         if (!response.ok) {
-          throw new Error("Failed to fetch profile");
+          toast.error("Failed to fetch profile");
         }
 
         const data = await response.json();
         setFormData(data);
         setUser(data);
       } catch {
-        useToastHook({
-          title: "Error",
-          description: "Failed to fetch profile data",
-          variant: "destructive",
-        });
+        toast.error("Failed to fetch profile");
       } finally {
         setIsLoading(false);
       }
@@ -289,16 +286,20 @@ export default function UserProfile() {
                 <div className="relative">
                   <div className="h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-gray-100 shadow-lg">
                     {formData.company_logo ? (
-                      <img
+                      <Image
                         src={formData.company_logo}
                         alt="Profile"
                         className="h-full w-full object-cover"
+                        height={96}
+                        width={96}
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
-                        <img
+                        <Image
                           src="https://github.com/shadcn.png"
                           alt={`${formData.username} user avatar`}
+                          height={96}
+                          width={96}
                         />
                       </div>
                     )}
