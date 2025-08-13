@@ -42,6 +42,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { toast } from "sonner";
+import { FileUploadField } from "@/components/ff/file-upload-field";
 
 // Step 1 Schema
 const step1Schema = z.object({
@@ -80,17 +81,52 @@ const step2Schema = z.object({
   address: z.string().min(5, "Address is required"),
   company_website: z
     .string()
-    .url("Please enter a valid website URL")
+    .optional()
     .refine(
-      (url: string) => url.startsWith("http://") || url.startsWith("https://"),
+      (url: string | undefined) => {
+        if (!url || url.trim() === "") return true;
+        try {
+          new URL(url);
+          return url.startsWith("http://") || url.startsWith("https://");
+        } catch {
+          return false;
+        }
+      },
       {
-        message: "Must include http:// or https://",
+        message: "Must be a valid URL with http:// or https://",
       }
     ),
+  company_logo: z.any().optional(),
+  document: z.any().optional(),
 });
 
 type Step1FormValues = z.infer<typeof step1Schema>;
 type Step2FormValues = z.infer<typeof step2Schema>;
+
+// Cloudinary upload function
+const uploadToCloudinary = async (file: File): Promise<string> => {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append(
+    "upload_preset",
+    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "ubuntu"
+  );
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/auto/upload`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to upload file");
+  }
+
+  const data = await response.json();
+  return data.secure_url;
+};
 
 export default function SignupPage() {
   const router = useRouter();
@@ -100,6 +136,9 @@ export default function SignupPage() {
   const [step2Data, setStep2Data] = useState<Step2FormValues | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [companyLogo, setCompanyLogo] = useState<File | null>(null);
+  const [document, setDocument] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const step1Form = useForm<Step1FormValues>({
     resolver: zodResolver(step1Schema),
@@ -121,6 +160,8 @@ export default function SignupPage() {
       company_name: "",
       address: "",
       company_website: "",
+      company_logo: undefined,
+      document: undefined,
     },
   });
 
@@ -146,6 +187,8 @@ export default function SignupPage() {
             company_name: "",
             address: "",
             company_website: "",
+            company_logo: undefined,
+            document: undefined,
           }
         );
 
@@ -203,14 +246,54 @@ export default function SignupPage() {
 
     setIsSubmitting(true);
     setSubmissionError(null);
+    setUploading(true);
 
     try {
       const { terms, ...signUpData } = step1Data;
-      const completeData = { ...signUpData, ...data };
       if (!terms) {
         toast.error("Please agree to the terms");
         return;
       }
+
+      // Upload files to Cloudinary if they exist
+      let companyLogoUrl = "";
+      let documentUrl = "";
+
+      if (companyLogo) {
+        try {
+          companyLogoUrl = await uploadToCloudinary(companyLogo);
+        } catch (error) {
+          console.error("Logo upload failed:", error);
+          toast.error("Failed to upload company logo");
+          return;
+        }
+      }
+
+      if (document) {
+        try {
+          documentUrl = await uploadToCloudinary(document);
+        } catch (error) {
+          console.error("Document upload failed:", error);
+          toast.error("Failed to upload document");
+          return;
+        }
+      }
+
+      setUploading(false);
+
+      const completeData = {
+        ...signUpData,
+        ...data,
+        company_logo: companyLogoUrl || undefined,
+        document: documentUrl || undefined,
+      };
+
+      // Remove undefined values
+      Object.keys(completeData).forEach(key => {
+        if (completeData[key] === undefined || completeData[key] === "") {
+          delete completeData[key];
+        }
+      });
 
       console.log("Step 2 Submitted:", data);
       console.log("Freight Forwarder signup with complete data:", completeData);
@@ -245,6 +328,7 @@ export default function SignupPage() {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
+      setUploading(false);
     }
   };
 
@@ -618,7 +702,12 @@ export default function SignupPage() {
                   name="company_website"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Company Website</FormLabel>
+                      <FormLabel>
+                        Company Website{" "}
+                        <span className="text-sm font-normal text-muted-foreground">
+                          (Optional)
+                        </span>
+                      </FormLabel>
                       <FormControl>
                         <Input
                           placeholder="https://example.com"
@@ -631,6 +720,28 @@ export default function SignupPage() {
                     </FormItem>
                   )}
                 />
+
+                <div className="space-y-4">
+                  <div>
+                    <FileUploadField
+                      label="Company Logo"
+                      optional={true}
+                      value={companyLogo}
+                      onChange={setCompanyLogo}
+                      accept=".jpg,.jpeg,.png,.gif,.svg"
+                    />
+                  </div>
+
+                  <div>
+                    <FileUploadField
+                      label="Company Document"
+                      optional={true}
+                      value={document}
+                      onChange={setDocument}
+                      accept=".pdf,.doc,.docx"
+                    />
+                  </div>
+                </div>
               </CardContent>
               <CardFooter className="flex flex-col space-y-4">
                 <div className="flex w-full gap-4">
@@ -646,9 +757,13 @@ export default function SignupPage() {
                   <Button
                     type="submit"
                     className="flex-1 bg-primary"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || uploading}
                   >
-                    {isSubmitting ? (
+                    {uploading ? (
+                      <span className="flex items-center gap-4">
+                        <Loader className="animate-spin" /> Uploading files...
+                      </span>
+                    ) : isSubmitting ? (
                       <span className="flex items-center gap-4">
                         <Loader className="animate-spin" /> Processing
                       </span>
