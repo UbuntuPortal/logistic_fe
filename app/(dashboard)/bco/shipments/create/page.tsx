@@ -10,22 +10,22 @@ import { useRouter } from "next/navigation";
 // Import step components
 import FreightForwarderStep, {
   FFSelectionInfo,
-} from "@/components/bco/rfqs/create/steps/FreightForwarderStep";
+} from "@/components/bco/shipments/create/steps/FreightForwarderStep";
 import CommodityInfoStep, {
   Commodity,
-} from "@/components/bco/rfqs/create/steps/CommodityInfoStep";
+} from "@/components/bco/shipments/create/steps/CommodityInfoStep";
 import ShippingInfoStep, {
   ShippingInfo,
-} from "@/components/bco/rfqs/create/steps/ShippingInfoStep";
+} from "@/components/bco/shipments/create/steps/ShippingInfoStep";
 import ServiceInfoStep, {
   ServiceInfo,
-} from "@/components/bco/rfqs/create/steps/ServiceInfoStep";
+} from "@/components/bco/shipments/create/steps/ServiceInfoStep";
 import UploadDocumentsStep, {
   SelectedFiles,
-} from "@/components/bco/rfqs/create/steps/UploadDocumentsStep";
+} from "@/components/bco/shipments/create/steps/UploadDocumentsStep";
 import RequestInfoStep, {
   RequestInfo,
-} from "@/components/bco/rfqs/create/steps/RequestInfoStep";
+} from "@/components/bco/shipments/create/steps/RequestInfoStep";
 import { useStepContext } from "@/components/shared/StepContext";
 import StepHeader from "@/components/shared/StepHeader";
 

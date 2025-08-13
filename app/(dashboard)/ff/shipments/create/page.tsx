@@ -1,135 +1,165 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import {
-  ArrowLeft,
-  Save,
-  Package,
-  Ship,
-  Calendar,
-  MapPin,
-  User,
-  FileText,
-} from "lucide-react";
-
+import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { useRouter } from "next/navigation";
+
+// Import step components
+import UploadDocumentsStep, {
+  UploadDocumentsInfo,
+} from "@/components/ff/shipments/create/steps/UploadDocumentsStep";
+import RequestInfoStep, {
+  RequestInfo,
+} from "@/components/ff/shipments/create/steps/RequestInfoStep";
+import CommodityInfoStep, {
+  CommodityInfo,
+} from "@/components/ff/shipments/create/steps/CommodityInfoStep";
+import ShippingInfoStep, {
+  ShippingInfo,
+} from "@/components/ff/shipments/create/steps/ShippingInfoStep";
+import ServiceInfoStep, {
+  ServiceInfo,
+} from "@/components/ff/shipments/create/steps/ServiceInfoStep";
+import FreightForwarderStep, {
+  FreightForwarderInfo,
+} from "@/components/ff/shipments/create/steps/FreightForwarderStep";
+
+import { useStepContext } from "@/components/shared/StepContext";
+import StepHeader from "@/components/shared/StepHeader";
 import {
   CreateShipmentData,
   shipmentApi,
 } from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
 
-// Form validation schema
-const createShipmentSchema = z.object({
-  // Basic Information
-  origin_port: z.string().min(1, "Origin port is required"),
-  destination_port: z.string().min(1, "Destination port is required"),
-  shipper: z.string().min(1, "Shipper is required"),
-  consignee_number: z.string().min(1, "Consignee number is required"),
-
-  // Cargo Information
-  commodity_name: z.string().min(1, "Commodity name is required"),
-  cargo_description: z.string().min(1, "Cargo description is required"),
-  total_cargo_weight: z.string().min(1, "Total cargo weight is required"),
-  cargo_quantity: z.coerce.number().min(1, "Cargo quantity must be at least 1"),
-  cargo_weight_measurement: z
-    .enum(["Kilograms (kg)", "Pounds (lbs)", "Tons (t)"])
-    .optional(),
-  packaging: z
-    .enum([
-      "Boxes and cartons",
-      "Plates & Crates",
-      "Drums and barrels",
-      "Bags and Sacks",
-      "International Bulk",
-      "container(IBCs)",
-      "Tank Container",
-      "Pallets",
-      "Rolls",
-      "Loose Cargo",
-      "Dunnage",
-      "Protective Material( bubble wrap, padding)",
-      "Freed cargo",
-      "Other",
-    ])
-    .optional(),
-
-  // Shipment Details
-  shipment_type: z.enum(["Import", "Export"]),
-  shipment_mode: z.enum([
-    "Air Freight",
-    "Land Freight",
-    "Sea Freight SSL",
-    "Sea Freight LCL",
-    "Sea Freight FCL",
-  ]),
-  bl_number: z.string().min(1, "BL number is required"),
-  container_number: z.string().min(1, "Container number is required"),
-
-  // Dates and Times
-  shipment_start_date: z.string().min(1, "Shipment start date is required"),
-  shipment_start_time: z.string().min(1, "Shipment start time is required"),
-  estimated_delivery: z.string().min(1, "Estimated delivery date is required"),
-  estimated_delivery_time: z
-    .string()
-    .min(1, "Estimated delivery time is required"),
-
-  // BCO Information
-  bco_name: z.string().min(1, "BCO name is required"),
-  bco_email: z.string().email("Valid BCO email is required"),
-
-  // Optional Fields
-  shipping_line: z.string().optional(),
-  vessel_name: z.string().optional(),
-  insurance: z.boolean().optional(),
-  timezone: z.string().optional(),
-});
-
-type CreateShipmentForm = z.infer<typeof createShipmentSchema>;
+// Step configuration for headers
+const stepConfig = [
+  {
+    title: "Additional Options",
+    description: "Configure additional shipment options",
+  },
+  {
+    title: "Request Info",
+    description: "Provide the route and basic shipment information",
+  },
+  {
+    title: "Commodity Info",
+    description: "Share details of the commodity(ies) to be shipped",
+  },
+  {
+    title: "Shipping Info",
+    description: "Specify shipping and container details",
+  },
+  {
+    title: "Service Info",
+    description: "Set schedule and timing information",
+  },
+  {
+    title: "BCO Information",
+    description: "Provide Beneficial Cargo Owner details",
+  },
+];
 
 export default function CreateShipmentPage() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const { currentStep, setCurrentStep, setStepValidation, totalSteps } =
+    useStepContext();
 
-  const form = useForm<CreateShipmentForm>({
-    resolver: zodResolver(createShipmentSchema),
-    defaultValues: {
-      insurance: false,
-      cargo_weight_measurement: "Kilograms (kg)",
-      packaging: "Boxes and cartons",
-      timezone: "UTC",
-    },
+  // Form data state
+  const [uploadDocuments, setUploadDocuments] = useState<UploadDocumentsInfo>({
+    insurance: false,
   });
 
-  const onSubmit = async (data: CreateShipmentForm) => {
-    setIsLoading(true);
+  const [requestInfo, setRequestInfo] = useState<RequestInfo>({
+    origin_port: "",
+    destination_port: "",
+    shipper: "",
+    consignee_number: "",
+    shipment_type: "",
+    shipment_mode: "",
+  });
+
+  const [commodityInfo, setCommodityInfo] = useState<CommodityInfo>({
+    commodity_name: "",
+    cargo_description: "",
+    total_cargo_weight: "",
+    cargo_quantity: 1,
+    cargo_weight_measurement: "Kilograms (kg)",
+    packaging: "Boxes and cartons",
+  });
+
+  const [shippingInfo, setShippingInfo] = useState<ShippingInfo>({
+    bl_number: "",
+    container_number: "",
+    shipping_line: "",
+    vessel_name: "",
+  });
+
+  const [serviceInfo, setServiceInfo] = useState<ServiceInfo>({
+    shipment_start_date: "",
+    shipment_start_time: "",
+    estimated_delivery: "",
+    estimated_delivery_time: "",
+    timezone: "UTC",
+  });
+
+  const [freightForwarderInfo, setFreightForwarderInfo] =
+    useState<FreightForwarderInfo>({
+      bco_name: "",
+      bco_email: "",
+    });
+
+  const nextStep = () => {
+    if (currentStep < 5) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const handleSubmit = async () => {
     try {
       const shipmentData: CreateShipmentData = {
-        ...data,
-        insurance: data.insurance || false,
+        // Request Info
+        origin_port: requestInfo.origin_port,
+        destination_port: requestInfo.destination_port,
+        shipper: requestInfo.shipper,
+        consignee_number: requestInfo.consignee_number,
+        shipment_type: requestInfo.shipment_type as "Import" | "Export",
+        shipment_mode: requestInfo.shipment_mode as any,
+
+        // Commodity Info
+        commodity_name: commodityInfo.commodity_name,
+        cargo_description: commodityInfo.cargo_description,
+        total_cargo_weight: commodityInfo.total_cargo_weight,
+        cargo_quantity: commodityInfo.cargo_quantity,
+        cargo_weight_measurement: commodityInfo.cargo_weight_measurement,
+        packaging: commodityInfo.packaging as any,
+
+        // Shipping Info
+        bl_number: shippingInfo.bl_number,
+        container_number: shippingInfo.container_number,
+        shipping_line: shippingInfo.shipping_line,
+        vessel_name: shippingInfo.vessel_name,
+
+        // Service Info
+        shipment_start_date: serviceInfo.shipment_start_date,
+        shipment_start_time: serviceInfo.shipment_start_time,
+        estimated_delivery: serviceInfo.estimated_delivery,
+        estimated_delivery_time: serviceInfo.estimated_delivery_time,
+        timezone: serviceInfo.timezone,
+
+        // BCO Info
+        bco_name: freightForwarderInfo.bco_name,
+        bco_email: freightForwarderInfo.bco_email,
+
+        // Additional Options
+        insurance: uploadDocuments.insurance,
       };
 
       const response = await shipmentApi.createShipment(shipmentData);
@@ -139,596 +169,118 @@ export default function CreateShipmentPage() {
       });
 
       // Redirect to the shipment view page
-      router.push(`/ff/shipments/${response.id}/view`);
+      router.push(`/ff/shipments/${response.id}`);
     } catch (error: any) {
       console.error("Error creating shipment:", error);
       toast.error("Failed to create shipment", {
         description: error.response?.data?.message || "Please try again later",
       });
-    } finally {
-      setIsLoading(false);
+    }
+  };
+
+  const renderCurrentStep = () => {
+    switch (currentStep) {
+      case 0:
+        return (
+          <UploadDocumentsStep
+            data={uploadDocuments}
+            onDataChange={setUploadDocuments}
+            onValidationChange={isValid => setStepValidation(0, isValid)}
+          />
+        );
+      case 1:
+        return (
+          <RequestInfoStep
+            data={requestInfo}
+            onDataChange={setRequestInfo}
+            onValidationChange={isValid => setStepValidation(1, isValid)}
+          />
+        );
+      case 2:
+        return (
+          <CommodityInfoStep
+            data={commodityInfo}
+            onDataChange={setCommodityInfo}
+            onValidationChange={isValid => setStepValidation(2, isValid)}
+          />
+        );
+      case 3:
+        return (
+          <ShippingInfoStep
+            data={shippingInfo}
+            onDataChange={setShippingInfo}
+            onValidationChange={isValid => setStepValidation(3, isValid)}
+          />
+        );
+      case 4:
+        return (
+          <ServiceInfoStep
+            data={serviceInfo}
+            onDataChange={setServiceInfo}
+            onValidationChange={isValid => setStepValidation(4, isValid)}
+          />
+        );
+      case 5:
+        return (
+          <FreightForwarderStep
+            data={freightForwarderInfo}
+            onDataChange={setFreightForwarderInfo}
+            onValidationChange={isValid => setStepValidation(5, isValid)}
+          />
+        );
+      default:
+        return null;
     }
   };
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-6">
-      {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center space-x-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.back()}
-            className="flex items-center space-x-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back</span>
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold">Create New Shipment</h1>
-            <p className="text-gray-600">
-              Fill in the details to create a new shipment
-            </p>
-          </div>
-        </div>
+    <div className="space-y-4">
+      {/* Step Header */}
+      <StepHeader
+        stepNumber={currentStep + 1}
+        totalSteps={totalSteps}
+        title={stepConfig[currentStep]?.title || ""}
+        description={stepConfig[currentStep]?.description || ""}
+      />
+
+      {/* Step Content */}
+      <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="p-4 lg:p-6">{renderCurrentStep()}</div>
       </div>
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          {/* Basic Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <MapPin className="h-5 w-5" />
-                <span>Route Information</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="origin_port"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Origin Port *</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Shanghai Port" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      {/* Navigation Buttons */}
+      <div className="flex items-center justify-between">
+        <Button
+          variant="outline"
+          onClick={prevStep}
+          disabled={currentStep === 0}
+          className="px-6 py-2.5"
+        >
+          Previous
+        </Button>
 
-              <FormField
-                control={form.control}
-                name="destination_port"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Destination Port *</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Los Angeles Port" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Party Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <User className="h-5 w-5" />
-                <span>Party Information</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="shipper"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Shipper *</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Shipper company name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="consignee_number"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Consignee Number *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Consignee reference number"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="bco_name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>BCO Name *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Beneficial Cargo Owner name"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="bco_email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>BCO Email *</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="bco@company.com"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Cargo Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Package className="h-5 w-5" />
-                <span>Cargo Information</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="commodity_name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Commodity Name *</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Electronics" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="cargo_quantity"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Cargo Quantity *</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="Number of units"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="total_cargo_weight"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Total Cargo Weight *</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 1000.50" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="cargo_weight_measurement"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Weight Measurement</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select measurement unit" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Kilograms (kg)">
-                            Kilograms (kg)
-                          </SelectItem>
-                          <SelectItem value="Pounds (lbs)">
-                            Pounds (lbs)
-                          </SelectItem>
-                          <SelectItem value="Tons (t)">Tons (t)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="packaging"
-                  render={({ field }) => (
-                    <FormItem className="md:col-span-2">
-                      <FormLabel>Packaging Type</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select packaging type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Boxes and cartons">
-                            Boxes and cartons
-                          </SelectItem>
-                          <SelectItem value="Plates & Crates">
-                            Plates & Crates
-                          </SelectItem>
-                          <SelectItem value="Drums and barrels">
-                            Drums and barrels
-                          </SelectItem>
-                          <SelectItem value="Bags and Sacks">
-                            Bags and Sacks
-                          </SelectItem>
-                          <SelectItem value="International Bulk">
-                            International Bulk
-                          </SelectItem>
-                          <SelectItem value="container(IBCs)">
-                            Container (IBCs)
-                          </SelectItem>
-                          <SelectItem value="Tank Container">
-                            Tank Container
-                          </SelectItem>
-                          <SelectItem value="Pallets">Pallets</SelectItem>
-                          <SelectItem value="Rolls">Rolls</SelectItem>
-                          <SelectItem value="Loose Cargo">
-                            Loose Cargo
-                          </SelectItem>
-                          <SelectItem value="Dunnage">Dunnage</SelectItem>
-                          <SelectItem value="Protective Material( bubble wrap, padding)">
-                            Protective Material (bubble wrap, padding)
-                          </SelectItem>
-                          <SelectItem value="Freed cargo">
-                            Freed cargo
-                          </SelectItem>
-                          <SelectItem value="Other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={form.control}
-                name="cargo_description"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Cargo Description *</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Detailed description of the cargo..."
-                        className="min-h-[100px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Shipment Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Ship className="h-5 w-5" />
-                <span>Shipment Details</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="shipment_type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Shipment Type *</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select shipment type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Import">Import</SelectItem>
-                        <SelectItem value="Export">Export</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="shipment_mode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Shipment Mode *</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select shipment mode" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Air Freight">Air Freight</SelectItem>
-                        <SelectItem value="Land Freight">
-                          Land Freight
-                        </SelectItem>
-                        <SelectItem value="Sea Freight SSL">
-                          Sea Freight SSL
-                        </SelectItem>
-                        <SelectItem value="Sea Freight LCL">
-                          Sea Freight LCL
-                        </SelectItem>
-                        <SelectItem value="Sea Freight FCL">
-                          Sea Freight FCL
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="bl_number"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>BL Number *</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Bill of Lading number" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="container_number"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Container Number *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Container reference number"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="shipping_line"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Shipping Line</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Shipping line company" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="vessel_name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Vessel Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Name of the vessel" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Schedule Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Calendar className="h-5 w-5" />
-                <span>Schedule Information</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="shipment_start_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Shipment Start Date *</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="shipment_start_time"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Shipment Start Time *</FormLabel>
-                    <FormControl>
-                      <Input type="time" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="estimated_delivery"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Estimated Delivery Date *</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="estimated_delivery_time"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Estimated Delivery Time *</FormLabel>
-                    <FormControl>
-                      <Input type="time" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="timezone"
-                render={({ field }) => (
-                  <FormItem className="md:col-span-2">
-                    <FormLabel>Timezone</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., UTC, EST, PST" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Additional Options */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <FileText className="h-5 w-5" />
-                <span>Additional Options</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <FormField
-                control={form.control}
-                name="insurance"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <div className="space-y-1 leading-none">
-                      <FormLabel>Insurance Required</FormLabel>
-                      <p className="text-sm text-muted-foreground">
-                        Check this if insurance is required for this shipment
-                      </p>
-                    </div>
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Form Actions */}
-          <div className="flex items-center justify-end space-x-4 pt-6">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.back()}
-              disabled={isLoading}
-            >
-              Cancel
+        <div className="flex items-center gap-4">
+          {currentStep < 5 && (
+            <Button variant="link" className="text-muted-foreground">
+              I&apos;ll do this later
             </Button>
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="min-w-[120px]"
-            >
-              {isLoading ? (
-                <div className="flex items-center space-x-2">
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  <span>Creating...</span>
-                </div>
-              ) : (
-                <div className="flex items-center space-x-2">
-                  <Save className="h-4 w-4" />
-                  <span>Create Shipment</span>
-                </div>
-              )}
-            </Button>
-          </div>
-        </form>
-      </Form>
+          )}
+
+          <Button
+            onClick={currentStep === 5 ? handleSubmit : nextStep}
+            className="flex items-center gap-2 rounded-lg bg-primary px-8 py-2.5 font-medium text-white hover:bg-primary/90"
+          >
+            {currentStep === 5 ? (
+              "Create Shipment"
+            ) : (
+              <>
+                Continue
+                <ChevronRight className="h-4 w-4" />
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
