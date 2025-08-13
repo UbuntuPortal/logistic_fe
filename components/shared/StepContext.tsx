@@ -9,6 +9,11 @@ interface StepContextType {
   setStepValidation: (stepIndex: number, isValid: boolean) => void;
   canNavigateToStep: (stepIndex: number) => boolean;
   totalSteps: number;
+  // Flow state
+  hasUploadedFiles: boolean;
+  setHasUploadedFiles: (hasFiles: boolean) => void;
+  isManualFlow: boolean;
+  setIsManualFlow: (isManual: boolean) => void;
 }
 
 const StepContext = createContext<StepContextType | undefined>(undefined);
@@ -37,6 +42,10 @@ export function StepProvider({
     new Array(totalSteps).fill(false)
   );
 
+  // Flow state
+  const [hasUploadedFiles, setHasUploadedFiles] = useState(false);
+  const [isManualFlow, setIsManualFlow] = useState(false);
+
   const setStepValidation = (stepIndex: number, isValid: boolean) => {
     setStepValidationState(prev => {
       const newValidation = [...prev];
@@ -62,6 +71,10 @@ export function StepProvider({
         setStepValidation,
         canNavigateToStep,
         totalSteps,
+        hasUploadedFiles,
+        setHasUploadedFiles,
+        isManualFlow,
+        setIsManualFlow,
       }}
     >
       {children}

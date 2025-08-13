@@ -15,12 +15,14 @@ interface UploadDocumentsStepProps {
   data: SelectedFiles;
   onDataChange: (data: SelectedFiles) => void;
   onValidationChange: (isValid: boolean) => void;
+  onManualInput?: () => void;
 }
 
 export default function UploadDocumentsStep({
   data,
   onDataChange,
   onValidationChange,
+  onManualInput,
 }: UploadDocumentsStepProps) {
   const [hasSelectedFiles, setHasSelectedFiles] = useState(false);
 
@@ -31,7 +33,8 @@ export default function UploadDocumentsStep({
       data.billOfLading !== null;
 
     setHasSelectedFiles(hasFiles);
-    onValidationChange(hasFiles); // At least one file should be uploaded
+    // Always allow proceeding from upload step (either with files or manual input)
+    onValidationChange(true);
   }, [data]);
 
   const handleSingleFileChange = (
@@ -68,7 +71,12 @@ export default function UploadDocumentsStep({
     <div className="mx-auto max-w-4xl">
       {/* Enhanced Header */}
       <div className="mb-2 text-right">
-        <Button variant="link" className="font-medium text-primary">
+        <Button
+          variant="link"
+          className="font-medium text-primary"
+          onClick={onManualInput}
+          type="button"
+        >
           Don&apos;t have any document? Input Manually
         </Button>
       </div>
@@ -117,6 +125,15 @@ export default function UploadDocumentsStep({
                     ✓ Bill of Lading: {data.billOfLading.name}
                   </p>
                 )}
+              </div>
+              <div className="mt-3 rounded-md bg-blue-50 p-3">
+                <p className="text-sm font-medium text-blue-900">
+                  🚀 Ready to proceed! You can now skip directly to Freight
+                  Forwarder selection.
+                </p>
+                <p className="mt-1 text-xs text-blue-700">
+                  Or use "Input Manually" above to fill in details step by step.
+                </p>
               </div>
             </div>
           </div>
