@@ -49,7 +49,6 @@ export default function ServiceInfoStep({
     const isValid =
       data.requiredServices.length > 0 &&
       data.origin.trim() !== "" &&
-      data.bcoShipment !== "" &&
       data.bcoCompanyName.trim() !== "" &&
       data.contactPersonEmail.trim() !== "";
 
@@ -157,25 +156,6 @@ export default function ServiceInfoStep({
           </div>
         </div>
 
-        {/* BCO Shipment */}
-        <div className="space-y-2">
-          <Label>What BCO Is The Shipment For?</Label>
-          <Select
-            value={data.bcoShipment}
-            onValueChange={value => updateField("bcoShipment", value)}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select..." />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="bco1">BCO Company A</SelectItem>
-              <SelectItem value="bco2">BCO Company B</SelectItem>
-              <SelectItem value="bco3">BCO Company C</SelectItem>
-              <SelectItem value="other">Other</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
         {/* BCO Company Name */}
         <div className="space-y-2">
           <Label htmlFor="bco-company">BCO Company Name</Label>
@@ -202,7 +182,7 @@ export default function ServiceInfoStep({
 
       <div className="pt-4">
         <Button variant="link" className="p-0 text-sm text-muted-foreground">
-          I'll do this later
+          I&apos;ll do this later
         </Button>
       </div>
     </div>
