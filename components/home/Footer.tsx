@@ -11,33 +11,34 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PATH_COMING_SOON } from "@/constants/routes";
 
 export default function Footer() {
   const services = [
-    { name: "Container Shipping", href: "/services/container" },
-    { name: "Warehousing Solutions", href: "/services/warehouse" },
-    { name: "Freight Transport", href: "/services/freight" },
-    { name: "Route Optimization", href: "/services/routes" },
-    { name: "Supply Chain Management", href: "/services/supply-chain" },
-    { name: "Customs Clearance", href: "/services/customs" },
+    { name: "Container Shipping", href: PATH_COMING_SOON },
+    { name: "Warehousing Solutions", href: PATH_COMING_SOON },
+    { name: "Freight Transport", href: PATH_COMING_SOON },
+    { name: "Route Optimization", href: PATH_COMING_SOON },
+    { name: "Supply Chain Management", href: PATH_COMING_SOON },
+    { name: "Customs Clearance", href: PATH_COMING_SOON },
   ];
 
   const company = [
-    { name: "About Us", href: "/about" },
-    { name: "Our Platform", href: "/platform" },
-    { name: "Leadership Team", href: "/team" },
-    { name: "Careers", href: "/careers" },
-    { name: "News & Insights", href: "/news" },
-    { name: "Contact Us", href: "/contact" },
+    { name: "About Us", href: PATH_COMING_SOON },
+    { name: "Our Platform", href: PATH_COMING_SOON },
+    { name: "Leadership Team", href: PATH_COMING_SOON },
+    { name: "Careers", href: PATH_COMING_SOON },
+    { name: "News & Insights", href: PATH_COMING_SOON },
+    { name: "Contact Us", href: PATH_COMING_SOON },
   ];
 
   const support = [
-    { name: "Help Center", href: "/help" },
-    { name: "Track Shipment", href: "/track" },
-    { name: "Customer Portal", href: "/portal" },
-    { name: "Documentation", href: "/docs" },
-    { name: "API Reference", href: "/api" },
-    { name: "System Status", href: "/status" },
+    { name: "Help Center", href: PATH_COMING_SOON },
+    { name: "Track Shipment", href: PATH_COMING_SOON },
+    { name: "Customer Portal", href: PATH_COMING_SOON },
+    { name: "Documentation", href: PATH_COMING_SOON },
+    { name: "API Reference", href: PATH_COMING_SOON },
+    { name: "System Status", href: PATH_COMING_SOON },
   ];
 
   const locations = [
@@ -253,25 +254,25 @@ export default function Footer() {
             </div>
             <div className="flex flex-wrap justify-center gap-6 text-sm">
               <Link
-                href="/privacy"
+                href={PATH_COMING_SOON}
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Privacy Policy
               </Link>
               <Link
-                href="/terms"
+                href={PATH_COMING_SOON}
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Terms of Service
               </Link>
               <Link
-                href="/cookies"
+                href={PATH_COMING_SOON}
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Cookie Policy
               </Link>
               <Link
-                href="/security"
+                href={PATH_COMING_SOON}
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Security

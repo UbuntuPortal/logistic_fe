@@ -106,9 +106,7 @@ export default function HeroSection() {
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="mb-1 text-sm text-gray-100">
-                          Next Shipment
-                        </div>
+                        <div className="mb-1 text-sm">Next Shipment</div>
                         <div className="font-semibold">
                           Nairobi → Dar es Salaam
                         </div>
@@ -129,21 +127,6 @@ export default function HeroSection() {
               </div>
             </Card>
           </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 transform animate-bounce flex-col items-center space-y-0.5">
-          <span className="text-sm font-medium text-gray-100">
-            Scroll to find out more
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={scrollToNext}
-            className="rounded-full text-gray-100 hover:bg-primary-100 hover:text-primary"
-          >
-            <ChevronDown className="h-5 w-5" />
-          </Button>
         </div>
       </div>
     </section>
