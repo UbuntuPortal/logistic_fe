@@ -27,6 +27,7 @@ import {
   Ship,
   User,
   Check,
+  MessageCircle,
 } from "lucide-react";
 // import { cn } from "@/lib/utils";
 import type { RequestData } from "./request-card";
@@ -107,6 +108,10 @@ export function RequestTable({
               Edit Request
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onClick={() => onView?.(request.id)}>
+            <MessageCircle className="mr-2 h-4 w-4" />
+            Message
+          </DropdownMenuItem>
           {onDelete && (
             <DropdownMenuItem
               onClick={() => onDelete?.(request.id)}
