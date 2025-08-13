@@ -30,7 +30,7 @@ import { useStepContext } from "@/components/shared/StepContext";
 import StepHeader from "@/components/shared/StepHeader";
 
 // Step configuration for headers
-const stepConfig = [
+const allSteps = [
   {
     title: "Upload Document",
     description: "Upload the required documents for your shipment",
@@ -57,11 +57,36 @@ const stepConfig = [
   },
 ];
 
+// Initial flow - only upload step visible
+const initialSteps = [
+  {
+    title: "Upload Document",
+    description: "Upload documents or choose manual entry to proceed",
+  },
+];
+
+// Shortened flow when files are uploaded (Upload + FF Selection)
+const shortSteps = [
+  {
+    title: "Upload Document",
+    description: "Upload the required documents for your shipment",
+  },
+  {
+    title: "Freight Forwarder Selection",
+    description: "Choose your preferred freight forwarder",
+  },
+];
+
 export default function NewRequestPage() {
   const router = useRouter();
   const session = useSession();
-  const { currentStep, setCurrentStep, setStepValidation, totalSteps } =
-    useStepContext();
+  const {
+    currentStep,
+    setCurrentStep,
+    setStepValidation,
+    setHasUploadedFiles,
+    setIsManualFlow,
+  } = useStepContext();
 
   // Form data state
   const [selectedFiles, setSelectedFiles] = useState<SelectedFiles>({
@@ -109,8 +134,46 @@ export default function NewRequestPage() {
 
   const [ffSelection, setFfSelection] = useState<FFSelectionInfo>({
     selectedCountry: "",
-    freightForwarder: "",
+    freightForwarders: [],
   });
+
+  // Track if user chose manual input
+  const [forceManualFlow, setForceManualFlow] = useState(false);
+
+  // Determine which step configuration to use
+  const getStepConfig = () => {
+    // If no files uploaded and not in manual flow, show only initial step
+    if (!hasUploadedDocuments() && !forceManualFlow) {
+      return initialSteps;
+    }
+    // If files uploaded and not in manual flow, show short flow
+    if (hasUploadedDocuments() && !forceManualFlow) {
+      return shortSteps;
+    }
+    // Otherwise show all steps (manual flow)
+    return allSteps;
+  };
+
+  // Get current step display number based on flow type
+  const getCurrentStepDisplay = () => {
+    // Initial flow (only upload visible)
+    if (!hasUploadedDocuments() && !forceManualFlow) {
+      return 1;
+    }
+
+    // Short flow (files uploaded): step 0 = 1, step 5 = 2
+    if (hasUploadedDocuments() && !forceManualFlow) {
+      return currentStep === 0 ? 1 : 2;
+    }
+
+    // Full manual flow: step number + 1
+    return currentStep + 1;
+  };
+
+  // Get total steps for current flow
+  const getTotalSteps = () => {
+    return getStepConfig().length;
+  };
 
   // Initialize user's country for FF selection
   useEffect(() => {
@@ -122,16 +185,61 @@ export default function NewRequestPage() {
     }
   }, [session.data?.user?.country, ffSelection.selectedCountry]);
 
+  // Sync flow state with context
+  useEffect(() => {
+    setHasUploadedFiles(hasUploadedDocuments());
+  }, [selectedFiles, setHasUploadedFiles]);
+
+  useEffect(() => {
+    setIsManualFlow(forceManualFlow);
+  }, [forceManualFlow, setIsManualFlow]);
+
+  // Reset manual flow when no files are present
+  useEffect(() => {
+    if (!hasUploadedDocuments()) {
+      setForceManualFlow(false);
+    }
+  }, [selectedFiles]);
+
+  // Check if any documents are uploaded
+  const hasUploadedDocuments = () => {
+    return (
+      selectedFiles.credentialInvoice !== null ||
+      selectedFiles.packingList !== null ||
+      selectedFiles.billOfLading !== null
+    );
+  };
+
   const nextStep = () => {
     if (currentStep < 5) {
-      setCurrentStep(currentStep + 1);
+      // If we're on step 0 (upload) and have documents and not forcing manual flow
+      if (currentStep === 0 && hasUploadedDocuments() && !forceManualFlow) {
+        // Skip directly to FF selection (step 5)
+        setCurrentStep(5);
+      } else {
+        // Normal progression
+        setCurrentStep(currentStep + 1);
+      }
     }
   };
 
   const prevStep = () => {
     if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
+      // If we're on FF selection (step 5) and we skipped here from upload (step 0)
+      if (currentStep === 5 && hasUploadedDocuments() && !forceManualFlow) {
+        // Go back to upload step (step 0)
+        setCurrentStep(0);
+      } else {
+        // Normal back progression
+        setCurrentStep(currentStep - 1);
+      }
     }
+  };
+
+  // Handle manual input flow
+  const handleManualInput = () => {
+    setForceManualFlow(true);
+    setCurrentStep(1); // Go to Request Info step
   };
 
   const handleSubmit = async () => {
@@ -162,7 +270,7 @@ export default function NewRequestPage() {
         vessel_name: shippingInfo.vessel_name,
         service_type: serviceInfo.requiredServices.join(", "),
         bco_type: serviceInfo.bcoShipment,
-        freight_forwarders_ids: [ffSelection.freightForwarder],
+        freight_forwarders_ids: ffSelection.freightForwarders,
         selected_country: ffSelection.selectedCountry,
       };
 
@@ -208,6 +316,7 @@ export default function NewRequestPage() {
             data={selectedFiles}
             onDataChange={setSelectedFiles}
             onValidationChange={isValid => setStepValidation(0, isValid)}
+            onManualInput={handleManualInput}
           />
         );
       case 1:
@@ -259,10 +368,12 @@ export default function NewRequestPage() {
     <div className="space-y-4">
       {/* Step Header */}
       <StepHeader
-        stepNumber={currentStep + 1}
-        totalSteps={totalSteps}
-        title={stepConfig[currentStep]?.title || ""}
-        description={stepConfig[currentStep]?.description || ""}
+        stepNumber={getCurrentStepDisplay()}
+        totalSteps={getTotalSteps()}
+        title={getStepConfig()[getCurrentStepDisplay() - 1]?.title || ""}
+        description={
+          getStepConfig()[getCurrentStepDisplay() - 1]?.description || ""
+        }
       />
 
       {/* Step Content */}
@@ -282,25 +393,36 @@ export default function NewRequestPage() {
         </Button>
 
         <div className="flex items-center gap-4">
-          {currentStep < 5 && (
+          {currentStep < 5 && (hasUploadedDocuments() || forceManualFlow) && (
             <Button variant="link" className="text-muted-foreground">
               I&apos;ll do this later
             </Button>
           )}
 
-          <Button
-            onClick={currentStep === 5 ? handleSubmit : nextStep}
-            className="flex items-center gap-2 rounded-lg bg-primary px-8 py-2.5 font-medium text-white hover:bg-primary/90"
-          >
-            {currentStep === 5 ? (
-              "Update Shipment"
-            ) : (
-              <>
-                Continue
-                <ChevronRight className="h-4 w-4" />
-              </>
-            )}
-          </Button>
+          {/* Only show continue button if user made a choice or is past step 0 */}
+          {(hasUploadedDocuments() || forceManualFlow || currentStep > 0) && (
+            <Button
+              onClick={currentStep === 5 ? handleSubmit : nextStep}
+              className="flex items-center gap-2 rounded-lg bg-primary px-8 py-2.5 font-medium text-white hover:bg-primary/90"
+            >
+              {currentStep === 5 ? (
+                "Submit Request"
+              ) : currentStep === 0 &&
+                hasUploadedDocuments() &&
+                !forceManualFlow ? (
+                // keep same for now continue text for now
+                <>
+                  Continue
+                  <ChevronRight className="h-4 w-4" />
+                </>
+              ) : (
+                <>
+                  Continue
+                  <ChevronRight className="h-4 w-4" />
+                </>
+              )}
+            </Button>
+          )}
         </div>
       </div>
     </div>

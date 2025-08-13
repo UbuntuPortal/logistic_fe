@@ -18,43 +18,49 @@ import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { StepProvider, useStepContext } from "@/components/shared/StepContext";
 
-// Step configuration
-const steps = [
+// All possible steps
+const allSteps = [
   {
     id: "upload",
     title: "Upload Document",
     icon: Upload,
     description: "Upload required documents",
+    step: 0,
   },
   {
     id: "request",
     title: "Request Info",
     icon: FileText,
     description: "Provide shipment details",
+    step: 1,
   },
   {
     id: "commodity",
     title: "Commodity Info",
     icon: Package,
     description: "Add commodity information",
+    step: 2,
   },
   {
     id: "shipping",
     title: "Shipping Info",
     icon: Ship,
     description: "Specify shipping details",
+    step: 3,
   },
   {
     id: "service",
     title: "Service Info",
     icon: Settings,
     description: "Select required services",
+    step: 4,
   },
   {
     id: "selectFF",
     title: "FF Selection",
     icon: Users,
     description: "Choose freight forwarder",
+    step: 5,
   },
 ];
 
@@ -66,8 +72,50 @@ interface RequestCreationLayoutProps {
 function RequestCreationLayoutInner({ children }: RequestCreationLayoutProps) {
   const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { currentStep, stepValidation, canNavigateToStep, totalSteps } =
-    useStepContext();
+  const {
+    currentStep,
+    stepValidation,
+    canNavigateToStep,
+    hasUploadedFiles,
+    isManualFlow,
+  } = useStepContext();
+
+  // Get visible steps based on flow state and current position
+  const getVisibleSteps = () => {
+    // Initial state: only show upload step
+    if (!hasUploadedFiles && !isManualFlow) {
+      return [allSteps[0]]; // Only upload step
+    }
+
+    // Fast track flow: show upload + FF selection
+    if (hasUploadedFiles && !isManualFlow) {
+      return [allSteps[0], allSteps[5]]; // Upload + FF Selection
+    }
+
+    // Manual flow: show steps progressively (current + previous)
+    if (isManualFlow) {
+      // Show steps up to current step + 1 (to see next step)
+      return allSteps.slice(0, Math.min(currentStep + 2, allSteps.length));
+    }
+
+    return [allSteps[0]]; // Fallback
+  };
+
+  // Get dynamic total steps
+  const getDynamicTotalSteps = () => {
+    if (!hasUploadedFiles && !isManualFlow) return 1;
+    if (hasUploadedFiles && !isManualFlow) return 2;
+    return allSteps.length;
+  };
+
+  // Get display step number
+  const getDisplayStepNumber = () => {
+    if (!hasUploadedFiles && !isManualFlow) return 1;
+    if (hasUploadedFiles && !isManualFlow) {
+      return currentStep === 0 ? 1 : 2;
+    }
+    return currentStep + 1;
+  };
 
   const getStepStatus = (stepIndex: number) => {
     if (stepIndex < currentStep && stepValidation[stepIndex]) {
@@ -96,7 +144,7 @@ function RequestCreationLayoutInner({ children }: RequestCreationLayoutProps) {
         </Button>
         <div>
           <h1 className="text-xl font-semibold text-gray-900">
-            Create a new shipment
+            Create a request
           </h1>
           <p className="mt-1 text-sm text-gray-600">
             Initiate a new shipment request
@@ -107,14 +155,15 @@ function RequestCreationLayoutInner({ children }: RequestCreationLayoutProps) {
       {/* Step Navigation */}
       <div className="p-6">
         <nav className="space-y-2">
-          {steps.map((step, index) => {
-            const status = getStepStatus(index);
+          {getVisibleSteps().map(step => {
+            const actualStepIndex = step.step;
+            const status = getStepStatus(actualStepIndex);
             const Icon = step.icon;
 
             return (
               <button
                 key={step.id}
-                onClick={() => canNavigateToStep(index)}
+                onClick={() => canNavigateToStep(actualStepIndex)}
                 disabled={status === "disabled"}
                 className={cn(
                   "flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors",
@@ -176,13 +225,13 @@ function RequestCreationLayoutInner({ children }: RequestCreationLayoutProps) {
       {/* Footer */}
       <div className="border-t border-gray-200 p-6">
         <div className="text-xs text-gray-500">
-          Step {currentStep + 1} of {totalSteps}
+          Step {getDisplayStepNumber()} of {getDynamicTotalSteps()}
         </div>
         <div className="mt-2 h-2 w-full rounded-full bg-gray-200">
           <div
             className="h-2 rounded-full bg-primary transition-all duration-300"
             style={{
-              width: `${((currentStep + 1) / totalSteps) * 100}%`,
+              width: `${(getDisplayStepNumber() / getDynamicTotalSteps()) * 100}%`,
             }}
           />
         </div>
@@ -207,7 +256,7 @@ function RequestCreationLayoutInner({ children }: RequestCreationLayoutProps) {
             <div>
               <h1 className="font-semibold text-gray-900">Create Shipment</h1>
               <p className="text-xs text-gray-500">
-                Step {currentStep + 1} of {totalSteps}
+                Step {getDisplayStepNumber()} of {getDynamicTotalSteps()}
               </p>
             </div>
           </div>
@@ -226,7 +275,7 @@ function RequestCreationLayoutInner({ children }: RequestCreationLayoutProps) {
           <div
             className="h-1.5 rounded-full bg-primary transition-all duration-300"
             style={{
-              width: `${((currentStep + 1) / totalSteps) * 100}%`,
+              width: `${(getDisplayStepNumber() / getDynamicTotalSteps()) * 100}%`,
             }}
           />
         </div>
@@ -281,7 +330,7 @@ export default function RequestCreationLayout({
   children,
 }: RequestCreationLayoutProps) {
   return (
-    <StepProvider totalSteps={steps.length} initialStep={0}>
+    <StepProvider totalSteps={allSteps.length} initialStep={0}>
       <RequestCreationLayoutInner>{children}</RequestCreationLayoutInner>
     </StepProvider>
   );
