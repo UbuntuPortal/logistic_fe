@@ -14,6 +14,8 @@ interface FinanceStepModalProps {
   loading: boolean;
   handleFinanceSubmit: (e: React.FormEvent) => Promise<void>;
   setShowModal: React.Dispatch<React.SetStateAction<boolean>>;
+  fieldClassName?: string;
+  labelClassName?: string;
 }
 
 export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
@@ -22,6 +24,8 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
   loading,
   handleFinanceSubmit,
   setShowModal,
+  fieldClassName,
+  labelClassName,
 }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
@@ -33,18 +37,29 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
           Add Finance Step
         </h2>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">Step Name</label>
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
+            Step Name
+          </label>
           <input
             name="name"
             value={financeForm.name}
             onChange={handleFinanceChange}
             placeholder="e.g. Duty Payment"
-            className="border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            className={
+              fieldClassName ||
+              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            }
             required
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">Category</label>
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
+            Category
+          </label>
           <div className="grid grid-cols-3 gap-2">
             <label className="flex items-center gap-1 cursor-pointer border rounded-full px-2 py-2 transition-colors hover:bg-purple-50">
               <input
@@ -82,7 +97,9 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
             Amount (USD)
           </label>
           <input
@@ -90,14 +107,19 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
             value={financeForm.amount}
             onChange={handleFinanceChange}
             placeholder="e.g. 1200"
-            className="border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            className={
+              fieldClassName ||
+              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            }
             required
             type="number"
             min="0"
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
             Remind Before (days)
           </label>
           <input
@@ -106,7 +128,10 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
             value={financeForm.reminder_before_days}
             onChange={handleFinanceChange}
             placeholder="e.g. 2"
-            className="border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            className={
+              fieldClassName ||
+              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            }
           />
         </div>
         <div className="flex items-center gap-2">
