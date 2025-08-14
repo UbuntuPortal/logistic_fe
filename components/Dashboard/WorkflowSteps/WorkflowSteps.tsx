@@ -8,6 +8,7 @@ import { WorkflowStepsProps, Vendor, LogisticForm, Step } from "./types";
 import { StepList } from "./StepList";
 import { LogisticStepModal } from "./LogisticStepModal";
 import { FinanceStepModal } from "./FinanceStepModal";
+import { useSearchParams } from "next/navigation";
 
 interface LogisticStepApi {
   theme_title: string;
@@ -25,16 +26,56 @@ interface FinanceStepApi {
   // ...other fields as needed
 }
 
-export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
+export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
+  workflowId,
+  initialActiveTab,
+  openAddOnMount,
+}) => {
   const { data: session } = useSession();
   const token = session?.user?.accessToken;
   const [activeTab, setActiveTab] = useState<"logistic" | "finance">(
-    "logistic"
+    initialActiveTab || "logistic"
   );
   const [showModal, setShowModal] = useState(false);
+  useEffect(() => {
+    if (initialActiveTab) setActiveTab(initialActiveTab);
+  }, [initialActiveTab]);
+
+  useEffect(() => {
+    if (openAddOnMount) {
+      // ensure tab is set then open modal
+      setActiveTab(initialActiveTab || "logistic");
+      setShowModal(true);
+    }
+  }, [openAddOnMount, initialActiveTab]);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [logisticSteps, setLogisticSteps] = useState<Step[]>([]);
   const [financeSteps, setFinanceSteps] = useState<Step[]>([]);
+
+  // Fallback: if create-workflow stored an instruction in sessionStorage to open add-step,
+  // read it and open the modal when this component mounts for the matching workflow.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("openWorkflowAdd");
+      if (!raw) return;
+      const payload = JSON.parse(raw);
+      if (payload && payload.workflowId === workflowId) {
+        if (payload.tab === "finance" || payload.tab === "logistic") {
+          setActiveTab(payload.tab);
+          setShowModal(true);
+        }
+      }
+    } catch {
+      // ignore
+    } finally {
+      // Remove fallback to avoid reopening repeatedly
+      try {
+        sessionStorage.removeItem("openWorkflowAdd");
+      } catch {
+        // ignore
+      }
+    }
+  }, [workflowId]);
 
   useEffect(() => {
     if (!token) return;
@@ -397,6 +438,17 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
         <FaRegSmileBeam className="text-2xl text-green-300" />
       </div>
     );
+
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    if (!searchParams) return;
+    const tabParam = searchParams.get("tab");
+    const openAddParam = searchParams.get("openAdd") === "true";
+    if (tabParam === "logistic" || tabParam === "finance") {
+      setActiveTab(tabParam as "logistic" | "finance");
+    }
+    if (openAddParam) setShowModal(true);
+  }, [searchParams]);
 
   return (
     <Card>

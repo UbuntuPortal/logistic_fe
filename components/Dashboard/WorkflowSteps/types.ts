@@ -1,5 +1,7 @@
 export interface WorkflowStepsProps {
   workflowId: string;
+  initialActiveTab?: "logistic" | "finance";
+  openAddOnMount?: boolean;
 }
 
 export interface Vendor {
