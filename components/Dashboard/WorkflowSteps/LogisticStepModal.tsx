@@ -24,6 +24,8 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
   loading,
   handleLogisticSubmit,
   setShowModal,
+  fieldClassName,
+  labelClassName,
 }) => {
   console.log("[LogisticStepModal] Render, form state:", logisticForm);
   return (
@@ -36,18 +38,27 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
           Add Logistic Step
         </h2>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">Step Name</label>
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
+            Step Name
+          </label>
           <input
             name="name"
             value={logisticForm.name}
             onChange={handleLogisticChange}
             placeholder="e.g. Customs Clearance"
-            className="border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            className={
+              fieldClassName ||
+              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            }
             required
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
             Description
           </label>
           <textarea
@@ -55,13 +66,20 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
             name="description"
             value={logisticForm.description}
             onChange={handleLogisticChange}
-            className="border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400 resize-none"
+            className={
+              fieldClassName ||
+              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400 resize-none"
+            }
             placeholder="Brief description of this step"
             required
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">Vendor</label>
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
+            Vendor
+          </label>
           <div className="bg-purple-50 rounded-md p-2">
             <VendorSelect
               value={logisticForm.logistics_service_provider}
@@ -71,7 +89,9 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
             Estimated Duration
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -81,7 +101,10 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
               min="1"
               value={logisticForm.estimatedDurationValue}
               onChange={handleLogisticChange}
-              className="border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+              className={
+                fieldClassName ||
+                "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+              }
               placeholder="e.g. 3"
               required
             />
@@ -89,7 +112,10 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
               name="estimatedDurationUnit"
               value={logisticForm.estimatedDurationUnit}
               onChange={handleLogisticChange}
-              className="border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+              className={
+                fieldClassName ||
+                "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+              }
             >
               <option value="days">Days</option>
               <option value="weeks">Weeks</option>
@@ -99,7 +125,9 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
             Start Alert (Days Before)
           </label>
           <input
@@ -107,13 +135,18 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
             name="startAlertDaysBefore"
             value={logisticForm.startAlertDaysBefore}
             onChange={handleLogisticChange}
-            className="border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            className={
+              fieldClassName ||
+              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+            }
             placeholder="e.g. 2"
             required
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">
+          <label
+            className={labelClassName || "text-sm font-medium text-gray-700"}
+          >
             Notifications
           </label>
           <div className="flex gap-4 py-2 px-3 rounded-md border border-gray-200 bg-gray-50">

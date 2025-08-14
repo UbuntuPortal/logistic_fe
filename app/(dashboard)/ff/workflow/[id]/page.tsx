@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   CalendarDays,
@@ -76,6 +76,9 @@ const formatCurrency = (amount: string, currency: string): string => {
 export default function Page() {
   const { id } = useParams() as { id: string };
   const { workflow, loading, error } = useWorkflowData(id);
+  const searchParams = useSearchParams();
+  const tab = searchParams?.get("tab") as "logistic" | "finance" | null;
+  const openAdd = searchParams?.get("openAdd") === "true";
 
   if (loading) {
     return (
@@ -275,7 +278,11 @@ export default function Page() {
           </Card>
 
           {/* 📌 Workflow Steps */}
-          <WorkflowSteps workflowId={workflow.id} />
+          <WorkflowSteps
+            workflowId={workflow.id}
+            initialActiveTab={tab ?? undefined}
+            openAddOnMount={openAdd}
+          />
         </div>
       </div>
     </div>
