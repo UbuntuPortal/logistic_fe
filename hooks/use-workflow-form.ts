@@ -22,7 +22,10 @@ export function useWorkflowForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
-  const updateFormData = (field: keyof WorkflowFormData, value: any) => {
+  const updateFormData = (
+    field: keyof WorkflowFormData,
+    value: WorkflowFormData[keyof WorkflowFormData]
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -83,7 +86,7 @@ export function useWorkflowForm() {
     return errors;
   };
 
-  const submitWorkflow = async () => {
+  const submitWorkflow = async (): Promise<{ id: string } | false> => {
     const errors = validateForm();
 
     if (errors.length > 0) {
@@ -100,6 +103,22 @@ export function useWorkflowForm() {
     setIsSubmitting(true);
 
     try {
+      // If testing locally, allow bypassing the real API call and simulate success
+      if (process.env.NEXT_PUBLIC_SKIP_API_CALL === "true") {
+        console.log(
+          "[useWorkflowForm] Skipping API call, simulating workflow creation"
+        );
+        // small delay to emulate network
+        await new Promise((res) => setTimeout(res, 500));
+        const fakeId = `test-${Date.now()}`;
+        toast({
+          title: "Success",
+          description: "Workflow created (simulated)",
+        });
+        resetForm();
+        return { id: fakeId };
+      }
+
       // Note: This would need to be implemented with your actual session management
       const session = await getSession();
       if (!session) {
@@ -119,12 +138,13 @@ export function useWorkflowForm() {
       );
 
       if (response.ok) {
+        const data = await response.json();
         toast({
           title: "Success",
           description: "Workflow created successfully!",
         });
         resetForm();
-        return true;
+        return { id: data.id };
       } else {
         const errorData = await response.json();
         toast({
