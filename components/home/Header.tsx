@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import Logo from "@/components/shared/Logo";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -76,24 +77,7 @@ export default function Header() {
     >
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="group flex items-center space-x-3">
-            <div className="relative">
-              <Image
-                src="/LogoU.png"
-                alt="Ubuntu Logistics"
-                height={40}
-                width={40}
-                priority
-                className="transition-transform duration-300 group-hover:scale-105"
-              />
-            </div>
-            <div className="hidden sm:block">
-              <div className="text-xl font-bold text-white">
-                Ubuntu<span className="text-primary-200">Logistics</span>
-              </div>
-            </div>
-          </Link>
+          <Logo />
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center space-x-8 lg:flex">
