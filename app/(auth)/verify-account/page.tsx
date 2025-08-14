@@ -3,12 +3,28 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Icons } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
 
-export default function VerifyAccount() {
+export default function VerifyAccountPage() {
   const router = useRouter();
+  const params = useSearchParams();
+  const status = params.get("status"); // backend can set ?status=success or ?status=failed
+  const message = params.get("message"); // backend can set a custom message
+
+  const isSuccess = status === "success";
+
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -43,17 +59,29 @@ export default function VerifyAccount() {
             />
           </div>
           <CardTitle className="text-center text-2xl font-bold">
-            Verify Your Account
+            {isSuccess ? "Account Verified!" : "Verification Failed"}
           </CardTitle>
+          <CardDescription
+            className={`text-center ${
+              isSuccess ? "text-green-600" : "text-red-600"
+            }`}
+          >
+            {message ||
+              (isSuccess
+                ? "Your account has been successfully verified. You can now log in."
+                : "Sorry, we could not verify your account. Please try again or contact support.")}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="space-y-2 text-center">
-            <Icons.mail className="mx-auto h-12 w-12 text-primary" />
-            <p className="text-base text-gray-600">
-              Please check your email to verify your account. We&apos;ve sent
-              you a message with a verification link.
-            </p>
-          </div>
+          {isSuccess && (
+            <div className="space-y-2 text-center">
+              <Icons.mail className="mx-auto h-12 w-12 text-primary" />
+              <p className="text-base text-gray-600">
+                You will be automatically redirected to the login page. If not,
+                please click the button below.
+              </p>
+            </div>
+          )}
           <div className="space-y-2">
             <p className="text-center text-sm text-gray-500">
               Redirecting to login page in{" "}
@@ -62,6 +90,11 @@ export default function VerifyAccount() {
             <Progress value={progress} className="w-full" />
           </div>
         </CardContent>
+        <CardFooter className="flex flex-col space-y-4">
+          <Button asChild className="w-full bg-primary">
+            <Link href="/login">Go to Login</Link>
+          </Button>
+        </CardFooter>
       </Card>
     </div>
   );
