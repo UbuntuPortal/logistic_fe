@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
-import { SessionProvider } from "next-auth/react";
+import Providers from "@/app/providers";
 
 // Configure Inter font with all weights and subsets
 const inter = Inter({
@@ -53,10 +53,10 @@ export default function RootLayout({
         <link rel="icon" href="/LogoU.png" type="image/png" />
       </head>
       <body className={`${inter.className} antialiased`}>
-        <SessionProvider>
+        <Providers>
           <>{children}</>
           <Toaster />
-        </SessionProvider>
+        </Providers>
       </body>
     </html>
   );
