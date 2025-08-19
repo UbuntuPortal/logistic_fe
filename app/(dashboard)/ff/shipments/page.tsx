@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
@@ -46,14 +46,18 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import {
-  shipmentApi,
+  useShipments,
+  useDeleteShipment,
   ShipmentResponse,
 } from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
 
 export default function ShipmentsListPage() {
   const router = useRouter();
-  const [shipments, setShipments] = useState<ShipmentResponse[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+
+  // Use TanStack Query hooks
+  const { data: shipments = [], isLoading, error } = useShipments();
+  const deleteShipmentMutation = useDeleteShipment();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
@@ -62,25 +66,12 @@ export default function ShipmentsListPage() {
   const [selectedShipment, setSelectedShipment] =
     useState<ShipmentResponse | null>(null);
 
-  useEffect(() => {
-    const fetchShipments = async () => {
-      try {
-        setIsLoading(true);
-        const response = await shipmentApi.getShipments();
-        setShipments(response);
-      } catch (error: any) {
-        console.error("Error fetching shipments:", error);
-        toast.error("Failed to load shipments", {
-          description:
-            error.response?.data?.message || "Please try again later",
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchShipments();
-  }, []);
+  // Handle error from useShipments
+  if (error) {
+    toast.error("Failed to load shipments", {
+      description: "Please try again later",
+    });
+  }
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -122,16 +113,18 @@ export default function ShipmentsListPage() {
   const handleDeleteShipment = async (id: string) => {
     if (!confirm("Are you sure you want to delete this shipment?")) return;
 
-    try {
-      await shipmentApi.deleteShipment(id);
-      setShipments(shipments.filter(s => s.id !== id));
-      toast.success("Shipment deleted successfully");
-    } catch (error: any) {
-      console.error("Error deleting shipment:", error);
-      toast.error("Failed to delete shipment", {
-        description: error.response?.data?.message || "Please try again later",
-      });
-    }
+    deleteShipmentMutation.mutate(id, {
+      onSuccess: () => {
+        toast.success("Shipment deleted successfully");
+      },
+      onError: (error: any) => {
+        console.error("Error deleting shipment:", error);
+        toast.error("Failed to delete shipment", {
+          description:
+            error.response?.data?.message || "Please try again later",
+        });
+      },
+    });
   };
 
   // Generate map URL based on shipment route

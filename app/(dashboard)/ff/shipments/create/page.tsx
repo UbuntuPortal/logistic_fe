@@ -30,7 +30,7 @@ import { useStepContext } from "@/components/shared/StepContext";
 import StepHeader from "@/components/shared/StepHeader";
 import {
   CreateShipmentData,
-  shipmentApi,
+  useCreateShipment,
 } from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
 
 // Step configuration for headers
@@ -65,6 +65,9 @@ export default function CreateShipmentPage() {
   const router = useRouter();
   const { currentStep, setCurrentStep, setStepValidation, totalSteps } =
     useStepContext();
+
+  // Use TanStack Query mutation for creating shipment
+  const createShipmentMutation = useCreateShipment();
 
   // Form data state
   const [uploadDocuments, setUploadDocuments] = useState<UploadDocumentsInfo>({
@@ -122,60 +125,75 @@ export default function CreateShipmentPage() {
     }
   };
 
-  const handleSubmit = async () => {
-    try {
-      const shipmentData: CreateShipmentData = {
-        // Request Info
-        origin_port: requestInfo.origin_port,
-        destination_port: requestInfo.destination_port,
-        shipper: requestInfo.shipper,
-        consignee_number: requestInfo.consignee_number,
-        shipment_type: requestInfo.shipment_type as "Import" | "Export",
-        shipment_mode: requestInfo.shipment_mode as any,
-
-        // Commodity Info
-        commodity_name: commodityInfo.commodity_name,
-        cargo_description: commodityInfo.cargo_description,
-        total_cargo_weight: commodityInfo.total_cargo_weight,
-        cargo_quantity: commodityInfo.cargo_quantity,
-        cargo_weight_measurement: commodityInfo.cargo_weight_measurement,
-        packaging: commodityInfo.packaging as any,
-
-        // Shipping Info
-        bl_number: shippingInfo.bl_number,
-        container_number: shippingInfo.container_number,
-        shipping_line: shippingInfo.shipping_line,
-        vessel_name: shippingInfo.vessel_name,
-
-        // Service Info
-        shipment_start_date: serviceInfo.shipment_start_date,
-        shipment_start_time: serviceInfo.shipment_start_time,
-        estimated_delivery: serviceInfo.estimated_delivery,
-        estimated_delivery_time: serviceInfo.estimated_delivery_time,
-        timezone: serviceInfo.timezone,
-
-        // BCO Info
-        bco_name: freightForwarderInfo.bco_name,
-        bco_email: freightForwarderInfo.bco_email,
-
-        // Additional Options
-        insurance: uploadDocuments.insurance,
-      };
-
-      const response = await shipmentApi.createShipment(shipmentData);
-
-      toast.success("Shipment created successfully!", {
-        description: `Tracking ID: ${response.tracking_id}`,
-      });
-
-      // Redirect to the shipment view page
-      router.push(`/ff/shipments/${response.id}`);
-    } catch (error: any) {
-      console.error("Error creating shipment:", error);
-      toast.error("Failed to create shipment", {
-        description: error.response?.data?.message || "Please try again later",
-      });
+  // Helper function to format time from HH:mm to HH:mm:ss
+  const formatTimeForBackend = (timeString: string): string => {
+    if (!timeString) return "";
+    // If time is in HH:mm format, add :00 seconds
+    if (timeString.length === 5 && timeString.includes(":")) {
+      return `${timeString}:00`;
     }
+    return timeString;
+  };
+
+  const handleSubmit = async () => {
+    const shipmentData: CreateShipmentData = {
+      // Request Info
+      origin_port: requestInfo.origin_port,
+      destination_port: requestInfo.destination_port,
+      shipper: requestInfo.shipper,
+      consignee_number: requestInfo.consignee_number,
+      shipment_type: requestInfo.shipment_type as "Import" | "Export",
+      shipment_mode: requestInfo.shipment_mode as any,
+
+      // Commodity Info
+      commodity_name: commodityInfo.commodity_name,
+      cargo_description: commodityInfo.cargo_description,
+      total_cargo_weight: commodityInfo.total_cargo_weight,
+      cargo_quantity: commodityInfo.cargo_quantity,
+      cargo_weight_measurement: commodityInfo.cargo_weight_measurement,
+      packaging: commodityInfo.packaging as any,
+
+      // Shipping Info
+      bl_number: shippingInfo.bl_number,
+      container_number: shippingInfo.container_number,
+      shipping_line: shippingInfo.shipping_line,
+      vessel_name: shippingInfo.vessel_name,
+
+      // Service Info - Format times properly for backend
+      shipment_start_date: serviceInfo.shipment_start_date,
+      shipment_start_time: formatTimeForBackend(
+        serviceInfo.shipment_start_time
+      ),
+      estimated_delivery: serviceInfo.estimated_delivery,
+      estimated_delivery_time: formatTimeForBackend(
+        serviceInfo.estimated_delivery_time
+      ),
+      timezone: serviceInfo.timezone,
+
+      // BCO Info
+      bco_name: freightForwarderInfo.bco_name,
+      bco_email: freightForwarderInfo.bco_email,
+
+      // Additional Options
+      insurance: uploadDocuments.insurance,
+    };
+
+    createShipmentMutation.mutate(shipmentData, {
+      onSuccess: response => {
+        toast.success("Shipment created successfully!", {
+          description: `Tracking ID: ${response.tracking_id}`,
+        });
+        // Redirect to the shipment view page
+        router.push(`/ff/shipments/${response.id}`);
+      },
+      onError: (error: any) => {
+        console.error("Error creating shipment:", error);
+        toast.error("Failed to create shipment", {
+          description:
+            error.response?.data?.message || "Please try again later",
+        });
+      },
+    });
   };
 
   const renderCurrentStep = () => {
@@ -268,10 +286,15 @@ export default function CreateShipmentPage() {
 
           <Button
             onClick={currentStep === 5 ? handleSubmit : nextStep}
+            disabled={currentStep === 5 && createShipmentMutation.isPending}
             className="flex items-center gap-2 rounded-lg bg-primary px-8 py-2.5 font-medium text-white hover:bg-primary/90"
           >
             {currentStep === 5 ? (
-              "Create Shipment"
+              createShipmentMutation.isPending ? (
+                "Creating..."
+              ) : (
+                "Create Shipment"
+              )
             ) : (
               <>
                 Continue

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -22,7 +21,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 
-import { useShipment } from "../context/ShipmentContext";
+import { useShipment } from "../services/shipmentApi";
 
 interface ShipmentViewPageProps {
   params: {
@@ -32,18 +31,13 @@ interface ShipmentViewPageProps {
 
 export default function ShipmentViewPage({ params }: ShipmentViewPageProps) {
   const router = useRouter();
-  const {
-    currentShipment,
-    currentShipmentLoading,
-    currentShipmentError,
-    fetchShipmentById,
-    clearCurrentShipment,
-  } = useShipment();
 
-  useEffect(() => {
-    fetchShipmentById(params.id);
-    return () => clearCurrentShipment();
-  }, [params.id, fetchShipmentById, clearCurrentShipment]);
+  // Use TanStack Query hook instead of context
+  const {
+    data: currentShipment,
+    isLoading: currentShipmentLoading,
+    error: currentShipmentError,
+  } = useShipment(params.id);
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
