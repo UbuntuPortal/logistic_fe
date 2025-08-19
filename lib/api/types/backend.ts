@@ -77,8 +77,10 @@ export interface Shipment {
   timezone?: string;
 }
 
-export interface CreateShipmentPayload
-  extends Omit<Shipment, "id" | "user_id" | "tracking_id"> {}
+export type CreateShipmentPayload = Omit<
+  Shipment,
+  "id" | "user_id" | "tracking_id"
+> & {};
 
 export interface Service {
   id?: string;
@@ -92,10 +94,10 @@ export interface CreateServicePayload {
 export interface CreateVendor {
   name: string;
   email?: string;
-  payment_timing: "BEFORE" | "AFTER";
+  payment_timing?: "BEFORE" | "AFTER";
   days_due?: number;
   percentage_due?: string;
-  payment_method: "BANK" | "MOBILE_MONEY" | "BOTH";
+  payment_method?: "BANK" | "MOBILE_MONEY" | "BOTH";
   country?: string;
   bank_name?: string;
   account_number?: string;
@@ -106,8 +108,10 @@ export interface CreateVendor {
   vendor_id?: string;
 }
 
-export interface CreateVendorPayload
-  extends Omit<CreateVendor, "services" | "vendor_id"> {}
+export type CreateVendorPayload = Omit<
+  CreateVendor,
+  "services" | "vendor_id"
+> & {};
 
 export interface FinanceStep {
   id?: number;
@@ -118,7 +122,7 @@ export interface FinanceStep {
   auto_remind?: boolean;
 }
 
-export interface CreateFinanceStepPayload extends Omit<FinanceStep, "id"> {}
+export type CreateFinanceStepPayload = Omit<FinanceStep, "id"> & {};
 
 export interface LogisticsStep {
   id?: number;
@@ -132,7 +136,7 @@ export interface LogisticsStep {
   logistics_service_provider: string;
 }
 
-export interface CreateLogisticsStepPayload extends Omit<LogisticsStep, "id"> {}
+export type CreateLogisticsStepPayload = Omit<LogisticsStep, "id"> & {};
 
 export interface Workflow {
   id?: string;
@@ -151,11 +155,10 @@ export interface Workflow {
   updated_at?: string;
 }
 
-export interface CreateWorkflowPayload
-  extends Omit<
-    Workflow,
-    "id" | "status" | "submitted_date" | "created_at" | "updated_at"
-  > {}
+export type CreateWorkflowPayload = Omit<
+  Workflow,
+  "id" | "status" | "submitted_date" | "created_at" | "updated_at"
+> & {};
 
 export interface UpdateWorkflowStatusPayload {
   status?: "DRAFT" | "READY" | "COMPLETED";

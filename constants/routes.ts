@@ -42,10 +42,12 @@ export const PATH_BCO = {
     root: path(ROOTS_BCO, "/shipments"),
     create: path(ROOTS_BCO, "/shipments/create"),
   },
-  vendorsLsp: {
-    root: path(ROOTS_BCO, "/vendors-lsp"),
-    addVendor: path(ROOTS_BCO, "/vendors-lsp/add-vendor"),
-    payments: path(ROOTS_BCO, "/vendors-lsp/payments"),
+  vendors: {
+    root: path(ROOTS_BCO, "/vendors"),
+    create: path(ROOTS_BCO, "/vendors/create"),
+    details: (id: string): string => path(ROOTS_BCO, `/vendors/${id}`),
+    edit: (id: string): string => path(ROOTS_BCO, `/vendors/${id}/edit`),
+    payments: path(ROOTS_BCO, "/vendors/payments"),
   },
   workflows: {
     root: path(ROOTS_BCO, "/workflows"),
@@ -71,12 +73,12 @@ export const PATH_FF = {
     details: (id: string): string => path(ROOTS_FF, `/shipments/${id}`),
     edit: (id: string): string => path(ROOTS_FF, `/shipments/${id}/edit`),
   },
-  vendorsLsp: {
-    root: path(ROOTS_FF, "/vendors-lsp"),
-    addVendor: path(ROOTS_FF, "/vendors-lsp/add-vendor"),
-    payments: path(ROOTS_FF, "/vendors-lsp/payments"),
-    preview: (id: string): string =>
-      path(ROOTS_FF, `/vendors-lsp/preview/${id}`),
+  vendors: {
+    root: path(ROOTS_FF, "/vendors"),
+    create: path(ROOTS_FF, "/vendors/create"),
+    details: (id: string): string => path(ROOTS_FF, `/vendors/${id}`),
+    edit: (id: string): string => path(ROOTS_FF, `/vendors/${id}/edit`),
+    payments: path(ROOTS_FF, "/vendors/payments"),
   },
   workflow: {
     root: path(ROOTS_FF, "/workflow"),

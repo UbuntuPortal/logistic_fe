@@ -30,7 +30,7 @@ export default function RootLayout({
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
   const pathname = usePathname();
 
-  const excludePaths = ["/ff/vendors-lsp/add-vendor"];
+  const excludePaths = ["/ff/vendors/create"];
   const shouldExclude = excludePaths.includes(pathname);
 
   const menuItems = [
@@ -39,7 +39,7 @@ export default function RootLayout({
     { name: "Chartering", icon: ChartBarIncreasing, href: "/ff/chartering" },
     { name: "Shipments", icon: ShipWheel, href: "/ff/shipments" },
     { name: "Tracking", icon: Map, href: "/ff/tracking" },
-    { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors-lsp" },
+    { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors" },
     { name: "Messaging", icon: MessageCircle, href: "/bco/messaging" },
     { name: "Workflows", icon: Cable, href: "/ff/workflow" },
     { name: "Analytics", icon: ChartColumn, href: "/ff/analytics" },
