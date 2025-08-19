@@ -73,7 +73,7 @@ export default function ProfileLayout({
     fetchProfile();
   }, [session, toast]);
 
-  const excludePaths = ["/ff/vendors-lsp/add-vendor"];
+  const excludePaths = ["/ff/vendors/create"];
   const shouldExclude = excludePaths.includes(pathname);
 
   const menuItems =
@@ -88,7 +88,7 @@ export default function ProfileLayout({
           },
           { name: "Shipments", icon: ShipWheel, href: "/ff/shipments" },
           { name: "Tracking", icon: Map, href: "/ff/tracking" },
-          { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors-lsp" },
+          { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors" },
           { name: "Workflows", icon: Cable, href: "/ff/workflow" },
           { name: "Analytics", icon: ChartColumn, href: "/ff/analytics" },
           {

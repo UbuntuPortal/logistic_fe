@@ -10,6 +10,7 @@ import {
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useToast } from "@/hooks/use-toast";
+import { useServices, useCreateService } from "@/lib/api";
 
 export const AddVendorHeader = () => {
   return (
@@ -109,55 +110,23 @@ export const AddVendorDetailsForm = ({
   handleInputChange,
   nextStep,
 }: AddVendorDetailsFormProps) => {
-  const { data: session } = useSession();
   const { toast } = useToast();
-  const [services, setServices] = useState<{ id: number; name: string }[]>([]);
+  const {
+    data: services = [],
+    isLoading: servicesLoading,
+    error,
+  } = useServices();
+  const createServiceMutation = useCreateService();
   const [showAddService, setShowAddService] = useState(false);
   const [newServiceName, setNewServiceName] = useState("");
-  const [isAddingService, setIsAddingService] = useState(false);
-  // Add loading state for services
-  const [servicesLoading, setServicesLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchServices = async () => {
-      setServicesLoading(true);
-      const token = session?.user?.accessToken;
-      if (!token) {
-        toast({
-          title: "Authentication Error",
-          description: "You must be logged in to fetch services.",
-          variant: "destructive",
-        });
-        setServicesLoading(false);
-        return;
-      }
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/services`,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        const data: { id: number; name: string }[] = await response.json();
-        if (Array.isArray(data)) {
-          setServices(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch services:", error);
-        toast({
-          title: "Error",
-          description: "Failed to fetch services. Please try again.",
-          variant: "destructive",
-        });
-      } finally {
-        setServicesLoading(false);
-      }
-    };
-    fetchServices();
-  }, [session?.user?.accessToken, toast]);
+  if (error) {
+    toast({
+      title: "Error",
+      description: "Failed to fetch services. Please try again.",
+      variant: "destructive",
+    });
+  }
 
   const handleServiceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
@@ -261,54 +230,41 @@ export const AddVendorDetailsForm = ({
               <button
                 type="button"
                 className="rounded bg-primary px-4 py-1 text-xs text-white"
-                disabled={isAddingService}
-                onClick={async () => {
+                disabled={createServiceMutation.isPending}
+                onClick={() => {
                   if (!newServiceName.trim()) return;
-                  const token = session?.user?.accessToken;
-                  if (!token) {
-                    toast({
-                      title: "Authentication Error",
-                      description: "You must be logged in to add a service.",
-                      variant: "destructive",
-                    });
-                    return;
-                  }
-                  setIsAddingService(true);
-                  try {
-                    const response = await fetch(
-                      `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/services`,
-                      {
-                        method: "POST",
-                        headers: {
-                          "Content-Type": "application/json",
-                          Authorization: `Bearer ${token}`,
-                        },
-                        body: JSON.stringify({ name: newServiceName }),
-                      }
-                    );
-                    const data = await response.json();
-                    if (data && data.id) {
-                      setServices(prev => [
-                        ...prev,
-                        { id: data.id, name: data.name },
-                      ]);
-                      handleInputChange({
-                        target: {
-                          name: "service_ids",
-                          value: JSON.stringify([data.id.toString()]),
-                        },
-                      } as React.ChangeEvent<HTMLInputElement>);
-                      setShowAddService(false);
-                      setNewServiceName("");
+
+                  createServiceMutation.mutate(
+                    { name: newServiceName },
+                    {
+                      onSuccess: data => {
+                        handleInputChange({
+                          target: {
+                            name: "service_ids",
+                            value: JSON.stringify([data.id.toString()]),
+                          },
+                        } as React.ChangeEvent<HTMLInputElement>);
+                        setShowAddService(false);
+                        setNewServiceName("");
+                        toast({
+                          title: "Success",
+                          description: "Service created successfully.",
+                        });
+                      },
+                      onError: (error: any) => {
+                        console.error("Failed to add service:", error);
+                        toast({
+                          title: "Error",
+                          description:
+                            error?.message || "Failed to add service.",
+                          variant: "destructive",
+                        });
+                      },
                     }
-                  } catch (error) {
-                    console.error("Failed to add service:", error);
-                  } finally {
-                    setIsAddingService(false);
-                  }
+                  );
                 }}
               >
-                {isAddingService ? "Adding..." : "Add"}
+                {createServiceMutation.isPending ? "Adding..." : "Add"}
               </button>
               <button
                 type="button"

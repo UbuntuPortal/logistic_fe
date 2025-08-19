@@ -1,10 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Loader, Plus, EditIcon, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  useVendors,
+  useUpdateVendor,
+  useDeleteVendor,
+  useServices,
+} from "@/lib/api";
 
 interface Vendor {
   vendor_id: string;
@@ -168,61 +173,15 @@ export const VendorForm = () => {
 };
 
 export const VendorTable = () => {
-  const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [hasInitialized, setHasInitialized] = useState(false);
+  // Use TanStack Query hooks instead of manual API calls
+  const { data: vendors = [], isLoading, error } = useVendors();
+  const updateVendorMutation = useUpdateVendor();
+  const deleteVendorMutation = useDeleteVendor();
+
   const [modalOpen, setModalOpen] = useState(false);
   const [vendorToRemove, setVendorToRemove] = useState<string | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [vendorToEdit, setVendorToEdit] = useState<Vendor | null>(null);
-  const [isEditLoading, setIsEditLoading] = useState(false);
-  const [isRemoveLoading, setIsRemoveLoading] = useState(false);
-  const session = useSession();
-
-  useEffect(() => {
-    const fetchVendors = async () => {
-      const token = session.data?.user?.accessToken;
-      if (!token) {
-        toast.error("Authentication required");
-        setIsLoading(false);
-        setHasInitialized(true);
-        return;
-      }
-
-      try {
-        setError(null); // Clear any previous errors
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error(
-            `Failed to fetch vendors: ${response.status} ${response.statusText}`
-          );
-        }
-
-        const data = await response.json();
-        setVendors(data);
-      } catch (error) {
-        console.error("Failed to fetch vendors:", error);
-        setError(
-          error instanceof Error ? error.message : "Failed to load vendors"
-        );
-        toast.error("Failed to load vendors");
-      } finally {
-        setIsLoading(false);
-        setHasInitialized(true);
-      }
-    };
-
-    fetchVendors();
-  }, [session.data?.user?.accessToken]);
 
   const handleEdit = (id: string) => {
     const vendor = vendors.find(v => v.vendor_id === id);
@@ -239,43 +198,20 @@ export const VendorTable = () => {
 
   const confirmRemove = async () => {
     if (vendorToRemove === null) return;
-    setIsRemoveLoading(true);
-    try {
-      const token = session.data?.user?.accessToken;
-      if (!token) {
-        toast.error("Authentication required");
+
+    deleteVendorMutation.mutate(vendorToRemove, {
+      onSuccess: () => {
+        toast.success("Vendor removed successfully");
         setModalOpen(false);
-        return;
-      }
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/${vendorToRemove}/`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      if (!response.ok) {
-        throw new Error(
-          `Failed to remove vendor: ${response.status} ${response.statusText}`
-        );
-      }
-      setVendors(prev =>
-        prev.filter(vendor => vendor.vendor_id !== vendorToRemove)
-      );
-      toast.success("Vendor removed successfully");
-    } catch (error) {
-      console.error("Failed to remove vendor:", error);
-      toast.error(
-        error instanceof Error ? error.message : "Failed to remove vendor"
-      );
-    } finally {
-      setModalOpen(false);
-      setIsRemoveLoading(false);
-      setVendorToRemove(null);
-    }
+        setVendorToRemove(null);
+      },
+      onError: (error: any) => {
+        console.error("Failed to remove vendor:", error);
+        toast.error(error?.message || "Failed to remove vendor");
+        setModalOpen(false);
+        setVendorToRemove(null);
+      },
+    });
   };
 
   const cancelRemove = () => {
@@ -295,51 +231,20 @@ export const VendorTable = () => {
     e.preventDefault();
     if (!vendorToEdit) return;
 
-    setIsEditLoading(true);
-
-    try {
-      const token = session.data?.user?.accessToken;
-      if (!token) {
-        toast.error("Authentication required");
-        setEditModalOpen(false);
-        return;
+    updateVendorMutation.mutate(
+      { id: vendorToEdit.vendor_id, data: vendorToEdit },
+      {
+        onSuccess: () => {
+          toast.success("Vendor updated successfully");
+          setEditModalOpen(false);
+          setVendorToEdit(null);
+        },
+        onError: (error: any) => {
+          console.error("Failed to update vendor:", error);
+          toast.error(error?.message || "Failed to update vendor");
+        },
       }
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/${vendorToEdit.vendor_id}/`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(vendorToEdit),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          `Failed to update vendor: ${response.status} ${response.statusText}`
-        );
-      }
-
-      // Update local state
-      setVendors(prev =>
-        prev.map(v =>
-          v.vendor_id === vendorToEdit.vendor_id ? vendorToEdit : v
-        )
-      );
-      toast.success("Vendor updated successfully");
-    } catch (error) {
-      console.error("Failed to update vendor:", error);
-      toast.error(
-        error instanceof Error ? error.message : "Failed to update vendor"
-      );
-    } finally {
-      setIsEditLoading(false);
-      setEditModalOpen(false);
-      setVendorToEdit(null);
-    }
+    );
   };
 
   const cancelEdit = () => {
@@ -348,15 +253,11 @@ export const VendorTable = () => {
   };
 
   const handleRetry = () => {
-    setIsLoading(true);
-    setError(null);
-    setHasInitialized(false);
-    // Trigger re-fetch by updating a dependency or calling fetchVendors directly
     window.location.reload();
   };
 
-  // Show loading state during initial fetch or when not initialized
-  if (isLoading || !hasInitialized) {
+  // Show loading state during initial fetch
+  if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
         <Loader className="animate-spin" />
@@ -593,7 +494,7 @@ export const VendorTable = () => {
                 type="submit"
                 className="rounded bg-primary px-3 py-1.5 text-sm text-white hover:bg-purple-950"
               >
-                {isEditLoading ? (
+                {updateVendorMutation.isPending ? (
                   <span className="flex items-center gap-2">
                     <Loader className="h-4 w-4 animate-spin" />
                   </span>
@@ -626,7 +527,7 @@ export const VendorTable = () => {
                 onClick={confirmRemove}
                 className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
               >
-                {isRemoveLoading ? (
+                {deleteVendorMutation.isPending ? (
                   <span className="flex items-center gap-4">
                     <Loader className="animate-spin" />
                   </span>
