@@ -6,12 +6,12 @@ import NewsSection from "@/components/home/NewsSection";
 
 export default function Home() {
   return (
-      <div className="min-h-screen">
-        <HeroSection />
-        <IntroductionSection />
-        <ServicesSection />
-        <PlatformSection />
-        <NewsSection />
-      </div>
+    <div className="min-h-screen">
+      <HeroSection />
+      <IntroductionSection />
+      <ServicesSection />
+      <PlatformSection />
+      <NewsSection />
+    </div>
   );
 }

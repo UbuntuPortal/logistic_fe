@@ -1357,7 +1357,7 @@ export default function MultiStepDialog() {
       const userCountryCode = session.data.user.country;
       setUserCountry(userCountryCode);
       setSelectedCountryForFF(userCountryCode);
-      setFfSelection((prev) => ({
+      setFfSelection(prev => ({
         ...prev,
         selectedCountry: userCountryCode,
       }));
@@ -1458,42 +1458,42 @@ export default function MultiStepDialog() {
     fileType: "credentialInvoice" | "packingList" | "billOfLading",
     file: File | null
   ) => {
-    setSelectedFiles((prev) => ({
+    setSelectedFiles(prev => ({
       ...prev,
       [fileType]: file,
     }));
   };
 
   const removeFile = (fileType: keyof SelectedFiles) => {
-    setSelectedFiles((prev) => ({
+    setSelectedFiles(prev => ({
       ...prev,
       [fileType]: null,
     }));
   };
 
   const updateRequestInfo = (field: keyof RequestInfo, value: string) => {
-    setRequestInfo((prev) => ({
+    setRequestInfo(prev => ({
       ...prev,
       [field]: value,
     }));
   };
 
   const updateShippingInfo = (field: keyof ShippingInfo, value: string) => {
-    setShippingInfo((prev) => ({
+    setShippingInfo(prev => ({
       ...prev,
       [field]: value,
     }));
   };
 
   const updateServiceInfo = (field: keyof ServiceInfo, value: string) => {
-    setServiceInfo((prev) => ({
+    setServiceInfo(prev => ({
       ...prev,
       [field]: value,
     }));
   };
 
   const updateFFSelection = (field: keyof FFSelectionInfo, value: string) => {
-    setFfSelection((prev) => ({
+    setFfSelection(prev => ({
       ...prev,
       [field]: value,
     }));
@@ -1639,14 +1639,14 @@ export default function MultiStepDialog() {
 
   // Get country name from code
   const getCountryName = (code: string) => {
-    const country = countries.find((c) => c.code === code);
+    const country = countries.find(c => c.code === code);
     return country ? country.name : code;
   };
 
   // Sort countries to show user's country first
   const getSortedCountries = () => {
-    const userCountryObj = countries.find((c) => c.code === userCountry);
-    const otherCountries = countries.filter((c) => c.code !== userCountry);
+    const userCountryObj = countries.find(c => c.code === userCountry);
+    const otherCountries = countries.filter(c => c.code !== userCountry);
 
     return userCountryObj ? [userCountryObj, ...otherCountries] : countries;
   };
@@ -1658,24 +1658,24 @@ export default function MultiStepDialog() {
           Create Request
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[600px]">
         <DialogHeader className="mt-2 items-center">
           <DialogTitle className="text-primary">Send a new request</DialogTitle>
           <DialogDescription>Initiate a new shipment request</DialogDescription>
         </DialogHeader>
 
         {/* Progress Indicator */}
-        <div className="flex justify-between mb-4 mt-4">
+        <div className="mb-4 mt-4 flex justify-between">
           {steps.map((step, index) => (
             <div key={step.id} className="flex flex-col items-center">
               <div
                 className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center border-2 text-xs font-medium",
+                  "flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-medium",
                   currentStep > index
-                    ? "bg-primary text-primary-foreground border-primary"
+                    ? "border-primary bg-primary text-primary-foreground"
                     : currentStep === index
-                    ? "border-primary text-primary"
-                    : "border-muted-foreground text-muted-foreground"
+                      ? "border-primary text-primary"
+                      : "border-muted-foreground text-muted-foreground"
                 )}
               >
                 {currentStep > index ? (
@@ -1686,9 +1686,9 @@ export default function MultiStepDialog() {
               </div>
               <span
                 className={cn(
-                  "text-xs mt-1 hidden sm:block",
+                  "mt-1 hidden text-xs sm:block",
                   currentStep >= index
-                    ? "text-primary font-medium"
+                    ? "font-medium text-primary"
                     : "text-muted-foreground"
                 )}
               >
@@ -1703,28 +1703,26 @@ export default function MultiStepDialog() {
           {currentStep === 0 && (
             <div className="space-y-6">
               <h3 className="text-lg font-medium">Upload Documents</h3>
-              <div className="text-sm text-muted-foreground mb-4">
+              <div className="mb-4 text-sm text-muted-foreground">
                 Please upload the required documents for your shipment request
               </div>
               <div className="space-y-6">
                 <FileUploadField
                   label="Credential Invoice"
                   value={selectedFiles.credentialInvoice}
-                  onChange={(file) =>
+                  onChange={file =>
                     handleSingleFileChange("credentialInvoice", file)
                   }
                 />
                 <FileUploadField
                   label="Packing List"
                   value={selectedFiles.packingList}
-                  onChange={(file) =>
-                    handleSingleFileChange("packingList", file)
-                  }
+                  onChange={file => handleSingleFileChange("packingList", file)}
                 />
                 <FileUploadField
                   label="Bill of Loading"
                   value={selectedFiles.billOfLading}
-                  onChange={(file) =>
+                  onChange={file =>
                     handleSingleFileChange("billOfLading", file)
                   }
                 />
@@ -1732,11 +1730,11 @@ export default function MultiStepDialog() {
               {hasSelectedFiles && (
                 <div className="mt-6 space-y-3">
                   <h4 className="text-sm font-medium">Selected Documents</h4>
-                  <div className="border rounded-md p-3 space-y-2">
+                  <div className="space-y-2 rounded-md border p-3">
                     {selectedFiles.credentialInvoice && (
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center">
-                          <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                          <FileText className="mr-2 h-4 w-4 text-muted-foreground" />
                           <span>{selectedFiles.credentialInvoice.name}</span>
                         </div>
                         <Button
@@ -1752,7 +1750,7 @@ export default function MultiStepDialog() {
                     {selectedFiles.packingList && (
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center">
-                          <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                          <FileText className="mr-2 h-4 w-4 text-muted-foreground" />
                           <span>{selectedFiles.packingList.name}</span>
                         </div>
                         <Button
@@ -1768,7 +1766,7 @@ export default function MultiStepDialog() {
                     {selectedFiles.billOfLading && (
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center">
-                          <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                          <FileText className="mr-2 h-4 w-4 text-muted-foreground" />
                           <span>{selectedFiles.billOfLading.name}</span>
                         </div>
                         <Button
@@ -1800,7 +1798,7 @@ export default function MultiStepDialog() {
                     id="origin-port"
                     placeholder="Enter Origin Port"
                     value={requestInfo.origin_port}
-                    onChange={(e) =>
+                    onChange={e =>
                       updateRequestInfo("origin_port", e.target.value)
                     }
                   />
@@ -1811,7 +1809,7 @@ export default function MultiStepDialog() {
                     id="destination-port"
                     placeholder="Enter Destination Port"
                     value={requestInfo.destination_port}
-                    onChange={(e) =>
+                    onChange={e =>
                       updateRequestInfo("destination_port", e.target.value)
                     }
                   />
@@ -1821,7 +1819,7 @@ export default function MultiStepDialog() {
                     <Label>Shipper</Label>
                     <Select
                       value={requestInfo.shipper}
-                      onValueChange={(value) =>
+                      onValueChange={value =>
                         updateRequestInfo("shipper", value)
                       }
                     >
@@ -1839,7 +1837,7 @@ export default function MultiStepDialog() {
                     <Label>Consignee</Label>
                     <Select
                       value={requestInfo.consignee}
-                      onValueChange={(value) =>
+                      onValueChange={value =>
                         updateRequestInfo("consignee", value)
                       }
                     >
@@ -1859,7 +1857,7 @@ export default function MultiStepDialog() {
                     <Label>Shipment Type</Label>
                     <Select
                       value={requestInfo.shipment_type}
-                      onValueChange={(value) =>
+                      onValueChange={value =>
                         updateRequestInfo("shipment_type", value)
                       }
                     >
@@ -1876,7 +1874,7 @@ export default function MultiStepDialog() {
                     <Label>Shipment Mode</Label>
                     <Select
                       value={requestInfo.shipment_mode}
-                      onValueChange={(value) =>
+                      onValueChange={value =>
                         updateRequestInfo("shipment_mode", value)
                       }
                     >
@@ -1919,7 +1917,7 @@ export default function MultiStepDialog() {
                     id="bl-number"
                     placeholder="Enter BL Number"
                     value={shippingInfo.bl_number}
-                    onChange={(e) =>
+                    onChange={e =>
                       updateShippingInfo("bl_number", e.target.value)
                     }
                   />
@@ -1930,7 +1928,7 @@ export default function MultiStepDialog() {
                     id="container-number"
                     placeholder="Enter container number"
                     value={shippingInfo.container_numbers}
-                    onChange={(e) =>
+                    onChange={e =>
                       updateShippingInfo("container_numbers", e.target.value)
                     }
                   />
@@ -1942,7 +1940,7 @@ export default function MultiStepDialog() {
                       id="shipping-line"
                       placeholder="Enter shipping line"
                       value={shippingInfo.shipping_line}
-                      onChange={(e) =>
+                      onChange={e =>
                         updateShippingInfo("shipping_line", e.target.value)
                       }
                     />
@@ -1953,7 +1951,7 @@ export default function MultiStepDialog() {
                       id="vessel-name"
                       placeholder="Enter vessel name"
                       value={shippingInfo.vessel_name}
-                      onChange={(e) =>
+                      onChange={e =>
                         updateShippingInfo("vessel_name", e.target.value)
                       }
                     />
@@ -1966,12 +1964,12 @@ export default function MultiStepDialog() {
           {currentStep === 4 && (
             <div className="space-y-4">
               <h3 className="text-lg font-medium">Service Information</h3>
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label>What Services do you require</Label>
                   <Select
                     value={serviceInfo.requiredServices}
-                    onValueChange={(value) =>
+                    onValueChange={value =>
                       updateServiceInfo("requiredServices", value)
                     }
                   >
@@ -1989,7 +1987,7 @@ export default function MultiStepDialog() {
                   <Label>What BCO is the shipment for</Label>
                   <Select
                     value={serviceInfo.bcoShipment}
-                    onValueChange={(value) =>
+                    onValueChange={value =>
                       updateServiceInfo("bcoShipment", value)
                     }
                   >
@@ -2011,7 +2009,7 @@ export default function MultiStepDialog() {
               <h3 className="text-lg font-medium">
                 Freight Forwarder Selection
               </h3>
-              <div className="text-sm text-muted-foreground mb-4">
+              <div className="mb-4 text-sm text-muted-foreground">
                 Select a country to view available freight forwarders. Your
                 country ({getCountryName(userCountry)}) is shown first.
               </div>
@@ -2027,7 +2025,7 @@ export default function MultiStepDialog() {
                       <SelectValue placeholder="Select Country" />
                     </SelectTrigger>
                     <SelectContent>
-                      {getSortedCountries().map((country) => (
+                      {getSortedCountries().map(country => (
                         <SelectItem key={country.code} value={country.code}>
                           {country.name}{" "}
                           {country.code === userCountry && "(Your Country)"}
@@ -2042,7 +2040,7 @@ export default function MultiStepDialog() {
                     <Label>Select Freight Forwarder</Label>
                     <Select
                       value={ffSelection.freightForwarder}
-                      onValueChange={(value) =>
+                      onValueChange={value =>
                         updateFFSelection("freightForwarder", value)
                       }
                     >
@@ -2051,7 +2049,7 @@ export default function MultiStepDialog() {
                       </SelectTrigger>
                       <SelectContent>
                         {ffCountry.length > 0 ? (
-                          ffCountry.map((ff) => (
+                          ffCountry.map(ff => (
                             <SelectItem key={ff.id} value={ff.id}>
                               {ff.company_name || `FF ${ff.id}`}
                             </SelectItem>
@@ -2067,7 +2065,7 @@ export default function MultiStepDialog() {
                 )}
 
                 {selectedCountryForFF && ffCountry.length === 0 && (
-                  <div className="text-sm text-muted-foreground p-4 border rounded-md bg-muted/50">
+                  <div className="rounded-md border bg-muted/50 p-4 text-sm text-muted-foreground">
                     No freight forwarders found for{" "}
                     {getCountryName(selectedCountryForFF)}. Please try selecting
                     a different country.
@@ -2075,14 +2073,14 @@ export default function MultiStepDialog() {
                 )}
 
                 {ffSelection.freightForwarder && (
-                  <div className="p-4 border rounded-md bg-green-50 dark:bg-green-950/20">
+                  <div className="rounded-md border bg-green-50 p-4 dark:bg-green-950/20">
                     <div className="text-sm font-medium text-green-800 dark:text-green-200">
                       Selected Freight Forwarder
                     </div>
-                    <div className="text-sm text-green-600 dark:text-green-300 mt-1">
+                    <div className="mt-1 text-sm text-green-600 dark:text-green-300">
                       {
                         ffCountry.find(
-                          (ff) => ff.id === ffSelection.freightForwarder
+                          ff => ff.id === ffSelection.freightForwarder
                         )?.company_name
                       }{" "}
                       in {getCountryName(selectedCountryForFF)}
@@ -2095,7 +2093,7 @@ export default function MultiStepDialog() {
         </div>
 
         {/* Navigation Buttons */}
-        <div className="flex justify-between mt-6">
+        <div className="mt-6 flex justify-between">
           <Button
             variant="outline"
             onClick={prevStep}
@@ -2104,7 +2102,7 @@ export default function MultiStepDialog() {
             Previous
           </Button>
           <Button
-            onClick={(e) => {
+            onClick={e => {
               e.preventDefault();
               if (currentStep === steps.length - 1) {
                 handleSubmit();

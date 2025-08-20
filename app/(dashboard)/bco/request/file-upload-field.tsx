@@ -41,7 +41,7 @@ export function FileUploadField({
         <Label className="text-base font-medium">
           {label}
           {optional && (
-            <span className="text-sm font-normal text-muted-foreground ml-1">
+            <span className="ml-1 text-sm font-normal text-muted-foreground">
               (Optional)
             </span>
           )}
@@ -49,7 +49,7 @@ export function FileUploadField({
         <div className="text-sm text-muted-foreground">
           {value ? (
             <div className="flex items-center">
-              <FileText className="h-4 w-4 mr-2" />
+              <FileText className="mr-2 h-4 w-4" />
               {value.name}
             </div>
           ) : (
@@ -59,7 +59,7 @@ export function FileUploadField({
       </div>
       <Button
         variant="outline"
-        className="bg-sky-200 hover:bg-sky-300 border-0 text-sky-800 w-24"
+        className="w-24 border-0 bg-sky-200 text-sky-800 hover:bg-sky-300"
         onClick={handleSelectClick}
         type="button"
       >

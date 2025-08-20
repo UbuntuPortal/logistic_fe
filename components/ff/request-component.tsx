@@ -124,7 +124,7 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
   const [typeFilter, setTypeFilter] = useState<string>("all");
 
   // Filter requests based on search and filters
-  const filteredRequests = requests.filter((request) => {
+  const filteredRequests = requests.filter(request => {
     const matchesSearch =
       request.requester.toLowerCase().includes(searchQuery.toLowerCase()) ||
       request.originPort.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -168,7 +168,7 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-6">
       {/* Header */}
       <div className="mb-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -176,7 +176,7 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
             <h1 className="text-2xl font-bold text-gray-900">
               RFQs (Request for Quotes)
             </h1>
-            <p className="text-gray-600 mt-1">
+            <p className="mt-1 text-gray-600">
               Manage all your shipment requests and quotations
             </p>
           </div>
@@ -184,13 +184,13 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center mt-5">
-          <div className="relative flex-1 max-w-md bg-white">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="relative max-w-md flex-1 bg-white">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
             <Input
               placeholder="Search requests..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={e => setSearchQuery(e.target.value)}
               className="pl-10"
             />
           </div>
@@ -198,7 +198,7 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
           <div className="flex gap-2">
             <Select value={modeFilter} onValueChange={setModeFilter}>
               <SelectTrigger className="w-32">
-                <Filter className="h-4 w-4 mr-2" />
+                <Filter className="mr-2 h-4 w-4" />
                 <SelectValue placeholder="Mode" />
               </SelectTrigger>
               <SelectContent>
@@ -240,8 +240,8 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
         </TabsList>
         <TabsContent value="requests">
           {/* Mobile Cards */}
-          <div className="block lg:hidden space-y-4">
-            {filteredRequests.map((request) => (
+          <div className="block space-y-4 lg:hidden">
+            {filteredRequests.map(request => (
               <RequestCard
                 key={request.id}
                 request={request}
@@ -250,7 +250,7 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
               />
             ))}
             {filteredRequests.length === 0 && (
-              <div className="text-center py-12 text-gray-500">
+              <div className="py-12 text-center text-gray-500">
                 <p>No requests match your current filters</p>
               </div>
             )}
@@ -298,8 +298,8 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
         {/* </TabsContent> */}
         <TabsContent value="acceptedRequest">
           {/* Mobile Cards */}
-          <div className="block lg:hidden space-y-4">
-            {filteredRequests.map((request) => (
+          <div className="block space-y-4 lg:hidden">
+            {filteredRequests.map(request => (
               <RequestCard
                 key={request.id}
                 request={request}
@@ -308,7 +308,7 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
               />
             ))}
             {filteredRequests.length === 0 && (
-              <div className="text-center py-12 text-gray-500">
+              <div className="py-12 text-center text-gray-500">
                 <p>No requests match your current filters</p>
               </div>
             )}

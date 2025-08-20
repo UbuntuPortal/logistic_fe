@@ -70,7 +70,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
       | HTMLInputElement
       | HTMLTextAreaElement
       | HTMLSelectElement;
-    setLogisticForm((prev) => ({
+    setLogisticForm(prev => ({
       ...prev,
       [name]:
         type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
@@ -120,7 +120,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
     if (vendors.length === 0) {
       return <option value="default">Default Vendor</option>;
     }
-    return vendors.map((vendor) => (
+    return vendors.map(vendor => (
       <option key={vendor.id} value={vendor.id}>
         {vendor.name}
       </option>
@@ -132,12 +132,12 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
   return (
     <Card>
       <CardHeader>
-        <div className="flex gap-2 mb-2 justify-center items-center">
+        <div className="mb-2 flex items-center justify-center gap-2">
           <button
-            className={`px-3 py-1 rounded text-sm font-medium flex items-center gap-2 border ${
+            className={`flex items-center gap-2 rounded border px-3 py-1 text-sm font-medium ${
               activeTab === "logistic"
-                ? "bg-blue-100 text-blue-700 border-blue-300"
-                : "bg-gray-100 text-gray-600 border-gray-300"
+                ? "border-blue-300 bg-blue-100 text-blue-700"
+                : "border-gray-300 bg-gray-100 text-gray-600"
             }`}
             onClick={() => setActiveTab("logistic")}
           >
@@ -145,10 +145,10 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
             Logistic Step
           </button>
           <button
-            className={`px-3 py-1 rounded text-sm font-medium flex items-center gap-2 border ${
+            className={`flex items-center gap-2 rounded border px-3 py-1 text-sm font-medium ${
               activeTab === "finance"
-                ? "bg-blue-100 text-blue-700 border-blue-300"
-                : "bg-gray-100 text-gray-600 border-gray-300"
+                ? "border-blue-300 bg-blue-100 text-blue-700"
+                : "border-gray-300 bg-gray-100 text-gray-600"
             }`}
             onClick={() => setActiveTab("finance")}
           >
@@ -158,28 +158,28 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
         </div>
       </CardHeader>
       <CardContent className="space flex flex-col items-center justify-center">
-        <div className="flex justify-between text-sm w-full">
+        <div className="flex w-full justify-between text-sm">
           {/* <span className="text-gray-600">Workflow ID</span>
           <span className=" bg-gray-100 px-2 py-1 rounded">
             {workflowId}
           </span> */}
         </div>
-        <div className="space-y-2 mt-2 w-full flex flex-col items-center">
+        <div className="mt-2 flex w-full flex-col items-center space-y-2">
           {steps.length === 0 ? (
             <>
-              <div className="text-gray-400 text-sm mb-2">
+              <div className="mb-2 text-sm text-gray-400">
                 No steps available.
               </div>
               <button
-                className="px-4 py-2 text-green-600 rounded font-semibold hover:bg-green-50 transition flex items-center gap-2"
+                className="flex items-center gap-2 rounded px-4 py-2 font-semibold text-green-600 transition hover:bg-green-50"
                 onClick={() => setShowModal(true)}
               >
-                <FiPlus className="text-green-600 text-lg" />
+                <FiPlus className="text-lg text-green-600" />
                 ADD NEW STEP
               </button>
             </>
           ) : (
-            steps.map((step) => (
+            steps.map(step => (
               <div key={step.label} className="flex items-center gap-2">
                 <span
                   className={`h-2 w-2 rounded-full ${
@@ -188,7 +188,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                 />
                 <span className="text-gray-700">{step.label}</span>
                 <span
-                  className={`text-xs ml-2 ${
+                  className={`ml-2 text-xs ${
                     step.status === "completed"
                       ? "text-green-600"
                       : "text-gray-400"
@@ -202,38 +202,38 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
         </div>
         {/* Modal for adding a new step */}
         {showModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-black/40 p-4">
-            <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg border border-gray-100 animate-in fade-in zoom-in duration-150 max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+            <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-gray-100 bg-white shadow-xl duration-150 animate-in fade-in zoom-in">
               {/* Close Button */}
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition"
+                className="absolute right-3 top-3 text-gray-400 transition hover:text-gray-600"
                 aria-label="Close modal"
               >
                 <FiX className="h-5 w-5" />
               </button>
 
-              <div className="px-6 pt-6 pb-2 border-b">
-                <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600 uppercase tracking-wide">
+              <div className="border-b px-6 pb-2 pt-6">
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                  <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium uppercase tracking-wide text-blue-600">
                     {activeTab === "logistic" ? "Logistic" : "Finance"}
                   </span>
                   <span>Add New Step</span>
                 </h2>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="mt-1 text-xs text-gray-500">
                   Provide the details below to register a new workflow step.
                 </p>
               </div>
 
               <form
-                className="px-6 py-5 space-y-3"
+                className="space-y-3 px-6 py-5"
                 onSubmit={handleLogisticSubmit}
               >
                 {activeTab === "logistic" ? (
                   <div className="space-y-3">
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Name
                       </label>
                       <input
@@ -247,7 +247,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Description
                       </label>
                       <textarea
@@ -261,7 +261,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         LSP
                       </label>
                       <select
@@ -278,14 +278,14 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                       </select>
                       {vendors.length === 0 && (
                         <>
-                          <div className="mt-2 text-green-700 text-sm font-bold bg-green-50 px-3 py-2 rounded text-center w-full shadow-sm border border-green-200 cursor-pointer">
+                          <div className="mt-2 w-full cursor-pointer rounded border border-green-200 bg-green-50 px-3 py-2 text-center text-sm font-bold text-green-700 shadow-sm">
                             No vendors found. Create vendor
                           </div>
                         </>
                       )}
                     </div>
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Estimated Duration
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -313,7 +313,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Start Alert (Days Before)
                       </label>
                       <input
@@ -327,10 +327,10 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Notifications
                       </label>
-                      <div className="flex gap-4 py-2 px-3 rounded-md border border-gray-200 bg-gray-50">
+                      <div className="flex gap-4 rounded-md border border-gray-200 bg-gray-50 px-3 py-2">
                         <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
                           <input
                             type="checkbox"
@@ -357,7 +357,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                 ) : (
                   <div className="space-y-3">
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Name
                       </label>
                       <input
@@ -367,11 +367,11 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Finance Category
                       </label>
-                      <div className="grid grid-cols-3 gap-3 mt-2">
-                        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-full px-3 py-2 cursor-pointer transition-colors hover:bg-gray-50">
+                      <div className="mt-2 grid grid-cols-3 gap-3">
+                        <label className="flex cursor-pointer items-center gap-2 rounded-full border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
                           <input
                             type="radio"
                             name="finance_category"
@@ -380,7 +380,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                           />{" "}
                           Custom duty
                         </label>
-                        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-full px-3 py-2 cursor-pointer transition-colors hover:bg-gray-50">
+                        <label className="flex cursor-pointer items-center gap-2 rounded-full border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
                           <input
                             type="radio"
                             name="finance_category"
@@ -389,7 +389,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                           />{" "}
                           Freight
                         </label>
-                        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-full px-3 py-2 cursor-pointer transition-colors hover:bg-gray-50">
+                        <label className="flex cursor-pointer items-center gap-2 rounded-full border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
                           <input
                             type="radio"
                             name="finance_category"
@@ -401,7 +401,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Amount (USD)
                       </label>
                       <input
@@ -411,7 +411,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Reminder (Days Before)
                       </label>
                       <input
@@ -421,10 +421,10 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-sm font-bold text-black tracking-wide">
+                      <label className="text-sm font-bold tracking-wide text-black">
                         Auto Remind
                       </label>
-                      <div className="flex items-center h-full">
+                      <div className="flex h-full items-center">
                         <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
                           <input
                             type="checkbox"
@@ -436,17 +436,17 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({ workflowId }) => {
                     </div>
                   </div>
                 )}
-                <div className="flex items-center justify-end gap-3 pt-4 border-t">
+                <div className="flex items-center justify-end gap-3 border-t pt-4">
                   <button
                     type="button"
-                    className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-md hover:bg-gray-100 transition"
+                    className="rounded-md px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-800"
                     onClick={() => setShowModal(false)}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 text-sm font-semibold text-green-700 bg-green-50 hover:bg-green-100 rounded-md border border-green-200 shadow-sm transition"
+                    className="rounded-md border border-green-200 bg-green-50 px-5 py-2 text-sm font-semibold text-green-700 shadow-sm transition hover:bg-green-100"
                     disabled={loading}
                   >
                     {loading ? "Saving..." : "Save Step"}

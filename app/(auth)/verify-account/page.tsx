@@ -46,19 +46,19 @@ export default function VerifyAccountPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-white to-purple-100 flex flex-col justify-center items-center p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-blue-100 via-white to-purple-100 p-4">
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="space-y-1">
-          <div className="flex justify-center mb-4">
+          <div className="mb-4 flex justify-center">
             <Image
               src="/logo_complete.png"
               width={180}
               height={60}
               alt="UbuntuPortal Logo"
-              className="w-auto h-12"
+              className="h-12 w-auto"
             />
           </div>
-          <CardTitle className="text-2xl font-bold text-center">
+          <CardTitle className="text-center text-2xl font-bold">
             {isSuccess ? "Account Verified!" : "Verification Failed"}
           </CardTitle>
           <CardDescription
@@ -74,7 +74,7 @@ export default function VerifyAccountPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {isSuccess && (
-            <div className="text-center space-y-2">
+            <div className="space-y-2 text-center">
               <Icons.mail className="mx-auto h-12 w-12 text-primary" />
               <p className="text-base text-gray-600">
                 You will be automatically redirected to the login page. If not,
@@ -83,7 +83,7 @@ export default function VerifyAccountPage() {
             </div>
           )}
           <div className="space-y-2">
-            <p className="text-sm text-gray-500 text-center">
+            <p className="text-center text-sm text-gray-500">
               Redirecting to login page in{" "}
               {Math.ceil(((100 - progress) / 100) * 7)} seconds...
             </p>

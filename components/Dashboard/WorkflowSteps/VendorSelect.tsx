@@ -25,7 +25,7 @@ export const VendorSelect: React.FC<VendorSelectProps> = ({
     {vendors.length === 0 ? (
       <option value="default">Default Vendor</option>
     ) : (
-      vendors.map((vendor) => (
+      vendors.map(vendor => (
         <option key={vendor.id} value={vendor.id}>
           {vendor.name}
         </option>

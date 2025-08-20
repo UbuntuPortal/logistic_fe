@@ -31,9 +31,9 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
       <form
         onSubmit={handleFinanceSubmit}
-        className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md flex flex-col gap-4"
+        className="flex w-full max-w-md flex-col gap-4 rounded-lg bg-white p-6 shadow-xl"
       >
-        <h2 className="text-lg font-bold mb-2 text-purple-700">
+        <h2 className="mb-2 text-lg font-bold text-purple-700">
           Add Finance Step
         </h2>
         <div className="flex flex-col gap-2">
@@ -49,7 +49,7 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
             placeholder="e.g. Duty Payment"
             className={
               fieldClassName ||
-              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+              "rounded border px-3 py-2 text-sm focus:border-purple-400 focus:outline-none focus:ring"
             }
             required
           />
@@ -61,7 +61,7 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
             Category
           </label>
           <div className="grid grid-cols-3 gap-2">
-            <label className="flex items-center gap-1 cursor-pointer border rounded-full px-2 py-2 transition-colors hover:bg-purple-50">
+            <label className="flex cursor-pointer items-center gap-1 rounded-full border px-2 py-2 transition-colors hover:bg-purple-50">
               <input
                 type="radio"
                 name="finance_category"
@@ -72,7 +72,7 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
               />
               <span className="text-xs">Custom duty</span>
             </label>
-            <label className="flex items-center gap-1 cursor-pointer border rounded-full px-2 py-2 transition-colors hover:bg-purple-50">
+            <label className="flex cursor-pointer items-center gap-1 rounded-full border px-2 py-2 transition-colors hover:bg-purple-50">
               <input
                 type="radio"
                 name="finance_category"
@@ -83,7 +83,7 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
               />
               <span className="text-xs">Cargo</span>
             </label>
-            <label className="flex items-center gap-1 cursor-pointer border rounded-full px-2 py-2 transition-colors hover:bg-purple-50">
+            <label className="flex cursor-pointer items-center gap-1 rounded-full border px-2 py-2 transition-colors hover:bg-purple-50">
               <input
                 type="radio"
                 name="finance_category"
@@ -109,7 +109,7 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
             placeholder="e.g. 1200"
             className={
               fieldClassName ||
-              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+              "rounded border px-3 py-2 text-sm focus:border-purple-400 focus:outline-none focus:ring"
             }
             required
             type="number"
@@ -130,7 +130,7 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
             placeholder="e.g. 2"
             className={
               fieldClassName ||
-              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+              "rounded border px-3 py-2 text-sm focus:border-purple-400 focus:outline-none focus:ring"
             }
           />
         </div>
@@ -140,21 +140,21 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
             type="checkbox"
             checked={financeForm.auto_remind}
             onChange={handleFinanceChange}
-            className="h-4 w-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+            className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
           />
           <label className="text-sm text-gray-700">Auto Remind</label>
         </div>
-        <div className="flex gap-3 mt-4 justify-end">
+        <div className="mt-4 flex justify-end gap-3">
           <button
             type="button"
-            className="bg-gray-100 text-gray-700 rounded px-4 py-2 text-sm font-semibold hover:bg-gray-200 transition"
+            className="rounded bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
             onClick={() => setShowModal(false)}
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="bg-primary text-white rounded px-4 py-2 text-sm font-semibold hover:bg-primary/90 transition"
+            className="rounded bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/90"
             disabled={loading}
           >
             {loading ? "Adding..." : "Add Step"}

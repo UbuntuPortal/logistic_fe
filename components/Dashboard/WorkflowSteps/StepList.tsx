@@ -14,25 +14,25 @@ interface StepListProps {
 }
 
 export const StepList: React.FC<StepListProps> = ({ steps }) => (
-  <div className="space-y-4  w-full flex flex-col items-center">
+  <div className="flex w-full flex-col items-center space-y-4">
     {steps.length === 0 ? (
-      <div className="text-gray-400 text-sm mb-2">No steps available.</div>
+      <div className="mb-2 text-sm text-gray-400">No steps available.</div>
     ) : (
       steps.map((step, idx) => (
         <div
           key={step.label + idx}
-          className="flex items-center gap-4 px-4 py-2 rounded border border-gray-100 bg-white w-full max-w-md shadow-md hover:shadow-lg transition-all"
+          className="flex w-full max-w-md items-center gap-4 rounded border border-gray-100 bg-white px-4 py-2 shadow-md transition-all hover:shadow-lg"
         >
           <div className="flex flex-col items-center justify-center">
             {step.category ? (
-              <FaMoneyBillWave className="text-green-500 text-2xl mb-1" />
+              <FaMoneyBillWave className="mb-1 text-2xl text-green-500" />
             ) : (
-              <FaTruck className="text-blue-500 text-2xl mb-1" />
+              <FaTruck className="mb-1 text-2xl text-blue-500" />
             )}
-            <FaRegCheckCircle className="text-gray-300 text-lg" />
+            <FaRegCheckCircle className="text-lg text-gray-300" />
           </div>
           <div className="flex-1 text-left">
-            <div className="font-medium text-gray-800 text-base">
+            <div className="text-base font-medium text-gray-800">
               {step.label}
             </div>
             {step.category && (

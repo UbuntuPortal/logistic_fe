@@ -15,6 +15,7 @@ import {
   SlidersHorizontalIcon,
   Cable,
   MessageSquareText,
+  MessageCircle,
 } from "lucide-react";
 
 export default function RootLayout({
@@ -29,7 +30,7 @@ export default function RootLayout({
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
   const pathname = usePathname();
 
-  const excludePaths = ["/ff/vendors-lsp/add-vendor"];
+  const excludePaths: string[] = [];
   const shouldExclude = excludePaths.includes(pathname);
 
   const menuItems = [
@@ -38,7 +39,8 @@ export default function RootLayout({
     { name: "Chartering", icon: ChartBarIncreasing, href: "/ff/chartering" },
     { name: "Shipments", icon: ShipWheel, href: "/ff/shipments" },
     { name: "Tracking", icon: Map, href: "/ff/tracking" },
-    { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors-lsp" },
+    { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors" },
+    { name: "Messaging", icon: MessageCircle, href: "/bco/messaging" },
     { name: "Workflows", icon: Cable, href: "/ff/workflow" },
     { name: "Analytics", icon: ChartColumn, href: "/ff/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/ff/settings" },
@@ -46,8 +48,8 @@ export default function RootLayout({
   ];
 
   return (
-    <main className="bg-gray-100 min-h-screen">
-      <div className="h-screen flex">
+    <main className="min-h-screen bg-gray-100">
+      <div className="flex h-screen">
         {!shouldExclude && (
           <Sidebar
             isOpen={isSidebarOpen}
@@ -57,9 +59,9 @@ export default function RootLayout({
             onToggleCollapse={toggleCollapse}
           />
         )}
-        <div className="w-full overflow-hidden flex flex-col">
+        <div className="flex w-full flex-col overflow-hidden">
           {!shouldExclude && <Header toggleSidebar={toggleSidebar} role="ff" />}
-          <section className="overflow-auto flex-1 hide-scrollbar">
+          <section className="hide-scrollbar flex-1 overflow-auto">
             {children}
             <Toaster />
           </section>
