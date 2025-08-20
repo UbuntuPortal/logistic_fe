@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Building2, User, Mail, ListCollapse } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -41,13 +41,17 @@ export default function VendorDetailsStep({
   const [showAddService, setShowAddService] = useState(false);
   const [newServiceName, setNewServiceName] = useState("");
 
-  useEffect(() => {
+  const validateForm = useCallback(() => {
     const isValid =
       data.name.trim() !== "" &&
       data.email.trim() !== "" &&
       data.service_ids.length > 0;
     onValidationChange(isValid);
-  }, [data, onValidationChange]);
+  }, [data.name, data.email, data.service_ids.length]);
+
+  useEffect(() => {
+    validateForm();
+  }, [validateForm]);
 
   if (error) {
     toast.error("Failed to fetch services. Please try again.");
@@ -154,9 +158,6 @@ export default function VendorDetailsStep({
                 <SelectValue placeholder="Select a service" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="" disabled>
-                  Select Service
-                </SelectItem>
                 {services.map(service => (
                   <SelectItem
                     key={service.id}

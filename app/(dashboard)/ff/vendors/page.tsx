@@ -41,7 +41,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { useVendors, useDeleteVendor, useServices } from "@/lib/api";
+import { useDeleteVendor, useServices, useVendors } from "@/lib/api";
 
 export default function VendorsListPage() {
   const router = useRouter();
@@ -90,8 +90,8 @@ export default function VendorsListPage() {
   const filteredVendors = vendors.filter(vendor => {
     const matchesSearch =
       vendor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      vendor.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      vendor.vendor_id.toLowerCase().includes(searchQuery.toLowerCase());
+      vendor?.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      vendor?.vendor_id?.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesPaymentTiming =
       paymentTimingFilter === "all" ||
@@ -100,8 +100,7 @@ export default function VendorsListPage() {
       paymentMethodFilter === "all" ||
       vendor.payment_method === paymentMethodFilter;
     const matchesService =
-      serviceFilter === "all" ||
-      vendor.service_ids.includes(parseInt(serviceFilter));
+      serviceFilter === "all" || vendor.service_ids?.includes(serviceFilter);
 
     return (
       matchesSearch &&
@@ -258,7 +257,10 @@ export default function VendorsListPage() {
               <SelectContent>
                 <SelectItem value="all">All Services</SelectItem>
                 {services.map(service => (
-                  <SelectItem key={service.id} value={service.id.toString()}>
+                  <SelectItem
+                    key={service.id}
+                    value={service.id?.toString() ?? "all"}
+                  >
                     {service.name}
                   </SelectItem>
                 ))}
@@ -321,19 +323,21 @@ export default function VendorsListPage() {
                   {filteredVendors.map(vendor => (
                     <TableRow key={vendor.vendor_id}>
                       <TableCell className="font-mono font-medium">
-                        #{vendor.vendor_id.substring(0, 8)}
+                        #{vendor.vendor_id?.substring(0, 8)}
                       </TableCell>
                       <TableCell className="font-medium">
                         {vendor.name}
                       </TableCell>
                       <TableCell>{vendor.email}</TableCell>
                       <TableCell>
-                        {vendor.services[0]?.name || "No service"}
+                        {vendor.services && vendor.services.length > 0
+                          ? vendor?.services[0]?.name
+                          : "No service"}
                       </TableCell>
                       <TableCell>
                         <Badge
                           className={getPaymentTimingBadge(
-                            vendor.payment_timing
+                            vendor?.payment_timing ?? ""
                           )}
                         >
                           {vendor.payment_timing === "BEFORE"
@@ -344,7 +348,7 @@ export default function VendorsListPage() {
                       <TableCell>
                         <Badge
                           className={getPaymentMethodBadge(
-                            vendor.payment_method
+                            vendor?.payment_method ?? ""
                           )}
                         >
                           {vendor.payment_method === "BANK"
@@ -385,7 +389,7 @@ export default function VendorsListPage() {
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               onClick={() =>
-                                handleDeleteVendor(vendor.vendor_id)
+                                handleDeleteVendor(vendor?.vendor_id ?? "")
                               }
                               className="text-red-600"
                             >

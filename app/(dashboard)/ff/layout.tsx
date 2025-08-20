@@ -30,7 +30,7 @@ export default function RootLayout({
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
   const pathname = usePathname();
 
-  const excludePaths = ["/ff/vendors/create"];
+  const excludePaths: string[] = [];
   const shouldExclude = excludePaths.includes(pathname);
 
   const menuItems = [
