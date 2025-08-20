@@ -6,7 +6,7 @@ import { Eye, EyeOff, Loader } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { getSession, signIn } from "next-auth/react";
@@ -40,6 +40,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -66,14 +67,21 @@ export default function LoginPage() {
       } else {
         toast.success("Login successful");
         const session = await getSession();
-        // Redirect based on user role
+
         if (!session || !session.user) {
           toast.error("Session not found. Please log in again.");
           return;
         }
 
-        const role = session?.user?.role;
+        // Check for callback URL first - it takes priority
+        const callbackUrl = searchParams.get("callbackUrl");
+        if (callbackUrl) {
+          router.push(decodeURIComponent(callbackUrl));
+          return;
+        }
 
+        // Fallback to role-based redirect
+        const role = session?.user?.role;
         if (role === "beneficial_cargo_owner") {
           router.push("/bco");
         } else if (role === "logistics_service_provider") {
