@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { StepProvider, useStepContext } from "@/components/shared/StepContext";
+import { PATH_FF } from "@/constants/routes";
 
 // Step configuration for vendor creation
 const steps = [
@@ -46,136 +47,19 @@ function VendorCreationLayoutInner({ children }: VendorCreationLayoutProps) {
     }
   };
 
-  const SidebarContent = () => (
-    <>
-      {/* Header */}
-      <div className="border-b border-gray-200 p-6">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push("/ff/vendors")}
-          className="mb-4 flex items-center gap-2 text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Vendors
-        </Button>
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900">
-            Create New Vendor
-          </h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Add a new vendor to your logistics network
-          </p>
-        </div>
-      </div>
-
-      {/* Step Navigation */}
-      <div className="p-6">
-        <nav className="space-y-2">
-          {steps.map((step, index) => {
-            const status = getStepStatus(index);
-            const Icon = step.icon;
-
-            return (
-              <button
-                key={step.id}
-                onClick={() => canNavigateToStep(index)}
-                disabled={status === "disabled"}
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors",
-                  {
-                    "bg-primary text-primary-foreground": status === "current",
-                    "bg-primary/10 text-primary hover:bg-primary/20":
-                      status === "completed",
-                    "text-gray-600 hover:bg-gray-100 hover:text-gray-900":
-                      status === "available",
-                    "cursor-not-allowed text-gray-400": status === "disabled",
-                  }
-                )}
-              >
-                <div
-                  className={cn(
-                    "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2",
-                    {
-                      "border-primary-foreground bg-primary-foreground text-primary":
-                        status === "current",
-                      "border-primary bg-primary text-primary-foreground":
-                        status === "completed",
-                      "border-gray-300": status === "available",
-                      "border-gray-200": status === "disabled",
-                    }
-                  )}
-                >
-                  {status === "completed" ? (
-                    <Check className="h-4 w-4" />
-                  ) : (
-                    <Icon className="h-4 w-4" />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div
-                    className={cn("text-sm font-medium", {
-                      "text-primary-foreground": status === "current",
-                      "text-primary": status === "completed",
-                    })}
-                  >
-                    {step.title}
-                  </div>
-                  <div
-                    className={cn("mt-0.5 truncate text-xs", {
-                      "text-primary-foreground/80": status === "current",
-                      "text-primary/70": status === "completed",
-                      "text-gray-500": status === "available",
-                      "text-gray-400": status === "disabled",
-                    })}
-                  >
-                    {step.description}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* Footer */}
-      <div className="border-t border-gray-200 p-6">
-        <div className="text-xs text-gray-500">
-          Step {currentStep + 1} of {totalSteps}
-        </div>
-        <div className="mt-2 h-2 w-full rounded-full bg-gray-200">
-          <div
-            className="h-2 rounded-full bg-primary transition-all duration-300"
-            style={{
-              width: `${((currentStep + 1) / totalSteps) * 100}%`,
-            }}
-          />
-        </div>
-      </div>
-    </>
-  );
-
   return (
     <div className="p-6">
       {/* Page Header */}
-      <div className="mb-6">
+      <div className="mb-4">
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/ff/vendors")}
-          className="mb-4 flex items-center gap-2 text-muted-foreground hover:text-foreground"
+          onClick={() => router.push(PATH_FF.vendors.root)}
+          className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Vendors
         </Button>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Create New Vendor
-          </h1>
-          <p className="mt-1 text-gray-600">
-            Add a new vendor to your logistics network
-          </p>
-        </div>
       </div>
 
       {/* Mobile Step Navigation */}
@@ -304,7 +188,12 @@ function VendorCreationLayoutInner({ children }: VendorCreationLayoutProps) {
         {/* Desktop Step Navigation */}
         <div className="hidden w-80 flex-shrink-0 lg:block">
           <div className="rounded-lg border border-gray-200 bg-white p-6">
-            <h3 className="mb-4 font-medium text-gray-900">Progress</h3>
+            <h1 className="text-xl font-bold text-gray-900">
+              Create New Vendor
+            </h1>
+            <p className="mb-2 mt-1 text-sm text-gray-600">
+              Add a new vendor to your logistics network
+            </p>
             <nav className="space-y-2">
               {steps.map((step, index) => {
                 const status = getStepStatus(index);
