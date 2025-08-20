@@ -131,7 +131,7 @@ export default function ProfileLayout({
   }
 
   return (
-    <main className="min-h-screen bg-gray-100">
+    <div className="bg-gray-100">
       <div className="flex h-screen">
         {!shouldExclude && (
           <Sidebar
@@ -150,6 +150,6 @@ export default function ProfileLayout({
           </section>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
