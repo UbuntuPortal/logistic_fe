@@ -127,7 +127,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
         console.log("[WorkflowSteps] Logistic steps response:", res.data);
         let steps: Step[] = ((res.data as LogisticStepApi[]) || [])
           .slice(0, 3)
-          .map((step) => ({
+          .map(step => ({
             label: step.theme_title,
             duration: step.estimated_duration,
             provider: step.logistics_service_provider || "-",
@@ -203,7 +203,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
         console.log("[WorkflowSteps] Finance steps response:", res.data);
         let steps: Step[] = ((res.data as FinanceStepApi[]) || [])
           .slice(0, 3)
-          .map((step) => ({
+          .map(step => ({
             label: step.name,
             category: step.finance_category,
             amount: String(step.amount),
@@ -280,7 +280,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
       | HTMLInputElement
       | HTMLTextAreaElement
       | HTMLSelectElement;
-    setLogisticForm((prev) => ({
+    setLogisticForm(prev => ({
       ...prev,
       [name]:
         type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
@@ -291,7 +291,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value, type } = e.target;
-    setFinanceForm((prev) => ({
+    setFinanceForm(prev => ({
       ...prev,
       [name]:
         type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
@@ -397,7 +397,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
         );
         const steps: Step[] = ((res.data as FinanceStepApi[]) || [])
           .slice(0, 3)
-          .map((step) => ({
+          .map(step => ({
             label: step.name,
             category: step.finance_category,
             amount: String(step.amount),
@@ -417,21 +417,21 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
   // Placeholder content for empty steps
   const placeholderContent =
     activeTab === "logistic" ? (
-      <div className="w-full max-w-md p-4 rounded bg-blue-50 border border-blue-100 text-blue-700 text-center mb-4 flex flex-col items-center">
-        <FaTruck className="text-4xl mb-2 text-blue-400 animate-bounce" />
-        <div className="font-semibold text-base mb-1">
+      <div className="mb-4 flex w-full max-w-md flex-col items-center rounded border border-blue-100 bg-blue-50 p-4 text-center text-blue-700">
+        <FaTruck className="mb-2 animate-bounce text-4xl text-blue-400" />
+        <div className="mb-1 text-base font-semibold">
           No logistic steps yet
         </div>
-        <div className="text-xs mb-2">
+        <div className="mb-2 text-xs">
           Workflow steps will appear here once added or available from backend.
         </div>
         <FaRegSmileBeam className="text-2xl text-blue-300" />
       </div>
     ) : (
-      <div className="w-full max-w-md p-4 rounded bg-green-50 border border-green-100 text-green-700 text-center mb-4 flex flex-col items-center">
-        <FaMoneyBillWave className="text-4xl mb-2 text-green-400 animate-bounce" />
-        <div className="font-semibold text-base mb-1">No finance steps yet</div>
-        <div className="text-xs mb-2">
+      <div className="mb-4 flex w-full max-w-md flex-col items-center rounded border border-green-100 bg-green-50 p-4 text-center text-green-700">
+        <FaMoneyBillWave className="mb-2 animate-bounce text-4xl text-green-400" />
+        <div className="mb-1 text-base font-semibold">No finance steps yet</div>
+        <div className="mb-2 text-xs">
           Finance workflow steps will appear here once added or available from
           backend.
         </div>
@@ -453,12 +453,12 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
   return (
     <Card>
       <CardHeader>
-        <div className="flex gap-4 mb-0 justify-center items-center">
+        <div className="mb-0 flex items-center justify-center gap-4">
           <button
-            className={`px-2 py-1 rounded text-sm font-medium flex items-center gap-1 border ${
+            className={`flex items-center gap-1 rounded border px-2 py-1 text-sm font-medium ${
               activeTab === "logistic"
-                ? "bg-blue-100 text-blue-700 border-blue-300"
-                : "bg-gray-100 text-gray-500 border-gray-300"
+                ? "border-blue-300 bg-blue-100 text-blue-700"
+                : "border-gray-300 bg-gray-100 text-gray-500"
             }`}
             onClick={() => setActiveTab("logistic")}
           >
@@ -466,10 +466,10 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
             Logistic Step
           </button>
           <button
-            className={`px-2 py-1 rounded text-sm font-medium flex items-center gap-1 border ${
+            className={`flex items-center gap-1 rounded border px-2 py-1 text-sm font-medium ${
               activeTab === "finance"
-                ? "bg-blue-100 text-green-700 border-blue-300"
-                : "bg-gray-100 text-gray-500 border-gray-300"
+                ? "border-blue-300 bg-blue-100 text-green-700"
+                : "border-gray-300 bg-gray-100 text-gray-500"
             }`}
             onClick={() => setActiveTab("finance")}
           >
@@ -478,17 +478,17 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           </button>
         </div>
       </CardHeader>
-      <CardContent className=" flex flex-col items-center justify-center p-1 pt-0">
+      <CardContent className="flex flex-col items-center justify-center p-1 pt-0">
         {steps.length === 0 ? (
           <>{placeholderContent}</>
         ) : (
           <StepList steps={steps} />
         )}
         <button
-          className="px-2 py-1 text-green-600 rounded font-semibold hover:bg-green-50 transition flex items-center gap-1 mt-1"
+          className="mt-1 flex items-center gap-1 rounded px-2 py-1 font-semibold text-green-600 transition hover:bg-green-50"
           onClick={() => setShowModal(true)}
         >
-          <FiPlus className="text-green-600 text-lg" />
+          <FiPlus className="text-lg text-green-600" />
           ADD NEW STEP
         </button>
         {showModal &&

@@ -10,7 +10,7 @@ on:
       - dev
       - master
     paths:
-      - '**'
+      - "**"
       - .github/workflows/logistics-fe-build-push-image.yaml
   workflow_dispatch:
 
@@ -26,8 +26,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: '23.9.0'
-      
+          node-version: "23.9.0"
+
       - name: Set Environment variables
         run: |
           BRANCH_NAME=${GITHUB_REF#refs/heads/}
@@ -82,7 +82,7 @@ jobs:
       - name: Log in to Docker Hub
         uses: docker/login-action@f4ef78c080cd8ba55a85445d5b36e214a81df20a
         with:
-          username: ${{ vars.REGISTRY }} 
+          username: ${{ vars.REGISTRY }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build Image
@@ -107,11 +107,11 @@ jobs:
         uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: "${{ env.IMAGE_REF }}"
-          format: 'table'
-          exit-code: '1'
+          format: "table"
+          exit-code: "1"
           ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
+          vuln-type: "os,library"
+          severity: "CRITICAL,HIGH"
 
       - name: Push Docker Image
         run: |

@@ -26,7 +26,7 @@ export function useWorkflowForm() {
     field: keyof WorkflowFormData,
     value: WorkflowFormData[keyof WorkflowFormData]
   ) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const resetForm = () => {
@@ -109,7 +109,7 @@ export function useWorkflowForm() {
           "[useWorkflowForm] Skipping API call, simulating workflow creation"
         );
         // small delay to emulate network
-        await new Promise((res) => setTimeout(res, 500));
+        await new Promise(res => setTimeout(res, 500));
         const fakeId = `test-${Date.now()}`;
         toast({
           title: "Success",

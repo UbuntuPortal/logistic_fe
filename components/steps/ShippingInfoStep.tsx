@@ -11,7 +11,7 @@ const ShippingInfoStep = ({ formData, setFormData }: any) => {
         <Input
           id="originPort"
           value={formData.originPort}
-          onChange={(e) =>
+          onChange={e =>
             setFormData({ ...formData, originPort: e.target.value })
           }
         />
@@ -21,7 +21,7 @@ const ShippingInfoStep = ({ formData, setFormData }: any) => {
         <Input
           id="destinationPort"
           value={formData.destinationPort}
-          onChange={(e) =>
+          onChange={e =>
             setFormData({ ...formData, destinationPort: e.target.value })
           }
         />

@@ -1,16 +1,13 @@
-"use client"
+"use client";
 
-import { useShipment } from "../context/ShipmentContext"
-import ShipmentTabs from "../tab/Shipment-Tab"
-import ShipmentHeader from "./Shipment-header"
+import ShipmentTabs from "./ShipmentTabs";
+import ShipmentHeader from "@/app/(dashboard)/ff/shipments/components/layout/ShipmentHeader";
 
 export default function ShipmentContent() {
-  const { shipmentData } = useShipment()
-
   return (
     <>
-      <ShipmentHeader shipmentData={shipmentData} />
+      <ShipmentHeader />
       <ShipmentTabs />
     </>
-  )
+  );
 }

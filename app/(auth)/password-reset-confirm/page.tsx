@@ -61,10 +61,10 @@ export default function PasswordResetConfirmPage() {
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-50">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">
+          <CardTitle className="text-center text-2xl font-bold">
             Set New Password
           </CardTitle>
           <CardDescription className="text-center text-primary">
@@ -81,13 +81,13 @@ export default function PasswordResetConfirmPage() {
                 type={showNewPassword ? "text" : "password"}
                 placeholder="Enter new password"
                 value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
+                onChange={e => setNewPassword(e.target.value)}
                 required
               />
               <button
                 type="button"
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                onClick={() => setShowNewPassword((v) => !v)}
+                onClick={() => setShowNewPassword(v => !v)}
                 tabIndex={-1}
               >
                 {showNewPassword ? (
@@ -106,13 +106,13 @@ export default function PasswordResetConfirmPage() {
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Confirm new password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={e => setConfirmPassword(e.target.value)}
                 required
               />
               <button
                 type="button"
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                onClick={() => setShowConfirmPassword((v) => !v)}
+                onClick={() => setShowConfirmPassword(v => !v)}
                 tabIndex={-1}
               >
                 {showConfirmPassword ? (

@@ -116,14 +116,14 @@ export default function CreateWorkflowButton() {
       <Dialog open={dialogOpen} onOpenChange={handleDialogClose}>
         <DialogTrigger asChild>
           <Button className="bg-primary">
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus className="mr-2 h-4 w-4" />
             Add Workflow
           </Button>
         </DialogTrigger>
 
-        <DialogContent className="w-[95vw] max-w-2xl max-h-[95vh] overflow-y-auto p-4 sm:p-6">
+        <DialogContent className="max-h-[95vh] w-[95vw] max-w-2xl overflow-y-auto p-4 sm:p-6">
           <DialogHeader className="space-y-2">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <DialogTitle className="text-lg sm:text-xl">
                   {WORKFLOW_STEPS[currentStep].title}
@@ -132,7 +132,7 @@ export default function CreateWorkflowButton() {
                   Create a new shipment workflow
                 </DialogDescription>
               </div>
-              <Badge variant="secondary" className="text-xs w-fit">
+              <Badge variant="secondary" className="w-fit text-xs">
                 Step {currentStep + 1} of {WORKFLOW_STEPS.length}
               </Badge>
             </div>
@@ -143,13 +143,13 @@ export default function CreateWorkflowButton() {
             <div className="space-y-4">
               {/* Mobile Progress Bar */}
               <div className="sm:hidden">
-                <div className="flex justify-between text-xs text-gray-500 mb-2">
+                <div className="mb-2 flex justify-between text-xs text-gray-500">
                   <span>Step {currentStep + 1}</span>
                   <span>{WORKFLOW_STEPS.length} steps</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="h-2 w-full rounded-full bg-gray-200">
                   <div
-                    className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                    className="h-2 rounded-full bg-blue-600 transition-all duration-300"
                     style={{
                       width: `${
                         ((currentStep + 1) / WORKFLOW_STEPS.length) * 100
@@ -157,22 +157,22 @@ export default function CreateWorkflowButton() {
                     }}
                   />
                 </div>
-                <p className="text-sm font-medium mt-2 text-center">
+                <p className="mt-2 text-center text-sm font-medium">
                   {WORKFLOW_STEPS[currentStep].label}
                 </p>
               </div>
 
               {/* Desktop Progress Indicator */}
-              <div className="hidden sm:flex items-center justify-between">
+              <div className="hidden items-center justify-between sm:flex">
                 {WORKFLOW_STEPS.map((step, index) => (
                   <div key={step.id} className="flex items-center">
                     <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                      className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
                         index < currentStep
                           ? "bg-green-100 text-green-700"
                           : index === currentStep
-                          ? "bg-primary/20 text-primary"
-                          : "bg-gray-100 text-gray-400"
+                            ? "bg-primary/20 text-primary"
+                            : "bg-gray-100 text-gray-400"
                       }`}
                     >
                       {index < currentStep ? (
@@ -190,7 +190,7 @@ export default function CreateWorkflowButton() {
                     </span>
                     {index < WORKFLOW_STEPS.length - 1 && (
                       <div
-                        className={`w-8 h-px mx-4 ${
+                        className={`mx-4 h-px w-8 ${
                           index < currentStep ? "bg-green-200" : "bg-gray-200"
                         }`}
                       />
@@ -229,14 +229,14 @@ export default function CreateWorkflowButton() {
             </div>
 
             {/* Navigation Buttons */}
-            <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-0 pt-4 border-t">
+            <div className="flex flex-col justify-between gap-3 border-t pt-4 sm:flex-row sm:gap-0">
               <Button
                 variant="outline"
                 onClick={handlePrevious}
                 disabled={isFirstStep}
-                className="w-full sm:w-auto order-2 sm:order-1"
+                className="order-2 w-full sm:order-1 sm:w-auto"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
+                <ArrowLeft className="mr-2 h-4 w-4" />
                 Previous
               </Button>
 
@@ -244,18 +244,18 @@ export default function CreateWorkflowButton() {
                 <Button
                   onClick={handleSubmit}
                   disabled={isSubmitting}
-                  className="bg-primary w-full sm:w-auto order-1 sm:order-2"
+                  className="order-1 w-full bg-primary sm:order-2 sm:w-auto"
                 >
                   {isSubmitting ? "Creating..." : "Create Workflow"}
-                  <Check className="h-4 w-4 ml-2" />
+                  <Check className="ml-2 h-4 w-4" />
                 </Button>
               ) : (
                 <Button
                   onClick={handleNext}
-                  className="w-full sm:w-auto order-1 sm:order-2"
+                  className="order-1 w-full sm:order-2 sm:w-auto"
                 >
                   Next
-                  <ArrowRight className="h-4 w-4 ml-2" />
+                  <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               )}
             </div>
@@ -265,7 +265,7 @@ export default function CreateWorkflowButton() {
 
       {/* Post-create modal */}
       <Dialog open={postCreateModalOpen} onOpenChange={setPostCreateModalOpen}>
-        <DialogContent className="max-w-md mx-auto">
+        <DialogContent className="mx-auto max-w-md">
           <DialogHeader>
             <DialogTitle>Workflow Created</DialogTitle>
             <DialogDescription>
@@ -273,7 +273,7 @@ export default function CreateWorkflowButton() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-3 mt-4">
+          <div className="mt-4 flex flex-col gap-3">
             <Button
               onClick={handleAddFinanceStep}
               className="bg-purple-700 text-white"
@@ -286,7 +286,7 @@ export default function CreateWorkflowButton() {
             >
               Add logistics step
             </Button>
-            <div className="flex justify-end mt-2">
+            <div className="mt-2 flex justify-end">
               <Button
                 variant="outline"
                 onClick={handleSkipAndView}

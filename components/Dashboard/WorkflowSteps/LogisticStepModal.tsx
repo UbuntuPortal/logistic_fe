@@ -32,9 +32,9 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
       <form
         onSubmit={handleLogisticSubmit}
-        className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md flex flex-col gap-4"
+        className="flex w-full max-w-md flex-col gap-4 rounded-lg bg-white p-6 shadow-xl"
       >
-        <h2 className="text-lg font-bold mb-2 text-purple-700">
+        <h2 className="mb-2 text-lg font-bold text-purple-700">
           Add Logistic Step
         </h2>
         <div className="flex flex-col gap-2">
@@ -50,7 +50,7 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
             placeholder="e.g. Customs Clearance"
             className={
               fieldClassName ||
-              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+              "rounded border px-3 py-2 text-sm focus:border-purple-400 focus:outline-none focus:ring"
             }
             required
           />
@@ -68,7 +68,7 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
             onChange={handleLogisticChange}
             className={
               fieldClassName ||
-              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400 resize-none"
+              "resize-none rounded border px-3 py-2 text-sm focus:border-purple-400 focus:outline-none focus:ring"
             }
             placeholder="Brief description of this step"
             required
@@ -80,7 +80,7 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
           >
             Vendor
           </label>
-          <div className="bg-purple-50 rounded-md p-2">
+          <div className="rounded-md bg-purple-50 p-2">
             <VendorSelect
               value={logisticForm.logistics_service_provider}
               onChange={handleLogisticChange}
@@ -103,7 +103,7 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
               onChange={handleLogisticChange}
               className={
                 fieldClassName ||
-                "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+                "rounded border px-3 py-2 text-sm focus:border-purple-400 focus:outline-none focus:ring"
               }
               placeholder="e.g. 3"
               required
@@ -114,7 +114,7 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
               onChange={handleLogisticChange}
               className={
                 fieldClassName ||
-                "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+                "rounded border px-3 py-2 text-sm focus:border-purple-400 focus:outline-none focus:ring"
               }
             >
               <option value="days">Days</option>
@@ -137,7 +137,7 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
             onChange={handleLogisticChange}
             className={
               fieldClassName ||
-              "border rounded px-3 py-2 text-sm focus:outline-none focus:ring focus:border-purple-400"
+              "rounded border px-3 py-2 text-sm focus:border-purple-400 focus:outline-none focus:ring"
             }
             placeholder="e.g. 2"
             required
@@ -149,7 +149,7 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
           >
             Notifications
           </label>
-          <div className="flex gap-4 py-2 px-3 rounded-md border border-gray-200 bg-gray-50">
+          <div className="flex gap-4 rounded-md border border-gray-200 bg-gray-50 px-3 py-2">
             <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
               <input
                 type="checkbox"
@@ -172,17 +172,17 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
             </label>
           </div>
         </div>
-        <div className="flex gap-3 mt-4 justify-end">
+        <div className="mt-4 flex justify-end gap-3">
           <button
             type="button"
-            className="bg-gray-100 text-gray-700 rounded px-4 py-2 text-sm font-semibold hover:bg-gray-200 transition"
+            className="rounded bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
             onClick={() => setShowModal(false)}
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="bg-primary text-white rounded px-4 py-2 text-sm font-semibold hover:bg-primary/90 transition"
+            className="rounded bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/90"
             disabled={loading}
           >
             {loading ? "Saving..." : "Save Step"}

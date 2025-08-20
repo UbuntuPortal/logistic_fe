@@ -6,5 +6,5 @@ export default function TrackingLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <div className="bg-[#f3f2f7] min-h-screen">{children}</div>;
+  return <div className="min-h-screen bg-[#f3f2f7]">{children}</div>;
 }

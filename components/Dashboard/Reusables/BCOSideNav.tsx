@@ -25,17 +25,17 @@ const BCOSideNav = ({
 }: BCOSideNavProps) => {
   return (
     <div
-      className="w-[500px] inset-0 bg-[#000000]/40 h-[90vh] flex py-4 md:py-20 justify-center text-white bg-cover bg-center"
+      className="inset-0 flex h-[90vh] w-[500px] justify-center bg-[#000000]/40 bg-cover bg-center py-4 text-white md:py-20"
       style={{
         backgroundImage: `url(/96358ff10bd8de071032dbafe45d3a20.png)`,
       }}
     >
       <div>
-        <h1 className="font-bold text-2xl underline">{header}</h1>
-        <h6 className="text-xs font-normal font-Be_Vietnam_Pro mt-2">{desc}</h6>
-        <div className="my-8 md:my-16 text-left flex items-center gap-3">
-          <div className="h-auto w-1 flex flex-col rounded-full border-none">
-            {steps.map((step) => (
+        <h1 className="text-2xl font-bold underline">{header}</h1>
+        <h6 className="font-Be_Vietnam_Pro mt-2 text-xs font-normal">{desc}</h6>
+        <div className="my-8 flex items-center gap-3 text-left md:my-16">
+          <div className="flex h-auto w-1 flex-col rounded-full border-none">
+            {steps.map(step => (
               <div
                 key={`progress-${step.id}`}
                 className={`h-8 ${
@@ -44,13 +44,13 @@ const BCOSideNav = ({
               ></div>
             ))}
           </div>
-          <div className="flex flex-col items-start gap-3 font-Be_Vietnam_Pro">
-            {steps.map((step) => {
+          <div className="font-Be_Vietnam_Pro flex flex-col items-start gap-3">
+            {steps.map(step => {
               const Icon = step.icon;
               return (
                 <div
                   key={`step-${step.id}`}
-                  className={`flex items-center gap-1 cursor-pointer ${
+                  className={`flex cursor-pointer items-center gap-1 ${
                     currentStep === step.id ? "text-white" : "text-[#969BA0]"
                   }`}
                   onClick={() => setCurrentStep(step.id)}
@@ -59,7 +59,7 @@ const BCOSideNav = ({
                     size={15}
                     color={currentStep === step.id ? "#FFF" : "#969BA0"}
                   />
-                  <h6 className="font-normal text-xs">{step.title}</h6>
+                  <h6 className="text-xs font-normal">{step.title}</h6>
                 </div>
               );
             })}

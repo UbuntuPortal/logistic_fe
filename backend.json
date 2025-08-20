@@ -1,0 +1,1552 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Ubuntu Logistics API",
+    "description": "API documentation for Ubuntu Logistics",
+    "termsOfService": "https://www.google.com/policies/terms/",
+    "contact": {
+      "email": "ubuntuportal55@gmail.com"
+    },
+    "license": {
+      "name": "BSD License"
+    },
+    "version": "v1"
+  },
+  "host": "ubuntu-logistics-backend-lmyi.onrender.com",
+  "schemes": ["http"],
+  "basePath": "/api",
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "securityDefinitions": {
+    "Basic": {
+      "type": "basic"
+    }
+  },
+  "security": [
+    {
+      "Basic": []
+    }
+  ],
+  "paths": {
+    "/documents/compliance/": {
+      "get": {
+        "operationId": "documents_compliance_list",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ComplianceCheck"
+              }
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "post": {
+        "operationId": "documents_compliance_create",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ComplianceCheck"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/ComplianceCheck"
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "parameters": []
+    },
+    "/documents/compliance/{id}/": {
+      "get": {
+        "operationId": "documents_compliance_read",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/ComplianceCheck"
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "put": {
+        "operationId": "documents_compliance_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ComplianceCheck"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/ComplianceCheck"
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "patch": {
+        "operationId": "documents_compliance_partial_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ComplianceCheck"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/ComplianceCheck"
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "delete": {
+        "operationId": "documents_compliance_delete",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["documents"]
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "description": "A unique integer value identifying this compliance check.",
+          "required": true,
+          "type": "integer"
+        }
+      ]
+    },
+    "/documents/trade-docs/": {
+      "get": {
+        "operationId": "documents_trade-docs_list",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TradeDocument"
+              }
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "post": {
+        "operationId": "documents_trade-docs_create",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TradeDocument"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/TradeDocument"
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "parameters": []
+    },
+    "/documents/trade-docs/{id}/": {
+      "get": {
+        "operationId": "documents_trade-docs_read",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/TradeDocument"
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "put": {
+        "operationId": "documents_trade-docs_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TradeDocument"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/TradeDocument"
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "patch": {
+        "operationId": "documents_trade-docs_partial_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TradeDocument"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/TradeDocument"
+            }
+          }
+        },
+        "tags": ["documents"]
+      },
+      "delete": {
+        "operationId": "documents_trade-docs_delete",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["documents"]
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "description": "A unique integer value identifying this trade document.",
+          "required": true,
+          "type": "integer"
+        }
+      ]
+    },
+    "/shipments/run-scheduled-task/": {
+      "post": {
+        "operationId": "shipments_run-scheduled-task_create",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["shipments"]
+      },
+      "parameters": []
+    },
+    "/shipments/shipments/": {
+      "get": {
+        "operationId": "shipments_shipments_list",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Shipment"
+              }
+            }
+          }
+        },
+        "tags": ["shipments"]
+      },
+      "post": {
+        "operationId": "shipments_shipments_create",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          }
+        },
+        "tags": ["shipments"]
+      },
+      "parameters": []
+    },
+    "/shipments/shipments/{id}/": {
+      "get": {
+        "operationId": "shipments_shipments_read",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          }
+        },
+        "tags": ["shipments"]
+      },
+      "put": {
+        "operationId": "shipments_shipments_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          }
+        },
+        "tags": ["shipments"]
+      },
+      "patch": {
+        "operationId": "shipments_shipments_partial_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          }
+        },
+        "tags": ["shipments"]
+      },
+      "delete": {
+        "operationId": "shipments_shipments_delete",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["shipments"]
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "description": "A UUID string identifying this shipment.",
+          "required": true,
+          "type": "string",
+          "format": "uuid"
+        }
+      ]
+    },
+    "/vendors/services": {
+      "get": {
+        "operationId": "vendors_services_list",
+        "description": "A viewset for viewing and creating service instances.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Service"
+              }
+            }
+          }
+        },
+        "tags": ["vendors"]
+      },
+      "post": {
+        "operationId": "vendors_services_create",
+        "description": "A viewset for viewing and creating service instances.",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Service"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Service"
+            }
+          }
+        },
+        "tags": ["vendors"]
+      },
+      "parameters": []
+    },
+    "/vendors/vendors/create/": {
+      "get": {
+        "operationId": "vendors_vendors_create_list",
+        "description": "",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "A search term.",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CreateVendor"
+              }
+            }
+          }
+        },
+        "tags": ["vendors"]
+      },
+      "post": {
+        "operationId": "vendors_vendors_create_create",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateVendor"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/CreateVendor"
+            }
+          }
+        },
+        "tags": ["vendors"]
+      },
+      "parameters": []
+    },
+    "/vendors/vendors/create/{vendor_id}/": {
+      "get": {
+        "operationId": "vendors_vendors_create_read",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/CreateVendor"
+            }
+          }
+        },
+        "tags": ["vendors"]
+      },
+      "put": {
+        "operationId": "vendors_vendors_create_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateVendor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/CreateVendor"
+            }
+          }
+        },
+        "tags": ["vendors"]
+      },
+      "patch": {
+        "operationId": "vendors_vendors_create_partial_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateVendor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/CreateVendor"
+            }
+          }
+        },
+        "tags": ["vendors"]
+      },
+      "delete": {
+        "operationId": "vendors_vendors_create_delete",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["vendors"]
+      },
+      "parameters": [
+        {
+          "name": "vendor_id",
+          "in": "path",
+          "description": "A UUID string identifying this vendor.",
+          "required": true,
+          "type": "string",
+          "format": "uuid"
+        }
+      ]
+    },
+    "/workflow/finance-steps/": {
+      "get": {
+        "operationId": "workflow_finance-steps_list",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/FinanceStep"
+              }
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "post": {
+        "operationId": "workflow_finance-steps_create",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FinanceStep"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/FinanceStep"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "parameters": []
+    },
+    "/workflow/finance-steps/{id}/": {
+      "get": {
+        "operationId": "workflow_finance-steps_read",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/FinanceStep"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "put": {
+        "operationId": "workflow_finance-steps_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FinanceStep"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/FinanceStep"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "patch": {
+        "operationId": "workflow_finance-steps_partial_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FinanceStep"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/FinanceStep"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "delete": {
+        "operationId": "workflow_finance-steps_delete",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ]
+    },
+    "/workflow/logistics-steps/": {
+      "get": {
+        "operationId": "workflow_logistics-steps_list",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/LogisticsStep"
+              }
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "post": {
+        "operationId": "workflow_logistics-steps_create",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LogisticsStep"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/LogisticsStep"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "parameters": []
+    },
+    "/workflow/logistics-steps/{id}/": {
+      "get": {
+        "operationId": "workflow_logistics-steps_read",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/LogisticsStep"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "put": {
+        "operationId": "workflow_logistics-steps_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LogisticsStep"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/LogisticsStep"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "patch": {
+        "operationId": "workflow_logistics-steps_partial_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LogisticsStep"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/LogisticsStep"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "delete": {
+        "operationId": "workflow_logistics-steps_delete",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ]
+    },
+    "/workflow/workflows/": {
+      "get": {
+        "operationId": "workflow_workflows_list",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Workflow"
+              }
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "post": {
+        "operationId": "workflow_workflows_create",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Workflow"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Workflow"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "parameters": []
+    },
+    "/workflow/workflows/{id}/": {
+      "get": {
+        "operationId": "workflow_workflows_read",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Workflow"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "put": {
+        "operationId": "workflow_workflows_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Workflow"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Workflow"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "patch": {
+        "operationId": "workflow_workflows_partial_update",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Workflow"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Workflow"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "delete": {
+        "operationId": "workflow_workflows_delete",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ]
+    },
+    "/workflow/workflows/{id}/status/": {
+      "patch": {
+        "operationId": "workflow_workflows_update_status",
+        "description": "",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Workflow"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/Workflow"
+            }
+          }
+        },
+        "tags": ["workflow"]
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "ComplianceCheck": {
+      "required": ["document"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "ID",
+          "type": "integer",
+          "readOnly": true
+        },
+        "status": {
+          "title": "Status",
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "missing_docs": {
+          "title": "Missing docs",
+          "type": "string",
+          "x-nullable": true
+        },
+        "verified_at": {
+          "title": "Verified at",
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "document": {
+          "title": "Document",
+          "type": "integer"
+        }
+      }
+    },
+    "TradeDocument": {
+      "required": ["user_id", "document_type"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "ID",
+          "type": "integer",
+          "readOnly": true
+        },
+        "user_id": {
+          "title": "User id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "document_type": {
+          "title": "Document type",
+          "type": "string",
+          "enum": ["BL", "PL", "CL"]
+        },
+        "file": {
+          "title": "File",
+          "type": "string",
+          "readOnly": true,
+          "format": "uri"
+        },
+        "created_at": {
+          "title": "Created at",
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        }
+      }
+    },
+    "Shipment": {
+      "required": [
+        "origin_port",
+        "destination_port",
+        "shipper",
+        "consignee_number",
+        "commodity_name",
+        "cargo_description",
+        "total_cargo_weight",
+        "shipment_type",
+        "shipment_mode",
+        "bl_number",
+        "container_number",
+        "shipment_start_time",
+        "estimated_delivery_time",
+        "shipment_start_date",
+        "bco_name",
+        "estimated_delivery",
+        "bco_email",
+        "cargo_quantity"
+      ],
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "user_id": {
+          "title": "User id",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "tracking_id": {
+          "title": "Tracking id",
+          "type": "string",
+          "readOnly": true,
+          "minLength": 1
+        },
+        "origin_port": {
+          "title": "Origin port",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "destination_port": {
+          "title": "Destination port",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "shipper": {
+          "title": "Shipper",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "consignee_number": {
+          "title": "Consignee number",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "commodity_name": {
+          "title": "Commodity name",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "cargo_description": {
+          "title": "Cargo description",
+          "type": "string",
+          "minLength": 1
+        },
+        "total_cargo_weight": {
+          "title": "Total cargo weight",
+          "type": "string",
+          "format": "decimal"
+        },
+        "shipment_type": {
+          "title": "Shipment type",
+          "type": "string",
+          "enum": ["Import", "Export"]
+        },
+        "shipment_mode": {
+          "title": "Shipment mode",
+          "type": "string",
+          "enum": ["Air Freight", "Land Freight", "Sea Freight SSL", "Sea Freight LCL", "Sea Freight FCL"]
+        },
+        "bl_number": {
+          "title": "Bl number",
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "container_number": {
+          "title": "Container number",
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "shipment_start_time": {
+          "title": "Shipment start time",
+          "type": "string"
+        },
+        "estimated_delivery_time": {
+          "title": "Estimated delivery time",
+          "type": "string"
+        },
+        "shipping_line": {
+          "title": "Shipping line",
+          "type": "string",
+          "maxLength": 255,
+          "x-nullable": true
+        },
+        "vessel_name": {
+          "title": "Vessel name",
+          "type": "string",
+          "maxLength": 255,
+          "x-nullable": true
+        },
+        "status": {
+          "title": "Status",
+          "type": "string",
+          "enum": ["Pending", "In Transit", "Delivered", "Cancelled"]
+        },
+        "shipment_start_date": {
+          "title": "Shipment start date",
+          "type": "string",
+          "format": "date"
+        },
+        "bco_name": {
+          "title": "Bco name",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "estimated_delivery": {
+          "title": "Estimated delivery",
+          "type": "string",
+          "format": "date"
+        },
+        "bco_email": {
+          "title": "Bco email",
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "minLength": 1
+        },
+        "insurance": {
+          "title": "Insurance",
+          "type": "boolean"
+        },
+        "packaging": {
+          "title": "Packaging",
+          "type": "string",
+          "enum": [
+            "Boxes and cartons",
+            "Plates & Crates",
+            "Drums and barrels",
+            "Bags and Sacks",
+            "International Bulk",
+            "container(IBCs)",
+            "Tank Container",
+            "Pallets",
+            "Rolls",
+            "Loose Cargo",
+            "Dunnage",
+            "Protective Material( bubble wrap, padding)",
+            "Freed cargo",
+            "Other"
+          ]
+        },
+        "cargo_quantity": {
+          "title": "Cargo quantity",
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": -2147483648
+        },
+        "cargo_weight_measurement": {
+          "title": "Cargo weight measurement",
+          "type": "string",
+          "enum": ["Kilograms (kg)", "Pounds (lbs)", "Tons (t)"]
+        },
+        "timezone": {
+          "title": "Timezone",
+          "type": "string",
+          "maxLength": 50,
+          "minLength": 1
+        }
+      }
+    },
+    "Service": {
+      "required": ["name"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "name": {
+          "title": "Name",
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        }
+      }
+    },
+    "CreateVendor": {
+      "required": ["name", "payment_timing", "payment_method", "service_ids"],
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "email": {
+          "title": "Email",
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "x-nullable": true
+        },
+        "payment_timing": {
+          "title": "Payment timing",
+          "type": "string",
+          "enum": ["BEFORE", "AFTER"]
+        },
+        "days_due": {
+          "title": "Days due",
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": 0
+        },
+        "percentage_due": {
+          "title": "Percentage due",
+          "type": "string",
+          "format": "decimal",
+          "x-nullable": true
+        },
+        "payment_method": {
+          "title": "Payment method",
+          "type": "string",
+          "enum": ["BANK", "MOBILE_MONEY", "BOTH"]
+        },
+        "country": {
+          "title": "Country",
+          "type": "string",
+          "maxLength": 50,
+          "x-nullable": true
+        },
+        "bank_name": {
+          "title": "Bank name",
+          "type": "string",
+          "maxLength": 100,
+          "x-nullable": true
+        },
+        "account_number": {
+          "title": "Account number",
+          "type": "string",
+          "maxLength": 30,
+          "x-nullable": true
+        },
+        "mobile_network": {
+          "title": "Mobile network",
+          "type": "string",
+          "maxLength": 100,
+          "x-nullable": true
+        },
+        "mobile_code": {
+          "title": "Mobile code",
+          "type": "string",
+          "maxLength": 30,
+          "x-nullable": true
+        },
+        "service_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uniqueItems": true
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Service"
+          },
+          "readOnly": true
+        },
+        "vendor_id": {
+          "title": "Vendor id",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        }
+      }
+    },
+    "FinanceStep": {
+      "required": ["workflow", "finance_category", "amount"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "ID",
+          "type": "integer",
+          "readOnly": true
+        },
+        "workflow": {
+          "title": "Workflow",
+          "type": "string",
+          "format": "uuid"
+        },
+        "finance_category": {
+          "title": "Finance category",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "string",
+          "format": "decimal"
+        },
+        "reminder_before_days": {
+          "title": "Reminder before days",
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": -2147483648
+        },
+        "auto_remind": {
+          "title": "Auto remind",
+          "type": "boolean"
+        }
+      }
+    },
+    "LogisticsStep": {
+      "required": ["workflow", "theme_title", "estimated_duration", "logistics_service_provider"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "ID",
+          "type": "integer",
+          "readOnly": true
+        },
+        "workflow": {
+          "title": "Workflow",
+          "type": "string",
+          "format": "uuid"
+        },
+        "theme_title": {
+          "title": "Theme title",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "description": {
+          "title": "Description",
+          "type": "string",
+          "x-nullable": true
+        },
+        "estimated_duration": {
+          "title": "Estimated duration",
+          "type": "string",
+          "maxLength": 50,
+          "minLength": 1
+        },
+        "start_alert_days_before": {
+          "title": "Start alert days before",
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": -2147483648
+        },
+        "notify_email": {
+          "title": "Notify email",
+          "type": "boolean"
+        },
+        "notify_sms": {
+          "title": "Notify sms",
+          "type": "boolean"
+        },
+        "logistics_service_provider": {
+          "title": "Logistics service provider",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        }
+      }
+    },
+    "Workflow": {
+      "required": ["workflow_name"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "workflow_name": {
+          "title": "Workflow name",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "description": {
+          "title": "Description",
+          "type": "string",
+          "x-nullable": true
+        },
+        "status": {
+          "title": "Status",
+          "type": "string",
+          "enum": ["DRAFT", "READY", "COMPLETED"],
+          "readOnly": true
+        },
+        "submitted_date": {
+          "title": "Submitted date",
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "shipment_duration": {
+          "title": "Shipment duration",
+          "type": "string",
+          "maxLength": 100,
+          "x-nullable": true
+        },
+        "anticipated_amount": {
+          "title": "Anticipated amount",
+          "type": "string",
+          "format": "decimal",
+          "x-nullable": true
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string",
+          "enum": ["USD", "EUR", "GBP"]
+        },
+        "shipment_type": {
+          "title": "Shipment type",
+          "type": "string",
+          "enum": ["IMPORT", "EXPORT"],
+          "x-nullable": true
+        },
+        "shipment_mode": {
+          "title": "Shipment mode",
+          "type": "string",
+          "enum": ["AIR", "LAND", "EXPRESS", "SEA"],
+          "x-nullable": true
+        },
+        "track_finance": {
+          "title": "Track finance",
+          "type": "boolean"
+        },
+        "premium_support": {
+          "title": "Premium support",
+          "type": "boolean"
+        },
+        "created_at": {
+          "title": "Created at",
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "updated_at": {
+          "title": "Updated at",
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

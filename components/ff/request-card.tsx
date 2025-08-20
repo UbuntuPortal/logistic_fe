@@ -71,14 +71,14 @@ export function RequestCard({
   return (
     <Card
       className={cn(
-        "p-4 hover:shadow-md transition-all duration-200",
+        "p-4 transition-all duration-200 hover:shadow-md",
         className
       )}
     >
       {/* Header */}
-      <div className="flex items-start justify-between mb-2">
+      <div className="mb-2 flex items-start justify-between">
         <div className="flex-1">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="mb-1 flex items-center gap-2">
             <h3 className="font-semibold text-gray-900">{request.requester}</h3>
             {request.priority && (
               <Badge
@@ -104,7 +104,7 @@ export function RequestCard({
 
       {/* Route */}
       <div className="mb-2">
-        <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
+        <div className="flex items-center gap-2 rounded-lg bg-gray-50 p-3">
           <div className="flex-1">
             <div className="flex items-center gap-2 text-sm">
               <MapPin className="h-4 w-4 text-green-600" />
@@ -112,10 +112,10 @@ export function RequestCard({
                 {request.originPort}
               </span>
             </div>
-            <p className="text-xs text-gray-500 mt-1">Origin</p>
+            <p className="mt-1 text-xs text-gray-500">Origin</p>
           </div>
 
-          <ArrowRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+          <ArrowRight className="h-4 w-4 flex-shrink-0 text-gray-400" />
 
           <div className="flex-1 text-right">
             <div className="flex items-center justify-end gap-2 text-sm">
@@ -124,13 +124,13 @@ export function RequestCard({
               </span>
               <MapPin className="h-4 w-4 text-red-600" />
             </div>
-            <p className="text-xs text-gray-500 mt-1">Destination</p>
+            <p className="mt-1 text-xs text-gray-500">Destination</p>
           </div>
         </div>
       </div>
 
       {/* Details */}
-      <div className="grid grid-cols-2 gap-3 mb-2">
+      <div className="mb-2 grid grid-cols-2 gap-3">
         <div className="flex items-center gap-2 text-sm">
           <Package className="h-4 w-4 text-gray-400" />
           <div>
@@ -149,14 +149,14 @@ export function RequestCard({
       </div>
 
       {request.value && (
-        <div className="mb-2 p-2 bg-blue-50 rounded-lg">
+        <div className="mb-2 rounded-lg bg-blue-50 p-2">
           <p className="text-sm font-semibold text-blue-900">{request.value}</p>
           <p className="text-xs text-blue-600">Estimated Value</p>
         </div>
       )}
 
       {/* Actions */}
-      <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+      <div className="flex items-center justify-between border-t border-gray-100 pt-2">
         <div className="flex gap-2">
           <Button
             variant="outline"

@@ -5,13 +5,12 @@ import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 import { usePathname } from "next/navigation";
 import {
   ChartColumn,
-  User,
   HomeIcon,
-  // ShoppingCart,
+  MessageCircle,
+  MessageSquareText,
   ShipWheel,
   SlidersHorizontalIcon,
-  // Cable,
-  MessageSquareText,
+  User,
 } from "lucide-react";
 
 export default function Rootayout({
@@ -36,14 +35,15 @@ export default function Rootayout({
     { name: "Shipments", icon: ShipWheel, href: "/bco/shipments" },
     // { name: "Vendors/LSPs", icon: ShoppingCart, href: "/bco/vendors-lsp" },
     // { name: "Workflows", icon: Cable, href: "/bco/workflows" },
+    { name: "Messaging", icon: MessageCircle, href: "/bco/messaging" },
     { name: "Analytics", icon: ChartColumn, href: "/bco/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/bco/settings" },
     { name: "Help Center", icon: MessageSquareText, href: "/bco/help-center" },
   ];
 
   return (
-    <main className="bg-gray-100 min-h-screen">
-      <div className="h-screen flex">
+    <main className="min-h-screen bg-gray-100">
+      <div className="flex h-screen">
         {!shouldExclude && (
           <Sidebar
             isOpen={isSidebarOpen}
@@ -53,11 +53,11 @@ export default function Rootayout({
             onToggleCollapse={toggleCollapse}
           />
         )}
-        <div className="w-full overflow-hidden flex flex-col">
+        <div className="flex w-full flex-col overflow-hidden">
           {!shouldExclude && (
             <Header toggleSidebar={toggleSidebar} role="bco" />
           )}
-          <section className="overflow-auto flex-1 hide-scrollbar">
+          <section className="hide-scrollbar flex-1 overflow-auto">
             {children}
           </section>
         </div>

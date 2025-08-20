@@ -58,7 +58,7 @@ export default function Sidebar({
       {/* Overlay for mobile */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
           onClick={toggleSidebar}
         />
       )}
@@ -66,16 +66,16 @@ export default function Sidebar({
       {/* Sidebar */}
       <div
         className={cn(
-          "bg-white border-r border-gray-200 h-screen flex flex-col fixed z-50 md:static shadow-lg md:shadow-none transition-all duration-300 ease-in-out",
+          "fixed z-50 flex h-screen flex-col border-r border-gray-200 bg-white shadow-lg transition-all duration-300 ease-in-out md:static md:shadow-none",
           isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
           isCollapsed ? "w-20" : "w-64"
         )}
       >
         {/* Header */}
-        <div className="p-4 border-b border-gray-100">
+        <div className="border-b border-gray-100 p-4">
           <div className="flex items-center justify-between">
             {!isCollapsed && (
-              <div className="flex items-centern justify-center gap-2">
+              <div className="items-centern flex justify-center gap-2">
                 <Image
                   width={logo.width}
                   height={logo.height}
@@ -84,14 +84,14 @@ export default function Sidebar({
                   className="h-8 w-auto"
                   priority
                 />
-                <h1 className="text-primary font-semibold">Ubuntu Africa</h1>
+                <h1 className="font-semibold text-primary">Ubuntu Africa</h1>
               </div>
             )}
 
             {/* Mobile close button */}
             <button
               onClick={toggleSidebar}
-              className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 md:hidden transition-colors"
+              className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 md:hidden"
               aria-label="Close sidebar"
             >
               <X className="h-5 w-5" />
@@ -101,7 +101,7 @@ export default function Sidebar({
             {onToggleCollapse && (
               <button
                 onClick={onToggleCollapse}
-                className="hidden md:flex p-2 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+                className="hidden rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 md:flex"
                 aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               >
                 {isCollapsed ? (
@@ -115,9 +115,9 @@ export default function Sidebar({
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4 overflow-y-auto">
+        <nav className="flex-1 overflow-y-auto p-4">
           <ul className="space-y-2">
-            {menuItems.map((item) => {
+            {menuItems.map(item => {
               const isItemActive = isActive(item.href);
               return (
                 <li key={item.name}>
@@ -129,7 +129,7 @@ export default function Sidebar({
                       }
                     }}
                     className={cn(
-                      "flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group relative",
+                      "group relative flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
                       isItemActive
                         ? "bg-primary/20 text-primary shadow-sm"
                         : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
@@ -149,7 +149,7 @@ export default function Sidebar({
                       <>
                         <span className="truncate">{item.name}</span>
                         {item.badge && (
-                          <span className="ml-auto bg-blue-100 text-primary text-xs px-4 py-0.5 rounded-full font-medium">
+                          <span className="ml-auto rounded-full bg-blue-100 px-4 py-0.5 text-xs font-medium text-primary">
                             {item.badge}
                           </span>
                         )}
@@ -158,14 +158,14 @@ export default function Sidebar({
 
                     {/* Active indicator */}
                     {isItemActive && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-r-full" />
+                      <div className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
                     )}
 
                     {/* Tooltip for collapsed state */}
                     {isCollapsed && (
-                      <div className="absolute left-full ml-2 px-4 py-1 bg-primary text-white text-xs rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50">
+                      <div className="invisible absolute left-full z-50 ml-2 whitespace-nowrap rounded bg-primary px-4 py-1 text-xs text-white opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
                         {item.name}
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 border-4 border-transparent border-r-primary" />
+                        <div className="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-primary" />
                       </div>
                     )}
                   </Link>
@@ -177,8 +177,8 @@ export default function Sidebar({
 
         {/* Footer */}
         {!isCollapsed && (
-          <div className="p-4 border-t border-gray-100">
-            <div className="text-center text-xs text-gray-500 leading-relaxed">
+          <div className="border-t border-gray-100 p-4">
+            <div className="text-center text-xs leading-relaxed text-gray-500">
               <div className="font-medium">{footerText.copyright}</div>
               <div>{footerText.rightsReserved}</div>
             </div>

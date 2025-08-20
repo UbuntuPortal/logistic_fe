@@ -24,13 +24,13 @@ const RequestsTable = () => {
     if (isAllSelected) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(requestsData.map((item) => item.id));
+      setSelectedIds(requestsData.map(item => item.id));
     }
   };
 
   const toggleOne = (id: number) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    setSelectedIds(prev =>
+      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
     );
   };
 
@@ -41,16 +41,16 @@ const RequestsTable = () => {
   ];
 
   return (
-    <div className="h-full flex flex-col py-4">
+    <div className="flex h-full flex-col py-4">
       {/* Fixed header */}
-      <div className="px-4 pt-2 pb-2">
+      <div className="px-4 pb-2 pt-2">
         <Table>
           <TableCaption className="sr-only">Table Headers</TableCaption>
 
           <TableHeader>
             <TableRow>
               <TableHead className="p-2">
-                <div className="flex justify-center items-center transition-colors duration-150">
+                <div className="flex items-center justify-center transition-colors duration-150">
                   <Checkbox
                     checked={isAllSelected}
                     onCheckedChange={toggleAll}
@@ -76,10 +76,10 @@ const RequestsTable = () => {
           </TableCaption>
 
           <TableBody>
-            {requestsData.map((requestData) => (
+            {requestsData.map(requestData => (
               <TableRow key={requestData.id} className="group">
                 <TableCell className="p-2 pt-10">
-                  <div className="flex justify-center items-center p-1 rounded-full hover:bg-gray-300/50 transition-colors duration-150">
+                  <div className="flex items-center justify-center rounded-full p-1 transition-colors duration-150 hover:bg-gray-300/50">
                     <Checkbox
                       checked={selectedIds.includes(requestData.id)}
                       onCheckedChange={() => toggleOne(requestData.id)}
@@ -87,7 +87,7 @@ const RequestsTable = () => {
                     />
                   </div>
                 </TableCell>
-                <TableCell className="p-2 pt-10 text-blue-600 font-medium">
+                <TableCell className="p-2 pt-10 font-medium text-blue-600">
                   {requestData.dateSent}
                 </TableCell>
                 <TableCell className="p-2 pt-10">
@@ -118,12 +118,12 @@ const RequestsTable = () => {
                     </Badge>
                   </div>
 
-                  <div className="hidden group-hover:flex gap-3 -mb-5 z-40 bg-[#EEF9FF] w-fit px-3 py-2 rounded-xl">
-                    {actions.map((action) => (
+                  <div className="z-40 -mb-5 hidden w-fit gap-3 rounded-xl bg-[#EEF9FF] px-3 py-2 group-hover:flex">
+                    {actions.map(action => (
                       <Badge
                         key={action}
                         variant={action}
-                        className="capitalize cursor-pointer"
+                        className="cursor-pointer capitalize"
                       >
                         {action}
                       </Badge>
