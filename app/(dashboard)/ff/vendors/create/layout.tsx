@@ -156,40 +156,45 @@ function VendorCreationLayoutInner({ children }: VendorCreationLayoutProps) {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Mobile Header */}
-      <div className="border-b border-gray-200 bg-white p-4 lg:hidden">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsMobileMenuOpen(true)}
-              className="p-2"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-            <div>
-              <h1 className="font-semibold text-gray-900">Create Vendor</h1>
-              <p className="text-xs text-gray-500">
-                Step {currentStep + 1} of {totalSteps}
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.push("/ff/vendors")}
-            className="p-2"
-          >
-            <X className="h-5 w-5" />
-          </Button>
+    <div className="p-6">
+      {/* Page Header */}
+      <div className="mb-6">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/ff/vendors")}
+          className="mb-4 flex items-center gap-2 text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Vendors
+        </Button>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Create New Vendor
+          </h1>
+          <p className="mt-1 text-gray-600">
+            Add a new vendor to your logistics network
+          </p>
         </div>
+      </div>
 
-        {/* Mobile Progress Bar */}
-        <div className="mt-3 h-1.5 w-full rounded-full bg-gray-200">
+      {/* Mobile Step Navigation */}
+      <div className="mb-6 lg:hidden">
+        <Button
+          variant="outline"
+          onClick={() => setIsMobileMenuOpen(true)}
+          className="w-full justify-between"
+        >
+          <span>
+            Step {currentStep + 1} of {totalSteps}
+          </span>
+          <Menu className="h-4 w-4" />
+        </Button>
+
+        {/* Progress Bar */}
+        <div className="mt-3 h-2 w-full rounded-full bg-gray-200">
           <div
-            className="h-1.5 rounded-full bg-primary transition-all duration-300"
+            className="h-2 rounded-full bg-primary transition-all duration-300"
             style={{
               width: `${((currentStep + 1) / totalSteps) * 100}%`,
             }}
@@ -206,7 +211,7 @@ function VendorCreationLayoutInner({ children }: VendorCreationLayoutProps) {
           />
           <div className="relative flex w-80 flex-col bg-white shadow-xl">
             <div className="flex items-center justify-between border-b p-4">
-              <h2 className="font-semibold">Navigation</h2>
+              <h2 className="font-semibold">Steps</h2>
               <Button
                 variant="ghost"
                 size="sm"
@@ -217,25 +222,176 @@ function VendorCreationLayoutInner({ children }: VendorCreationLayoutProps) {
               </Button>
             </div>
             <div className="flex-1 overflow-y-auto">
-              <SidebarContent />
+              <div className="p-4">
+                <nav className="space-y-2">
+                  {steps.map((step, index) => {
+                    const status = getStepStatus(index);
+                    const Icon = step.icon;
+
+                    return (
+                      <button
+                        key={step.id}
+                        onClick={() => {
+                          canNavigateToStep(index);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        disabled={status === "disabled"}
+                        className={cn(
+                          "flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors",
+                          {
+                            "bg-primary text-primary-foreground":
+                              status === "current",
+                            "bg-primary/10 text-primary hover:bg-primary/20":
+                              status === "completed",
+                            "text-gray-600 hover:bg-gray-100 hover:text-gray-900":
+                              status === "available",
+                            "cursor-not-allowed text-gray-400":
+                              status === "disabled",
+                          }
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2",
+                            {
+                              "border-primary-foreground bg-primary-foreground text-primary":
+                                status === "current",
+                              "border-primary bg-primary text-primary-foreground":
+                                status === "completed",
+                              "border-gray-300": status === "available",
+                              "border-gray-200": status === "disabled",
+                            }
+                          )}
+                        >
+                          {status === "completed" ? (
+                            <Check className="h-4 w-4" />
+                          ) : (
+                            <Icon className="h-4 w-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div
+                            className={cn("text-sm font-medium", {
+                              "text-primary-foreground": status === "current",
+                              "text-primary": status === "completed",
+                            })}
+                          >
+                            {step.title}
+                          </div>
+                          <div
+                            className={cn("mt-0.5 truncate text-xs", {
+                              "text-primary-foreground/80":
+                                status === "current",
+                              "text-primary/70": status === "completed",
+                              "text-gray-500": status === "available",
+                              "text-gray-400": status === "disabled",
+                            })}
+                          >
+                            {step.description}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      <div className="flex">
-        {/* Desktop Sidebar */}
-        <div className="hidden w-80 flex-col bg-white shadow-sm lg:flex">
-          <SidebarContent />
+      <div className="flex gap-8">
+        {/* Desktop Step Navigation */}
+        <div className="hidden w-80 flex-shrink-0 lg:block">
+          <div className="rounded-lg border border-gray-200 bg-white p-6">
+            <h3 className="mb-4 font-medium text-gray-900">Progress</h3>
+            <nav className="space-y-2">
+              {steps.map((step, index) => {
+                const status = getStepStatus(index);
+                const Icon = step.icon;
+
+                return (
+                  <button
+                    key={step.id}
+                    onClick={() => canNavigateToStep(index)}
+                    disabled={status === "disabled"}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors",
+                      {
+                        "bg-primary text-primary-foreground":
+                          status === "current",
+                        "bg-primary/10 text-primary hover:bg-primary/20":
+                          status === "completed",
+                        "text-gray-600 hover:bg-gray-100 hover:text-gray-900":
+                          status === "available",
+                        "cursor-not-allowed text-gray-400":
+                          status === "disabled",
+                      }
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2",
+                        {
+                          "border-primary-foreground bg-primary-foreground text-primary":
+                            status === "current",
+                          "border-primary bg-primary text-primary-foreground":
+                            status === "completed",
+                          "border-gray-300": status === "available",
+                          "border-gray-200": status === "disabled",
+                        }
+                      )}
+                    >
+                      {status === "completed" ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        <Icon className="h-4 w-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div
+                        className={cn("text-sm font-medium", {
+                          "text-primary-foreground": status === "current",
+                          "text-primary": status === "completed",
+                        })}
+                      >
+                        {step.title}
+                      </div>
+                      <div
+                        className={cn("mt-0.5 truncate text-xs", {
+                          "text-primary-foreground/80": status === "current",
+                          "text-primary/70": status === "completed",
+                          "text-gray-500": status === "available",
+                          "text-gray-400": status === "disabled",
+                        })}
+                      >
+                        {step.description}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Progress Footer */}
+            <div className="mt-6 border-t border-gray-200 pt-4">
+              <div className="text-xs text-gray-500">
+                Step {currentStep + 1} of {totalSteps}
+              </div>
+              <div className="mt-2 h-2 w-full rounded-full bg-gray-200">
+                <div
+                  className="h-2 rounded-full bg-primary transition-all duration-300"
+                  style={{
+                    width: `${((currentStep + 1) / totalSteps) * 100}%`,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Main Content */}
-        <div className="flex flex-1 flex-col overflow-hidden">
-          {/* Content Area */}
-          <div className="flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-4xl p-4 lg:p-8">{children}</div>
-          </div>
-        </div>
+        <div className="min-w-0 flex-1">{children}</div>
       </div>
     </div>
   );

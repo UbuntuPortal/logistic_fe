@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   CreditCard,
   Clock,
@@ -83,7 +83,7 @@ export default function PaymentInfoStep({
     fetchCountries();
   }, [session?.user?.accessToken]);
 
-  useEffect(() => {
+  const validateForm = useCallback(() => {
     const isValid =
       data.payment_timing !== undefined &&
       data.days_due !== "" &&
@@ -93,7 +93,19 @@ export default function PaymentInfoStep({
       data.bank_name !== "" &&
       data.account_number !== "";
     onValidationChange(isValid);
-  }, [data, onValidationChange]);
+  }, [
+    data.payment_timing,
+    data.days_due,
+    data.percentage_due,
+    data.payment_method,
+    data.country,
+    data.bank_name,
+    data.account_number,
+  ]);
+
+  useEffect(() => {
+    validateForm();
+  }, [validateForm]);
 
   const handleChange = (field: keyof PaymentInfo, value: string) => {
     onDataChange({ ...data, [field]: value });
