@@ -131,7 +131,7 @@ export default function CreateVendorPage() {
       </div>
 
       {/* Navigation Buttons */}
-      <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="flex items-center justify-between">
         <Button
           variant="outline"
           onClick={prevStep}
