@@ -3,6 +3,14 @@
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -32,6 +40,8 @@ import {
   CreateShipmentData,
   useCreateShipment,
 } from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
+import type { ShipmentResponse } from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
+import { useShipments } from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
 
 // Step configuration for headers
 const stepConfig = [
@@ -68,6 +78,9 @@ export default function CreateShipmentPage() {
 
   // Use TanStack Query mutation for creating shipment
   const createShipmentMutation = useCreateShipment();
+  const { data: shipments = [] } = useShipments();
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [templateSearch, setTemplateSearch] = useState("");
 
   // Form data state
   const [uploadDocuments, setUploadDocuments] = useState<UploadDocumentsInfo>({
@@ -112,6 +125,65 @@ export default function CreateShipmentPage() {
       bco_name: "",
       bco_email: "",
     });
+
+  // Prefill from existing shipment (used as a template)
+  const applyTemplate = (s: ShipmentResponse) => {
+    // Request Info
+    setRequestInfo({
+      origin_port: s.origin_port || "",
+      destination_port: s.destination_port || "",
+      shipper: s.shipper || "",
+      consignee_number: s.consignee_number || "",
+      shipment_type: (s.shipment_type ?? "") as RequestInfo["shipment_type"],
+      shipment_mode: (s.shipment_mode ?? "") as RequestInfo["shipment_mode"],
+    });
+
+    // Commodity Info
+    setCommodityInfo({
+      commodity_name: s.commodity_name || "",
+      cargo_description: s.cargo_description || "",
+      total_cargo_weight: s.total_cargo_weight || "",
+      cargo_quantity: s.cargo_quantity ?? 1,
+      cargo_weight_measurement: (s.cargo_weight_measurement ??
+        "Kilograms (kg)") as CommodityInfo["cargo_weight_measurement"],
+      packaging: (s.packaging ??
+        "Boxes and cartons") as CommodityInfo["packaging"],
+    });
+
+    // Shipping Info (blank potentially unique identifiers)
+    setShippingInfo({
+      bl_number: "",
+      container_number: "",
+      shipping_line: s.shipping_line || "",
+      vessel_name: s.vessel_name || "",
+    });
+
+    // Service Info (dates/times are usually unique; keep empty)
+    setServiceInfo({
+      shipment_start_date: "",
+      shipment_start_time: "",
+      estimated_delivery: "",
+      estimated_delivery_time: "",
+      timezone: s.timezone || "UTC",
+    });
+
+    // BCO Info
+    setFreightForwarderInfo({
+      bco_name: s.bco_name || "",
+      bco_email: s.bco_email || "",
+    });
+
+    // Additional Options
+    setUploadDocuments({
+      insurance: Boolean(s.insurance),
+    });
+
+    // Close dialog and move to next step if currently at step 0
+    setTemplateDialogOpen(false);
+    if (currentStep === 0) {
+      setCurrentStep(1);
+    }
+  };
 
   const nextStep = () => {
     if (currentStep < 5) {
@@ -260,6 +332,67 @@ export default function CreateShipmentPage() {
         title={stepConfig[currentStep]?.title || ""}
         description={stepConfig[currentStep]?.description || ""}
       />
+
+      {/* Start from Template */}
+      <div className="flex items-center justify-end">
+        <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
+          <DialogTrigger asChild>
+            <Button variant="outline">Start from template</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Select a shipment to use as a template</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <Input
+                placeholder="Search by tracking ID, shipper, origin or destination"
+                value={templateSearch}
+                onChange={e => setTemplateSearch(e.target.value)}
+              />
+              <div className="max-h-80 overflow-y-auto rounded-md border">
+                {shipments
+                  .filter(s => {
+                    const q = templateSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      (s.tracking_id || "").toLowerCase().includes(q) ||
+                      s.shipper.toLowerCase().includes(q) ||
+                      s.origin_port.toLowerCase().includes(q) ||
+                      s.destination_port.toLowerCase().includes(q) ||
+                      s.commodity_name.toLowerCase().includes(q)
+                    );
+                  })
+                  .map(s => (
+                    <button
+                      key={s.id}
+                      onClick={() => applyTemplate(s)}
+                      className="flex w-full items-center justify-between gap-3 border-b px-4 py-3 text-left hover:bg-muted/50"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-medium">
+                          {(s.tracking_id && `#${s.tracking_id} • `) || ""}
+                          {s.shipper}
+                        </div>
+                        <div className="truncate text-sm text-muted-foreground">
+                          {s.origin_port} → {s.destination_port} •{" "}
+                          {s.commodity_name}
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-xs text-muted-foreground">
+                        {s.shipment_type} • {s.shipment_mode}
+                      </div>
+                    </button>
+                  ))}
+                {shipments.length === 0 && (
+                  <div className="p-4 text-center text-sm text-muted-foreground">
+                    No shipments available yet.
+                  </div>
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
 
       {/* Step Content */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
