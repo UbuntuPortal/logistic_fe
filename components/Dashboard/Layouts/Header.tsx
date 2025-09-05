@@ -2,7 +2,6 @@
 import type React from "react";
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Menu,
   Search,
@@ -11,6 +10,8 @@ import {
   Settings,
   X,
   ChevronDown,
+  ChevronRight,
+  ChevronLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
@@ -22,6 +23,8 @@ interface HeaderProps {
   notifications?: number;
   role?: string;
   onSearch?: (query: string) => void;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
 function Header({
@@ -29,6 +32,8 @@ function Header({
   notifications = 3,
   role = "ff",
   onSearch,
+  isCollapsed = false,
+  onToggleCollapse,
 }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -96,29 +101,29 @@ function Header({
     >
       <div className="flex h-16 items-center justify-between px-4 md:px-6">
         {/* Left section */}
-        <div className="flex items-center gap-4">
-          {/* Mobile menu button */}
+        <div className="flex items-center gap-2">
+          {isCollapsed && (
+            <button
+              onClick={toggleSidebar}
+              className="inline-flex items-center justify-center rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Open sidebar overlay"
+              title="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          )}
           <button
-            onClick={toggleSidebar}
-            className="inline-flex items-center justify-center rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 md:hidden"
-            aria-label="Open sidebar"
+            onClick={onToggleCollapse}
+            className="hidden items-center justify-center rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 md:inline-flex"
+            aria-label="Pin sidebar"
+            title="Pin sidebar"
           >
-            <Menu className="h-5 w-5" />
+            {isCollapsed ? (
+              <ChevronRight className="h-5 w-5" />
+            ) : (
+              <ChevronLeft className="h-5 w-5" />
+            )}
           </button>
-
-          {/* Logo - hidden on mobile when search is open */}
-          <div className={cn("flex-shrink-0", searchOpen && "hidden sm:block")}>
-            <Link href={`/${role}/dashboard`} className="flex items-center">
-              <Image
-                src="/portexperience.png"
-                alt="Ubuntu Portal"
-                width={120}
-                height={32}
-                className="h-8 w-auto"
-                priority
-              />
-            </Link>
-          </div>
         </div>
 
         {/* Center section - Search */}

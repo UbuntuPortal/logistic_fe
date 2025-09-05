@@ -42,13 +42,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { toast } from "sonner";
-import { FileUploadField } from "@/components/ff/file-upload-field";
+import { FileUpload } from "@/components/ui/file-upload";
 
 // Step 1 Schema
 const step1Schema = z.object({
   full_name: z.string().min(2, "Full name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
-  job_title: z.string().min(2, "Job title is required"),
+  job_title: z.string().min(2, "Job title is r  equired"),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
@@ -97,36 +97,10 @@ const step2Schema = z.object({
       }
     ),
   company_logo: z.any().optional(),
-  document: z.any().optional(),
 });
 
 type Step1FormValues = z.infer<typeof step1Schema>;
 type Step2FormValues = z.infer<typeof step2Schema>;
-
-// Cloudinary upload function
-const uploadToCloudinary = async (file: File): Promise<string> => {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append(
-    "upload_preset",
-    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "ubuntu"
-  );
-
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/auto/upload`,
-    {
-      method: "POST",
-      body: formData,
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error("Failed to upload file");
-  }
-
-  const data = await response.json();
-  return data.secure_url;
-};
 
 export default function SignupPage() {
   const router = useRouter();
@@ -136,9 +110,9 @@ export default function SignupPage() {
   const [step2Data, setStep2Data] = useState<Step2FormValues | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
-  const [companyLogo, setCompanyLogo] = useState<File | null>(null);
-  const [document, setDocument] = useState<File | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [companyLogoUrl, setCompanyLogoUrl] = useState<string>("");
+  const [documentUrl, setDocumentUrl] = useState<string>("");
+  const [isUploading, setIsUploading] = useState(false); // Used in FileUpload component
 
   const step1Form = useForm<Step1FormValues>({
     resolver: zodResolver(step1Schema),
@@ -160,8 +134,6 @@ export default function SignupPage() {
       company_name: "",
       address: "",
       company_website: "",
-      company_logo: undefined,
-      document: undefined,
     },
   });
 
@@ -187,8 +159,6 @@ export default function SignupPage() {
             company_name: "",
             address: "",
             company_website: "",
-            company_logo: undefined,
-            document: undefined,
           }
         );
 
@@ -246,7 +216,6 @@ export default function SignupPage() {
 
     setIsSubmitting(true);
     setSubmissionError(null);
-    setUploading(true);
 
     try {
       const { terms, ...signUpData } = step1Data;
@@ -255,32 +224,6 @@ export default function SignupPage() {
         return;
       }
 
-      // Upload files to Cloudinary if they exist
-      let companyLogoUrl = "";
-      let documentUrl = "";
-
-      if (companyLogo) {
-        try {
-          companyLogoUrl = await uploadToCloudinary(companyLogo);
-        } catch (error) {
-          console.error("Logo upload failed:", error);
-          toast.error("Failed to upload company logo");
-          return;
-        }
-      }
-
-      if (document) {
-        try {
-          documentUrl = await uploadToCloudinary(document);
-        } catch (error) {
-          console.error("Document upload failed:", error);
-          toast.error("Failed to upload document");
-          return;
-        }
-      }
-
-      setUploading(false);
-
       const completeData = {
         ...signUpData,
         ...data,
@@ -288,10 +231,13 @@ export default function SignupPage() {
         document: documentUrl || undefined,
       };
 
-      // Remove undefined values
-      Object.keys(completeData).forEach(key => {
-        if (completeData[key] === undefined || completeData[key] === "") {
-          delete completeData[key];
+      // Create a new object with only defined and non-empty values
+      const cleanData: Partial<typeof completeData> = {};
+      (
+        Object.entries(completeData) as [keyof typeof completeData, unknown][]
+      ).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") {
+          cleanData[key] = value as any;
         }
       });
 
@@ -328,7 +274,6 @@ export default function SignupPage() {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
-      setUploading(false);
     }
   };
 
@@ -543,7 +488,7 @@ export default function SignupPage() {
                           </SelectItem>
                           <SelectItem value="CK">Cook Islands</SelectItem>
                           <SelectItem value="CR">Costa Rica</SelectItem>
-                          <SelectItem value="CI">Côte d'Ivoire</SelectItem>
+                          <SelectItem value="CI">Côte d&apos;Ivoire</SelectItem>
                           <SelectItem value="HR">Croatia</SelectItem>
                           <SelectItem value="CU">Cuba</SelectItem>
                           <SelectItem value="CW">Curaçao</SelectItem>
@@ -620,7 +565,7 @@ export default function SignupPage() {
                           <SelectItem value="KW">Kuwait</SelectItem>
                           <SelectItem value="KG">Kyrgyzstan</SelectItem>
                           <SelectItem value="LA">
-                            Lao People's Democratic Republic
+                            Lao People&apos;s Democratic Republic
                           </SelectItem>
                           <SelectItem value="LV">Latvia</SelectItem>
                           <SelectItem value="LB">Lebanon</SelectItem>
@@ -668,7 +613,7 @@ export default function SignupPage() {
                           <SelectItem value="NU">Niue</SelectItem>
                           <SelectItem value="NF">Norfolk Island</SelectItem>
                           <SelectItem value="KP">
-                            Korea, Democratic People's Republic of
+                            Korea, Democratic People&apos;s Republic of
                           </SelectItem>
                           <SelectItem value="MK">North Macedonia</SelectItem>
                           <SelectItem value="MP">
@@ -963,25 +908,20 @@ export default function SignupPage() {
               />
 
               <div className="space-y-4">
-                <div>
-                  <FileUploadField
-                    label="Company Logo"
-                    optional={true}
-                    value={companyLogo}
-                    onChange={setCompanyLogo}
-                    accept=".jpg,.jpeg,.png,.gif,.svg"
-                  />
-                </div>
-
-                <div>
-                  <FileUploadField
-                    label="Company Document"
-                    optional={true}
-                    value={document}
-                    onChange={setDocument}
-                    accept=".pdf,.doc,.docx"
-                  />
-                </div>
+                <FileUpload
+                  label="Company Logo"
+                  value={companyLogoUrl}
+                  onChange={setCompanyLogoUrl}
+                  folder="company-logos"
+                  accept="image/*"
+                />
+                <FileUpload
+                  label="Company Document"
+                  value={documentUrl}
+                  onChange={setDocumentUrl}
+                  folder="company-documents"
+                  accept=".pdf,.doc,.docx"
+                />
               </div>
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">
@@ -998,9 +938,9 @@ export default function SignupPage() {
                 <Button
                   type="submit"
                   className="flex-1 bg-primary"
-                  disabled={isSubmitting || uploading}
+                  disabled={isSubmitting || isUploading}
                 >
-                  {uploading ? (
+                  {isUploading ? (
                     <span className="flex items-center gap-4">
                       <Loader className="animate-spin" /> Uploading files...
                     </span>

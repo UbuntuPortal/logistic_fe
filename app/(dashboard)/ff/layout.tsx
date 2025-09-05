@@ -60,7 +60,14 @@ export default function RootLayout({
           />
         )}
         <div className="flex w-full flex-col overflow-hidden">
-          {!shouldExclude && <Header toggleSidebar={toggleSidebar} role="ff" />}
+          {!shouldExclude && (
+            <Header
+              toggleSidebar={toggleSidebar}
+              role="ff"
+              isCollapsed={isCollapsed}
+              onToggleCollapse={toggleCollapse}
+            />
+          )}
           <section className="hide-scrollbar flex-1 overflow-auto">
             {children}
             <Toaster />
