@@ -3,7 +3,7 @@ import type React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Define types for the menu items
@@ -47,7 +47,6 @@ export default function Sidebar({
     rightsReserved: "All Rights Reserved",
   },
   isCollapsed = false,
-  onToggleCollapse,
 }: SidebarProps) {
   const pathname = usePathname();
 
@@ -55,10 +54,13 @@ export default function Sidebar({
 
   return (
     <>
-      {/* Overlay for mobile */}
+      {/* Overlay for mobile and for desktop when collapsed */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          className={cn(
+            "fixed inset-0 z-40 bg-black/50",
+            isCollapsed ? "" : "md:hidden"
+          )}
           onClick={toggleSidebar}
         />
       )}
@@ -66,27 +68,33 @@ export default function Sidebar({
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed z-50 flex h-screen flex-col border-r border-gray-200 bg-white shadow-lg transition-all duration-300 ease-in-out md:static md:shadow-none",
-          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
-          isCollapsed ? "w-20" : "w-64"
+          "fixed z-50 flex h-screen flex-col border-r border-gray-200 bg-white shadow-lg transition-all duration-300 ease-in-out",
+          // When not collapsed, behave like a static sidebar on md+; when collapsed, always be an overlay
+          isCollapsed ? "" : "md:static md:shadow-none",
+          isCollapsed
+            ? isOpen
+              ? "translate-x-0"
+              : "-translate-x-full"
+            : isOpen
+              ? "translate-x-0"
+              : "-translate-x-full md:translate-x-0",
+          "w-64"
         )}
       >
         {/* Header */}
         <div className="border-b border-gray-100 p-4">
           <div className="flex items-center justify-between">
-            {!isCollapsed && (
-              <div className="items-centern flex justify-center gap-2">
-                <Image
-                  width={logo.width}
-                  height={logo.height}
-                  src={logo.src || "/placeholder.svg"}
-                  alt={logo.alt}
-                  className="h-8 w-auto"
-                  priority
-                />
-                <h1 className="font-semibold text-primary">Ubuntu Africa</h1>
-              </div>
-            )}
+            <div className="items-centern flex justify-center gap-2">
+              <Image
+                width={logo.width}
+                height={logo.height}
+                src={logo.src || "/placeholder.svg"}
+                alt={logo.alt}
+                className="h-8 w-auto"
+                priority
+              />
+              <h1 className="font-semibold text-primary">Ubuntu Africa</h1>
+            </div>
 
             {/* Mobile close button */}
             <button
@@ -97,20 +105,7 @@ export default function Sidebar({
               <X className="h-5 w-5" />
             </button>
 
-            {/* Desktop collapse button */}
-            {onToggleCollapse && (
-              <button
-                onClick={onToggleCollapse}
-                className="hidden rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 md:flex"
-                aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              >
-                {isCollapsed ? (
-                  <ChevronRight className="h-4 w-4" />
-                ) : (
-                  <ChevronLeft className="h-4 w-4" />
-                )}
-              </button>
-            )}
+            {/* Controls moved to Header to avoid duplication */}
           </div>
         </div>
 
@@ -124,7 +119,7 @@ export default function Sidebar({
                   <Link
                     href={item.href}
                     onClick={() => {
-                      if (window.innerWidth < 768) {
+                      if (window.innerWidth < 768 || isCollapsed) {
                         toggleSidebar();
                       }
                     }}
@@ -137,36 +132,23 @@ export default function Sidebar({
                   >
                     <item.icon
                       className={cn(
-                        "h-5 w-5 flex-shrink-0 transition-colors",
+                        "mr-5 h-5 w-5 flex-shrink-0 transition-colors",
                         isItemActive
                           ? "text-primary"
-                          : "text-gray-400 group-hover:text-gray-600",
-                        isCollapsed ? "mx-auto" : "mr-5"
+                          : "text-gray-400 group-hover:text-gray-600"
                       )}
                     />
 
-                    {!isCollapsed && (
-                      <>
-                        <span className="truncate">{item.name}</span>
-                        {item.badge && (
-                          <span className="ml-auto rounded-full bg-blue-100 px-4 py-0.5 text-xs font-medium text-primary">
-                            {item.badge}
-                          </span>
-                        )}
-                      </>
+                    <span className="truncate">{item.name}</span>
+                    {item.badge && (
+                      <span className="ml-auto rounded-full bg-blue-100 px-4 py-0.5 text-xs font-medium text-primary">
+                        {item.badge}
+                      </span>
                     )}
 
                     {/* Active indicator */}
                     {isItemActive && (
                       <div className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
-                    )}
-
-                    {/* Tooltip for collapsed state */}
-                    {isCollapsed && (
-                      <div className="invisible absolute left-full z-50 ml-2 whitespace-nowrap rounded bg-primary px-4 py-1 text-xs text-white opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
-                        {item.name}
-                        <div className="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-primary" />
-                      </div>
                     )}
                   </Link>
                 </li>
@@ -176,14 +158,12 @@ export default function Sidebar({
         </nav>
 
         {/* Footer */}
-        {!isCollapsed && (
-          <div className="border-t border-gray-100 p-4">
-            <div className="text-center text-xs leading-relaxed text-gray-500">
-              <div className="font-medium">{footerText.copyright}</div>
-              <div>{footerText.rightsReserved}</div>
-            </div>
+        <div className="border-t border-gray-100 p-4">
+          <div className="text-center text-xs leading-relaxed text-gray-500">
+            <div className="font-medium">{footerText.copyright}</div>
+            <div>{footerText.rightsReserved}</div>
           </div>
-        )}
+        </div>
       </div>
     </>
   );
