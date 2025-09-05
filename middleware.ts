@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const protectedRoutes = [
-  { path: "/bco", roles: ["beneficial_cargo_owner"] },
-  { path: "/ff", roles: ["freight_forwarder"] },
+  // { path: "/bco", roles: ["beneficial_cargo_owner"] },
+  // { path: "/ff", roles: ["freight_forwarder"] },
   { path: "/lsp", roles: ["logistics_service_provider"] },
 ];
 
