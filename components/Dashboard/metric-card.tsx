@@ -50,19 +50,19 @@ export function MetricCard({
       )}
     >
       <div className="flex items-center gap-4">
-        <div className={cn("p-3 rounded-xl", iconStyles[variant])}>
-          <Icon className="w-6 h-6" />
+        <div className={cn("rounded-xl p-3", iconStyles[variant])}>
+          <Icon className="h-6 w-6" />
         </div>
         <div className="flex-1">
           <div className="text-2xl font-bold text-gray-900">{value}</div>
           <div className="text-sm font-medium text-gray-600">{title}</div>
           {subtitle && (
-            <div className="text-xs text-gray-500 mt-1">{subtitle}</div>
+            <div className="mt-1 text-xs text-gray-500">{subtitle}</div>
           )}
           {trend && (
             <div
               className={cn(
-                "text-xs mt-1 font-medium",
+                "mt-1 text-xs font-medium",
                 trend.isPositive ? "text-green-600" : "text-red-600"
               )}
             >

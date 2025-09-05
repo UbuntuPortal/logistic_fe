@@ -1,18 +1,82 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Prompt:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
-
+/* Remove the Google Fonts import since we're using Next.js font optimization */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
+:root {
+  /* Primary Brand Colors */
+  --primary-50: #f1edff;
+  --primary-100: #d3caeb;
+  --primary-200: #b4a9d8;
+  --primary-300: #9586c6;
+  --primary-400: #7764b5;
+  --primary-500: #604c9f; /* Main brand color */
+  --primary-600: #5e4a9b;
+  --primary-700: #493a7a;
+  --primary-800: #342958;
+  --primary-900: #1f1837;
+
+  /* Legacy color variables for compatibility */
+  --color-50: #f1edff;
+  --color-100: #d3caeb;
+  --color-200: #b4a9d8;
+  --color-300: #9586c6;
+  --color-400: #7764b5;
+  --color-500: #5e4a9b;
+  --color-600: #493a7a;
+  --color-700: #342958;
+  --color-800: #1f1837;
+  --color-900: #0b0618;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Custom gradient utilities for convenience */
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+  }
+
+  .bg-gradient-primary-light {
+    background: linear-gradient(135deg, var(--primary-50), var(--primary-100));
+  }
+
+  .text-gradient-primary {
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-800));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Font weight utilities for Inter */
+  .font-thin {
+    font-weight: 100;
+  }
+  .font-extralight {
+    font-weight: 200;
+  }
+  .font-light {
+    font-weight: 300;
+  }
+  .font-normal {
+    font-weight: 400;
+  }
+  .font-medium {
+    font-weight: 500;
+  }
+  .font-semibold {
+    font-weight: 600;
+  }
+  .font-bold {
+    font-weight: 700;
+  }
+  .font-extrabold {
+    font-weight: 800;
+  }
+  .font-black {
+    font-weight: 900;
   }
 }
 
@@ -21,8 +85,42 @@ body {
     font-size: 9px;
   }
 
+  .smallestText {
+    font-size: 6px;
+  }
+
   .smallHr {
     height: 2px;
+  }
+
+  /* Typography scale using Inter */
+  .text-display {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .text-headline {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .text-title {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 600;
+  }
+
+  .text-body {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .text-caption {
+    font-family: var(--font-inter), Inter, sans-serif;
+    font-weight: 500;
+    font-size: 0.875rem;
   }
 }
 
@@ -54,6 +152,7 @@ body {
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
   }
+
   .dark {
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
@@ -80,22 +179,39 @@ body {
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
-}
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground;
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
+    font-feature-settings: "cv11", "ss01";
+    font-variation-settings: "opsz" auto;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Ensure consistent font across all elements */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  }
+
+  p,
+  span,
+  div,
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
   }
 }

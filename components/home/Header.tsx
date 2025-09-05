@@ -1,12 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Search, MapPin, Globe, Menu, X, LogIn } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Menu,
+  Navigation,
+  Package,
+  Truck,
+  Warehouse,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-
 import {
   Sheet,
   SheetContent,
@@ -14,10 +20,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import Logo from "@/components/shared/Logo";
 
 export default function Header() {
-  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   // Handle scroll effect
@@ -29,135 +41,233 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const services = [
+    {
+      name: "Container Shipping",
+      icon: Package,
+      href: "/services/container",
+      description: "Ocean freight solutions across Africa",
+    },
+    {
+      name: "Warehousing Solutions",
+      icon: Warehouse,
+      href: "/services/warehouse",
+      description: "Strategic distribution centers",
+    },
+    {
+      name: "Freight Transport",
+      icon: Truck,
+      href: "/services/freight",
+      description: "Road transport and logistics",
+    },
+    {
+      name: "Route Optimization",
+      icon: Navigation,
+      href: "/services/routes",
+      description: "AI-powered route planning",
+    },
+  ];
+
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full border-b bg-[#A5C4D4] transition-all duration-200",
-        scrolled ? "shadow-md" : "shadow-sm"
+        "sticky top-0 z-50 w-full bg-primary-900 transition-all duration-300",
+        scrolled ? "bg-primary-700 shadow-lg backdrop-blur-sm" : "shadow-sm"
       )}
     >
-      <div className="container flex h-16 items-center justify-between px-4">
-        <div className="flex items-center">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <Image
-              src="/logo_complete.png"
-              alt="Logo"
-              height={100}
-              width={150}
-              priority
-            />
-          </Link>
-        </div>
+      <div className="container mx-auto px-4">
+        <div className="flex h-16 items-center justify-between">
+          <Logo />
 
-        {/* Desktop navigation */}
-        <div className="hidden md:flex items-center space-x-4">
-          <div className="flex items-center space-x-2 text-foreground hover:text-muted-foreground transition-colors">
-            <MapPin className="h-4 w-4" />
-            <span className="text-sm font-medium">To Morocco</span>
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <Link href="/login">
-              <Button variant="ghost" className="text-sm">
-                Login
-              </Button>
+          {/* Desktop Navigation */}
+          <nav className="hidden items-center space-x-8 lg:flex">
+            <Link
+              href="/"
+              className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
+            >
+              Home
             </Link>
-            <Link href="/register">
-              <Button className="text-sm bg-[#694A4A] hover:bg-[#594040]">
-                Sign Up
-              </Button>
-            </Link>
-          </div>
-        </div>
 
-        {/* Mobile search and actions */}
-        <div className="flex items-center md:hidden">
-          {isSearchExpanded ? (
-            <div className="absolute inset-x-0 top-0 bg-[#A5C4D4] h-16 flex items-center px-4 z-20">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-                <Input
-                  type="search"
-                  placeholder="Search ........"
-                  className="w-full pl-9 bg-white pr-4"
-                  autoFocus
-                />
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="ml-2"
-                onClick={() => setIsSearchExpanded(false)}
+            {/* Services Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center space-x-1 text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50">
+                <span>Services</span>
+                <ChevronDown className="h-4 w-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                className="w-72 border-0 p-4 shadow-xl"
+                align="start"
               >
-                <X className="h-5 w-5" />
-                <span className="sr-only">Close search</span>
-              </Button>
-            </div>
-          ) : (
-            <>
-              <Sheet>
-                <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className="ml-2">
-                    <Menu className="h-5 w-5" />
-                    <span className="sr-only">Open menu</span>
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="right" className="w-[280px] bg-[#E6EEF3]">
-                  <SheetHeader className="border-b pb-4">
-                    <SheetTitle className="text-left">Menu</SheetTitle>
-                  </SheetHeader>
-                  <div className="mt-6 flex flex-col space-y-6">
-                    <div className="flex items-center space-x-2 text-muted-foreground">
-                      <MapPin className="h-4 w-4" />
-                      <span className="text-sm font-medium">To Morocco</span>
-                    </div>
-
-                    <div className="space-y-3">
+                <div className="space-y-2">
+                  {services.map(service => (
+                    <DropdownMenuItem
+                      key={service.name}
+                      asChild
+                      className="p-0"
+                    >
                       <Link
-                        href="/login"
-                        className="flex items-center space-x-2 text-sm font-medium"
+                        href={service.href}
+                        className="group flex items-start space-x-3 rounded-lg p-3 transition-colors duration-200 hover:bg-primary-50"
                       >
-                        <LogIn className="h-4 w-4" />
-                        <span>Login</span>
+                        <div className="rounded-lg bg-primary-500 p-2 transition-colors group-hover:bg-primary-200">
+                          <service.icon className="h-4 w-4 text-primary-50" />
+                        </div>
+                        <div className="flex-1">
+                          <div className="mb-1 text-sm font-semibold text-gray-900">
+                            {service.name}
+                          </div>
+                          <div className="text-xs text-gray-600">
+                            {service.description}
+                          </div>
+                        </div>
+                        <ArrowRight className="h-4 w-4 text-gray-400 opacity-0 transition-opacity group-hover:opacity-100" />
                       </Link>
-                      <Link href="/register">
-                        <Button className="w-full justify-start text-sm bg-[#694A4A] hover:bg-[#594040]">
-                          Sign Up
-                        </Button>
-                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+                <div className="mt-3 border-t pt-3">
+                  <Link
+                    href="/services"
+                    className="flex items-center justify-center rounded-lg py-2 text-sm font-semibold text-primary-600 transition-colors hover:bg-primary-50 hover:text-primary-700"
+                  >
+                    View all services
+                    <ArrowRight className="ml-1 h-4 w-4" />
+                  </Link>
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Link
+              href="/platform"
+              className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
+            >
+              Platform
+            </Link>
+
+            <Link
+              href="/about"
+              className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
+            >
+              About
+            </Link>
+
+            <Link
+              href="/contact"
+              className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
+            >
+              Contact
+            </Link>
+          </nav>
+
+          {/* Desktop Actions */}
+          <div className="hidden items-center space-x-4 lg:flex">
+            {/* Track Shipment */}
+            <Button
+              variant="ghost"
+              className="text-sm font-medium text-white hover:bg-primary-50 hover:text-primary-700"
+            >
+              Track Shipment
+            </Button>
+
+            {/* CTA Button */}
+            <Link href="/register">
+              <Button className="h-9 bg-primary-50 px-6 text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:bg-primary-100 hover:shadow-md">
+                Get Started
+              </Button>
+            </Link>
+          </div>
+
+          {/* Mobile Menu */}
+          <div className="flex items-center lg:hidden">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-9 w-9">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-80 bg-white p-0">
+                <SheetHeader className="border-b p-6">
+                  <div className="flex items-center space-x-3">
+                    <Image
+                      src="/LogoU.png"
+                      alt="Ubuntu Logistics"
+                      height={32}
+                      width={32}
+                    />
+                    <SheetTitle className="text-left text-lg font-bold">
+                      Ubuntu<span className="text-primary-50">Logistics</span>
+                    </SheetTitle>
+                  </div>
+                </SheetHeader>
+
+                <div className="space-y-6 p-6">
+                  {/* Navigation Links */}
+                  <div className="space-y-1">
+                    <Link
+                      href="/"
+                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                    >
+                      Home
+                    </Link>
+
+                    <div className="py-2">
+                      <div className="mb-3 font-semibold text-gray-900">
+                        Services
+                      </div>
+                      <div className="space-y-1 pl-4">
+                        {services.map(service => (
+                          <Link
+                            key={service.name}
+                            href={service.href}
+                            className="flex items-center space-x-3 py-2 text-gray-600 transition-colors hover:text-primary-50"
+                          >
+                            <service.icon className="h-4 w-4" />
+                            <span className="text-sm">{service.name}</span>
+                          </Link>
+                        ))}
+                      </div>
                     </div>
 
-                    <div className="border-t pt-4">
-                      <div className="text-sm font-medium mb-3">
-                        Select Language
-                      </div>
-                      <div className="grid gap-2">
-                        <Button
-                          variant="ghost"
-                          className="w-full justify-start text-sm"
-                        >
-                          <Globe className="h-4 w-4 mr-2" /> English
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          className="w-full justify-start text-sm"
-                        >
-                          <Globe className="h-4 w-4 mr-2" /> Français
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          className="w-full justify-start text-sm"
-                        >
-                          <Globe className="h-4 w-4 mr-2" /> العربية
-                        </Button>
-                      </div>
-                    </div>
+                    <Link
+                      href="/platform"
+                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                    >
+                      Platform
+                    </Link>
+
+                    <Link
+                      href="/about"
+                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                    >
+                      About
+                    </Link>
+
+                    <Link
+                      href="/contact"
+                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                    >
+                      Contact
+                    </Link>
                   </div>
-                </SheetContent>
-              </Sheet>
-            </>
-          )}
+
+                  {/* CTA Buttons */}
+                  <div className="space-y-3 border-t pt-4">
+                    <Button
+                      variant="outline"
+                      className="w-full border-gray-300 text-white hover:border-primary-600 hover:text-primary-50"
+                    >
+                      Track Shipment
+                    </Button>
+                    <Link href="/register">
+                      <Button className="w-full bg-primary-600 font-semibold text-white hover:bg-primary-700">
+                        Get Started
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
     </header>

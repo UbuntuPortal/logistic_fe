@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 export const VendorsButton = () => {
   return (
-    <Button className="mt-10 float-right bg-[#A5C4D4] hover:bg-[#6d95a9] text-white rounded-md px-6 py-4 flex items-center justify-center space-x-2">
+    <Button className="float-right mt-10 flex items-center justify-center space-x-2 rounded-md bg-[#A5C4D4] px-6 py-4 text-white hover:bg-[#6d95a9]">
       <Link
         className="flex items-center justify-end space-x-2"
         href="/bco/vendors-lsp/add-vendor"
@@ -29,46 +29,46 @@ export const VendorsButton = () => {
 
 export const VendorForm = async () => {
   return (
-    <form className="mt-24 space-y-3 ">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <form className="mt-24 space-y-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className="block text-sm font-normal mb-2 text-gray-700">
+          <label className="mb-2 block text-sm font-normal text-gray-700">
             Name
           </label>
           <input
             type="text"
             placeholder="Enter Name"
-            className="w-full px-4 text-sm py-3 mt-1 border rounded-sm focus:outline-none"
+            className="mt-1 w-full rounded-sm border px-4 py-3 text-sm focus:outline-none"
           />
         </div>
         <div>
-          <label className="block text-sm font-normal mb-2 text-gray-700">
+          <label className="mb-2 block text-sm font-normal text-gray-700">
             ID
           </label>
           <input
             type="text"
             placeholder="Enter ID"
-            className="w-full px-4 text-sm py-3 mt-1 border rounded-sm focus:outline-none"
+            className="mt-1 w-full rounded-sm border px-4 py-3 text-sm focus:outline-none"
           />
         </div>
         <div>
-          <label className="block text-sm font-normal mb-2 text-gray-700">
+          <label className="mb-2 block text-sm font-normal text-gray-700">
             Service
           </label>
           <input
             type="text"
             placeholder="Service"
-            className="w-full px-4 text-sm py-3 mt-1 border rounded-sm focus:outline-none"
+            className="mt-1 w-full rounded-sm border px-4 py-3 text-sm focus:outline-none"
           />
         </div>
         <div>
-          <label className="block text-sm font-normal mb-2 text-gray-700">
+          <label className="mb-2 block text-sm font-normal text-gray-700">
             Date
           </label>
           <input
             type="text"
             placeholder="Date"
-            className="w-full px-4 text-sm py-3 mt-1 border rounded-sm focus:outline-none"
+            className="mt-1 w-full rounded-sm border px-4 py-3 text-sm focus:outline-none"
           />
         </div>
       </div>
@@ -79,33 +79,33 @@ export const VendorForm = async () => {
 export const VendorTable = () => {
   return (
     <div className="mt-8">
-      <div className="bg-white rounded-lg border">
+      <div className="rounded-lg border bg-white">
         <Table>
           <TableHeader>
             <TableRow className="border-b border-[#F2F2F2]">
-              <TableHead className="w-8 md:w-1/12 px-2 md:px-4 py-6">
+              <TableHead className="w-8 px-2 py-6 md:w-1/12 md:px-4">
                 <Checkbox
                   id="select-all"
                   aria-label="Select all"
-                  className="w-3 h-3 md:w-4 md:h-4"
+                  className="h-3 w-3 md:h-4 md:w-4"
                 />
               </TableHead>
-              <TableHead className=" text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-sm ">
+              <TableHead className="px-2 py-2 text-left text-sm font-semibold md:px-0 md:py-0">
                 Invoice ID
               </TableHead>
-              <TableHead className=" text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-sm ">
+              <TableHead className="px-2 py-2 text-left text-sm font-semibold md:px-0 md:py-0">
                 Date
               </TableHead>
-              <TableHead className=" text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-sm ">
+              <TableHead className="px-2 py-2 text-left text-sm font-semibold md:px-0 md:py-0">
                 Name
               </TableHead>
-              <TableHead className=" text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-sm ">
+              <TableHead className="px-2 py-2 text-left text-sm font-semibold md:px-0 md:py-0">
                 Service
               </TableHead>
-              <TableHead className=" text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-sm  w-10 md:w-1/12">
+              <TableHead className="w-10 px-2 py-2 text-left text-sm font-semibold md:w-1/12 md:px-0 md:py-0">
                 N of days
               </TableHead>
-              <TableHead className=" text-left py-2 px-2 md:py-0 md:px-0 font-semibold text-sm  w-10 md:w-1/12">
+              <TableHead className="w-10 px-2 py-2 text-left text-sm font-semibold md:w-1/12 md:px-0 md:py-0">
                 Due
               </TableHead>
             </TableRow>
@@ -117,29 +117,29 @@ export const VendorTable = () => {
                   key={invoiceID}
                   className="border-b border-[#F2F2F2] hover:bg-gray-50/50"
                 >
-                  <TableCell className="w-8 md:w-1/12 px-2 md:px-4 py-4">
+                  <TableCell className="w-8 px-2 py-4 md:w-1/12 md:px-4">
                     <Checkbox
                       id={`select-${invoiceID}`}
                       aria-label={`Select ${invoiceID}`}
-                      className="w-3 h-3 md:w-4 md:h-4"
+                      className="h-3 w-3 md:h-4 md:w-4"
                     />
                   </TableCell>
-                  <TableCell className="py-4 text-sm font-semibold  text-[#0B63F8]">
+                  <TableCell className="py-4 text-sm font-semibold text-[#0B63F8]">
                     {invoiceID}
                   </TableCell>
-                  <TableCell className="px-2 md:px-0 py-4 text-sm font-semibold ">
+                  <TableCell className="px-2 py-4 text-sm font-semibold md:px-0">
                     {date}
                   </TableCell>
-                  <TableCell className="px-2 md:px-0 py-4 text-sm font-semibold  ">
+                  <TableCell className="px-2 py-4 text-sm font-semibold md:px-0">
                     {name}
                   </TableCell>
-                  <TableCell className="px-2 md:px-0 py-4 text-sm font-semibold  ">
+                  <TableCell className="px-2 py-4 text-sm font-semibold md:px-0">
                     {service}
                   </TableCell>
-                  <TableCell className="px-2 md:px-0 py-4 text-sm font-semibold   w-10 md:w-1/12">
+                  <TableCell className="w-10 px-2 py-4 text-sm font-semibold md:w-1/12 md:px-0">
                     {days}
                   </TableCell>
-                  <TableCell className="py-4 text-sm font-semibold   w-10 md:w-1/12">
+                  <TableCell className="w-10 py-4 text-sm font-semibold md:w-1/12">
                     {due}%
                   </TableCell>
                 </TableRow>

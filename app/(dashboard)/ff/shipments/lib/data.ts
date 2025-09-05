@@ -1,4 +1,8 @@
-import type { ShipmentData, TimelineItemType, VendorPayment } from "../types";
+import type {
+  ShipmentData,
+  TimelineItemType,
+  VendorPaymentType,
+} from "../types";
 // import { Service } from "../types";
 
 // Mock data for the shipment
@@ -64,13 +68,16 @@ export const mockTimelineData: TimelineItemType[] = [
   },
 ];
 
-export const vendorPaymentsData: VendorPayment[] = [
+export const vendorPaymentsData: VendorPaymentType[] = [
   {
     service: "Shipment Charge",
     amount: "$23,42.00",
     vendor: "Area Logistics",
     status: "Paid",
     paymentDate: "N/A",
+    id: "",
+    vendorName: "",
+    date: "",
   },
   {
     service: "Logistics Fees",
@@ -78,6 +85,9 @@ export const vendorPaymentsData: VendorPayment[] = [
     vendor: "Ubuntu's Port Inc.",
     status: "Pending",
     paymentDate: "Jan 10, 2025 1:11 PM",
+    id: "",
+    vendorName: "",
+    date: "",
   },
   {
     service: "Procurement",
@@ -85,6 +95,9 @@ export const vendorPaymentsData: VendorPayment[] = [
     vendor: "Procurement Inc.",
     status: "Pending",
     paymentDate: "Jan 23, 2025 1:24 PM",
+    id: "",
+    vendorName: "",
+    date: "",
   },
   {
     service: "Customs Clearance",
@@ -92,6 +105,9 @@ export const vendorPaymentsData: VendorPayment[] = [
     vendor: "Global Customs Services",
     status: "Paid",
     paymentDate: "N/A",
+    id: "",
+    vendorName: "",
+    date: "",
   },
   {
     service: "Insurance",
@@ -99,6 +115,9 @@ export const vendorPaymentsData: VendorPayment[] = [
     vendor: "Maritime Insurance Co.",
     status: "Paid",
     paymentDate: "N/A",
+    id: "",
+    vendorName: "",
+    date: "",
   },
   {
     service: "Port Handling",
@@ -106,6 +125,9 @@ export const vendorPaymentsData: VendorPayment[] = [
     vendor: "Port Authority",
     status: "Pending",
     paymentDate: "Feb 5, 2025 9:30 AM",
+    id: "",
+    vendorName: "",
+    date: "",
   },
   {
     service: "Documentation",
@@ -113,5 +135,8 @@ export const vendorPaymentsData: VendorPayment[] = [
     vendor: "Document Services Ltd.",
     status: "Paid",
     paymentDate: "N/A",
+    id: "",
+    vendorName: "",
+    date: "",
   },
 ];

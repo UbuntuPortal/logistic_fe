@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import type { WorkflowFormData, ValidationError } from "../types/workflow";
+import { getSession } from "next-auth/react";
 
 const initialFormData: WorkflowFormData = {
   workflow_name: "",
@@ -21,8 +22,11 @@ export function useWorkflowForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
-  const updateFormData = (field: keyof WorkflowFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+  const updateFormData = (
+    field: keyof WorkflowFormData,
+    value: WorkflowFormData[keyof WorkflowFormData]
+  ) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const resetForm = () => {
@@ -82,7 +86,7 @@ export function useWorkflowForm() {
     return errors;
   };
 
-  const submitWorkflow = async () => {
+  const submitWorkflow = async (): Promise<{ id: string } | false> => {
     const errors = validateForm();
 
     if (errors.length > 0) {
@@ -94,14 +98,32 @@ export function useWorkflowForm() {
       return false;
     }
 
+    console.log("Submitting workflow with data:", formData);
+
     setIsSubmitting(true);
 
     try {
+      // If testing locally, allow bypassing the real API call and simulate success
+      if (process.env.NEXT_PUBLIC_SKIP_API_CALL === "true") {
+        console.log(
+          "[useWorkflowForm] Skipping API call, simulating workflow creation"
+        );
+        // small delay to emulate network
+        await new Promise(res => setTimeout(res, 500));
+        const fakeId = `test-${Date.now()}`;
+        toast({
+          title: "Success",
+          description: "Workflow created (simulated)",
+        });
+        resetForm();
+        return { id: fakeId };
+      }
+
       // Note: This would need to be implemented with your actual session management
-      // const session = await getSession();
-      // if (!session) {
-      //   throw new Error("No Session Found");
-      // }
+      const session = await getSession();
+      if (!session) {
+        throw new Error("No Session Found");
+      }
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/workflows/`,
@@ -109,19 +131,20 @@ export function useWorkflowForm() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            // Authorization: `Bearer ${session?.user.accessToken}`,
+            Authorization: `Bearer ${session?.user.accessToken}`,
           },
           body: JSON.stringify(formData),
         }
       );
 
       if (response.ok) {
+        const data = await response.json();
         toast({
           title: "Success",
           description: "Workflow created successfully!",
         });
         resetForm();
-        return true;
+        return { id: data.id };
       } else {
         const errorData = await response.json();
         toast({

@@ -69,17 +69,17 @@ const unloadingData = [
 
 export default function Analytics() {
   return (
-    <div className="py-6 px-6 space-y-6">
-      <div className="px-4 sm:px-6 md:px-10 lg:px-20 grid gap-6 md:grid-cols-2">
+    <div className="space-y-6 px-6 py-6">
+      <div className="grid gap-6 px-4 sm:px-6 md:grid-cols-2 md:px-10 lg:px-20">
         {/* Shipment Status */}
-        <Card className="bg-transparent border-0 shadow-none">
-          <CardHeader className="pb-4 flex flex-col sm:flex-row items-center">
-            <div className="relative pt-1 w-full max-w-[180px] md:max-w-[220px] aspect-square mx-auto">
-              <div className="absolute inset-0 flex items-center justify-center flex-col">
-                <div className="text-3xl md:text-4xl font-bold">27</div>
+        <Card className="border-0 bg-transparent shadow-none">
+          <CardHeader className="flex flex-col items-center pb-4 sm:flex-row">
+            <div className="relative mx-auto aspect-square w-full max-w-[180px] pt-1 md:max-w-[220px]">
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <div className="text-3xl font-bold md:text-4xl">27</div>
                 <div className="text-xs md:text-sm">Shipment</div>
               </div>
-              <svg className="w-full h-full" viewBox="0 0 100 100">
+              <svg className="h-full w-full" viewBox="0 0 100 100">
                 <circle
                   cx="50"
                   cy="50"
@@ -123,17 +123,17 @@ export default function Analytics() {
                 />
               </svg>
             </div>
-            <div className="flex flex-col justify-center gap-3 md:gap-4 text-sm mt-4 sm:mt-0 sm:ml-4 w-full">
+            <div className="mt-4 flex w-full flex-col justify-center gap-3 text-sm sm:ml-4 sm:mt-0 md:gap-4">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-green-500" />
+                <div className="h-3 w-3 rounded-full bg-green-500" />
                 <span>Complete (20)</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-amber-500" />
+                <div className="h-3 w-3 rounded-full bg-amber-500" />
                 <span>Pending (5)</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500" />
+                <div className="h-3 w-3 rounded-full bg-red-500" />
                 <span>Cancel (2)</span>
               </div>
             </div>
@@ -141,14 +141,14 @@ export default function Analytics() {
         </Card>
 
         {/* On Time Status */}
-        <Card className="bg-transparent border-0 shadow-none">
-          <CardHeader className="pb-4 flex flex-col sm:flex-row items-center">
-            <div className="relative pt-1 w-full max-w-[180px] md:max-w-[220px] aspect-square mx-auto">
-              <div className="absolute inset-0 flex items-center justify-center flex-col">
-                <div className="text-3xl md:text-4xl font-bold">27</div>
+        <Card className="border-0 bg-transparent shadow-none">
+          <CardHeader className="flex flex-col items-center pb-4 sm:flex-row">
+            <div className="relative mx-auto aspect-square w-full max-w-[180px] pt-1 md:max-w-[220px]">
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <div className="text-3xl font-bold md:text-4xl">27</div>
                 <div className="text-xs md:text-sm">Shipment</div>
               </div>
-              <svg className="w-full h-full" viewBox="0 0 100 100">
+              <svg className="h-full w-full" viewBox="0 0 100 100">
                 <circle
                   cx="50"
                   cy="50"
@@ -192,17 +192,17 @@ export default function Analytics() {
                 />
               </svg>
             </div>
-            <div className="flex flex-col justify-center gap-3 md:gap-4 text-sm mt-4 sm:mt-0 sm:ml-4 w-full">
+            <div className="mt-4 flex w-full flex-col justify-center gap-3 text-sm sm:ml-4 sm:mt-0 md:gap-4">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-blue-900" />
+                <div className="h-3 w-3 rounded-full bg-blue-900" />
                 <span>On Time (20)</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-amber-500" />
+                <div className="h-3 w-3 rounded-full bg-amber-500" />
                 <span>Running Late (5)</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-slate-500" />
+                <div className="h-3 w-3 rounded-full bg-slate-500" />
                 <span>Transit (2)</span>
               </div>
             </div>
@@ -215,7 +215,7 @@ export default function Analytics() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Recent Orders</CardTitle>
-            <select className="text-sm border rounded px-2 py-1">
+            <select className="rounded border px-2 py-1 text-sm">
               <option>July</option>
             </select>
           </CardHeader>
@@ -239,7 +239,7 @@ export default function Analytics() {
 
         {/* Loading Trucks */}
         <Card className="w-full overflow-hidden">
-          <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0 pb-3">
+          <CardHeader className="flex flex-col items-start justify-between space-y-2 pb-3 sm:flex-row sm:items-center sm:space-y-0">
             <CardTitle className="text-base font-medium">
               Loading Trucks
             </CardTitle>
@@ -251,18 +251,18 @@ export default function Analytics() {
               View All
             </Button>
           </CardHeader>
-          <div className="h-0.5 bg-gray-100 w-full"></div>
+          <div className="h-0.5 w-full bg-gray-100"></div>
 
           <div className="flex flex-col md:flex-row">
-            <CardContent className="pt-4 pb-2 md:pb-6">
-              <div className="relative aspect-square w-full max-w-[160px] sm:max-w-[180px] mx-auto">
-                <div className="absolute inset-0 flex items-center justify-center flex-col">
-                  <div className="text-3xl sm:text-4xl font-bold">120</div>
-                  <div className="text-xs sm:text-sm text-muted-foreground">
+            <CardContent className="pb-2 pt-4 md:pb-6">
+              <div className="relative mx-auto aspect-square w-full max-w-[160px] sm:max-w-[180px]">
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <div className="text-3xl font-bold sm:text-4xl">120</div>
+                  <div className="text-xs text-muted-foreground sm:text-sm">
                     Total
                   </div>
                 </div>
-                <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100">
                   <circle
                     cx="50"
                     cy="50"
@@ -295,20 +295,20 @@ export default function Analytics() {
               </div>
             </CardContent>
 
-            <CardContent className="pt-2 md:pt-6 pb-6">
-              <div className="grid grid-cols-2  gap-2 ">
+            <CardContent className="pb-6 pt-2 md:pt-6">
+              <div className="grid grid-cols-2 gap-2">
                 {[1, 2, 3, 4, 5, 6].map((item, index) => (
                   <div
-                    className="flex items-center gap-1 p-2 rounded-md hover:bg-gray-50 transition-colors"
+                    className="flex items-center gap-1 rounded-md p-2 transition-colors hover:bg-gray-50"
                     key={index}
                   >
                     <div
-                      className={`w-1 h-10 rounded-full ${
+                      className={`h-10 w-1 rounded-full ${
                         index < 2
                           ? "bg-green-500"
                           : index < 4
-                          ? "bg-blue-800"
-                          : "bg-red-500"
+                            ? "bg-blue-800"
+                            : "bg-red-500"
                       }`}
                     />
                     <div className="flex flex-col">
@@ -319,8 +319,8 @@ export default function Analytics() {
                         {index < 2
                           ? "Complete"
                           : index < 4
-                          ? "In Progress"
-                          : "Delayed"}
+                            ? "In Progress"
+                            : "Delayed"}
                       </span>
                     </div>
                   </div>
@@ -361,13 +361,13 @@ export default function Analytics() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {unloadingData.map((row) => (
+              {unloadingData.map(row => (
                 <TableRow key={row.id}>
                   <TableCell className="font-medium">{row.id}</TableCell>
                   <TableCell>{row.origin}</TableCell>
                   <TableCell>{row.gate}</TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
+                    <span className="inline-flex items-center rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700">
                       {row.status}
                     </span>
                   </TableCell>

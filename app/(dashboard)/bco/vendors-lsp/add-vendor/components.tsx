@@ -11,7 +11,7 @@ import {
 
 export const AddVendorHeader = () => {
   return (
-    <div className="w-[100%] bg-[#A5C4D4] px-10 py-4 h-[10vh] md:h-[5vh] lg:h-[10vh]">
+    <div className="h-[10vh] w-[100%] bg-[#A5C4D4] px-10 py-4 md:h-[5vh] lg:h-[10vh]">
       <Image
         src="/ubuntu-logo.png"
         width={100}
@@ -33,18 +33,18 @@ export const AddVendorSideNav = ({
 }: AddVendorSideNavProps) => {
   return (
     <div
-      className="w-[400px] inset-0 bg-[#000000]/40 h-[90vh] flex py-4 md:py-20 justify-center text-white bg-cover bg-center"
+      className="inset-0 flex h-[90vh] w-[400px] justify-center bg-[#000000]/40 bg-cover bg-center py-4 text-white md:py-20"
       style={{
         backgroundImage: `url(/96358ff10bd8de071032dbafe45d3a20.png)`,
       }}
     >
       <div>
-        <h1 className="font-bold text-2xl underline">Add a Vendor</h1>
-        <h6 className="text-xs font-normal font-Be_Vietnam_Pro">
+        <h1 className="text-2xl font-bold underline">Add a Vendor</h1>
+        <h6 className="font-Be_Vietnam_Pro text-xs font-normal">
           Create a new vendor profile
         </h6>
-        <div className="my-8 md:my-16 text-left flex items-center gap-3">
-          <div className="h-14 w-1 flex flex-col rounded-full border-none">
+        <div className="my-8 flex items-center gap-3 text-left md:my-16">
+          <div className="flex h-14 w-1 flex-col rounded-full border-none">
             <div
               className={`h-1/2 ${
                 currentStep === 1 ? "bg-[#A5C4D4]" : "bg-white"
@@ -56,9 +56,9 @@ export const AddVendorSideNav = ({
               }`}
             ></div>
           </div>
-          <div className="flex flex-col items-start gap-3 font-Be_Vietnam_Pro">
+          <div className="font-Be_Vietnam_Pro flex flex-col items-start gap-3">
             <div
-              className={`flex items-center gap-1 cursor-pointer ${
+              className={`flex cursor-pointer items-center gap-1 ${
                 currentStep === 1 ? "text-white" : "text-[#969BA0]"
               }`}
               onClick={() => setCurrentStep(1)}
@@ -67,10 +67,10 @@ export const AddVendorSideNav = ({
                 size={15}
                 color={currentStep === 1 ? "#FFF" : "#969BA0"}
               />
-              <h6 className="font-normal text-xs">Vendor Details</h6>
+              <h6 className="text-xs font-normal">Vendor Details</h6>
             </div>
             <div
-              className={`flex items-center gap-1 cursor-pointer ${
+              className={`flex cursor-pointer items-center gap-1 ${
                 currentStep === 2 ? "text-white" : "text-[#969BA0]"
               }`}
               onClick={() => setCurrentStep(2)}
@@ -79,7 +79,7 @@ export const AddVendorSideNav = ({
                 size={15}
                 color={currentStep === 2 ? "#FFF" : "#969BA0"}
               />
-              <h6 className="font-normal text-xs">Finance Info</h6>
+              <h6 className="text-xs font-normal">Finance Info</h6>
             </div>
           </div>
         </div>
@@ -105,11 +105,11 @@ export const AddVendorDetailsForm = ({
   nextStep,
 }: AddVendorDetailsFormProps) => {
   return (
-    <div className="pl-10 md:pl-28 pr-10 py-4">
-      <p className="font-normal text-xs text-right">Step 1 of 2</p>
-      <h1 className="font-extrabold text-3xl mt-8">Vendor Details</h1>
-      <p className="font-normal text-xs">Provide specific vendor information</p>
-      <form className="my-12 md:w-[90%] lg:w-[70%] flex flex-col gap-4 font-Be_Vietnam_Pro">
+    <div className="py-4 pl-10 pr-10 md:pl-28">
+      <p className="text-right text-xs font-normal">Step 1 of 2</p>
+      <h1 className="mt-8 text-3xl font-extrabold">Vendor Details</h1>
+      <p className="text-xs font-normal">Provide specific vendor information</p>
+      <form className="font-Be_Vietnam_Pro my-12 flex flex-col gap-4 md:w-[90%] lg:w-[70%]">
         <div>
           <label className="block text-base font-semibold">Vendor Name</label>
           <input
@@ -118,13 +118,13 @@ export const AddVendorDetailsForm = ({
             value={formData.name}
             onChange={handleInputChange}
             placeholder="Please Enter Name"
-            className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border rounded-sm focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
+            className="mt-1 w-full rounded-sm border bg-[#FCFCFD] px-4 py-3 text-xs focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
           />
         </div>
         <div>
           <label className="block text-base font-semibold">
             Email Address
-            <span className="font-normal text-xs"> (optional)</span>
+            <span className="text-xs font-normal"> (optional)</span>
           </label>
           <input
             type="text"
@@ -132,7 +132,7 @@ export const AddVendorDetailsForm = ({
             value={formData.email}
             onChange={handleInputChange}
             placeholder="Please Enter Email Address"
-            className="w-full px-4 text-xs py-3 mt-1 bg-[#FCFCFD] border rounded-sm focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
+            className="mt-1 w-full rounded-sm border bg-[#FCFCFD] px-4 py-3 text-xs focus:outline-none focus:ring-1 focus:ring-[#F1F1F3]"
           />
         </div>
         {/* <div>
@@ -156,7 +156,7 @@ export const AddVendorDetailsForm = ({
         <button
           type="button"
           onClick={nextStep}
-          className="flex items-center justify-center gap-2 mt-16 bg-[#A5C4D4] px-12 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+          className="mt-16 flex cursor-pointer items-center justify-center gap-2 bg-[#A5C4D4] px-12 py-2 text-xs font-semibold text-[#FFF] transition-colors duration-300 hover:bg-[#90afbd] md:w-[50%]"
         >
           <h6>NEXT</h6>
           <ArrowRight size={15} />
@@ -219,31 +219,31 @@ export const AddVendorFinanceForm = ({
 
   const togglePaymentMethod = (method: string) => {
     const newMethods = selectedPaymentMethods.includes(method)
-      ? selectedPaymentMethods.filter((m) => m !== method)
+      ? selectedPaymentMethods.filter(m => m !== method)
       : [...selectedPaymentMethods, method];
     updatePaymentMethods(newMethods);
   };
 
   return (
-    <div className="pl-10 md:pl-28 pr-10 py-4">
-      <p className="font-normal text-xs text-right">Step 2 of 2</p>
-      <h1 className="font-extrabold text-3xl mt-8">Finance Information</h1>
-      <p className="font-normal text-xs">Add Vendor Payment Details</p>
+    <div className="py-4 pl-10 pr-10 md:pl-28">
+      <p className="text-right text-xs font-normal">Step 2 of 2</p>
+      <h1 className="mt-8 text-3xl font-extrabold">Finance Information</h1>
+      <p className="text-xs font-normal">Add Vendor Payment Details</p>
       <form
         onSubmit={handleSubmit}
-        className="my-12 md:w-[90%] lg:w-[70%] flex flex-col gap-4 font-Be_Vietnam_Pro"
+        className="font-Be_Vietnam_Pro my-12 flex flex-col gap-4 md:w-[90%] lg:w-[70%]"
       >
         <div>
-          <h6 className="text-[#656567] text-xs font-semibold mb-3">
+          <h6 className="mb-3 text-xs font-semibold text-[#656567]">
             Payment Terms
           </h6>
           <h2 className="font-semibold">Payment Timing</h2>
-          <div className="flex mt-2 space-x-2">
+          <div className="mt-2 flex space-x-2">
             <button
               type="button"
-              className={`px-4 py-2 rounded-full text-sm ${
+              className={`rounded-full px-4 py-2 text-sm ${
                 paymentTiming === "before"
-                  ? "bg-teal-100 text-teal-600 border border-teal-200"
+                  ? "border border-teal-200 bg-teal-100 text-teal-600"
                   : "bg-gray-100 text-gray-500"
               }`}
               onClick={() => updatePaymentTiming("before")}
@@ -252,9 +252,9 @@ export const AddVendorFinanceForm = ({
             </button>
             <button
               type="button"
-              className={`px-4 py-2 rounded-full text-sm ${
+              className={`rounded-full px-4 py-2 text-sm ${
                 paymentTiming === "after"
-                  ? "bg-teal-100 text-teal-600 border border-teal-200"
+                  ? "border border-teal-200 bg-teal-100 text-teal-600"
                   : "bg-gray-100 text-gray-500"
               }`}
               onClick={() => updatePaymentTiming("after")}
@@ -266,12 +266,12 @@ export const AddVendorFinanceForm = ({
 
         {/* Number of Days and Percentage Due */}
         <div className="mb-4">
-          <div className="flex justify-between items-center gap-8">
+          <div className="flex items-center justify-between gap-8">
             {/* Number of Days */}
             <div className="w-1/2 pr-2">
               <label
                 htmlFor="numberOfDays"
-                className="block font-semibold mb-2"
+                className="mb-2 block font-semibold"
               >
                 Number of Days
               </label>
@@ -283,10 +283,10 @@ export const AddVendorFinanceForm = ({
                   value={formData.days_due}
                   onChange={handleInputChange}
                   placeholder="Please enter"
-                  className="flex-grow p-2 border rounded-l"
+                  className="flex-grow rounded-l border p-2"
                   min="0"
                 />
-                <span className="bg-gray-100 px-3 py-2 border border-l-0 rounded-r flex items-center">
+                <span className="flex items-center rounded-r border border-l-0 bg-gray-100 px-3 py-2">
                   Days
                 </span>
               </div>
@@ -296,7 +296,7 @@ export const AddVendorFinanceForm = ({
             <div className="w-1/2 pl-2">
               <label
                 htmlFor="percentageDue"
-                className="block font-semibold mb-2"
+                className="mb-2 block font-semibold"
               >
                 Percentage Due
               </label>
@@ -308,11 +308,11 @@ export const AddVendorFinanceForm = ({
                   value={formData.percentage_due}
                   onChange={handleInputChange}
                   placeholder="Please enter"
-                  className="flex-grow p-2 border rounded-l"
+                  className="flex-grow rounded-l border p-2"
                   min="0"
                   max="100"
                 />
-                <span className="bg-gray-100 px-3 py-2 border border-l-0 rounded-r flex items-center">
+                <span className="flex items-center rounded-r border border-l-0 bg-gray-100 px-3 py-2">
                   %
                 </span>
               </div>
@@ -322,14 +322,14 @@ export const AddVendorFinanceForm = ({
 
         {/* Payment Method */}
         <div className="mb-4">
-          <h6 className="text-[#656567] text-xs font-semibold mb-3">
+          <h6 className="mb-3 text-xs font-semibold text-[#656567]">
             Payment Method
           </h6>
-          <label className="block font-semibold mb-2">Add Payment</label>
+          <label className="mb-2 block font-semibold">Add Payment</label>
           <div className="relative">
-            <div className="p-2 border rounded flex flex-wrap">
+            <div className="flex flex-wrap rounded border p-2">
               {selectedPaymentMethods.includes("bank") && (
-                <div className="bg-gray-100 rounded px-3 py-1 mr-2 mb-1 flex items-center">
+                <div className="mb-1 mr-2 flex items-center rounded bg-gray-100 px-3 py-1">
                   <span className="mr-1 text-sm">Bank Account</span>
                   <button
                     type="button"
@@ -341,7 +341,7 @@ export const AddVendorFinanceForm = ({
                 </div>
               )}
               {selectedPaymentMethods.includes("mobile") && (
-                <div className="bg-gray-100 rounded px-3 py-1 mr-2 mb-1 flex items-center">
+                <div className="mb-1 mr-2 flex items-center rounded bg-gray-100 px-3 py-1">
                   <span className="mr-1 text-sm">Mobile Money</span>
                   <button
                     type="button"
@@ -353,7 +353,7 @@ export const AddVendorFinanceForm = ({
                 </div>
               )}
               {selectedPaymentMethods.includes("both") && (
-                <div className="bg-gray-100 rounded px-3 py-1 mr-2 mb-1 flex items-center">
+                <div className="mb-1 mr-2 flex items-center rounded bg-gray-100 px-3 py-1">
                   <span className="mr-1 text-sm">Both</span>
                   <button
                     type="button"
@@ -370,11 +370,11 @@ export const AddVendorFinanceForm = ({
         </div>
 
         <div className="mb-6">
-          <h6 className="text-[#656567] text-xs font-semibold mb-3">
+          <h6 className="mb-3 text-xs font-semibold text-[#656567]">
             Banking Details
           </h6>
           <div className="mb-4">
-            <label className="block font-semibold mb-2">Country</label>
+            <label className="mb-2 block font-semibold">Country</label>
             <div className="relative">
               <label htmlFor="country" className="sr-only">
                 Country
@@ -385,7 +385,7 @@ export const AddVendorFinanceForm = ({
                 title="Country"
                 value={formData.country}
                 onChange={handleInputChange}
-                className="w-full p-2 border rounded appearance-none bg-white"
+                className="w-full appearance-none rounded border bg-white p-2"
               >
                 <option value="others">Others</option>
                 <option value="ghana">Ghana</option>
@@ -400,7 +400,7 @@ export const AddVendorFinanceForm = ({
           </div>
 
           <div className="mb-4">
-            <label className="block font-semibold mb-2">Bank Name</label>
+            <label className="mb-2 block font-semibold">Bank Name</label>
             <label htmlFor="bank_name" className="sr-only">
               Bank Name
             </label>
@@ -410,7 +410,7 @@ export const AddVendorFinanceForm = ({
               placeholder="Please enter"
               value={formData.bank_name}
               onChange={handleInputChange}
-              className="w-full p-2 border rounded"
+              className="w-full rounded border p-2"
             />
             {/* <select id="bank_name" className="w-full p-2 border rounded">
               <option>Please select</option>
@@ -420,7 +420,7 @@ export const AddVendorFinanceForm = ({
           <div className="mb-4">
             <label
               htmlFor="account_number"
-              className="block font-semibold mb-2"
+              className="mb-2 block font-semibold"
             >
               Account Number
             </label>
@@ -430,18 +430,18 @@ export const AddVendorFinanceForm = ({
               placeholder="Please enter"
               value={formData.account_number}
               onChange={handleInputChange}
-              className="w-full p-2 border rounded"
+              className="w-full rounded border p-2"
             />
           </div>
 
           <div className="mb-4">
-            <h6 className="text-[#656567] text-xs font-semibold mb-3">
+            <h6 className="mb-3 text-xs font-semibold text-[#656567]">
               Mobile Money (optional)
             </h6>
             <div className="mb-4">
               <label
                 htmlFor="mobile_network"
-                className="block font-semibold mb-2"
+                className="mb-2 block font-semibold"
               >
                 Network
               </label>
@@ -451,7 +451,7 @@ export const AddVendorFinanceForm = ({
                 placeholder="Please enter"
                 value={formData.mobile_network}
                 onChange={handleInputChange}
-                className="w-full p-2 border rounded"
+                className="w-full rounded border p-2"
               />
               {/* <div className="relative">
                 <select
@@ -468,7 +468,7 @@ export const AddVendorFinanceForm = ({
             </div>
 
             <div className="mb-4">
-              <label htmlFor="mobile_code" className="block font-semibold mb-2">
+              <label htmlFor="mobile_code" className="mb-2 block font-semibold">
                 Mobile Money Code
               </label>
               <input
@@ -477,7 +477,7 @@ export const AddVendorFinanceForm = ({
                 placeholder="Please enter"
                 value={formData.mobile_code}
                 onChange={handleInputChange}
-                className="w-full p-2 border rounded"
+                className="w-full rounded border p-2"
               />
             </div>
           </div>
@@ -486,7 +486,7 @@ export const AddVendorFinanceForm = ({
         <div className="flex items-center justify-center">
           <button
             type="submit"
-            className="flex items-center justify-center gap-2 mt-16 bg-[#A5C4D4] px-12 py-2 text-[#FFF] font-semibold text-xs cursor-pointer md:w-[50%] transition-colors duration-300 hover:bg-[#90afbd]"
+            className="mt-16 flex cursor-pointer items-center justify-center gap-2 bg-[#A5C4D4] px-12 py-2 text-xs font-semibold text-[#FFF] transition-colors duration-300 hover:bg-[#90afbd] md:w-[50%]"
           >
             {isSubmitting ? (
               <span className="flex items-center gap-4">
