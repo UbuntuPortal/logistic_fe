@@ -55,7 +55,12 @@ export default function Rootayout({
         )}
         <div className="flex w-full flex-col overflow-hidden">
           {!shouldExclude && (
-            <Header toggleSidebar={toggleSidebar} role="bco" />
+            <Header
+              toggleSidebar={toggleSidebar}
+              role="bco"
+              isCollapsed={isCollapsed}
+              onToggleCollapse={toggleCollapse}
+            />
           )}
           <section className="hide-scrollbar flex-1 overflow-auto">
             {children}
