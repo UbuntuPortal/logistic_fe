@@ -48,14 +48,14 @@ const orderRequests = [
 
 export default function Dashboard() {
   return (
-    <div className="mt-20 p-6 max-w-[1400px] mx-auto">
+    <div className="mx-auto mt-20 max-w-[1400px] p-6">
       <div className="flex gap-10">
         <div className="flex-1">
-          <div className="grid gap-6 mb-6 md:grid-cols-2">
-            <Card className="p-6 border-2 border-blue-500">
+          <div className="mb-6 grid gap-6 md:grid-cols-2">
+            <Card className="border-2 border-blue-500 p-6">
               <div className="flex items-center gap-4">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Package className="w-6 h-6 text-blue-500" />
+                <div className="rounded-lg bg-blue-100 p-2">
+                  <Package className="h-6 w-6 text-blue-500" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">75</div>
@@ -66,8 +66,8 @@ export default function Dashboard() {
 
             <Card className="p-6">
               <div className="flex items-center gap-4">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Building2 className="w-6 h-6 text-blue-500" />
+                <div className="rounded-lg bg-blue-100 p-2">
+                  <Building2 className="h-6 w-6 text-blue-500" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">357</div>
@@ -78,8 +78,8 @@ export default function Dashboard() {
 
             <Card className="p-6">
               <div className="flex items-center gap-4">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <DollarSign className="w-6 h-6 text-blue-500" />
+                <div className="rounded-lg bg-blue-100 p-2">
+                  <DollarSign className="h-6 w-6 text-blue-500" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">$128</div>
@@ -91,8 +91,8 @@ export default function Dashboard() {
 
             <Card className="p-6">
               <div className="flex items-center gap-4">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Wallet className="w-6 h-6 text-blue-500" />
+                <div className="rounded-lg bg-blue-100 p-2">
+                  <Wallet className="h-6 w-6 text-blue-500" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">$128</div>
@@ -119,16 +119,16 @@ export default function Dashboard() {
 
         <div className="">
           <Card className="p-6">
-            <div className="flex items-center justify-between mb-4">
+            <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Order Requests</h2>
               <button className="text-sm text-blue-500">See All</button>
             </div>
             <div className="space-y-4">
-              {orderRequests.map((order) => (
-                <div key={order.id} className="p-4 bg-red-50 rounded-lg">
+              {orderRequests.map(order => (
+                <div key={order.id} className="rounded-lg bg-red-50 p-4">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-2">
-                      <MapPin className="w-5 h-5 mt-1 text-gray-500" />
+                      <MapPin className="mt-1 h-5 w-5 text-gray-500" />
                       <div>
                         <div className="font-medium">{order.location}</div>
                         <div className="text-sm text-gray-500">
@@ -143,8 +143,8 @@ export default function Dashboard() {
                       </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 mt-2">
-                    <div className="w-6 h-6 rounded-full bg-gray-200" />
+                  <div className="mt-2 flex items-center gap-2">
+                    <div className="h-6 w-6 rounded-full bg-gray-200" />
                     <div className="text-sm">{order.status}</div>
                   </div>
                 </div>

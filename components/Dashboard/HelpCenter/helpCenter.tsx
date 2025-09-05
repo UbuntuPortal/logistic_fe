@@ -33,7 +33,7 @@ const HelpCenter: React.FC = () => {
 
       // Simulate response (in a real app, this would come from an API)
       setTimeout(() => {
-        setChatMessages((prev) => [
+        setChatMessages(prev => [
           ...prev,
           {
             text: "Thanks for your message. Our team will get back to you shortly.",
@@ -48,10 +48,10 @@ const HelpCenter: React.FC = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="flex flex-col md:flex-row gap-8">
+      <div className="flex flex-col gap-8 md:flex-row">
         {/* Main Content */}
         <div className="w-full md:w-2/3">
-          <div className="flex items-center gap-4 mb-6">
+          <div className="mb-6 flex items-center gap-4">
             {/* <div className="bg-gray-300 rounded-full px-4 py-2">
               <span className="text-2xl">?</span>
             </div> */}
@@ -77,9 +77,9 @@ const HelpCenter: React.FC = () => {
                 <input
                   type="text"
                   placeholder="Search here"
-                  className="w-full p-3 pl-4 pr-12 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  className="w-full rounded-md border p-3 pl-4 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-300"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={e => setSearchQuery(e.target.value)}
                 />
                 <button
                   type="submit"
@@ -91,38 +91,38 @@ const HelpCenter: React.FC = () => {
             </form>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-            <div className="bg-white p-8 rounded-lg shadow flex flex-col items-center">
+          <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className="flex flex-col items-center rounded-lg bg-white p-8 shadow">
               <User size={28} className="mb-4" />
-              <div className="w-full bg-gray-400 h-8 rounded mt-2"></div>
+              <div className="mt-2 h-8 w-full rounded bg-gray-400"></div>
             </div>
-            <div className="bg-white p-8 rounded-lg shadow flex flex-col items-center">
+            <div className="flex flex-col items-center rounded-lg bg-white p-8 shadow">
               <Bell size={28} className="mb-4" />
-              <div className="w-full bg-gray-400 h-8 rounded mt-2"></div>
+              <div className="mt-2 h-8 w-full rounded bg-gray-400"></div>
             </div>
-            <div className="bg-white p-8 rounded-lg shadow flex flex-col items-center">
+            <div className="flex flex-col items-center rounded-lg bg-white p-8 shadow">
               <UserCircle size={28} className="mb-4" />
-              <div className="w-full bg-gray-400 h-8 rounded mt-2"></div>
+              <div className="mt-2 h-8 w-full rounded bg-gray-400"></div>
             </div>
-            <div className="bg-white p-8 rounded-lg shadow flex flex-col items-center">
+            <div className="flex flex-col items-center rounded-lg bg-white p-8 shadow">
               <Folder size={28} className="mb-4" />
-              <div className="w-full bg-gray-400 h-8 rounded mt-2"></div>
+              <div className="mt-2 h-8 w-full rounded bg-gray-400"></div>
             </div>
-            <div className="bg-white p-8 rounded-lg shadow flex flex-col items-center">
+            <div className="flex flex-col items-center rounded-lg bg-white p-8 shadow">
               <Building size={28} className="mb-4" />
-              <div className="w-full bg-gray-400 h-8 rounded mt-2"></div>
+              <div className="mt-2 h-8 w-full rounded bg-gray-400"></div>
             </div>
-            <div className="bg-white p-8 rounded-lg shadow flex flex-col items-center">
+            <div className="flex flex-col items-center rounded-lg bg-white p-8 shadow">
               <Briefcase size={28} className="mb-4" />
-              <div className="w-full bg-gray-400 h-8 rounded mt-2"></div>
+              <div className="mt-2 h-8 w-full rounded bg-gray-400"></div>
             </div>
           </div>
         </div>
 
         {/* Sidebar */}
         <div className="w-full md:w-1/3">
-          <div className="bg-white p-6 rounded-lg shadow mb-6">
-            <h2 className="text-md font-semibold mb-4 text-[#000000]">
+          <div className="mb-6 rounded-lg bg-white p-6 shadow">
+            <h2 className="text-md mb-4 font-semibold text-[#000000]">
               Where to begin?
             </h2>
             <ul className="space-y-3">
@@ -159,15 +159,15 @@ const HelpCenter: React.FC = () => {
             </ul>
           </div>
 
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h2 className="text-md font-semibold mb-4 text-[#64707D]">
+          <div className="rounded-lg bg-white p-6 shadow">
+            <h2 className="text-md mb-4 font-semibold text-[#64707D]">
               Chat with us
             </h2>
-            <div className="h-48 overflow-y-auto mb-4 p-2 border rounded-lg">
+            <div className="mb-4 h-48 overflow-y-auto rounded-lg border p-2">
               {chatMessages.map((msg, index) => (
                 <div
                   key={index}
-                  className={`mb-2 p-2 rounded-lg max-w-3/4 ${
+                  className={`max-w-3/4 mb-2 rounded-lg p-2 ${
                     msg.isUser
                       ? "ml-auto bg-green-100 text-right text-white"
                       : "mr-auto bg-[#A5C4D4] text-white"
@@ -181,13 +181,13 @@ const HelpCenter: React.FC = () => {
               <input
                 type="text"
                 placeholder="Type here..."
-                className="flex-1 p-2 border rounded-l-md focus:outline-none focus:ring-2 focus:ring-[#A5C4D4]"
+                className="flex-1 rounded-l-md border p-2 focus:outline-none focus:ring-2 focus:ring-[#A5C4D4]"
                 value={chatMessage}
-                onChange={(e) => setChatMessage(e.target.value)}
+                onChange={e => setChatMessage(e.target.value)}
               />
               <button
                 type="submit"
-                className="bg-[#A5C4D4] text-white px-4 py-2 rounded-r-md"
+                className="rounded-r-md bg-[#A5C4D4] px-4 py-2 text-white"
               >
                 Send
               </button>

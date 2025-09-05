@@ -11,9 +11,7 @@ const CommoditySection = ({ formData, setFormData }: any) => {
         <Input
           id="shipper"
           value={formData.shipper}
-          onChange={(e) =>
-            setFormData({ ...formData, shipper: e.target.value })
-          }
+          onChange={e => setFormData({ ...formData, shipper: e.target.value })}
         />
       </div>
       <div>
@@ -21,7 +19,7 @@ const CommoditySection = ({ formData, setFormData }: any) => {
         <Input
           id="consignee"
           value={formData.consignee}
-          onChange={(e) =>
+          onChange={e =>
             setFormData({ ...formData, consignee: e.target.value })
           }
         />

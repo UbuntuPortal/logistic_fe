@@ -24,14 +24,14 @@ function Modal({ isOpen, onClose, children, title }: ModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
         className="absolute inset-0 bg-black bg-opacity-25"
         onClick={onClose}
       ></div>
-      <div className="bg-white rounded-lg w-full max-w-md relative z-10 border-2 border-blue-300">
-        <div className="flex justify-between items-center p-6 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-center flex-1">{title}</h2>
+      <div className="relative z-10 w-full max-w-md rounded-lg border-2 border-blue-300 bg-white">
+        <div className="flex items-center justify-between border-b border-gray-200 p-6">
+          <h2 className="flex-1 text-center text-lg font-bold">{title}</h2>
           <button
             onClick={onClose}
             className="text-gray-600 hover:text-gray-800"
@@ -66,17 +66,17 @@ export function RecordPaymentModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Record Payment">
-      <p className="text-sm text-gray-600 mb-2">
+      <p className="mb-2 text-sm text-gray-600">
         Record payment made to the vendor
       </p>
 
       <div className="mb-2">
-        <label className="block text-sm font-medium mb-2">Payment Type</label>
+        <label className="mb-2 block text-sm font-medium">Payment Type</label>
         <div className="relative">
           <select
-            className="w-full p-3 border border-gray-300 rounded-md appearance-none pr-10"
+            className="w-full appearance-none rounded-md border border-gray-300 p-3 pr-10"
             value={paymentType}
-            onChange={(e) => setPaymentType(e.target.value)}
+            onChange={e => setPaymentType(e.target.value)}
           >
             <option value="" disabled>
               Please Enter
@@ -85,7 +85,7 @@ export function RecordPaymentModal({
             <option value="bank">Bank Transfer</option>
             <option value="cash">Cash</option>
           </select>
-          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
             <svg
               className="h-5 w-5 text-gray-400"
               fill="none"
@@ -104,22 +104,22 @@ export function RecordPaymentModal({
       </div>
 
       <div className="mb-2">
-        <label className="block text-sm font-medium mb-2">Amount Paid</label>
+        <label className="mb-2 block text-sm font-medium">Amount Paid</label>
         <div className="flex">
           <input
             type="text"
-            className="w-full p-3 border border-gray-300 rounded-l-md"
+            className="w-full rounded-l-md border border-gray-300 p-3"
             placeholder="Please Enter"
             value={amountPaid}
-            onChange={(e) => setAmountPaid(e.target.value)}
+            onChange={e => setAmountPaid(e.target.value)}
           />
           <div className="relative">
-            <select className="p-3 border border-gray-300 rounded-r-md border-l-0 bg-white appearance-none pr-10">
+            <select className="appearance-none rounded-r-md border border-l-0 border-gray-300 bg-white p-3 pr-10">
               <option value="usd">USD ($)</option>
               <option value="eur">EUR (€)</option>
               <option value="gbp">GBP (£)</option>
             </select>
-            <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
               <svg
                 className="h-5 w-5 text-gray-400"
                 fill="none"
@@ -139,14 +139,14 @@ export function RecordPaymentModal({
       </div>
 
       <div className="mb-2">
-        <label className="block text-sm font-medium mb-2">
+        <label className="mb-2 block text-sm font-medium">
           Payment Receipt{" "}
-          <span className="text-gray-400 text-xs">Optional</span>
+          <span className="text-xs text-gray-400">Optional</span>
         </label>
-        <div className="border-2 border-gray-300 rounded-md p-2 text-center">
-          <div className="flex justify-center mb-2">
-            <div className="relative w-12 h-12 mx-auto mb-2">
-              <div className="absolute -bottom-1 right-1  rounded-full w-6 h-6 flex items-center justify-center text-white">
+        <div className="rounded-md border-2 border-gray-300 p-2 text-center">
+          <div className="mb-2 flex justify-center">
+            <div className="relative mx-auto mb-2 h-12 w-12">
+              <div className="absolute -bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full text-white">
                 <Image
                   src="/icons/downloadimg.svg"
                   alt="downloading"
@@ -156,10 +156,10 @@ export function RecordPaymentModal({
               </div>
             </div>
           </div>
-          <p className="text-[#A5C4D4] text-sm mb-1">
+          <p className="mb-1 text-sm text-[#A5C4D4]">
             Drag your file to upload
           </p>
-          <button className="text-[#A5C4D4] text-sm underline">
+          <button className="text-sm text-[#A5C4D4] underline">
             Select File
           </button>
         </div>
@@ -167,7 +167,7 @@ export function RecordPaymentModal({
 
       <button
         onClick={handleSubmit}
-        className="w-full p-3 bg-[#A5C4D4] text-white font-medium rounded-md hover:bg-[#A5C4D4] transition-colors"
+        className="w-full rounded-md bg-[#A5C4D4] p-3 font-medium text-white transition-colors hover:bg-[#A5C4D4]"
       >
         RECORD PAYMENT
       </button>
@@ -199,54 +199,54 @@ export function MakePaymentModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Payment">
-      <p className="text-sm text-gray-600 mb-6">
+      <p className="mb-6 text-sm text-gray-600">
         Record payment made to the vendor
       </p>
 
       <div className="mb-4">
         <input
           type="email"
-          className="w-full p-3 border border-gray-300 rounded-md"
+          className="w-full rounded-md border border-gray-300 p-3"
           placeholder="Email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={e => setEmail(e.target.value)}
         />
       </div>
 
       <div className="mb-4">
         <input
           type="text"
-          className="w-full p-3 border border-gray-300 rounded-md"
+          className="w-full rounded-md border border-gray-300 p-3"
           placeholder="Card Number"
           value={cardNumber}
-          onChange={(e) => setCardNumber(e.target.value)}
+          onChange={e => setCardNumber(e.target.value)}
         />
       </div>
 
-      <div className="flex gap-4 mb-4">
+      <div className="mb-4 flex gap-4">
         <input
           type="text"
-          className="w-full p-3 border border-gray-300 rounded-md"
+          className="w-full rounded-md border border-gray-300 p-3"
           placeholder="MM/YY"
           value={expiry}
-          onChange={(e) => setExpiry(e.target.value)}
+          onChange={e => setExpiry(e.target.value)}
         />
         <input
           type="text"
-          className="w-full p-3 border border-gray-300 rounded-md"
+          className="w-full rounded-md border border-gray-300 p-3"
           placeholder="CVC"
           value={cvc}
-          onChange={(e) => setCvc(e.target.value)}
+          onChange={e => setCvc(e.target.value)}
         />
       </div>
 
-      <div className="flex items-center mb-6">
+      <div className="mb-6 flex items-center">
         <input
           type="checkbox"
           id="remember-me"
-          className="h-4 w-4 text-blue-300 border-gray-300 rounded"
+          className="h-4 w-4 rounded border-gray-300 text-blue-300"
           checked={rememberMe}
-          onChange={(e) => setRememberMe(e.target.checked)}
+          onChange={e => setRememberMe(e.target.checked)}
         />
         <label htmlFor="remember-me" className="ml-2 text-sm text-gray-600">
           Remember me
@@ -255,7 +255,7 @@ export function MakePaymentModal({
 
       <button
         onClick={handleSubmit}
-        className="w-full p-3 bg-[#A5C4D4] text-white font-medium rounded-md hover:bg-[#A5C4D4] transition-colors"
+        className="w-full rounded-md bg-[#A5C4D4] p-3 font-medium text-white transition-colors hover:bg-[#A5C4D4]"
       >
         PAY $US
       </button>

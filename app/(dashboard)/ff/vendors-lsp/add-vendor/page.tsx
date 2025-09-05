@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useCreateVendor } from "@/lib/api";
 import {
   AddVendorHeader,
   AddVendorSideNav,
@@ -12,14 +12,13 @@ import {
 
 const AddVendorPage = () => {
   const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const session = useSession();
+  const createVendorMutation = useCreateVendor();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     // Vendor Details (Step 1)
     name: "",
     email: "",
-    service_ids: [1],
+    service_ids: [""],
 
     // Finance Info (Step 2)
     payment_timing: "BEFORE",
@@ -39,7 +38,12 @@ const AddVendorPage = () => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: name === "service_ids" ? JSON.parse(value) : value,
+      [name]:
+        name === "service_ids"
+          ? JSON.parse(value)
+          : name === "days_due"
+            ? value.replace(/[^0-9]/g, "") // only allow digits
+            : value,
     });
   };
 
@@ -54,53 +58,31 @@ const AddVendorPage = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    setIsSubmitting(true);
-    const token = session.data?.user?.accessToken;
-    if (!token) {
-      toast.error("You must be logged in to add a vendor.");
-      setIsSubmitting(false);
-      return;
-    }
+    const body = {
+      ...formData,
+      days_due:
+        formData.days_due === "" ? undefined : parseInt(formData.days_due, 10),
+    };
 
-    const url = `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/vendors/vendors/create/`;
-
-    try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(formData),
-      });
-
-      let data;
-      try {
-        data = await response.json();
-      } catch (error) {
-        console.error("Failed to parse response:", error);
-      }
-
-      if (!response.ok) {
-        toast.error(data?.message || `Failed with status: ${response.status}`);
-        return;
-      }
-
-      toast.success("Vendor Added Successfully");
-      router.push("/ff/vendors-lsp");
-    } catch (error) {
-      console.error("Error adding vendor:", error);
-      toast.error("Failed to add vendor. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    createVendorMutation.mutate(body, {
+      onSuccess: () => {
+        toast.success("Vendor Added Successfully");
+        router.push("/ff/vendors");
+      },
+      onError: (error: any) => {
+        console.error("Error adding vendor:", error);
+        toast.error(
+          error?.message || "Failed to add vendor. Please try again."
+        );
+      },
+    });
   };
 
   return (
     <>
       <AddVendorHeader />
       <div className="flex h-[90vh]">
-        <div className="w-[100px] md:w-[250px] lg:w-[400px] shrink-0">
+        <div className="w-[100px] shrink-0 md:w-[250px] lg:w-[400px]">
           <AddVendorSideNav
             currentStep={currentStep}
             setCurrentStep={setCurrentStep}
@@ -119,7 +101,7 @@ const AddVendorPage = () => {
               handleInputChange={handleInputChange}
               prevStep={prevStep}
               handleSubmit={handleSubmit}
-              isSubmitting={isSubmitting}
+              isSubmitting={createVendorMutation.isPending}
             />
           )}
         </div>
