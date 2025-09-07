@@ -24,7 +24,7 @@ import { toast } from "sonner";
 import { useSession } from "next-auth/react";
 
 export interface PaymentInfo {
-  payment_timing?: "BEFORE" | "AFTER";
+  payment_timing?: "BEFORE" | "AFTER" | string;
   days_due: string;
   percentage_due: string;
   payment_method?: "BANK" | "MOBILE_MONEY" | "BOTH";

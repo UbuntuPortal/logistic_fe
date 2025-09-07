@@ -80,7 +80,7 @@ export default function ShipmentViewPage({ params }: ShipmentViewPageProps) {
         <div className="flex min-h-[400px] items-center justify-center">
           <div className="text-center">
             <p className="mb-4 text-red-600">
-              {currentShipmentError || "Shipment not found"}
+              {currentShipmentError?.toString() || "Shipment not found"}
             </p>
             <Button onClick={() => router.back()}>Go Back</Button>
           </div>
@@ -147,7 +147,7 @@ export default function ShipmentViewPage({ params }: ShipmentViewPageProps) {
                     size="sm"
                     onClick={() =>
                       copyToClipboard(
-                        currentShipment.tracking_id,
+                        currentShipment?.tracking_id ?? "",
                         "Tracking ID"
                       )
                     }
@@ -165,7 +165,7 @@ export default function ShipmentViewPage({ params }: ShipmentViewPageProps) {
                     variant="ghost"
                     size="sm"
                     onClick={() =>
-                      copyToClipboard(currentShipment.id, "Shipment ID")
+                      copyToClipboard(currentShipment?.id ?? "", "Shipment ID")
                     }
                     className="h-6 w-6 p-0 text-[#969ba0] hover:text-[#464255]"
                   >
@@ -175,7 +175,7 @@ export default function ShipmentViewPage({ params }: ShipmentViewPageProps) {
               </div>
             </div>
             <div className="text-right">
-              <Badge className={getStatusColor(currentShipment.status)}>
+              <Badge className={getStatusColor(currentShipment?.status ?? "")}>
                 {currentShipment.status}
               </Badge>
               <div className="mt-2 text-sm text-[#969ba0]">
