@@ -312,14 +312,14 @@ const LogisticsMessaging = () => {
     }
   };
 
-  const handleKeyPress = e => {
+  const handleKeyPress = (e: any) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
     }
   };
 
-  const MessageStatus = ({ status }) => {
+  const MessageStatus = ({ status }: any) => {
     switch (status) {
       case "sent":
         return <Check className="h-4 w-4 text-gray-400" />;
@@ -332,7 +332,7 @@ const LogisticsMessaging = () => {
     }
   };
 
-  const FileMessage = ({ attachment, isOwn }) => (
+  const FileMessage = ({ attachment, isOwn }: any) => (
     <div
       className={`flex items-center space-x-3 rounded-lg border p-3 ${isOwn ? "border-primary/20 bg-primary/10" : "border-gray-200 bg-gray-50"}`}
     >

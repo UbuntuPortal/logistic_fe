@@ -8,7 +8,7 @@ const Logo = () => {
       <Link href="/" className="group flex items-center space-x-3">
         <div className="relative">
           <Image
-            src="/LogoU.png"
+            src="/portexperience.png"
             alt="Ubuntu Logistics"
             height={40}
             width={40}

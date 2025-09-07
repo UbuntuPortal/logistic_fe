@@ -94,7 +94,7 @@ export interface CreateServicePayload {
 export interface CreateVendor {
   name: string;
   email?: string;
-  payment_timing?: "BEFORE" | "AFTER";
+  payment_timing?: "BEFORE" | "AFTER" | string;
   days_due?: number;
   percentage_due?: string;
   payment_method?: "BANK" | "MOBILE_MONEY" | "BOTH";

@@ -35,7 +35,7 @@ export default function EditVendorPage() {
     payment_timing: "BEFORE",
     days_due: "",
     percentage_due: "",
-    payment_method: "",
+    payment_method: "BOTH",
     country: "",
     bank_name: "",
     account_number: "",
@@ -51,14 +51,14 @@ export default function EditVendorPage() {
     if (vendor) {
       setVendorDetails({
         name: vendor.name,
-        email: vendor.email,
+        email: vendor?.email ?? "",
         service_ids: vendor.service_ids.map(id => id.toString()),
       });
 
       setPaymentInfo({
-        payment_timing: vendor.payment_timing,
-        days_due: vendor.days_due.toString(),
-        percentage_due: vendor.percentage_due,
+        payment_timing: vendor?.payment_timing ?? "BEFORE",
+        days_due: vendor?.days_due?.toString() ?? "",
+        percentage_due: vendor.percentage_due ?? "",
         payment_method: vendor.payment_method,
         country: vendor.country || "",
         bank_name: vendor.bank_name || "",
@@ -91,7 +91,7 @@ export default function EditVendorPage() {
               Vendor Not Found
             </h2>
             <p className="text-gray-600">
-              The vendor you're looking for doesn't exist.
+              The vendor you&apos;re looking for doesn&apos;t exist.
             </p>
             <Button onClick={() => router.push("/ff/vendors")} className="mt-4">
               Back to Vendors
@@ -112,7 +112,7 @@ export default function EditVendorPage() {
       // Vendor Details
       name: vendorDetails.name,
       email: vendorDetails.email,
-      service_ids: vendorDetails.service_ids.map(id => parseInt(id)),
+      service_ids: vendorDetails.service_ids.map(id => id),
 
       // Payment Info
       payment_timing: paymentInfo.payment_timing,
@@ -130,7 +130,7 @@ export default function EditVendorPage() {
     };
 
     updateVendorMutation.mutate(
-      { id: vendorId, data: vendorData },
+      { vendorId, data: vendorData },
       {
         onSuccess: () => {
           toast.success("Vendor updated successfully!");
