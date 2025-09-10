@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,7 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import { Icons } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 
-export default function VerifyAccountPage() {
+function VerifyAccountContent() {
   const router = useRouter();
   const params = useSearchParams();
   const status = params.get("status"); // backend can set ?status=success or ?status=failed
@@ -97,5 +97,34 @@ export default function VerifyAccountPage() {
         </CardFooter>
       </Card>
     </div>
+  );
+}
+
+export default function VerifyAccountPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-blue-100 via-white to-purple-100 p-4">
+          <Card className="w-full max-w-md shadow-lg">
+            <CardHeader className="space-y-1">
+              <div className="mb-4 flex justify-center">
+                <Image
+                  src="/logo_complete.png"
+                  width={180}
+                  height={60}
+                  alt="UbuntuPortal Logo"
+                  className="h-12 w-auto"
+                />
+              </div>
+              <CardTitle className="text-center text-2xl font-bold">
+                Loading...
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        </div>
+      }
+    >
+      <VerifyAccountContent />
+    </Suspense>
   );
 }
