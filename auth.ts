@@ -126,6 +126,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
     }),
   ],
+
+  trustHost: process.env.NEXTAUTH_TRUST_HOST! === "true",
+
   callbacks: {
     async jwt({
       token,
@@ -218,5 +221,5 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   pages: {
     signIn: "/login", // Optional: custom login page
   },
-  secret: process.env.AUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET,
 });
