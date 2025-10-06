@@ -97,4 +97,6 @@ export const PATH_LSP = {
   workflowss: path(ROOTS_LSP, "/workflowss"), // Note: appears to be a typo in your app structure
 };
 
-export const PATH_COMING_SOON = "/coming-soon";
+// PATHE COMIG SOON
+
+export const PATH_COMING_SOON = "/";
