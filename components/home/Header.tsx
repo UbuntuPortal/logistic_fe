@@ -45,25 +45,29 @@ export default function Header() {
     {
       name: "Container Shipping",
       icon: Package,
-      href: "/services/container",
+      // href: "/services/container",
+      href: "/",
       description: "Ocean freight solutions across Africa",
     },
     {
       name: "Warehousing Solutions",
       icon: Warehouse,
-      href: "/services/warehouse",
+      href: "/",
+      // href: "/services/warehouse",
       description: "Strategic distribution centers",
     },
     {
       name: "Freight Transport",
       icon: Truck,
-      href: "/services/freight",
+      href: "/",
+      // href: "/services/freight",
       description: "Road transport and logistics",
     },
     {
       name: "Route Optimization",
       icon: Navigation,
-      href: "/services/routes",
+      href: "/",
+      // href: "/services/routes",
       description: "AI-powered route planning",
     },
   ];
@@ -138,21 +142,21 @@ export default function Header() {
             </DropdownMenu>
 
             <Link
-              href="/platform"
+              href="/"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               Platform
             </Link>
 
             <Link
-              href="/about"
+              href="/"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               About
             </Link>
 
             <Link
-              href="/contact"
+              href="/"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               Contact
@@ -229,21 +233,21 @@ export default function Header() {
                     </div>
 
                     <Link
-                      href="/platform"
+                      href="/"
                       className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
                     >
                       Platform
                     </Link>
 
                     <Link
-                      href="/about"
+                      href="/"
                       className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
                     >
                       About
                     </Link>
 
                     <Link
-                      href="/contact"
+                      href="/"
                       className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
                     >
                       Contact
