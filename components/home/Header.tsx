@@ -41,37 +41,6 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const services = [
-    {
-      name: "Container Shipping",
-      icon: Package,
-      // href: "/services/container",
-      href: "/",
-      description: "Ocean freight solutions across Africa",
-    },
-    {
-      name: "Warehousing Solutions",
-      icon: Warehouse,
-      href: "/",
-      // href: "/services/warehouse",
-      description: "Strategic distribution centers",
-    },
-    {
-      name: "Freight Transport",
-      icon: Truck,
-      href: "/",
-      // href: "/services/freight",
-      description: "Road transport and logistics",
-    },
-    {
-      name: "Route Optimization",
-      icon: Navigation,
-      href: "/",
-      // href: "/services/routes",
-      description: "AI-powered route planning",
-    },
-  ];
-
   return (
     <header
       className={cn(
@@ -92,64 +61,8 @@ export default function Header() {
               Home
             </Link>
 
-            {/* Services Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center space-x-1 text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50">
-                <span>Services</span>
-                <ChevronDown className="h-4 w-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-72 border-0 p-4 shadow-xl"
-                align="start"
-              >
-                <div className="space-y-2">
-                  {services.map(service => (
-                    <DropdownMenuItem
-                      key={service.name}
-                      asChild
-                      className="p-0"
-                    >
-                      <Link
-                        href={service.href}
-                        className="group flex items-start space-x-3 rounded-lg p-3 transition-colors duration-200 hover:bg-primary-50"
-                      >
-                        <div className="rounded-lg bg-primary-500 p-2 transition-colors group-hover:bg-primary-200">
-                          <service.icon className="h-4 w-4 text-primary-50" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="mb-1 text-sm font-semibold text-gray-900">
-                            {service.name}
-                          </div>
-                          <div className="text-xs text-gray-600">
-                            {service.description}
-                          </div>
-                        </div>
-                        <ArrowRight className="h-4 w-4 text-gray-400 opacity-0 transition-opacity group-hover:opacity-100" />
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </div>
-                <div className="mt-3 border-t pt-3">
-                  <Link
-                    href="/services"
-                    className="flex items-center justify-center rounded-lg py-2 text-sm font-semibold text-primary-600 transition-colors hover:bg-primary-50 hover:text-primary-700"
-                  >
-                    View all services
-                    <ArrowRight className="ml-1 h-4 w-4" />
-                  </Link>
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
             <Link
-              href="/"
-              className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
-            >
-              Platform
-            </Link>
-
-            <Link
-              href="/"
+              href="https://ubuntuafrica.tech"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               About
@@ -166,12 +79,12 @@ export default function Header() {
           {/* Desktop Actions */}
           <div className="hidden items-center space-x-4 lg:flex">
             {/* Track Shipment */}
-            <Button
+            {/* <Button
               variant="ghost"
               className="text-sm font-medium text-white hover:bg-primary-50 hover:text-primary-700"
             >
               Track Shipment
-            </Button>
+            </Button> */}
 
             {/* CTA Button */}
             <Link href="/register">
@@ -214,33 +127,8 @@ export default function Header() {
                       Home
                     </Link>
 
-                    <div className="py-2">
-                      <div className="mb-3 font-semibold text-gray-900">
-                        Services
-                      </div>
-                      <div className="space-y-1 pl-4">
-                        {services.map(service => (
-                          <Link
-                            key={service.name}
-                            href={service.href}
-                            className="flex items-center space-x-3 py-2 text-gray-600 transition-colors hover:text-primary-50"
-                          >
-                            <service.icon className="h-4 w-4" />
-                            <span className="text-sm">{service.name}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
                     <Link
-                      href="/"
-                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
-                    >
-                      Platform
-                    </Link>
-
-                    <Link
-                      href="/"
+                      href="https://ubuntuafrica.tech"
                       className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
                     >
                       About
@@ -256,12 +144,12 @@ export default function Header() {
 
                   {/* CTA Buttons */}
                   <div className="space-y-3 border-t pt-4">
-                    <Button
+                    {/* <Button
                       variant="outline"
                       className="w-full border-gray-300 text-white hover:border-primary-600 hover:text-primary-50"
                     >
                       Track Shipment
-                    </Button>
+                    </Button> */}
                     <Link href="/register">
                       <Button className="w-full bg-primary-600 font-semibold text-white hover:bg-primary-700">
                         Get Started
