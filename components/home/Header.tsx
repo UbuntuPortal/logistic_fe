@@ -69,7 +69,7 @@ export default function Header() {
             </Link>
 
             <Link
-              href="/"
+              href="/contacts"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               Contact
@@ -122,21 +122,21 @@ export default function Header() {
                   <div className="space-y-1">
                     <Link
                       href="/"
-                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                      className="block py-3 font-medium text-primary transition-colors hover:text-primary-50"
                     >
                       Home
                     </Link>
 
                     <Link
                       href="https://ubuntuafrica.tech"
-                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                      className="block py-3 font-medium text-primary transition-colors hover:text-primary-50"
                     >
                       About Us
                     </Link>
 
                     <Link
-                      href="/"
-                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                      href="/contacts"
+                      className="block py-3 font-medium text-primary transition-colors hover:text-primary-50"
                     >
                       Contact
                     </Link>
