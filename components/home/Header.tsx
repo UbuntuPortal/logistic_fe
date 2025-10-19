@@ -65,7 +65,7 @@ export default function Header() {
               href="https://ubuntuafrica.tech"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
-              About
+              About Us
             </Link>
 
             <Link
@@ -131,7 +131,7 @@ export default function Header() {
                       href="https://ubuntuafrica.tech"
                       className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
                     >
-                      About
+                      About Us
                     </Link>
 
                     <Link
