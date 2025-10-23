@@ -45,7 +45,7 @@ export default function Header() {
     <header
       className={cn(
         "sticky top-0 z-50 w-full bg-primary-900 transition-all duration-300",
-        scrolled ? "bg-primary-700 shadow-lg backdrop-blur-sm" : "shadow-sm"
+        scrolled ? "bg-primary-800 shadow-lg backdrop-blur-sm" : "shadow-sm"
       )}
     >
       <div className="container mx-auto px-4">
@@ -63,6 +63,7 @@ export default function Header() {
 
             <Link
               href="https://ubuntuafrica.tech"
+              target="_blank"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               About Us
