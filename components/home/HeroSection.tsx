@@ -67,7 +67,7 @@ export default function HeroSection() {
                 size="lg"
                 className="rounded-full px-8 py-4 font-semibold text-primary transition-all duration-300"
               >
-                Get Quote
+                Start Shipping
               </Button>
             </div>
 
@@ -93,7 +93,7 @@ export default function HeroSection() {
             <Card className="overflow-hidden border-0 shadow-2xl">
               <div className="relative">
                 <Image
-                  src="/Banner.png"
+                  src="/BannerTruck.png"
                   alt="Ubuntu Logistics Operations"
                   width={600}
                   height={400}
