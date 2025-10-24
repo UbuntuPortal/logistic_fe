@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -113,13 +114,19 @@ export default function IntroductionSection() {
               ))}
             </div>
 
-            <Button
-              size="lg"
-              className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+            <Link
+              href="https://ubuntuafrica.tech"
+              target="_blank"
+              className="mt-4"
             >
-              Learn more about us
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
+              <Button
+                size="lg"
+                className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+              >
+                Learn more about us
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
           </div>
 
           {/* Image Side */}
@@ -127,7 +134,7 @@ export default function IntroductionSection() {
             <Card className="overflow-hidden border-0 shadow-2xl">
               <div className="relative">
                 <Image
-                  src="/BannerTruck.png"
+                  src="/HeroImage.webp"
                   alt="Ubuntu Logistics Team"
                   width={600}
                   height={500}
