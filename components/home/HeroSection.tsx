@@ -93,7 +93,7 @@ export default function HeroSection() {
             <Card className="overflow-hidden border-0 shadow-2xl">
               <div className="relative">
                 <Image
-                  src="/HeroImage.webp"
+                  src="/HeroImage2.webp"
                   alt="Ubuntu Logistics Operations"
                   width={600}
                   height={400}
