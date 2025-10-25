@@ -137,7 +137,7 @@ export default function PlatformSection() {
                 size="lg"
                 className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
               >
-                Explore our platform
+                Get started now
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </div>
