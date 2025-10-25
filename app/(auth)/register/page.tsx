@@ -42,7 +42,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { toast } from "sonner";
-import { FileUpload } from "@/components/ui/file-upload";
+// import { FileUpload } from "@/components/ui/file-upload";
 
 // Step 1 Schema
 const step1Schema = z.object({
@@ -110,9 +110,9 @@ export default function SignupPage() {
   const [step2Data, setStep2Data] = useState<Step2FormValues | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
-  const [companyLogoUrl, setCompanyLogoUrl] = useState<string>("");
-  const [documentUrl, setDocumentUrl] = useState<string>("");
-  const [isUploading, setIsUploading] = useState(false); // Used in FileUpload component
+  // const [companyLogoUrl, setCompanyLogoUrl] = useState<string>("");
+  // const [documentUrl, setDocumentUrl] = useState<string>("");
+  // const [isUploading, setIsUploading] = useState(false); // Used in FileUpload component
 
   const step1Form = useForm<Step1FormValues>({
     resolver: zodResolver(step1Schema),
@@ -938,13 +938,9 @@ export default function SignupPage() {
                 <Button
                   type="submit"
                   className="flex-1 bg-primary"
-                  disabled={isSubmitting || isUploading}
+                  disabled={isSubmitting}
                 >
-                  {isUploading ? (
-                    <span className="flex items-center gap-4">
-                      <Loader className="animate-spin" /> Uploading files...
-                    </span>
-                  ) : isSubmitting ? (
+                  {isSubmitting ? (
                     <span className="flex items-center gap-4">
                       <Loader className="animate-spin" /> Processing
                     </span>
