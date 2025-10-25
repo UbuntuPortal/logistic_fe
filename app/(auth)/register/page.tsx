@@ -227,8 +227,8 @@ export default function SignupPage() {
       const completeData = {
         ...signUpData,
         ...data,
-        company_logo: companyLogoUrl || undefined,
-        document: documentUrl || undefined,
+        // company_logo: companyLogoUrl || undefined,
+        // document: documentUrl || undefined,
       };
 
       // Create a new object with only defined and non-empty values
@@ -907,7 +907,7 @@ export default function SignupPage() {
                 )}
               />
 
-              <div className="space-y-4">
+              {/* <div className="space-y-4">
                 <FileUpload
                   label="Company Logo"
                   value={companyLogoUrl}
@@ -922,7 +922,7 @@ export default function SignupPage() {
                   folder="company-documents"
                   accept=".pdf,.doc,.docx"
                 />
-              </div>
+              </div> */}
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">
               <div className="flex w-full gap-4">
