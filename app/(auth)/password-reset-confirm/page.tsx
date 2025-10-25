@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ export default function PasswordResetConfirmPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const router = useRouter();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -51,6 +52,10 @@ export default function PasswordResetConfirmPage() {
         }
       );
       toast.success("Password reset successful! You can now log in.");
+      // Give the user a moment to see the success toast, then redirect to login
+      setTimeout(() => {
+        router.push("/login");
+      }, 1200);
     } catch {
       toast.error(
         "Failed to reset password. Please try again or request a new link."

@@ -20,8 +20,8 @@ import { Button } from "@/components/ui/button";
 export default function VerifyAccountPage() {
   const router = useRouter();
   const params = useSearchParams();
-  const status = params.get("status"); // backend can set ?status=success or ?status=failed
-  const message = params.get("message"); // backend can set a custom message
+  const status = params.get("status");
+  const message = params.get("message");
 
   const isSuccess = status === "success";
 
@@ -77,8 +77,8 @@ export default function VerifyAccountPage() {
             <div className="text-center space-y-2">
               <Icons.mail className="mx-auto h-12 w-12 text-primary" />
               <p className="text-base text-gray-600">
-                You will be automatically redirected to the login page. If not,
-                please click the button below.
+                You will be automatically redirected. If not, please click the
+                button below.
               </p>
             </div>
           )}
