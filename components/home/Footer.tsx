@@ -168,6 +168,8 @@ export default function Footer() {
                 <li key={service.name}>
                   <Link
                     href={service.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="group flex items-center text-sm text-white transition-colors duration-200 hover:text-primary-600"
                   >
                     <span>{service.name}</span>
@@ -188,6 +190,8 @@ export default function Footer() {
                 <li key={item.name}>
                   <Link
                     href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="group flex items-center text-sm text-white transition-colors duration-200 hover:text-primary-600"
                   >
                     <span>{item.name}</span>

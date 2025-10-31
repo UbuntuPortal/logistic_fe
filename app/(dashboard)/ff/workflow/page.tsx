@@ -46,7 +46,7 @@ export default function WorkflowUI() {
 
       try {
         const res = await fetch(
-          "https://ubuntu-logistics-backend-lmyi.onrender.com/api/workflow/workflows/",
+          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/workflows/`,
           {
             headers: {
               "Content-Type": "application/json",

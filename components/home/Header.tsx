@@ -64,6 +64,7 @@ export default function Header() {
             <Link
               href="https://ubuntuafrica.tech"
               target="_blank"
+              rel="noopener noreferrer"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               About Us
@@ -99,21 +100,25 @@ export default function Header() {
           <div className="flex items-center lg:hidden">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9">
-                  <Menu className="h-5 w-5" />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 bg-white"
+                >
+                  <Menu className="h-7 w-7" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-80 bg-white p-0">
                 <SheetHeader className="border-b p-6">
                   <div className="flex items-center space-x-3">
                     <Image
-                      src="/LogoU.png"
+                      src="/portexperience.png"
                       alt="Ubuntu Logistics"
                       height={32}
                       width={32}
                     />
                     <SheetTitle className="text-left text-lg font-bold">
-                      Ubuntu<span className="text-primary-50">Logistics</span>
+                      Ubuntu<span className="text-primary">Logistics</span>
                     </SheetTitle>
                   </div>
                 </SheetHeader>
@@ -123,21 +128,23 @@ export default function Header() {
                   <div className="space-y-1">
                     <Link
                       href="/"
-                      className="block py-3 font-medium text-primary transition-colors hover:text-primary-50"
+                      className="block py-3 font-medium text-primary transition-colors"
                     >
                       Home
                     </Link>
 
                     <Link
                       href="https://ubuntuafrica.tech"
-                      className="block py-3 font-medium text-primary transition-colors hover:text-primary-50"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block py-3 font-medium text-primary transition-colors"
                     >
                       About Us
                     </Link>
 
                     <Link
                       href="/contacts"
-                      className="block py-3 font-medium text-primary transition-colors hover:text-primary-50"
+                      className="block py-3 font-medium text-primary transition-colors"
                     >
                       Contact
                     </Link>
