@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 import { ArrowRight, BarChart3, Eye, Users, Zap } from "lucide-react";
 
 export default function PlatformSection() {
@@ -133,13 +133,15 @@ export default function PlatformSection() {
 
             {/* CTA */}
             <div className="pt-4">
-              <Button
-                size="lg"
-                className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
-              >
-                Get started now
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
+              <Link href="/register">
+                <Button
+                  size="lg"
+                  className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+                >
+                  Get started
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
