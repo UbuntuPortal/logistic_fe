@@ -184,16 +184,18 @@ export default function ServicesSection() {
         {/* CTA Section */}
         <div className="mt-16 text-center">
           <p className="mb-8 text-lg text-muted-foreground">
-            Ready to optimise your African supply chain?
+            Ready to optimize your African supply chain?
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Button
-              size="lg"
-              className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
-            >
-              Get started now
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
+            <Link href="/register">
+              <Button
+                size="lg"
+                className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+              >
+                Get started now
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
             <Button
               variant="outline"
               size="lg"
