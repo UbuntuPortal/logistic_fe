@@ -30,7 +30,7 @@ export default function ActivateAccount({
             setActivationStatus("success");
             toast.success("Account activated successfully!");
             setTimeout(() => {
-              router.push("/auth/login");
+              router.push("/login");
             }, 3000);
           } else {
             setActivationStatus("error");
@@ -80,10 +80,7 @@ export default function ActivateAccount({
                 support for assistance.
               </p>
               <Icons.alertCircle className="mx-auto h-16 w-16 animate-pulse text-red-600" />
-              <Button
-                className="mt-4"
-                onClick={() => router.push("/auth/login")}
-              >
+              <Button className="mt-4" onClick={() => router.push("/login")}>
                 Return to Login
               </Button>
             </CardContent>

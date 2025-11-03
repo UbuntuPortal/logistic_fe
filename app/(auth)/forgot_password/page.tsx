@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">
               <Button variant="outline" className="w-full" asChild>
-                <Link href="/auth/login">Back to Login</Link>
+                <Link href="/login">Back to Login</Link>
               </Button>
               <div className="space-y-1 text-center text-sm text-muted-foreground">
                 <p className="cursor-pointer hover:underline">
