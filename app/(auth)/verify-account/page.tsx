@@ -22,7 +22,7 @@ export default function VerifyAccount() {
 
       if (elapsedTime >= redirectTime) {
         clearInterval(timer);
-        router.push("/auth/login");
+        router.push("/login");
       }
     }, interval);
 
