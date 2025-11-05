@@ -103,21 +103,21 @@ export function useWorkflowForm() {
     setIsSubmitting(true);
 
     try {
-      // If testing locally, allow bypassing the real API call and simulate success
-      if (process.env.NEXT_PUBLIC_SKIP_API_CALL === "true") {
-        console.log(
-          "[useWorkflowForm] Skipping API call, simulating workflow creation"
-        );
-        // small delay to emulate network
-        await new Promise(res => setTimeout(res, 500));
-        const fakeId = `test-${Date.now()}`;
-        toast({
-          title: "Success",
-          description: "Workflow created (simulated)",
-        });
-        resetForm();
-        return { id: fakeId };
-      }
+      // // If testing locally, allow bypassing the real API call and simulate success
+      // if (process.env.NEXT_PUBLIC_SKIP_API_CALL === "true") {
+      //   console.log(
+      //     "[useWorkflowForm] Skipping API call, simulating workflow creation"
+      //   );
+      //   // small delay to emulate network
+      //   await new Promise(res => setTimeout(res, 500));
+      //   const fakeId = `test-${Date.now()}`;
+      //   toast({
+      //     title: "Success",
+      //     description: "Workflow created (simulated)",
+      //   });
+      //   resetForm();
+      //   return { id: fakeId };
+      // }
 
       // Note: This would need to be implemented with your actual session management
       const session = await getSession();
