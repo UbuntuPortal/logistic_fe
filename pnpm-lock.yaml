@@ -13,6 +13,9 @@ importers:
       "@hookform/resolvers":
         specifier: ^5.0.1
         version: 5.1.1(react-hook-form@7.60.0(react@18.3.1))
+      "@next/swc-win32-x64-msvc":
+        specifier: ^16.0.0
+        version: 16.0.0
       "@radix-ui/react-accordion":
         specifier: ^1.2.10
         version: 1.2.11(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -440,6 +443,15 @@ packages:
     resolution:
       {
         integrity: sha512-4KCo8hMZXMjpTzs3HOqOGYYwAXymXIy7PEPAXNEcEOyKqkjiDlECumrWziy+JEF0Oi4ILHGxzgQ3YiMGG2t/Lg==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [x64]
+    os: [win32]
+
+  "@next/swc-win32-x64-msvc@16.0.0":
+    resolution:
+      {
+        integrity: sha512-O1cJbT+lZp+cTjYyZGiDwsOjO3UHHzSqobkPNipdlnnuPb1swfcuY6r3p8dsKU4hAIEO4cO67ZCfVVH/M1ETXA==,
       }
     engines: { node: ">= 10" }
     cpu: [x64]
@@ -5109,6 +5121,8 @@ snapshots:
 
   "@next/swc-win32-x64-msvc@14.2.30":
     optional: true
+
+  "@next/swc-win32-x64-msvc@16.0.0": {}
 
   "@nodelib/fs.scandir@2.1.5":
     dependencies:
