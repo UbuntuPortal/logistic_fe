@@ -1,10 +1,12 @@
+"use client";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import Link from "next/link";
 import { ArrowRight, BarChart3, Eye, Users, Zap } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function PlatformSection() {
+  const router = useRouter();
   const features = [
     {
       icon: Eye,
@@ -133,15 +135,14 @@ export default function PlatformSection() {
 
             {/* CTA */}
             <div className="pt-4">
-              <Link href="/register">
-                <Button
-                  size="lg"
-                  className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
-                >
-                  Get started
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
+              <Button
+                onClick={() => router.push("/register")}
+                size="lg"
+                className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+              >
+                Get started now
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
             </div>
           </div>
         </div>

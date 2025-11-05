@@ -49,9 +49,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.className}`}>
-      <head>
+      {/* <head>
         <link rel="icon" href="/LogoU.png" type="image/png" />
-      </head>
+      </head> */}
       <body className={`${inter.className} antialiased`}>
         <Providers>
           <>{children}</>

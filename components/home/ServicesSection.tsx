@@ -1,5 +1,5 @@
+"use client";
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
@@ -12,8 +12,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useRouter } from "next/navigation";
 
 export default function ServicesSection() {
+  const router = useRouter();
   const mainServices = [
     {
       title: "Container Shipping",
@@ -187,15 +189,14 @@ export default function ServicesSection() {
             Ready to optimize your African supply chain?
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/register">
-              <Button
-                size="lg"
-                className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
-              >
-                Get started now
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
+            <Button
+              onClick={() => router.push("/register")}
+              size="lg"
+              className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+            >
+              Get started now
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
             <Button
               variant="outline"
               size="lg"
