@@ -38,7 +38,7 @@ export const useWorkflowData = (id: string) => {
         setError(null);
 
         const res = await fetch(
-          `https://ubuntu-logistics-backend-lmyi.onrender.com/api/workflow/workflows/`,
+          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/workflows/`,
           {
             method: "GET",
             headers: {

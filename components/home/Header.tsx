@@ -81,12 +81,14 @@ export default function Header() {
           {/* Desktop Actions */}
           <div className="hidden items-center space-x-4 lg:flex">
             {/* Track Shipment */}
-            {/* <Button
-              variant="ghost"
-              className="text-sm font-medium text-white hover:bg-primary-50 hover:text-primary-700"
-            >
-              Track Shipment
-            </Button> */}
+            <Link href="/login">
+              <Button
+                variant="ghost"
+                className="border text-sm font-medium text-white hover:bg-primary-50 hover:text-primary-700"
+              >
+                Login
+              </Button>
+            </Link>
 
             {/* CTA Button */}
             <Link href="/register">
@@ -151,13 +153,18 @@ export default function Header() {
                   </div>
 
                   {/* CTA Buttons */}
-                  <div className="space-y-3 border-t pt-4">
+                  <div className="space-y-4 border-t pt-4">
                     {/* <Button
                       variant="outline"
                       className="w-full border-gray-300 text-white hover:border-primary-600 hover:text-primary-50"
                     >
                       Track Shipment
                     </Button> */}
+                    <Link href="/login">
+                      <Button className="mb-3 w-full bg-primary-600 font-semibold text-white hover:bg-primary-700">
+                        Login
+                      </Button>
+                    </Link>
                     <Link href="/register">
                       <Button className="w-full bg-primary-600 font-semibold text-white hover:bg-primary-700">
                         Get Started

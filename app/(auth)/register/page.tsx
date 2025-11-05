@@ -180,21 +180,34 @@ export default function SignupPage() {
           body: JSON.stringify(signUpData),
         }
       );
-      console.log(response);
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("Signup failed:", errorText);
-        const errorMessage =
-          response.status === 401
-            ? "Unauthorized: Please check your credentials."
-            : `Signup failed: ${response}`;
+
+        // Map common errors to user-friendly messages
+        const errorMap = {
+          email: "Email is already in use.",
+          phone: "Phone number is already in use.",
+          401: "Unauthorized: Please check your credentials.",
+        };
+
+        // Try to detect keyword-based errors
+        const matchedKeyword = Object.keys(errorMap).find(key =>
+          errorText.toLowerCase().includes(key)
+        );
+
+        // Choose message: by keyword, by status code, or fallback
+        const errorMessage = matchedKeyword
+          ? errorMap[matchedKeyword as keyof typeof errorMap] // ✅ cast the key
+          : errorMap[response.status as keyof typeof errorMap] ||
+            `Signup failed: ${response.statusText || "Unexpected error"}`;
+
         toast.error(errorMessage);
         return;
       }
 
-      const result = await response.json();
-      console.log("Signup successful:", result);
+      // const result = await response.json();
+      // console.log("Signup successful:", result);
       toast.success(
         "Signup successful! Please check your email for verification."
       );
@@ -242,8 +255,8 @@ export default function SignupPage() {
         }
       });
 
-      console.log("Step 2 Submitted:", data);
-      console.log("Freight Forwarder signup with complete data:", completeData);
+      // console.log("Step 2 Submitted:", data);
+      // console.log("Freight Forwarder signup with complete data:", completeData);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/freight-forwarder-registration/`,
@@ -258,13 +271,31 @@ export default function SignupPage() {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("Freight Forwarder signup failed:", errorText);
-        toast.error(`Signup failed: ${response.statusText}`);
+
+        // Map common errors to user-friendly messages
+        const errorMap = {
+          email: "Email is already in use.",
+          phone: "Phone number is already in use.",
+          401: "Unauthorized: Please check your credentials.",
+        };
+
+        // Try to detect keyword-based errors
+        const matchedKeyword = Object.keys(errorMap).find(key =>
+          errorText.toLowerCase().includes(key)
+        );
+
+        // Choose message: by keyword, by status code, or fallback
+        const errorMessage = matchedKeyword
+          ? errorMap[matchedKeyword as keyof typeof errorMap] // ✅ cast the key
+          : errorMap[response.status as keyof typeof errorMap] ||
+            `Signup failed: ${response.statusText || "Unexpected error"}`;
+
+        toast.error(errorMessage);
         return;
       }
 
-      const result = await response.json();
-      console.log("Freight Forwarder signup successful:", result);
+      // const result = await response.json();
+      // console.log("Freight Forwarder signup successful:", result);
       toast.success(
         "Signup successful! Please check your email for verification."
       );
