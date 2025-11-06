@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
@@ -16,6 +16,8 @@ import {
   Plus,
   Search,
   Ship,
+  Truck,
+  X,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -46,41 +48,34 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import {
-  shipmentApi,
   ShipmentResponse,
+  useDeleteShipment,
+  useShipments,
 } from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
 
 export default function ShipmentsListPage() {
   const router = useRouter();
-  const [shipments, setShipments] = useState<ShipmentResponse[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+
+  // Use TanStack Query hooks
+  const { data: shipments = [], isLoading, error } = useShipments();
+  const deleteShipmentMutation = useDeleteShipment();
+
   const [searchQuery, setSearchQuery] = useState("");
+  const [trackingIdSearch, setTrackingIdSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
   const [selectedShipment, setSelectedShipment] =
     useState<ShipmentResponse | null>(null);
+  const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
 
-  useEffect(() => {
-    const fetchShipments = async () => {
-      try {
-        setIsLoading(true);
-        const response = await shipmentApi.getShipments();
-        setShipments(response);
-      } catch (error: any) {
-        console.error("Error fetching shipments:", error);
-        toast.error("Failed to load shipments", {
-          description:
-            error.response?.data?.message || "Please try again later",
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchShipments();
-  }, []);
+  // Handle error from useShipments
+  if (error) {
+    toast.error("Failed to load shipments", {
+      description: "Please try again later",
+    });
+  }
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -129,16 +124,18 @@ export default function ShipmentsListPage() {
 
     if (!confirm("Are you sure you want to delete this shipment?")) return;
 
-    try {
-      await shipmentApi.deleteShipment(id);
-      setShipments(shipments.filter(s => s.id !== id));
-      toast.success("Shipment deleted successfully");
-    } catch (error: any) {
-      console.error("Error deleting shipment:", error);
-      toast.error("Failed to delete shipment", {
-        description: error.response?.data?.message || "Please try again later",
-      });
-    }
+    deleteShipmentMutation.mutate(id, {
+      onSuccess: () => {
+        toast.success("Shipment deleted successfully");
+      },
+      onError: (error: any) => {
+        console.error("Error deleting shipment:", error);
+        toast.error("Failed to delete shipment", {
+          description:
+            error.response?.data?.message || "Please try again later",
+        });
+      },
+    });
   };
 
   // Generate map URL based on shipment route
@@ -211,6 +208,10 @@ export default function ShipmentsListPage() {
               Map
             </Button>
           </div>
+          <Button onClick={() => router.push("/ff/shipments/create")}>
+            <Plus className="mr-2 h-4 w-4" />
+            Create Shipment
+          </Button>
         </div>
       </div>
 
@@ -262,61 +263,199 @@ export default function ShipmentsListPage() {
         </Card>
       </div>
 
-      {/* Filters and Search */}
+      {/* Enhanced Search Section */}
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Filter className="h-5 w-5" />
-            <span>Filters</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <Input
-                placeholder="Search shipments by tracking id..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center space-x-2">
+              <Search className="h-5 w-5" />
+              <span>Search & Filters</span>
+            </CardTitle>
+            <div className="flex items-center space-x-2">
+              {(trackingIdSearch ||
+                searchQuery ||
+                statusFilter !== "all" ||
+                typeFilter !== "all" ||
+                modeFilter !== "all") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={clearAllFilters}
+                  className="text-gray-600"
+                >
+                  <X className="mr-2 h-4 w-4" />
+                  Clear All
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowAdvancedSearch(!showAdvancedSearch)}
+                className="text-gray-600"
+              >
+                <Filter className="mr-2 h-4 w-4" />
+                {showAdvancedSearch ? "Hide" : "Advanced"}
+              </Button>
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="All Statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="Pending">Pending</SelectItem>
-                <SelectItem value="In Transit">In Transit</SelectItem>
-                <SelectItem value="Delivered">Delivered</SelectItem>
-                <SelectItem value="Cancelled">Cancelled</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="All Types" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="Import">Import</SelectItem>
-                <SelectItem value="Export">Export</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={modeFilter} onValueChange={setModeFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="All Modes" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Modes</SelectItem>
-                <SelectItem value="Air Freight">Air Freight</SelectItem>
-                <SelectItem value="Land Freight">Land Freight</SelectItem>
-                <SelectItem value="Sea Freight SSL">Sea Freight SSL</SelectItem>
-                <SelectItem value="Sea Freight LCL">Sea Freight LCL</SelectItem>
-                <SelectItem value="Sea Freight FCL">Sea Freight FCL</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Quick Tracking Search */}
+          <div className="relative">
+            <Truck className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-primary" />
+            <Input
+              placeholder="Enter tracking ID for instant search..."
+              value={trackingIdSearch}
+              onChange={e => setTrackingIdSearch(e.target.value)}
+              className="text-md pl-12"
+            />
+            {trackingIdSearch && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setTrackingIdSearch("")}
+                className="absolute right-2 top-1/2 h-7 w-7 -translate-y-1/2 p-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
+
+          {/* Advanced Search - Collapsible */}
+          {showAdvancedSearch && (
+            <div className="space-y-4 border-t pt-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Input
+                    placeholder="Search by shipper, commodity, ports..."
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="Pending">Pending</SelectItem>
+                    <SelectItem value="In Transit">In Transit</SelectItem>
+                    <SelectItem value="Delivered">Delivered</SelectItem>
+                    <SelectItem value="Cancelled">Cancelled</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Types" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="Import">Import</SelectItem>
+                    <SelectItem value="Export">Export</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={modeFilter} onValueChange={setModeFilter}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Modes" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Modes</SelectItem>
+                    <SelectItem value="Air Freight">Air Freight</SelectItem>
+                    <SelectItem value="Land Freight">Land Freight</SelectItem>
+                    <SelectItem value="Sea Freight SSL">
+                      Sea Freight SSL
+                    </SelectItem>
+                    <SelectItem value="Sea Freight LCL">
+                      Sea Freight LCL
+                    </SelectItem>
+                    <SelectItem value="Sea Freight FCL">
+                      Sea Freight FCL
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+
+          {/* Active Filters Display */}
+          {(trackingIdSearch ||
+            searchQuery ||
+            statusFilter !== "all" ||
+            typeFilter !== "all" ||
+            modeFilter !== "all") && (
+            <div className="flex flex-wrap gap-2 border-t pt-4">
+              <span className="text-sm font-medium text-gray-600">
+                Active filters:
+              </span>
+              {trackingIdSearch && (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  Tracking: {trackingIdSearch}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setTrackingIdSearch("")}
+                    className="h-4 w-4 p-0 hover:bg-transparent"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </Badge>
+              )}
+              {searchQuery && (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  Search: {searchQuery}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSearchQuery("")}
+                    className="h-4 w-4 p-0 hover:bg-transparent"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </Badge>
+              )}
+              {statusFilter !== "all" && (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  Status: {statusFilter}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setStatusFilter("all")}
+                    className="h-4 w-4 p-0 hover:bg-transparent"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </Badge>
+              )}
+              {typeFilter !== "all" && (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  Type: {typeFilter}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setTypeFilter("all")}
+                    className="h-4 w-4 p-0 hover:bg-transparent"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </Badge>
+              )}
+              {modeFilter !== "all" && (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  Mode: {modeFilter}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setModeFilter("all")}
+                    className="h-4 w-4 p-0 hover:bg-transparent"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </Badge>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -335,13 +474,27 @@ export default function ShipmentsListPage() {
                   No shipments found
                 </p>
                 <p className="text-gray-600">
-                  {searchQuery ||
+                  {trackingIdSearch ||
+                  searchQuery ||
                   statusFilter !== "all" ||
                   typeFilter !== "all" ||
                   modeFilter !== "all"
                     ? "Try adjusting your filters"
-                    : "No shipments found at the moment"}
+                    : "Create your first shipment to get started"}
                 </p>
+                {!trackingIdSearch &&
+                  !searchQuery &&
+                  statusFilter === "all" &&
+                  typeFilter === "all" &&
+                  modeFilter === "all" && (
+                    <Button
+                      className="mt-4"
+                      onClick={() => router.push("/ff/shipments/create")}
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      Create Shipment
+                    </Button>
+                  )}
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -534,7 +687,9 @@ export default function ShipmentsListPage() {
                               </div>
                               <div className="mt-2">
                                 <Badge
-                                  className={getStatusColor(shipment.status)}
+                                  className={getStatusColor(
+                                    shipment?.status ?? ""
+                                  )}
                                 >
                                   {shipment.status}
                                 </Badge>
@@ -580,7 +735,7 @@ export default function ShipmentsListPage() {
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                   onClick={() =>
-                                    handleDeleteShipment(shipment.id)
+                                    handleDeleteShipment(shipment?.id ?? "")
                                   }
                                   className="text-red-600"
                                 >
@@ -662,7 +817,9 @@ export default function ShipmentsListPage() {
                 <div className="space-y-2 text-sm">
                   <div>
                     <span className="text-gray-500">Status:</span>{" "}
-                    <Badge className={getStatusColor(selectedShipment.status)}>
+                    <Badge
+                      className={getStatusColor(selectedShipment?.status ?? "")}
+                    >
                       {selectedShipment.status}
                     </Badge>
                   </div>

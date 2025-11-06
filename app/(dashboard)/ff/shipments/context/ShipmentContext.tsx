@@ -17,7 +17,9 @@ import {
   UpdateShipmentRequest,
   VendorPaymentType,
 } from "../types";
-import { shipmentApi } from "../services/shipmentApi";
+import { useShipment as useShipmentQuery, useUpdateShipment } from "@/lib/api";
+import { mockTimelineData, vendorPaymentsData } from "../lib/data";
+import type { Shipment } from "@/lib/api/types";
 
 const ShipmentContext = createContext<ShipmentContextType | undefined>(
   undefined
@@ -29,14 +31,15 @@ interface ShipmentProviderProps {
 }
 
 export function ShipmentProvider({ children, id }: ShipmentProviderProps) {
-  // Primary state - using API data as single source of truth
-  const [currentShipment, setCurrentShipment] = useState<BaseShipment | null>(
-    null
-  );
-  const [currentShipmentLoading, setCurrentShipmentLoading] = useState(false);
-  const [currentShipmentError, setCurrentShipmentError] = useState<
-    string | null
-  >(null);
+  // Use Tanstack Query for shipment data
+  const {
+    data: currentShipment,
+    isLoading: currentShipmentLoading,
+    error: currentShipmentError,
+    refetch: refetchShipment,
+  } = useShipmentQuery(id || "");
+
+  const updateShipmentMutation = useUpdateShipment();
 
   // Dashboard state - derived from API data
   const [timelineData, setTimelineData] = useState<TimelineItemType[]>([]);
@@ -45,102 +48,81 @@ export function ShipmentProvider({ children, id }: ShipmentProviderProps) {
   const [error] = useState<string | null>(null);
 
   // Helper: Map API response to legacy ShipmentData format for backward compatibility
-  const mapToLegacyFormat = useCallback(
-    (shipment: BaseShipment): ShipmentData => {
-      return {
-        // Map to legacy format
-        origin: shipment.origin_port,
-        destination: shipment.destination_port,
-        // shipper: shipment.shipper,
-        consignee: shipment.consignee_number,
-        bookingDate: shipment.shipment_start_date,
-        recipient: shipment.bco_name,
-        importDetails: shipment.cargo_description,
-        insurancePolicy: shipment.insurance ? "Covered" : "Not Covered",
-        invoiceId: shipment.bl_number,
-        services: [
-          { name: "Freight Charges", amount: "$2,500.00" },
-          { name: "Documentation", amount: "$150.00" },
-          {
-            name: "Insurance",
-            amount: shipment.insurance ? "$300.00" : "$0.00",
-          },
-        ],
+  const mapToLegacyFormat = useCallback((shipment: Shipment): ShipmentData => {
+    return {
+      // Include all original fields first
+      ...shipment,
 
-        // Include all original fields
-        ...shipment,
+      // Override with legacy format mappings
+      origin: shipment.origin_port || "",
+      destination: shipment.destination_port || "",
+      shipper: shipment.bco_name || "",
+      consignee: shipment.consignee_number || "",
+      bookingDate: shipment.shipment_start_date || "",
+      recipient: shipment.bco_name || "",
+      importDetails: shipment.cargo_description || "",
+      insurancePolicy: shipment.insurance ? "Covered" : "Not Covered",
+      invoiceId: shipment.bl_number || "",
+      services: [
+        { name: "Freight Charges", amount: "$2,500.00" },
+        { name: "Documentation", amount: "$150.00" },
+        {
+          name: "Insurance",
+          amount: shipment.insurance ? "$300.00" : "$0.00",
+        },
+      ],
 
-        // Additional derived fields
-        carrier: shipment.shipping_line,
-        commodityName: shipment.commodity_name,
-        packageType: shipment.packaging,
-        weight: `${shipment.total_cargo_weight} ${shipment.cargo_weight_measurement || "kg"}`,
-        netWeight: shipment.total_cargo_weight,
-        grossWeight: shipment.total_cargo_weight,
-        cargoValue: "$24,000.02", // This would come from API calculation
+      // Additional derived fields
+      carrier: shipment.shipping_line || "",
+      commodityName: shipment.commodity_name || "",
+      packageType: shipment.packaging || "",
+      weight: `${shipment.total_cargo_weight || "0"} ${shipment.cargo_weight_measurement || "kg"}`,
+      netWeight: shipment.total_cargo_weight || "0",
+      grossWeight: shipment.total_cargo_weight || "0",
+      cargoValue: "$24,000.02", // This would come from API calculation
 
-        logisticsSteps: [
-          {
-            name: "Shipment Created",
-            description: "Booking confirmed and documentation prepared",
-            time: shipment.shipment_start_date,
-            status: "completed" as const,
-          },
-          {
-            name: "In Transit",
-            description: `${shipment.shipment_mode} transport in progress`,
-            time: shipment.estimated_delivery_time,
-            status:
-              shipment.status === "In Transit"
-                ? "in-progress"
-                : shipment.status === "Delivered"
-                  ? "completed"
-                  : ("pending" as const),
-          },
-          {
-            name: "Delivered",
-            description: "Cargo delivered to destination port",
-            time:
-              shipment.status === "Delivered" ? new Date().toISOString() : "",
-            status:
-              shipment.status === "Delivered"
+      logisticsSteps: [
+        {
+          name: "Shipment Created",
+          description: "Booking confirmed and documentation prepared",
+          time: shipment.shipment_start_date || "",
+          status: "completed" as const,
+        },
+        {
+          name: "In Transit",
+          description: `${shipment.shipment_mode || "Transport"} transport in progress`,
+          time: shipment.estimated_delivery_time || "",
+          status:
+            shipment.status === "In Transit"
+              ? "in-progress"
+              : shipment.status === "Delivered"
                 ? "completed"
                 : ("pending" as const),
-          },
-        ],
-      };
-    },
-    []
-  );
+        },
+        {
+          name: "Delivered",
+          description: "Cargo delivered to destination port",
+          time: shipment.status === "Delivered" ? new Date().toISOString() : "",
+          status:
+            shipment.status === "Delivered"
+              ? "completed"
+              : ("pending" as const),
+        },
+      ],
+    };
+  }, []);
 
   // Primary API methods
   const fetchShipmentById = useCallback(
     async (shipmentId: string): Promise<void> => {
-      try {
-        setCurrentShipmentLoading(true);
-        setCurrentShipmentError(null);
-
-        const response = await shipmentApi.getShipment(shipmentId);
-        setCurrentShipment(response);
-
-        // Also fetch related data
-        const [timeline, payments] = await Promise.all([
-          shipmentApi.getTimelineData(),
-          shipmentApi.getVendorPayments(),
-        ]);
-
-        setTimelineData(timeline);
-        setVendorPayments(payments);
-      } catch (err: any) {
-        console.error("Error fetching shipment:", err);
-        setCurrentShipmentError(
-          err.response?.data?.message || "Failed to fetch shipment details"
-        );
-      } finally {
-        setCurrentShipmentLoading(false);
+      if (shipmentId) {
+        await refetchShipment();
+        // Set mock data for timeline and payments
+        setTimelineData(mockTimelineData);
+        setVendorPayments(vendorPaymentsData);
       }
     },
-    []
+    [refetchShipment]
   );
 
   const updateShipment = useCallback(
@@ -148,44 +130,34 @@ export function ShipmentProvider({ children, id }: ShipmentProviderProps) {
       shipmentId: string,
       data: UpdateShipmentRequest
     ): Promise<BaseShipment> => {
-      try {
-        setCurrentShipmentLoading(true);
-        setCurrentShipmentError(null);
-
-        const response = await shipmentApi.updateShipment(shipmentId, data);
-        setCurrentShipment(response);
-
-        return response;
-      } catch (err: any) {
-        console.error("Error updating shipment:", err);
-        setCurrentShipmentError("Failed to update shipment");
-        throw err;
-      } finally {
-        setCurrentShipmentLoading(false);
-      }
+      const result = await updateShipmentMutation.mutateAsync({
+        id: shipmentId,
+        data: data as any, // Type conversion needed
+      });
+      return result as BaseShipment; // Type conversion from API response
     },
-    []
+    [updateShipmentMutation]
   );
 
   const refreshShipmentData = useCallback(async (): Promise<void> => {
     if (currentShipment?.id) {
-      await fetchShipmentById(currentShipment.id);
+      await fetchShipmentById(currentShipment.id.toString());
     }
   }, [currentShipment?.id, fetchShipmentById]);
 
   const clearCurrentShipment = useCallback(() => {
-    setCurrentShipment(null);
-    setCurrentShipmentError(null);
-    setCurrentShipmentLoading(false);
+    // With Tanstack Query, we can't directly clear the cache data
+    // but we can reset the local state
     setTimelineData([]);
     setVendorPayments([]);
   }, []);
 
-  // Payment handlers
+  // Payment handlers - Mock implementations for now
   const handleRecordPayment = useCallback(
     async (data: PaymentFormData): Promise<void> => {
       try {
-        await shipmentApi.recordPayment(data);
+        // TODO: Implement actual payment recording API
+        console.log("Recording payment:", data);
         await refreshShipmentData(); // Refresh data after payment
       } catch (err) {
         console.error("Error recording payment:", err);
@@ -198,7 +170,8 @@ export function ShipmentProvider({ children, id }: ShipmentProviderProps) {
   const handleMakePayment = useCallback(
     async (data: PaymentFormData): Promise<void> => {
       try {
-        await shipmentApi.makePayment(data);
+        // TODO: Implement actual payment API
+        console.log("Making payment:", data);
         await refreshShipmentData(); // Refresh data after payment
       } catch (err) {
         console.error("Error making payment:", err);
@@ -219,7 +192,8 @@ export function ShipmentProvider({ children, id }: ShipmentProviderProps) {
         const payment = vendorPayments[index];
         if (!payment) throw new Error("Payment not found");
 
-        await shipmentApi.updatePaymentStatus(payment.id, "Paid");
+        // TODO: Implement actual payment status update API
+        console.log("Marking payment as paid:", payment.id);
 
         // Update local state optimistically
         const updatedPayments = [...vendorPayments];
@@ -253,7 +227,8 @@ export function ShipmentProvider({ children, id }: ShipmentProviderProps) {
         const payment = vendorPayments[index];
         if (!payment) throw new Error("Payment not found");
 
-        await shipmentApi.deletePayment(payment.id);
+        // TODO: Implement actual payment deletion API
+        console.log("Deleting payment:", payment.id);
 
         // Update local state
         const updatedPayments = vendorPayments.filter((_, i) => i !== index);
@@ -276,15 +251,13 @@ export function ShipmentProvider({ children, id }: ShipmentProviderProps) {
     [vendorPayments]
   );
 
-  // Auto-fetch shipment when ID prop changes
+  // Auto-load mock data when shipment is available
   useEffect(() => {
-    if (id) {
-      fetchShipmentById(id);
+    if (currentShipment) {
+      setTimelineData(mockTimelineData);
+      setVendorPayments(vendorPaymentsData);
     }
-    return () => {
-      if (id) clearCurrentShipment();
-    };
-  }, [id, fetchShipmentById, clearCurrentShipment]);
+  }, [currentShipment]);
 
   // Derived shipment data for legacy components
   const shipmentData: ShipmentData = currentShipment
@@ -304,9 +277,9 @@ export function ShipmentProvider({ children, id }: ShipmentProviderProps) {
 
   const contextValue: ShipmentContextType = {
     // Primary state
-    currentShipment,
+    currentShipment: (currentShipment as BaseShipment) || null,
     currentShipmentLoading,
-    currentShipmentError,
+    currentShipmentError: currentShipmentError?.message || null,
 
     // Legacy state (derived from API data)
     shipmentData,

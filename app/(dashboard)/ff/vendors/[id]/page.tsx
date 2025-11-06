@@ -128,7 +128,7 @@ export default function VendorDetailPage() {
           <div>
             <h1 className="text-2xl font-bold">{vendor.name}</h1>
             <p className="text-gray-600">
-              Vendor ID: #{vendor.vendor_id.substring(0, 8)}
+              Vendor ID: #{vendor?.vendor_id?.substring(0, 8)}
             </p>
           </div>
         </div>
@@ -184,7 +184,8 @@ export default function VendorDetailPage() {
                     Service
                   </label>
                   <p className="text-lg">
-                    {vendor.services[0]?.name || "No service assigned"}
+                    {(vendor?.services && vendor?.services[0]?.name) ||
+                      "No service assigned"}
                   </p>
                 </div>
                 <div>
@@ -193,9 +194,7 @@ export default function VendorDetailPage() {
                   </label>
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-gray-400" />
-                    <p className="text-lg">
-                      {new Date(vendor.date_created).toLocaleDateString()}
-                    </p>
+                    <p className="text-lg">{new Date().toLocaleDateString()}</p>
                   </div>
                 </div>
               </div>
@@ -218,7 +217,9 @@ export default function VendorDetailPage() {
                   </label>
                   <div className="mt-1">
                     <Badge
-                      className={getPaymentTimingBadge(vendor.payment_timing)}
+                      className={getPaymentTimingBadge(
+                        vendor?.payment_timing ?? ""
+                      )}
                     >
                       {vendor.payment_timing === "BEFORE"
                         ? "Before Service"
@@ -232,7 +233,9 @@ export default function VendorDetailPage() {
                   </label>
                   <div className="mt-1">
                     <Badge
-                      className={getPaymentMethodBadge(vendor.payment_method)}
+                      className={getPaymentMethodBadge(
+                        vendor?.payment_method ?? ""
+                      )}
                     >
                       {vendor.payment_method === "BANK"
                         ? "Bank Transfer"
@@ -372,7 +375,7 @@ export default function VendorDetailPage() {
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Vendor ID:</span>
                 <span className="font-mono">
-                  #{vendor.vendor_id.substring(0, 8)}
+                  #{vendor?.vendor_id?.substring(0, 8)}
                 </span>
               </div>
               <div className="flex justify-between text-sm">
@@ -386,7 +389,7 @@ export default function VendorDetailPage() {
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Created:</span>
                 <span className="font-medium">
-                  {new Date(vendor.date_created).toLocaleDateString()}
+                  {new Date().toLocaleDateString()}
                 </span>
               </div>
             </CardContent>

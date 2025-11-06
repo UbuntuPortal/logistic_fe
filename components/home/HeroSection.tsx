@@ -1,12 +1,14 @@
 "use client";
 
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export default function HeroSection() {
+  const router = useRouter();
   const scrollToNext = () => {
     window.scrollTo({
       top: window.innerHeight,
@@ -55,6 +57,7 @@ export default function HeroSection() {
             {/* CTA Buttons */}
             <div className="flex flex-col gap-4 sm:flex-row">
               <Button
+                onClick={scrollToNext}
                 size="lg"
                 className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
               >
@@ -64,10 +67,11 @@ export default function HeroSection() {
 
               <Button
                 variant="outline"
+                onClick={() => router.push("/register")}
                 size="lg"
                 className="rounded-full px-8 py-4 font-semibold text-primary transition-all duration-300"
               >
-                Get Quote
+                Start Shipping
               </Button>
             </div>
 
@@ -93,7 +97,7 @@ export default function HeroSection() {
             <Card className="overflow-hidden border-0 shadow-2xl">
               <div className="relative">
                 <Image
-                  src="/Banner.png"
+                  src="/HeroImage2.webp"
                   alt="Ubuntu Logistics Operations"
                   width={600}
                   height={400}

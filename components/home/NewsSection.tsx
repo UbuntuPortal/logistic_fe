@@ -206,20 +206,20 @@ export default function NewsSection() {
                 </Card>
               </div>
 
-              <Button
+              {/* <Button
                 size="lg"
                 className="transform rounded-full bg-gradient-to-r from-green-600 to-emerald-600 px-8 py-4 font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-green-700 hover:to-emerald-700 hover:shadow-xl"
               >
                 Learn about sustainability
                 <ChevronRight className="ml-2 h-5 w-5" />
-              </Button>
+              </Button> */}
             </div>
 
             <div className="relative">
               <Card className="overflow-hidden border-0 bg-gradient-to-br from-green-500 to-emerald-600 shadow-2xl">
                 <CardContent className="p-8">
                   <Image
-                    src="/BannerTruck.png"
+                    src="/HeroImage.webp"
                     alt="Sustainable Logistics"
                     width={500}
                     height={400}
