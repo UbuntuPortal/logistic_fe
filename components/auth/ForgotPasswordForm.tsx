@@ -23,7 +23,6 @@ export const ForgotPasswordForm: React.FC = () => {
 
   async function onSubmit(values: ForgotPasswordValues) {
     try {
-      // Trigger forgot-password flow. Endpoint may be implemented in the backend.
       await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
