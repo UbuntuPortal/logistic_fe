@@ -99,7 +99,9 @@ export default function ShipmentsListPage() {
 
   const filteredShipments = shipments.filter(shipment => {
     const matchesSearch =
-      shipment.tracking_id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (shipment.tracking_id ?? "")
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
       shipment.shipper.toLowerCase().includes(searchQuery.toLowerCase()) ||
       shipment.commodity_name
         .toLowerCase()
@@ -119,7 +121,12 @@ export default function ShipmentsListPage() {
     return matchesSearch && matchesStatus && matchesType && matchesMode;
   });
 
-  const handleDeleteShipment = async (id: string) => {
+  const handleDeleteShipment = async (id?: string) => {
+    if (!id) {
+      toast.error("Shipment id is missing");
+      return;
+    }
+
     if (!confirm("Are you sure you want to delete this shipment?")) return;
 
     try {
@@ -151,6 +158,15 @@ export default function ShipmentsListPage() {
       lat: 37.7749 + index * 0.1,
       lng: -122.4194 + index * 0.1,
     }));
+  };
+
+  // Safe navigation helper: ensure we have an id before routing
+  const navigateToShipment = (id?: string, suffix = "") => {
+    if (!id) {
+      toast.error("Shipment id is missing");
+      return;
+    }
+    router.push(`/ff/shipments/${id}${suffix}`);
   };
 
   if (isLoading) {
@@ -396,7 +412,7 @@ export default function ShipmentsListPage() {
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem
                                 onClick={() =>
-                                  router.push(`/ff/shipments/${shipment.id}`)
+                                  navigateToShipment(shipment.id ?? "")
                                 }
                               >
                                 <Eye className="mr-2 h-4 w-4" />
@@ -413,9 +429,7 @@ export default function ShipmentsListPage() {
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() =>
-                                  router.push(
-                                    `/ff/shipments/${shipment.id}/edit`
-                                  )
+                                  navigateToShipment(shipment.id ?? "", "/edit")
                                 }
                               >
                                 <Edit className="mr-2 h-4 w-4" />
@@ -535,8 +549,9 @@ export default function ShipmentsListPage() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem
                                   onClick={() =>
-                                    router.push(
-                                      `/ff/shipments/${shipment.id}/view`
+                                    navigateToShipment(
+                                      shipment.id ?? "",
+                                      "/view"
                                     )
                                   }
                                 >
@@ -545,7 +560,7 @@ export default function ShipmentsListPage() {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() =>
-                                    router.push(`/ff/shipments/${shipment.id}`)
+                                    navigateToShipment(shipment.id ?? "")
                                   }
                                 >
                                   <ExternalLink className="mr-2 h-4 w-4" />
@@ -553,8 +568,9 @@ export default function ShipmentsListPage() {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() =>
-                                    router.push(
-                                      `/ff/shipments/${shipment.id}/edit`
+                                    navigateToShipment(
+                                      shipment.id ?? "",
+                                      "/edit"
                                     )
                                   }
                                 >
@@ -670,9 +686,7 @@ export default function ShipmentsListPage() {
             <div className="mt-4 flex space-x-2">
               <Button
                 variant="outline"
-                onClick={() =>
-                  router.push(`/ff/shipments/${selectedShipment.id}`)
-                }
+                onClick={() => navigateToShipment(selectedShipment.id ?? "")}
               >
                 <ExternalLink className="mr-2 h-4 w-4" />
                 Full Tracking Details
@@ -680,7 +694,7 @@ export default function ShipmentsListPage() {
               <Button
                 variant="outline"
                 onClick={() =>
-                  router.push(`/ff/shipments/${selectedShipment.id}/edit`)
+                  navigateToShipment(selectedShipment.id ?? "", "/edit")
                 }
               >
                 <Edit className="mr-2 h-4 w-4" />
