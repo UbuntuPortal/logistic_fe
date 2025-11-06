@@ -6,7 +6,7 @@ import axios from "axios";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 export default function ActivateAccount({
   params,
