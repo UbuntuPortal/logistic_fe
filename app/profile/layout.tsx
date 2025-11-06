@@ -109,7 +109,7 @@ export default function ProfileLayout({
           { name: "Shipments", icon: ShipWheel, href: "/bco/shipments" },
           // { name: "Vendors/LSPs", icon: ShoppingCart, href: "/bco/vendors-lsp" },
           // { name: "Workflows", icon: Cable, href: "/bco/workflows" },
-          { name: "Analytics", icon: ChartColumn, href: "/bco/analytics" },
+          // { name: "Analytics", icon: ChartColumn, href: "/bco/analytics" },
           {
             name: "Settings",
             icon: SlidersHorizontalIcon,
