@@ -166,6 +166,18 @@ export default function ShipmentsListPage() {
     router.push(`/ff/shipments/${id}${suffix}`);
   };
 
+  // Clear all filters and reset view state
+  const clearAllFilters = () => {
+    setTrackingIdSearch("");
+    setSearchQuery("");
+    setStatusFilter("all");
+    setTypeFilter("all");
+    setModeFilter("all");
+    setShowAdvancedSearch(false);
+    setSelectedShipment(null);
+    setViewMode("list");
+  };
+
   if (isLoading) {
     return (
       <div className="container mx-auto max-w-7xl px-4 py-6">
@@ -546,7 +558,9 @@ export default function ShipmentsListPage() {
                         <TableCell>{shipment.shipment_type}</TableCell>
                         <TableCell>{shipment.shipment_mode}</TableCell>
                         <TableCell>
-                          <Badge className={getStatusColor(shipment.status)}>
+                          <Badge
+                            className={getStatusColor(shipment.status ?? "")}
+                          >
                             {shipment.status}
                           </Badge>
                         </TableCell>
