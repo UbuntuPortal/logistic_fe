@@ -3,8 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +15,7 @@ import {
 export default function ForgotPasswordPage() {
   return (
     <div className="flex min-h-screen w-full flex-col overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
-      <ToastContainer />
+      {/* Toaster is provided globally in Providers */}
       <div className="flex flex-1">
         {/* Left side - Image */}
         <div className="hidden w-1/2 flex-col items-center justify-center p-4 lg:flex">
