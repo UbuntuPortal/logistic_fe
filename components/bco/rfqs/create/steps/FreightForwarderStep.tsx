@@ -457,7 +457,7 @@ export default function FreightForwarderStep({
             </SelectTrigger>
             {/* Make the dropdown shorter and scrollable, and add a small search input */}
             <SelectContent className="max-h-60">
-              <div className="px-3 py-2">
+              <div className="sticky top-0 z-10 border-b border-muted bg-popover/80 px-3 py-2 backdrop-blur-sm">
                 <input
                   type="text"
                   value={countrySearch}
