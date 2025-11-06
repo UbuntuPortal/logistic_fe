@@ -40,7 +40,7 @@ export default function RootLayout({
     { name: "Shipments", icon: ShipWheel, href: "/ff/shipments" },
     { name: "Tracking", icon: Map, href: "/ff/tracking" },
     { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors" },
-    { name: "Messaging", icon: MessageCircle, href: "/bco/messaging" },
+    { name: "Messaging", icon: MessageCircle, href: "/ff/messaging" },
     { name: "Workflows", icon: Cable, href: "/ff/workflow" },
     { name: "Analytics", icon: ChartColumn, href: "/ff/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/ff/settings" },
