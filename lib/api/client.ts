@@ -4,7 +4,7 @@ import { getSession } from "next-auth/react";
 const API_TIMEOUT = 10000;
 
 export const authClient: AxiosInstance = axios.create({
-  baseURL: "https://request-service-4jey.onrender.com/api",
+  baseURL: `${process.env.NEXT_PUBLIC_REQUEST_BACKEND_API_URL}/api`,
   timeout: API_TIMEOUT,
   headers: {
     "Content-Type": "application/json",
@@ -12,7 +12,7 @@ export const authClient: AxiosInstance = axios.create({
 });
 
 export const backendClient: AxiosInstance = axios.create({
-  baseURL: "https://ubuntu-logistics-backend-lmyi.onrender.com/api",
+  baseURL: `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api`,
   timeout: API_TIMEOUT,
   headers: {
     "Content-Type": "application/json",

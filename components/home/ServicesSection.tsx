@@ -1,3 +1,4 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -12,8 +13,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useRouter } from "next/navigation";
 
 export default function ServicesSection() {
+  const router = useRouter();
   const mainServices = [
     {
       title: "Container Shipping",
@@ -139,13 +142,13 @@ export default function ServicesSection() {
                   ))}
                 </div>
 
-                <Link
+                {/* <Link
                   href={service.href}
                   className="group/link inline-flex items-center font-semibold text-primary hover:text-primary/80"
                 >
                   Learn more
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover/link:translate-x-1" />
-                </Link>
+                </Link> */}
               </CardContent>
             </Card>
           ))}
@@ -188,10 +191,11 @@ export default function ServicesSection() {
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
             <Button
+              onClick={() => router.push("/register")}
               size="lg"
               className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
             >
-              Uncover our freight solutions
+              Get started now
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
             <Button

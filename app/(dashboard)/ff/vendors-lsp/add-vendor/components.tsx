@@ -210,8 +210,8 @@ export const AddVendorDetailsForm = ({
                 Select Service
               </option>
               {services.map(service => (
-                <option key={service.id} value={service.id.toString()}>
-                  {service.name}
+                <option key={service?.id} value={service?.id?.toString() || ""}>
+                  {service?.name}
                 </option>
               ))}
               <option value="add-service">+ Add a Service</option>
@@ -241,7 +241,7 @@ export const AddVendorDetailsForm = ({
                         handleInputChange({
                           target: {
                             name: "service_ids",
-                            value: JSON.stringify([data.id.toString()]),
+                            value: JSON.stringify([data?.id?.toString() || ""]),
                           },
                         } as React.ChangeEvent<HTMLInputElement>);
                         setShowAddService(false);

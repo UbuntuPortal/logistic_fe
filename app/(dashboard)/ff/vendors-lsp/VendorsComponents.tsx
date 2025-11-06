@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Loader, Plus, EditIcon, Trash2 } from "lucide-react";
+import { EditIcon, Loader, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  useVendors,
-  useUpdateVendor,
+  CreateVendor,
   useDeleteVendor,
-  useServices,
+  useUpdateVendor,
+  useVendors,
 } from "@/lib/api";
 
 interface Vendor {
@@ -19,7 +19,6 @@ interface Vendor {
   days_due: string;
   percentage_due: string;
   payment_method: string;
-  date_created: string;
   service_ids: number[];
   services: Array<{ id: string; name: string }>;
   country?: string;
@@ -30,7 +29,7 @@ interface Vendor {
 }
 
 interface VendorTableRowProps {
-  vendor: Vendor;
+  vendor: CreateVendor;
   handleEdit: (id: string) => void;
   handleRemove: (id: string) => void;
 }
@@ -68,7 +67,7 @@ const VendorTableRow = ({
         />
       </td>
       <td className="bg-[#FFFFFF] py-4 text-left uppercase text-primary">
-        #{vendor.vendor_id.substring(0, 8)}
+        #{vendor?.vendor_id?.substring(0, 8)}
       </td>
       <td className="bg-[#FFFFFF] px-2 py-4 text-left md:px-0">
         {vendor.payment_timing === "AFTER" ? "After Service" : "Before Service"}
@@ -77,7 +76,7 @@ const VendorTableRow = ({
         {vendor.name}
       </td>
       <td className="bg-[#FFFFFF] px-2 py-4 text-left md:px-0">
-        {vendor.services[0]?.name}
+        {vendor?.services ? vendor?.services[0]?.name : ""}
       </td>
       <td className="bg-[#FFFFFF] px-2 py-4 text-left md:px-0">
         {vendor.days_due}
@@ -90,7 +89,7 @@ const VendorTableRow = ({
           <Button
             variant="outline"
             size="icon"
-            onClick={() => handleEdit(vendor.vendor_id)}
+            onClick={() => handleEdit(vendor?.vendor_id ?? "")}
           >
             <span className="sr-only">Edit</span>
             <EditIcon className="h-4 w-4" />
@@ -98,7 +97,7 @@ const VendorTableRow = ({
           <Button
             variant="destructive"
             size="icon"
-            onClick={() => handleRemove(vendor.vendor_id)}
+            onClick={() => handleRemove(vendor?.vendor_id ?? "")}
           >
             <span className="sr-only">Remove</span>
             <Trash2 className="h-4 w-4" />
@@ -186,7 +185,7 @@ export const VendorTable = () => {
   const handleEdit = (id: string) => {
     const vendor = vendors.find(v => v.vendor_id === id);
     if (vendor) {
-      setVendorToEdit(vendor);
+      setVendorToEdit(vendor as unknown as Vendor);
       setEditModalOpen(true);
     }
   };
@@ -232,7 +231,7 @@ export const VendorTable = () => {
     if (!vendorToEdit) return;
 
     updateVendorMutation.mutate(
-      { id: vendorToEdit.vendor_id, data: vendorToEdit },
+      { vendorId: vendorToEdit.vendor_id, data: vendorToEdit as any },
       {
         onSuccess: () => {
           toast.success("Vendor updated successfully");
@@ -271,7 +270,9 @@ export const VendorTable = () => {
       <div className="flex h-64 flex-col items-center justify-center gap-4 text-lg font-semibold text-gray-500">
         <div className="text-center text-red-500">
           <p className="mb-2 text-xl">⚠️ Failed to load vendors</p>
-          <p className="text-sm font-normal">{error}</p>
+          <p className="text-sm font-normal">
+            {error?.message || String(error)}
+          </p>
         </div>
         <button
           onClick={handleRetry}

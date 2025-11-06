@@ -140,4 +140,47 @@ export const shipmentApi = {
       throw error;
     }
   },
+
+  // Backwards-compatible: return an array of shipments for legacy callers
+  getShipments: async (): Promise<any[]> => {
+    try {
+      // If shipmentData already contains a list of items use it, otherwise synthesize
+      const maybeItems = (shipmentData as any).items;
+      if (Array.isArray(maybeItems)) return maybeItems;
+
+      // Build a minimal shipment object from the single shipmentData entry
+      const item = shipmentData as any;
+      const sample = {
+        id: item.id || "sample-1",
+        tracking_id: item.invoiceId || "SHIP0001",
+        shipper: item.shipper || "",
+        commodity_name: item.importDetails || "",
+        origin_port: item.origin || "",
+        destination_port: item.destination || "",
+        shipment_type: "Import",
+        shipment_mode: "Sea Freight FCL",
+        status: "Pending",
+        estimated_delivery: new Date().toISOString(),
+        cargo_quantity: 1,
+        total_cargo_weight: 0,
+        cargo_weight_measurement: "kg",
+      };
+
+      return [sample];
+    } catch (error) {
+      console.error("Error fetching shipments list:", error);
+      throw error;
+    }
+  },
+
+  // Backwards-compatible delete for legacy callers
+  deleteShipment: async (shipmentId: string): Promise<any> => {
+    try {
+      console.log(`Deleting shipment ${shipmentId}`);
+      return { success: true, shipmentId };
+    } catch (error) {
+      console.error("Error deleting shipment:", error);
+      throw error;
+    }
+  },
 };

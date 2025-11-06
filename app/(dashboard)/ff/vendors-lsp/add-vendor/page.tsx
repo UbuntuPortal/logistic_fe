@@ -64,7 +64,7 @@ const AddVendorPage = () => {
         formData.days_due === "" ? undefined : parseInt(formData.days_due, 10),
     };
 
-    createVendorMutation.mutate(body, {
+    createVendorMutation.mutate(body as any, {
       onSuccess: () => {
         toast.success("Vendor Added Successfully");
         router.push("/ff/vendors");
