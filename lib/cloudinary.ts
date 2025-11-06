@@ -19,6 +19,8 @@ export const uploadToCloudinary = async (
     formData.append("folder", `logistics-portal/${folder}`);
   }
 
+  formData.append("resource_type", "auto");
+
   const response = await fetch(
     `https://api.cloudinary.com/v1_1/${
       process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME

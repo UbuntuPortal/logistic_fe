@@ -41,38 +41,11 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const services = [
-    {
-      name: "Container Shipping",
-      icon: Package,
-      href: "/services/container",
-      description: "Ocean freight solutions across Africa",
-    },
-    {
-      name: "Warehousing Solutions",
-      icon: Warehouse,
-      href: "/services/warehouse",
-      description: "Strategic distribution centers",
-    },
-    {
-      name: "Freight Transport",
-      icon: Truck,
-      href: "/services/freight",
-      description: "Road transport and logistics",
-    },
-    {
-      name: "Route Optimization",
-      icon: Navigation,
-      href: "/services/routes",
-      description: "AI-powered route planning",
-    },
-  ];
-
   return (
     <header
       className={cn(
         "sticky top-0 z-50 w-full bg-primary-900 transition-all duration-300",
-        scrolled ? "bg-primary-700 shadow-lg backdrop-blur-sm" : "shadow-sm"
+        scrolled ? "bg-primary-800 shadow-lg backdrop-blur-sm" : "shadow-sm"
       )}
     >
       <div className="container mx-auto px-4">
@@ -88,71 +61,17 @@ export default function Header() {
               Home
             </Link>
 
-            {/* Services Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center space-x-1 text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50">
-                <span>Services</span>
-                <ChevronDown className="h-4 w-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-72 border-0 p-4 shadow-xl"
-                align="start"
-              >
-                <div className="space-y-2">
-                  {services.map(service => (
-                    <DropdownMenuItem
-                      key={service.name}
-                      asChild
-                      className="p-0"
-                    >
-                      <Link
-                        href={service.href}
-                        className="group flex items-start space-x-3 rounded-lg p-3 transition-colors duration-200 hover:bg-primary-50"
-                      >
-                        <div className="rounded-lg bg-primary-500 p-2 transition-colors group-hover:bg-primary-200">
-                          <service.icon className="h-4 w-4 text-primary-50" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="mb-1 text-sm font-semibold text-gray-900">
-                            {service.name}
-                          </div>
-                          <div className="text-xs text-gray-600">
-                            {service.description}
-                          </div>
-                        </div>
-                        <ArrowRight className="h-4 w-4 text-gray-400 opacity-0 transition-opacity group-hover:opacity-100" />
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </div>
-                <div className="mt-3 border-t pt-3">
-                  <Link
-                    href="/services"
-                    className="flex items-center justify-center rounded-lg py-2 text-sm font-semibold text-primary-600 transition-colors hover:bg-primary-50 hover:text-primary-700"
-                  >
-                    View all services
-                    <ArrowRight className="ml-1 h-4 w-4" />
-                  </Link>
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
             <Link
-              href="/platform"
+              href="https://ubuntuafrica.tech"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
-              Platform
+              About Us
             </Link>
 
             <Link
-              href="/about"
-              className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
-            >
-              About
-            </Link>
-
-            <Link
-              href="/contact"
+              href="/contacts"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               Contact
@@ -162,12 +81,14 @@ export default function Header() {
           {/* Desktop Actions */}
           <div className="hidden items-center space-x-4 lg:flex">
             {/* Track Shipment */}
-            <Button
-              variant="ghost"
-              className="text-sm font-medium text-white hover:bg-primary-50 hover:text-primary-700"
-            >
-              Track Shipment
-            </Button>
+            <Link href="/login">
+              <Button
+                variant="ghost"
+                className="border text-sm font-medium text-white hover:bg-primary-50 hover:text-primary-700"
+              >
+                Login
+              </Button>
+            </Link>
 
             {/* CTA Button */}
             <Link href="/register">
@@ -181,21 +102,25 @@ export default function Header() {
           <div className="flex items-center lg:hidden">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9">
-                  <Menu className="h-5 w-5" />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 bg-white"
+                >
+                  <Menu className="h-7 w-7" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-80 bg-white p-0">
                 <SheetHeader className="border-b p-6">
                   <div className="flex items-center space-x-3">
                     <Image
-                      src="/LogoU.png"
+                      src="/portexperience.png"
                       alt="Ubuntu Logistics"
                       height={32}
                       width={32}
                     />
                     <SheetTitle className="text-left text-lg font-bold">
-                      Ubuntu<span className="text-primary-50">Logistics</span>
+                      Ubuntu<span className="text-primary">Logistics</span>
                     </SheetTitle>
                   </div>
                 </SheetHeader>
@@ -205,59 +130,41 @@ export default function Header() {
                   <div className="space-y-1">
                     <Link
                       href="/"
-                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                      className="block py-3 font-medium text-primary transition-colors"
                     >
                       Home
                     </Link>
 
-                    <div className="py-2">
-                      <div className="mb-3 font-semibold text-gray-900">
-                        Services
-                      </div>
-                      <div className="space-y-1 pl-4">
-                        {services.map(service => (
-                          <Link
-                            key={service.name}
-                            href={service.href}
-                            className="flex items-center space-x-3 py-2 text-gray-600 transition-colors hover:text-primary-50"
-                          >
-                            <service.icon className="h-4 w-4" />
-                            <span className="text-sm">{service.name}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
                     <Link
-                      href="/platform"
-                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                      href="https://ubuntuafrica.tech"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block py-3 font-medium text-primary transition-colors"
                     >
-                      Platform
+                      About Us
                     </Link>
 
                     <Link
-                      href="/about"
-                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
-                    >
-                      About
-                    </Link>
-
-                    <Link
-                      href="/contact"
-                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
+                      href="/contacts"
+                      className="block py-3 font-medium text-primary transition-colors"
                     >
                       Contact
                     </Link>
                   </div>
 
                   {/* CTA Buttons */}
-                  <div className="space-y-3 border-t pt-4">
-                    <Button
+                  <div className="space-y-4 border-t pt-4">
+                    {/* <Button
                       variant="outline"
                       className="w-full border-gray-300 text-white hover:border-primary-600 hover:text-primary-50"
                     >
                       Track Shipment
-                    </Button>
+                    </Button> */}
+                    <Link href="/login">
+                      <Button className="mb-3 w-full bg-primary-600 font-semibold text-white hover:bg-primary-700">
+                        Login
+                      </Button>
+                    </Link>
                     <Link href="/register">
                       <Button className="w-full bg-primary-600 font-semibold text-white hover:bg-primary-700">
                         Get Started

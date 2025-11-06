@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Icons } from "@/components/ui/icons";
 
-export default function VerifyAccount() {
+export default function VerifyAccountPage() {
   const router = useRouter();
   const [progress, setProgress] = useState(0);
 
