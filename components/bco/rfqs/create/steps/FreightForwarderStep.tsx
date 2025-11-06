@@ -8,6 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectSeparator,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { Building2, Check, Globe, Mail, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AFRICAN_COUNTRIES as countries } from "@/constants/countries";
 
 export type FFSelectionInfo = {
   selectedCountry: string;
@@ -43,13 +45,7 @@ interface FreightForwarderStepProps {
   onValidationChange: (isValid: boolean) => void;
 }
 
-const countries = [
-  { code: "KE", name: "Kenya" },
-  { code: "GH", name: "Ghana" },
-  { code: "ZA", name: "South Africa" },
-  { code: "EG", name: "Egypt" },
-  { code: "RW", name: "Rwanda" },
-];
+// Countries list is imported from constants/countries.ts
 
 const MIN_SELECTION = 1;
 const MAX_SELECTION = 5;
@@ -62,6 +58,7 @@ export default function FreightForwarderStep({
   const [freightForwarders, setFreightForwarders] = useState<
     FreightForwarder[]
   >([]);
+  const [countrySearch, setCountrySearch] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const session = useSession();
 
@@ -458,12 +455,31 @@ export default function FreightForwarderStep({
             <SelectTrigger className="max-w-md">
               <SelectValue placeholder="Select Country" />
             </SelectTrigger>
-            <SelectContent>
-              {countries.map(country => (
-                <SelectItem key={country.code} value={country.code}>
-                  {country.name}
-                </SelectItem>
-              ))}
+            {/* Make the dropdown shorter and scrollable, and add a small search input */}
+            <SelectContent className="max-h-60">
+              <div className="px-3 py-2">
+                <input
+                  type="text"
+                  value={countrySearch}
+                  onChange={e => setCountrySearch(e.target.value)}
+                  placeholder="Search country..."
+                  className="w-full rounded-md border bg-background px-2 py-1 text-sm outline-none placeholder:text-muted-foreground"
+                />
+              </div>
+              <SelectSeparator />
+              {countries
+                .filter(
+                  c =>
+                    c.name
+                      .toLowerCase()
+                      .includes(countrySearch.toLowerCase()) ||
+                    c.code.toLowerCase().includes(countrySearch.toLowerCase())
+                )
+                .map(country => (
+                  <SelectItem key={country.code} value={country.code}>
+                    {country.name}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
         </div>
