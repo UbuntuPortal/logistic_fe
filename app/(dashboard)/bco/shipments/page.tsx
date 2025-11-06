@@ -220,10 +220,12 @@ export default function ShipmentsListPage() {
               Map
             </Button>
           </div>
+          {/* Create shipment disabled for BCO users - commented out intentionally
           <Button onClick={() => router.push("/ff/shipments/create")}>
             <Plus className="mr-2 h-4 w-4" />
             Create Shipment
           </Button>
+          */}
         </div>
       </div>
 
@@ -321,19 +323,7 @@ export default function ShipmentsListPage() {
               onChange={e => setTrackingIdSearch(e.target.value)}
               className="text-md pl-12"
             />
-            {trackingIdSearch && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setTrackingIdSearch("")}
-                className="absolute right-2 top-1/2 h-7 w-7 -translate-y-1/2 p-0"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            )}
           </div>
-
-          {/* Advanced Search - Collapsible */}
           {showAdvancedSearch && (
             <div className="space-y-4 border-t pt-4">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -498,15 +488,9 @@ export default function ShipmentsListPage() {
                   !searchQuery &&
                   statusFilter === "all" &&
                   typeFilter === "all" &&
-                  modeFilter === "all" && (
-                    <Button
-                      className="mt-4"
-                      onClick={() => router.push("/ff/shipments/create")}
-                    >
-                      <Plus className="mr-2 h-4 w-4" />
-                      Create Shipment
-                    </Button>
-                  )}
+                  modeFilter === "all" &&
+                  // Button hidden for BCO users - creation not allowed
+                  null}
               </div>
             ) : (
               <div className="overflow-x-auto">
