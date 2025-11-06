@@ -2,7 +2,6 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { ArrowRight, BarChart3, Eye, Users, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 
