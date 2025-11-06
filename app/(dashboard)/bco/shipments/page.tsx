@@ -92,69 +92,36 @@ export default function ShipmentsListPage() {
     }
   };
 
-  const filteredShipments = shipments
-    .filter(shipment => {
-      // Tracking ID search takes priority (exact match preferred)
-      const matchesTrackingId =
-        trackingIdSearch.trim() === "" ||
-        shipment.tracking_id
-          ?.toLowerCase()
-          .includes(trackingIdSearch.toLowerCase());
+  const filteredShipments = shipments.filter(shipment => {
+    const matchesSearch =
+      (shipment.tracking_id ?? "")
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
+      shipment.shipper.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      shipment.commodity_name
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
+      shipment.origin_port.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      shipment.destination_port
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
 
-      // General search across multiple fields
-      const matchesGeneralSearch =
-        searchQuery.trim() === "" ||
-        shipment.tracking_id
-          ?.toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        shipment.shipper.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        shipment.commodity_name
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        shipment.origin_port
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        shipment.destination_port
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase());
+    const matchesStatus =
+      statusFilter === "all" || shipment.status === statusFilter;
+    const matchesType =
+      typeFilter === "all" || shipment.shipment_type === typeFilter;
+    const matchesMode =
+      modeFilter === "all" || shipment.shipment_mode === modeFilter;
 
-      const matchesStatus =
-        statusFilter === "all" || shipment.status === statusFilter;
-      const matchesType =
-        typeFilter === "all" || shipment.shipment_type === typeFilter;
-      const matchesMode =
-        modeFilter === "all" || shipment.shipment_mode === modeFilter;
+    return matchesSearch && matchesStatus && matchesType && matchesMode;
+  });
 
-      return (
-        matchesTrackingId &&
-        matchesGeneralSearch &&
-        matchesStatus &&
-        matchesType &&
-        matchesMode
-      );
-    })
-    .sort((a, b) => {
-      // Sort exact tracking ID matches to the top
-      if (trackingIdSearch.trim()) {
-        const aExact =
-          a.tracking_id?.toLowerCase() === trackingIdSearch.toLowerCase();
-        const bExact =
-          b.tracking_id?.toLowerCase() === trackingIdSearch.toLowerCase();
-        if (aExact && !bExact) return -1;
-        if (bExact && !aExact) return 1;
-      }
-      return 0;
-    });
+  const handleDeleteShipment = async (id?: string) => {
+    if (!id) {
+      toast.error("Shipment id is missing");
+      return;
+    }
 
-  const clearAllFilters = () => {
-    setSearchQuery("");
-    setTrackingIdSearch("");
-    setStatusFilter("all");
-    setTypeFilter("all");
-    setModeFilter("all");
-  };
-
-  const handleDeleteShipment = async (id: string) => {
     if (!confirm("Are you sure you want to delete this shipment?")) return;
 
     deleteShipmentMutation.mutate(id, {
@@ -188,6 +155,15 @@ export default function ShipmentsListPage() {
       lat: 37.7749 + index * 0.1,
       lng: -122.4194 + index * 0.1,
     }));
+  };
+
+  // Safe navigation helper: ensure we have an id before routing
+  const navigateToShipment = (id?: string, suffix = "") => {
+    if (!id) {
+      toast.error("Shipment id is missing");
+      return;
+    }
+    router.push(`/ff/shipments/${id}${suffix}`);
   };
 
   if (isLoading) {
@@ -537,122 +513,95 @@ export default function ShipmentsListPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredShipments.map(shipment => {
-                      const isExactMatch =
-                        trackingIdSearch.trim() &&
-                        shipment.tracking_id?.toLowerCase() ===
-                          trackingIdSearch.toLowerCase();
-
-                      return (
-                        <TableRow
-                          key={shipment.id}
-                          className={
-                            isExactMatch ? "border-primary/20 bg-primary/5" : ""
-                          }
-                        >
-                          <TableCell className="font-mono font-medium">
-                            <span
-                              className={
-                                isExactMatch ? "font-bold text-primary" : ""
-                              }
-                            >
-                              {shipment.tracking_id}
-                            </span>
-                            {isExactMatch && (
-                              <Badge variant="default" className="ml-2 text-xs">
-                                Exact Match
-                              </Badge>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <div className="text-sm">
-                              <div className="font-medium">
-                                {shipment.origin_port}
-                              </div>
-                              <div className="text-gray-500">
-                                → {shipment.destination_port}
-                              </div>
+                    {filteredShipments.map(shipment => (
+                      <TableRow key={shipment.id}>
+                        <TableCell className="font-mono font-medium">
+                          {shipment.tracking_id}
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            <div className="font-medium">
+                              {shipment.origin_port}
                             </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="text-sm">
-                              <div className="font-medium">
-                                {shipment.commodity_name}
-                              </div>
-                              <div className="text-gray-500">
-                                {shipment.cargo_quantity} units,{" "}
-                                {shipment.total_cargo_weight}{" "}
-                                {shipment.cargo_weight_measurement || "kg"}
-                              </div>
+                            <div className="text-gray-500">
+                              → {shipment.destination_port}
                             </div>
-                          </TableCell>
-                          <TableCell className="font-medium">
-                            {shipment.shipper}
-                          </TableCell>
-                          <TableCell>{shipment.shipment_type}</TableCell>
-                          <TableCell>{shipment.shipment_mode}</TableCell>
-                          <TableCell>
-                            <Badge
-                              className={getStatusColor(shipment?.status ?? "")}
-                            >
-                              {shipment.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            {new Date(
-                              shipment.estimated_delivery
-                            ).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-8 w-8 p-0">
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    router.push(`/ff/shipments/${shipment.id}`)
-                                  }
-                                >
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  View Details
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => {
-                                    setSelectedShipment(shipment);
-                                    setViewMode("map");
-                                  }}
-                                >
-                                  <MapPin className="mr-2 h-4 w-4" />
-                                  View on Map
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    router.push(
-                                      `/ff/shipments/${shipment.id}/edit`
-                                    )
-                                  }
-                                >
-                                  <Edit className="mr-2 h-4 w-4" />
-                                  Edit
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    handleDeleteShipment(shipment?.id ?? "")
-                                  }
-                                  className="text-red-600"
-                                >
-                                  Delete
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            <div className="font-medium">
+                              {shipment.commodity_name}
+                            </div>
+                            <div className="text-gray-500">
+                              {shipment.cargo_quantity} units,{" "}
+                              {shipment.total_cargo_weight}{" "}
+                              {shipment.cargo_weight_measurement || "kg"}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {shipment.shipper}
+                        </TableCell>
+                        <TableCell>{shipment.shipment_type}</TableCell>
+                        <TableCell>{shipment.shipment_mode}</TableCell>
+                        <TableCell>
+                          <Badge className={getStatusColor(shipment.status)}>
+                            {shipment.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {new Date(
+                            shipment.estimated_delivery
+                          ).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  navigateToShipment(shipment.id ?? "")
+                                }
+                              >
+                                <Eye className="mr-2 h-4 w-4" />
+                                View Details
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedShipment(shipment);
+                                  setViewMode("map");
+                                }}
+                              >
+                                <MapPin className="mr-2 h-4 w-4" />
+                                View on Map
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  navigateToShipment(shipment.id ?? "", "/edit")
+                                }
+                              >
+                                <Edit className="mr-2 h-4 w-4" />
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  handleDeleteShipment(shipment.id)
+                                }
+                                className="text-red-600"
+                              >
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
                   </TableBody>
                 </Table>
               </div>
@@ -755,8 +704,9 @@ export default function ShipmentsListPage() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem
                                   onClick={() =>
-                                    router.push(
-                                      `/ff/shipments/${shipment.id}/view`
+                                    navigateToShipment(
+                                      shipment.id ?? "",
+                                      "/view"
                                     )
                                   }
                                 >
@@ -765,7 +715,7 @@ export default function ShipmentsListPage() {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() =>
-                                    router.push(`/ff/shipments/${shipment.id}`)
+                                    navigateToShipment(shipment.id ?? "")
                                   }
                                 >
                                   <ExternalLink className="mr-2 h-4 w-4" />
@@ -773,8 +723,9 @@ export default function ShipmentsListPage() {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() =>
-                                    router.push(
-                                      `/ff/shipments/${shipment.id}/edit`
+                                    navigateToShipment(
+                                      shipment.id ?? "",
+                                      "/edit"
                                     )
                                   }
                                 >
@@ -892,9 +843,7 @@ export default function ShipmentsListPage() {
             <div className="mt-4 flex space-x-2">
               <Button
                 variant="outline"
-                onClick={() =>
-                  router.push(`/ff/shipments/${selectedShipment.id}`)
-                }
+                onClick={() => navigateToShipment(selectedShipment.id ?? "")}
               >
                 <ExternalLink className="mr-2 h-4 w-4" />
                 Full Tracking Details
@@ -902,7 +851,7 @@ export default function ShipmentsListPage() {
               <Button
                 variant="outline"
                 onClick={() =>
-                  router.push(`/ff/shipments/${selectedShipment.id}/edit`)
+                  navigateToShipment(selectedShipment.id ?? "", "/edit")
                 }
               >
                 <Edit className="mr-2 h-4 w-4" />
