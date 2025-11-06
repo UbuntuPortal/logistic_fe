@@ -36,7 +36,7 @@ export default function Rootayout({
     // { name: "Vendors/LSPs", icon: ShoppingCart, href: "/bco/vendors-lsp" },
     // { name: "Workflows", icon: Cable, href: "/bco/workflows" },
     { name: "Messaging", icon: MessageCircle, href: "/bco/messaging" },
-    { name: "Analytics", icon: ChartColumn, href: "/bco/analytics" },
+    // { name: "Analytics", icon: ChartColumn, href: "/bco/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/bco/settings" },
     { name: "Help Center", icon: MessageSquareText, href: "/bco/help-center" },
   ];
