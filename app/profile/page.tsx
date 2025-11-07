@@ -68,19 +68,19 @@ export default function ProfilePage() {
               <User className="h-4 w-4" />
               Personal Info
             </TabsTrigger>
-            <TabsTrigger value="company" className="flex items-center gap-2">
+            {/* <TabsTrigger value="company" className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
               Company Info
-            </TabsTrigger>
+            </TabsTrigger> */}
           </TabsList>
 
           <TabsContent value="personal" className="space-y-6">
             <PersonalInfo />
           </TabsContent>
 
-          <TabsContent value="company" className="space-y-6">
+          {/* <TabsContent value="company" className="space-y-6">
             <CompanyInfo />
-          </TabsContent>
+          </TabsContent> */}
         </Tabs>
       </div>
     </div>

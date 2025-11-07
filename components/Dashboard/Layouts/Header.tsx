@@ -47,6 +47,7 @@ function Header({
     console.log("try");
   }
 
+  console.log(session.data);
   const username = session.data?.user.username;
   const email = session.data?.user.email;
   const initials = username
