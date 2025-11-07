@@ -1,6 +1,5 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
@@ -187,7 +186,7 @@ export default function ServicesSection() {
         {/* CTA Section */}
         <div className="mt-16 text-center">
           <p className="mb-8 text-lg text-muted-foreground">
-            Ready to optimise your African supply chain?
+            Ready to optimize your African supply chain?
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
             <Button

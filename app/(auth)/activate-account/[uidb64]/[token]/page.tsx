@@ -23,7 +23,7 @@ export default function ActivateAccount({
       if (params.uidb64 && params.token) {
         try {
           const response = await axios.get(
-            `${process.env.NEXT_PUBLIC_API_URL}/auth/activate-account/${params.uidb64}/${params.token}/`
+            `${process.env.NEXT_PUBLIC_AUTH_API_URL}/activate-account/${params.uidb64}/${params.token}/`
           );
 
           if (response.status === 200) {
