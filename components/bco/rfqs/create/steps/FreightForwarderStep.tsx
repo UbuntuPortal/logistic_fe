@@ -59,6 +59,8 @@ export default function FreightForwarderStep({
   >([]);
   const [countrySearch, setCountrySearch] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 4;
   const session = useSession();
 
   const fetcher = (url: string) => fetch(url).then(res => res.json());
@@ -154,6 +156,7 @@ export default function FreightForwarderStep({
   useEffect(() => {
     if (!data.selectedCountry) {
       setFreightForwarders([]);
+      setCurrentPage(1);
       return;
     }
 
@@ -164,12 +167,23 @@ export default function FreightForwarderStep({
         ff => ff.country === data.selectedCountry
       );
       setFreightForwarders(filtered as FreightForwarder[]);
+      // Reset to first page when country changes / list updates
+      setCurrentPage(1);
     } catch (error) {
       console.error("Error mapping freight forwarders:", error);
       setFreightForwarders([]);
       if (ffError) toast.error("Failed to load freight forwarders");
     }
   }, [data.selectedCountry, fetchedFFs, swrIsLoading, ffError]);
+
+  // Clamp current page if freightForwarders length changes
+  useEffect(() => {
+    const totalPages = Math.max(
+      1,
+      Math.ceil(freightForwarders.length / itemsPerPage)
+    );
+    if (currentPage > totalPages) setCurrentPage(1);
+  }, [freightForwarders.length, currentPage]);
 
   useEffect(() => {
     const selectedCount = (data.freightForwarders || []).length;
@@ -261,88 +275,158 @@ export default function FreightForwarderStep({
                 </div>
               </div>
             ) : freightForwarders.length > 0 ? (
-              <div className="grid gap-4 md:grid-cols-2">
-                {freightForwarders.map(ff => (
-                  <Card
-                    key={ff.id}
-                    className={cn(
-                      "cursor-pointer transition-all duration-200 hover:shadow-md",
-                      isSelected(ff.id)
-                        ? "bg-primary/5 ring-2 ring-primary"
-                        : "hover:border-primary/50"
-                    )}
-                    onClick={() => toggleFreightForwarder(ff.id)}
-                  >
-                    <CardContent className="p-4">
-                      <div className="flex items-start gap-3">
-                        <div className="relative">
-                          {ff.company_logo ? (
-                            <img
-                              src={ff.company_logo}
-                              alt={ff.company_name || "Company logo"}
-                              className="h-12 w-12 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
-                              {getAvatarFallback(ff.company_name)}
-                            </div>
-                          )}
+              <>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {freightForwarders
+                    .slice(
+                      (currentPage - 1) * itemsPerPage,
+                      currentPage * itemsPerPage
+                    )
+                    .map(ff => (
+                      <Card
+                        key={ff.id}
+                        className={cn(
+                          "cursor-pointer transition-all duration-200 hover:shadow-md",
+                          isSelected(ff.id)
+                            ? "bg-primary/5 ring-2 ring-primary"
+                            : "hover:border-primary/50"
+                        )}
+                        onClick={() => toggleFreightForwarder(ff.id)}
+                      >
+                        <CardContent className="p-4">
+                          <div className="flex items-start gap-3">
+                            <div className="relative">
+                              {ff.company_logo ? (
+                                <img
+                                  src={ff.company_logo}
+                                  alt={ff.company_name || "Company logo"}
+                                  className="h-12 w-12 rounded-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
+                                  {getAvatarFallback(ff.company_name)}
+                                </div>
+                              )}
 
-                          {isSelected(ff.id) && (
-                            <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
-                              <Check className="h-3 w-3" />
-                            </div>
-                          )}
+                              {isSelected(ff.id) && (
+                                <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
+                                  <Check className="h-3 w-3" />
+                                </div>
+                              )}
 
-                          {ff.verified && (
-                            <div className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-white">
-                              <Check className="h-2.5 w-2.5" />
+                              {ff.verified && (
+                                <div className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-white">
+                                  <Check className="h-2.5 w-2.5" />
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between">
-                            <h4 className="truncate text-sm font-semibold">
-                              {ff.company_name || `Freight Forwarder ${ff.id}`}
-                            </h4>
-                            {ff.rating && (
-                              <Badge variant="outline" className="ml-2 text-xs">
-                                ⭐ {ff.rating.toFixed(1)}
-                              </Badge>
-                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between">
+                                <h4 className="truncate text-sm font-semibold">
+                                  {ff.company_name ||
+                                    `Freight Forwarder ${ff.id}`}
+                                </h4>
+                                {ff.rating && (
+                                  <Badge
+                                    variant="outline"
+                                    className="ml-2 text-xs"
+                                  >
+                                    ⭐ {ff.rating.toFixed(1)}
+                                  </Badge>
+                                )}
+                              </div>
+
+                              <div className="mt-2 space-y-1">
+                                {ff.email && (
+                                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <Mail className="h-3 w-3" />
+                                    <span className="truncate">{ff.email}</span>
+                                  </div>
+                                )}
+
+                                {ff.company_website && (
+                                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <Globe className="h-3 w-3" />
+                                    <span className="truncate">
+                                      {ff.company_website}
+                                    </span>
+                                  </div>
+                                )}
+
+                                {ff.address && (
+                                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <Building2 className="h-3 w-3" />
+                                    <span className="truncate">
+                                      {ff.address}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
                           </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                </div>
 
-                          <div className="mt-2 space-y-1">
-                            {ff.email && (
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Mail className="h-3 w-3" />
-                                <span className="truncate">{ff.email}</span>
-                              </div>
-                            )}
+                {/* Pagination controls */}
+                <div className="mt-4 flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                    >
+                      Prev
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        setCurrentPage(p =>
+                          Math.min(
+                            p + 1,
+                            Math.max(
+                              1,
+                              Math.ceil(freightForwarders.length / itemsPerPage)
+                            )
+                          )
+                        )
+                      }
+                      disabled={
+                        currentPage >=
+                        Math.ceil(freightForwarders.length / itemsPerPage)
+                      }
+                    >
+                      Next
+                    </Button>
+                  </div>
 
-                            {ff.company_website && (
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Globe className="h-3 w-3" />
-                                <span className="truncate">
-                                  {ff.company_website}
-                                </span>
-                              </div>
-                            )}
-
-                            {ff.address && (
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Building2 className="h-3 w-3" />
-                                <span className="truncate">{ff.address}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                  <div className="flex items-center space-x-1">
+                    {Array.from(
+                      {
+                        length: Math.max(
+                          1,
+                          Math.ceil(freightForwarders.length / itemsPerPage)
+                        ),
+                      },
+                      (_, i) => i + 1
+                    ).map(page => (
+                      <Button
+                        key={page}
+                        size="sm"
+                        variant={page === currentPage ? "default" : "ghost"}
+                        className="h-7 w-7 p-0 text-xs"
+                        onClick={() => setCurrentPage(page)}
+                      >
+                        {page}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              </>
             ) : (
               <div className="rounded-md border bg-muted/50 p-4 text-center text-muted-foreground">
                 No freight forwarders found for{" "}
