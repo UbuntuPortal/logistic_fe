@@ -47,8 +47,6 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
       accessTokenExpires: Date.now() + (data.expires_in || 3600) * 1000, // Default to 1 hour if expires_in not provided
     };
   } catch (error) {
-    console.error("Refresh token error:", error);
-
     // Return token with error to trigger re-authentication
     return {
       ...token,
@@ -79,27 +77,38 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
 
         try {
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/login/`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify({
-                email: credentials.email,
-                password: credentials.password,
-              }),
-            }
-          );
+          const url = `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/login/`;
+          const requestBody = {
+            email: credentials.email as string,
+            password: credentials.password as string,
+          };
 
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || "Invalid login credentials");
+          // (debug logs removed)
+
+          const response = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify(requestBody),
+          });
+
+          // Read response as text and try to parse JSON once so we can log it regardless
+          const responseText = await response.text();
+          let data: any = null;
+          try {
+            data = responseText ? JSON.parse(responseText) : null;
+          } catch (parseErr) {
+            data = responseText;
           }
 
-          const data = await response.json();
+          // (debug logs removed)
+
+          if (!response.ok) {
+            const errorData = data;
+            throw new Error(errorData?.message || "Invalid login credentials");
+          }
 
           const user: CustomUser = {
             id: data.user.id,
@@ -115,7 +124,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return user;
         } catch (error: unknown) {
           if (error instanceof Error) {
-            console.error("Login error:", error);
             throw new Error(
               error.message || "Something went wrong during login"
             );
@@ -141,7 +149,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }): Promise<JWT> {
       if (user) {
         // Fresh login - return new token data and clear any errors
-        console.log("JWT callback - fresh login for user:", user.id);
         const newToken = {
           ...token,
           accessToken: user.accessToken ?? token.accessToken,
@@ -154,7 +161,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           role: user.role ?? token.role,
           error: undefined, // Clear any previous errors
         };
-        console.log("JWT callback - new token created with id:", newToken.id);
+
         return newToken;
       }
 
@@ -177,7 +184,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
 
       // Token has expired, attempt to refresh it
-      console.log("Access token expired, attempting refresh...");
+
       return await refreshAccessToken(token);
     },
 
@@ -188,9 +195,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session: Session;
       token: JWT;
     }): Promise<Session> {
-      console.log("Session callback - token error:", token.error);
-      console.log("Session callback - token id:", token.id);
-
       // Always populate session if we have token data, regardless of errors
       // Only check for critical missing data
       if (token.id) {
@@ -204,9 +208,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           refreshToken: token.refreshToken as string,
           accessTokenExpires: token.accessTokenExpires as number,
         };
-        console.log("Session callback - user populated:", session.user.id);
       } else {
-        console.log("Session callback - user NOT populated due to missing id");
       }
 
       return session;
