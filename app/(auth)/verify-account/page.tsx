@@ -1,33 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 
 export default function VerifyAccount() {
   const router = useRouter();
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const redirectTime = 7000; // 7 seconds
-    const interval = 100; // Update progress every 100ms
-    let elapsedTime = 0;
-
-    const timer = setInterval(() => {
-      elapsedTime += interval;
-      setProgress((elapsedTime / redirectTime) * 100);
-
-      if (elapsedTime >= redirectTime) {
-        clearInterval(timer);
-        router.push("/login");
-      }
-    }, interval);
-
-    return () => clearInterval(timer);
-  }, [router]);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-blue-100 via-white to-purple-100 p-4">
@@ -54,12 +35,13 @@ export default function VerifyAccount() {
               message with a verification link.
             </p>
           </div>
-          <div className="space-y-2">
-            <p className="text-center text-sm text-gray-500">
-              Redirecting to login page in{" "}
-              {Math.ceil(((100 - progress) / 100) * 7)} seconds...
-            </p>
-            <Progress value={progress} className="w-full" />
+          <div className="flex justify-center">
+            <Button
+              onClick={() => router.push("/login")}
+              className="w-full max-w-xs"
+            >
+              Go to Login
+            </Button>
           </div>
         </CardContent>
       </Card>

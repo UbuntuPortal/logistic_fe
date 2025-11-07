@@ -69,34 +69,37 @@ export default function ActivateAccountCatchAll({
       case "success":
         return (
           <>
-            <CardHeader>
+            <CardHeader className="items-center text-center">
               <CardTitle className="text-2xl font-bold text-green-600">
                 Email Verified
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="mb-4 text-lg text-gray-700">
+            <CardContent className="flex flex-col items-center justify-center gap-4">
+              <p className="text-lg text-gray-700">
                 Your email was verified successfully. Redirecting to login...
               </p>
-              <Icons.checkCircle className="mx-auto h-16 w-16 animate-bounce text-green-600" />
+              <Icons.checkCircle className="h-16 w-16 animate-bounce text-green-600" />
             </CardContent>
           </>
         );
       case "error":
         return (
           <>
-            <CardHeader>
+            <CardHeader className="items-center text-center">
               <CardTitle className="text-2xl font-bold text-red-600">
                 Verification Failed
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="mb-4 text-lg text-gray-700">
+            <CardContent className="flex flex-col items-center justify-center gap-4">
+              <p className="text-lg text-gray-700">
                 The activation link is invalid or the token has expired. Please
                 request a new verification email or contact support.
               </p>
-              <Icons.alertCircle className="mx-auto h-16 w-16 animate-pulse text-red-600" />
-              <Button className="mt-4" onClick={() => router.push("/login")}>
+              <Icons.alertCircle className="h-16 w-16 animate-pulse text-red-600" />
+              <Button
+                className="mx-auto mt-4"
+                onClick={() => router.push("/login")}
+              >
                 Return to Login
               </Button>
             </CardContent>
@@ -105,16 +108,16 @@ export default function ActivateAccountCatchAll({
       default:
         return (
           <>
-            <CardHeader>
+            <CardHeader className="items-center text-center">
               <CardTitle className="text-2xl font-bold text-blue-600">
                 Verifying Email
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="mb-4 text-lg text-gray-700">
+            <CardContent className="flex flex-col items-center justify-center gap-4">
+              <p className="text-lg text-gray-700">
                 Please wait while we verify your email...
               </p>
-              <Icons.loader className="mx-auto h-16 w-16 animate-spin text-blue-600" />
+              <Icons.loader className="h-16 w-16 animate-spin text-blue-600" />
             </CardContent>
           </>
         );
@@ -122,7 +125,7 @@ export default function ActivateAccountCatchAll({
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-blue-100 via-white to-purple-100">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-100 via-white to-purple-100 px-4">
       <Card className="w-full max-w-md shadow-lg">{render()}</Card>
     </div>
   );
