@@ -1,11 +1,16 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 function BackButton() {
   const router = useRouter();
+  const pathname = usePathname();
+
+  // Hide the back button on the activation catch-all route(s).
+  // Activation URLs look like: /activate-account/<token...>
+  if (pathname?.startsWith("/activate-account")) return null;
 
   return (
     <Button
