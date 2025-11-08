@@ -39,7 +39,7 @@ export default function ActivateAccountCatchAll({
 
       try {
         const resp = await axios.post(
-          "https://authapi.ubuntuport.com/auth/verify-email",
+          "https://authapi.ubuntuport.com/auth/verify-email/",
           { token },
           { headers: { "Content-Type": "application/json" } }
         );
