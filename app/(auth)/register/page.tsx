@@ -176,8 +176,6 @@ export default function SignupPage() {
         ...signUpData,
         phone: formattedPhoneNumber,
       };
-
-      console.log("Regular signup with data:", finalSignUpData);
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/registration/`,
         {
@@ -215,7 +213,6 @@ export default function SignupPage() {
       }
 
       // const result = await response.json();
-      // console.log("Signup successful:", result);
       toast.success(
         "Signup successful! Please check your email for verification."
       );
@@ -263,8 +260,7 @@ export default function SignupPage() {
         }
       });
 
-      // console.log("Step 2 Submitted:", data);
-      // console.log("Freight Forwarder signup with complete data:", completeData);
+      // Step 2 submitted; debug logs removed in production
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/freight-forwarder-registration/`,
