@@ -70,6 +70,80 @@ export default function CompanyInfo() {
     founded_year: null,
   });
 
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!session?.user?.accessToken) return;
+
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/company-info/`,
+          {
+            headers: {
+              Authorization: `Bearer ${session.user.accessToken}`,
+            },
+          }
+        );
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            toast.error("Session expired. Please login again.");
+            redirect("/login");
+            return;
+          }
+
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(
+            errorData.message ||
+              errorData.detail ||
+              "Failed to fetch company information"
+          );
+        }
+
+        const data = await response.json();
+
+        if (Array.isArray(data) && data.length === 0) {
+          try {
+            const createResponse = await fetch(
+              `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/company-info/`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${session.user.accessToken}`,
+                  "Content-Type": "application/json",
+                },
+              }
+            );
+
+            if (!createResponse.ok) {
+              throw new Error("Failed to create company information");
+            }
+
+            const createdData = await createResponse.json();
+            setFormData(createdData);
+            setUser(createdData);
+          } catch (createError) {
+            console.error("Create company info error:", createError);
+            toast.error("Failed to create company information");
+          }
+        } else {
+          setFormData(data[0]);
+          setUser(data);
+        }
+      } catch (error) {
+        console.error("Fetch company info error:", error);
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Failed to fetch company info"
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [session, useToastHook]);
+
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -95,7 +169,7 @@ export default function CompanyInfo() {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/company-info/${formData.id}/`,
         {
-          method: "PUT",
+          method: "PATCH",
           headers: {
             Authorization: `Bearer ${session.user.accessToken}`,
             "Content-Type": "application/json",
@@ -124,8 +198,13 @@ export default function CompanyInfo() {
       setUser(data);
       setIsEditing(false);
       toast.success("Company information updated successfully");
-    } catch {
-      toast.error("Failed to update company information");
+    } catch (error) {
+      console.error("Company update error:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to update company information"
+      );
     } finally {
       setIsSaving(false);
     }
@@ -137,47 +216,6 @@ export default function CompanyInfo() {
     }
     setIsEditing(false);
   };
-
-  useEffect(() => {
-    const fetchProfile = async () => {
-      if (!session?.user?.accessToken) return;
-
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/company-info/`,
-          {
-            headers: {
-              Authorization: `Bearer ${session.user.accessToken}`,
-            },
-          }
-        );
-
-        if (!response.ok) {
-          if (response.status === 401) {
-            toast.error("Session expired. Please login again.");
-            redirect("/login");
-            return;
-          }
-
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(
-            errorData.message ||
-              errorData.detail ||
-              "Failed to update company information"
-          );
-        }
-        const data = await response.json();
-        setFormData(data);
-        setUser(data);
-      } catch {
-        toast.error("Failed to fetch company info");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchProfile();
-  }, [session, useToastHook]);
 
   if (status === "loading" || isLoading) {
     return (
