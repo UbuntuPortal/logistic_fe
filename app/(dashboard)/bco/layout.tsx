@@ -8,7 +8,6 @@ import {
   useUserProfileContext,
 } from "@/contexts/UserProfileProvider";
 import {
-  ChartColumn,
   HomeIcon,
   MessageCircle,
   MessageSquareText,
@@ -22,7 +21,7 @@ function LayoutContent({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { profile: userProfile, isLoading } = useUserProfileContext();
+  const { profile: userProfile } = useUserProfileContext();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
