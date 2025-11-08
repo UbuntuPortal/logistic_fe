@@ -14,9 +14,9 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useSession } from "next-auth/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import LogoutButton from "@/components/auth/Logout";
+import { useUserProfileContext } from "@/contexts/UserProfileProvider";
 
 interface HeaderProps {
   toggleSidebar: () => void;
@@ -35,21 +35,27 @@ function Header({
   isCollapsed = false,
   onToggleCollapse,
 }: HeaderProps) {
+  // Safely get the profile
+  let profile = null;
+  try {
+    const context = useUserProfileContext();
+    profile = context.profile;
+  } catch (error) {
+    // If context is not available, profile stays null
+    console.warn("Header used outside UserProfileProvider");
+  }
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const session = useSession();
 
-  if (!session) {
-    console.log("try");
-  }
+  const username = profile?.username;
+  const email = profile?.email;
+  const company_logo = profile?.company_logo;
 
-  console.log(session.data);
-  const username = session.data?.user.username;
-  const email = session.data?.user.email;
   const initials = username
     ?.split(" ")
     .filter(Boolean)
@@ -197,20 +203,17 @@ function Header({
               aria-expanded={dropdownOpen}
               aria-haspopup="true"
             >
-              {/* <Image
-                src={"/placeholder.svg?height=32&width=32"}
-                alt={username ?? "User Avatar"}
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-full object-cover ring-2 ring-gray-200"
-              /> */}
               <Avatar>
-                <AvatarImage src="https://github.com/shadcn.png" />
-                <AvatarFallback>{initials}</AvatarFallback>
+                <AvatarImage
+                  src={company_logo || "https://github.com/shadcn.png"}
+                />
+                <AvatarFallback>{initials || "U"}</AvatarFallback>
               </Avatar>
               <div className="hidden text-left sm:block">
-                <div className="font-medium text-gray-900">{username}</div>
-                <div className="text-xs text-gray-500">{email}</div>
+                <div className="font-medium text-gray-900">
+                  {username || "User"}
+                </div>
+                <div className="text-xs text-gray-500">{email || ""}</div>
               </div>
               <ChevronDown
                 className={cn(
@@ -225,9 +228,11 @@ function Header({
               <div className="absolute right-0 mt-2 w-56 origin-top-right rounded-lg bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                 <div className="border-b border-gray-100 px-4 py-3">
                   <p className="text-sm font-medium text-gray-900">
-                    {username}
+                    {username || "User"}
                   </p>
-                  <p className="truncate text-sm text-gray-500">{email}</p>
+                  <p className="truncate text-sm text-gray-500">
+                    {email || ""}
+                  </p>
                 </div>
 
                 <Link

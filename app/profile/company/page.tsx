@@ -30,12 +30,13 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 interface CompanyFormData {
+  id: string | null;
   company_name: string | null;
-  address: string | null;
+  company_address: string | null;
   company_website: string | null;
   company_description: string | null;
-  company_registration_number: string | null;
-  tax_id: string | null;
+  registration_number: string | null;
+  tax_id_or_vat: string | null;
   industry: string | null;
   company_size: string | null;
   founded_year: string | null;
@@ -57,12 +58,13 @@ export default function CompanyInfo() {
   const [isSaving, setIsSaving] = useState(false);
 
   const [formData, setFormData] = useState<CompanyFormData>({
+    id: null,
     company_name: null,
-    address: null,
     company_website: null,
+    company_address: null,
     company_description: null,
-    company_registration_number: null,
-    tax_id: null,
+    registration_number: null,
+    tax_id_or_vat: null,
     industry: null,
     company_size: null,
     founded_year: null,
@@ -91,7 +93,7 @@ export default function CompanyInfo() {
     setIsSaving(true);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/profile/`,
+        `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/company-info/${formData.id}/`,
         {
           method: "PUT",
           headers: {
@@ -103,8 +105,18 @@ export default function CompanyInfo() {
       );
 
       if (!response.ok) {
-        toast.error("Failed to update company information");
-        return;
+        if (response.status === 401) {
+          toast.error("Session expired. Please login again.");
+          redirect("/login");
+          return;
+        }
+
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.message ||
+            errorData.detail ||
+            "Failed to update company information"
+        );
       }
 
       const data = await response.json();
@@ -132,7 +144,7 @@ export default function CompanyInfo() {
 
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/profile/`,
+          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/company-info/`,
           {
             headers: {
               Authorization: `Bearer ${session.user.accessToken}`,
@@ -141,15 +153,24 @@ export default function CompanyInfo() {
         );
 
         if (!response.ok) {
-          toast.error("Failed to fetch profile");
-          return;
-        }
+          if (response.status === 401) {
+            toast.error("Session expired. Please login again.");
+            redirect("/login");
+            return;
+          }
 
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(
+            errorData.message ||
+              errorData.detail ||
+              "Failed to update company information"
+          );
+        }
         const data = await response.json();
         setFormData(data);
         setUser(data);
       } catch {
-        toast.error("Failed to fetch profile");
+        toast.error("Failed to fetch company info");
       } finally {
         setIsLoading(false);
       }
@@ -298,11 +319,11 @@ export default function CompanyInfo() {
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="address">Company Address</Label>
+              <Label htmlFor="company_address">Company Address</Label>
               <Input
-                id="address"
-                name="address"
-                value={formData.address || ""}
+                id="company_address"
+                name="company_address"
+                value={formData.company_address || ""}
                 onChange={handleInputChange}
                 disabled={!isEditing}
                 className={cn(!isEditing && "bg-gray-50")}
@@ -338,13 +359,11 @@ export default function CompanyInfo() {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="company_registration_number">
-                Registration Number
-              </Label>
+              <Label htmlFor="registration_number">Registration Number</Label>
               <Input
-                id="company_registration_number"
-                name="company_registration_number"
-                value={formData.company_registration_number || ""}
+                id="registration_number"
+                name="registration_number"
+                value={formData.registration_number || ""}
                 onChange={handleInputChange}
                 disabled={!isEditing}
                 className={cn(!isEditing && "bg-gray-50")}
@@ -353,11 +372,11 @@ export default function CompanyInfo() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="tax_id">Tax ID / VAT Number</Label>
+              <Label htmlFor="tax_id_or_vat">Tax ID / VAT Number</Label>
               <Input
-                id="tax_id"
-                name="tax_id"
-                value={formData.tax_id || ""}
+                id="tax_id_or_vat"
+                name="tax_id_or_vat"
+                value={formData.tax_id_or_vat || ""}
                 onChange={handleInputChange}
                 disabled={!isEditing}
                 className={cn(!isEditing && "bg-gray-50")}
