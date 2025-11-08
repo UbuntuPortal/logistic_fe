@@ -11,6 +11,7 @@ import CompanyInfo from "./company/page";
 
 export default function ProfilePage() {
   const router = useRouter();
+  const session = useSession();
   const searchParams = useSearchParams();
   const { status } = useSession({
     required: true,
@@ -18,6 +19,8 @@ export default function ProfilePage() {
       redirect("/login");
     },
   });
+
+  const userRole = session.data?.user.role;
 
   // Get tab from URL params, default to 'personal'
   const tab = searchParams.get("tab") || "personal";
@@ -68,19 +71,26 @@ export default function ProfilePage() {
               <User className="h-4 w-4" />
               Personal Info
             </TabsTrigger>
-            {/* <TabsTrigger value="company" className="flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
-              Company Info
-            </TabsTrigger> */}
+            {userRole === "freight_forwarder" ? (
+              <TabsTrigger value="company" className="flex items-center gap-2">
+                <Building2 className="h-4 w-4" />
+                Company Info
+              </TabsTrigger>
+            ) : (
+              ""
+            )}
           </TabsList>
 
           <TabsContent value="personal" className="space-y-6">
             <PersonalInfo />
           </TabsContent>
-
-          {/* <TabsContent value="company" className="space-y-6">
-            <CompanyInfo />
-          </TabsContent> */}
+          {userRole === "freight_forwarder" ? (
+            <TabsContent value="company" className="space-y-6">
+              <CompanyInfo />
+            </TabsContent>
+          ) : (
+            ""
+          )}
         </Tabs>
       </div>
     </div>

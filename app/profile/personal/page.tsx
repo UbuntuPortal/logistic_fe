@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
+import { useUserProfileContext } from "@/contexts/UserProfileProvider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Camera,
@@ -84,6 +85,7 @@ export default function PersonalInfo() {
     },
   });
   const { data: session } = useSession();
+  const { profile, refresh } = useUserProfileContext();
   const { toast: useToastHook } = useToast();
 
   const [user, setUser] = useState<PersonalFormData | null>(null);
@@ -102,6 +104,21 @@ export default function PersonalInfo() {
     company_logo: null,
     role: "beneficial_cargo_owner",
   });
+
+  useEffect(() => {
+    if (profile) {
+      setFormData({
+        username: profile.username || "",
+        first_name: profile.first_name || "",
+        last_name: profile.last_name || "",
+        email: profile.email || "",
+        phone: profile.phone || "",
+        country: profile.country || "",
+        company_logo: profile.company_logo || null,
+        role: profile.role || "beneficial_cargo_owner",
+      });
+    }
+  }, [profile]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -177,6 +194,8 @@ export default function PersonalInfo() {
       setFormData(data);
       setUser(data);
       setIsEditing(false);
+
+      await refresh();
       toast.success("Personal information updated successfully");
     } catch (error) {
       toast.error(
@@ -224,7 +243,7 @@ export default function PersonalInfo() {
         const data = await response.json();
         setFormData(data);
         setUser(data);
-      } catch {
+      } catch (error) {
         toast.error(
           error instanceof Error ? error.message : "Failed to fetch profile"
         );
