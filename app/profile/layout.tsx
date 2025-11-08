@@ -1,11 +1,14 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
-import { useToast } from "@/hooks/use-toast";
+import React, { useState } from "react";
 import Header from "@/components/Dashboard/Layouts/Header";
 import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 import { usePathname } from "next/navigation";
 import { Toaster } from "@/components/ui/sonner";
+import {
+  UserProfileProvider,
+  useUserProfileContext,
+} from "@/contexts/UserProfileProvider";
+
 import {
   ChartColumn,
   User,
@@ -19,65 +22,21 @@ import {
   MessageSquareText,
 } from "lucide-react";
 
-interface Role {
-  role: "beneficial_cargo_owner" | "freight_forwarder";
-}
-
-export default function ProfileLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { data: session } = useSession();
-  const { toast } = useToast();
-  const [userRole, setUserRole] = useState<Role | string>("freight_forwarder");
+function LayoutContent({ children }: { children: React.ReactNode }) {
+  const { profile, isLoading } = useUserProfileContext(); // Get from context
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const toggleCollapse = () => setIsCollapsed(!isCollapsed);
 
+  const toggleCollapse = () => setIsCollapsed(!isCollapsed);
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
   const pathname = usePathname();
-
-  useEffect(() => {
-    const fetchProfile = async () => {
-      if (!session?.user?.accessToken) return;
-
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/profile/`,
-          {
-            headers: {
-              Authorization: `Bearer ${session.user.accessToken}`,
-            },
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch profile");
-        }
-
-        const data = await response.json();
-        setUserRole(data.role);
-      } catch {
-        toast({
-          title: "Error",
-          description: "Failed to fetch profile data",
-          variant: "destructive",
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchProfile();
-  }, [session, toast]);
 
   const excludePaths = ["/ff/vendors/create"];
   const shouldExclude = excludePaths.includes(pathname);
 
+  // Use profile.role from context
   const menuItems =
-    userRole === "freight_forwarder"
+    profile?.role === "freight_forwarder"
       ? [
           { name: "Dashboard", icon: HomeIcon, href: "/ff" },
           { name: "Request", icon: User, href: "/ff/request" },
@@ -104,12 +63,8 @@ export default function ProfileLayout({
         ]
       : [
           { name: "Dashboard", icon: HomeIcon, href: "/bco" },
-          // { name: "Request", icon: User, href: "/bco/request" },
           { name: "Requests", icon: User, href: "/bco/requests" },
           { name: "Shipments", icon: ShipWheel, href: "/bco/shipments" },
-          // { name: "Vendors/LSPs", icon: ShoppingCart, href: "/bco/vendors-lsp" },
-          // { name: "Workflows", icon: Cable, href: "/bco/workflows" },
-          // { name: "Analytics", icon: ChartColumn, href: "/bco/analytics" },
           {
             name: "Settings",
             icon: SlidersHorizontalIcon,
@@ -143,7 +98,14 @@ export default function ProfileLayout({
           />
         )}
         <div className="flex w-full flex-col overflow-hidden">
-          {!shouldExclude && <Header toggleSidebar={toggleSidebar} role="ff" />}
+          {!shouldExclude && (
+            <Header
+              toggleSidebar={toggleSidebar}
+              role={profile?.role || "ff"}
+              isCollapsed={isCollapsed}
+              onToggleCollapse={toggleCollapse}
+            />
+          )}
           <section className="hide-scrollbar flex-1 overflow-auto">
             {children}
             <Toaster />
@@ -151,5 +113,17 @@ export default function ProfileLayout({
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ProfileLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <UserProfileProvider>
+      <LayoutContent>{children}</LayoutContent>
+    </UserProfileProvider>
   );
 }

@@ -5,6 +5,10 @@ import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 import { usePathname } from "next/navigation";
 import { Toaster } from "@/components/ui/sonner";
 import {
+  UserProfileProvider,
+  useUserProfileContext,
+} from "@/contexts/UserProfileProvider";
+import {
   ChartColumn,
   User,
   HomeIcon,
@@ -18,11 +22,12 @@ import {
   MessageCircle,
 } from "lucide-react";
 
-export default function RootLayout({
+function LayoutContent({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { profile: userProfile, isLoading } = useUserProfileContext();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const toggleCollapse = () => setIsCollapsed(!isCollapsed);
@@ -63,7 +68,7 @@ export default function RootLayout({
           {!shouldExclude && (
             <Header
               toggleSidebar={toggleSidebar}
-              role="ff"
+              role={userProfile?.role || "ff"}
               isCollapsed={isCollapsed}
               onToggleCollapse={toggleCollapse}
             />
@@ -75,5 +80,17 @@ export default function RootLayout({
         </div>
       </div>
     </main>
+  );
+}
+
+export default function ProfileLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <UserProfileProvider>
+      <LayoutContent>{children}</LayoutContent>
+    </UserProfileProvider>
   );
 }

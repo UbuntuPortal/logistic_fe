@@ -143,9 +143,7 @@ export default function SignupPage() {
 
   const onStep1Submit = async (data: Step1FormValues) => {
     const formattedPhoneNumber = `${selectedCountry.dial_code}${data.phone}`;
-    console.log(formattedPhoneNumber);
     const { terms, ...signUpData } = data;
-    console.log(data);
     if (!terms) {
       toast.error("Please agree to the terms");
       return;
