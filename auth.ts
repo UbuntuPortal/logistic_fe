@@ -11,6 +11,7 @@ interface CustomUser {
   username: string;
   country: string;
   role: string;
+  company_logo?: string;
   accessTokenExpires: number;
 }
 
@@ -118,6 +119,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             role: data.user.role,
             accessToken: data.access,
             refreshToken: data.refresh,
+            company_logo: data.user.company_logo,
             accessTokenExpires: Date.now() + data.expires_in * 1000,
           };
 
@@ -159,6 +161,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           username: user.username ?? token.username,
           country: user.country ?? token.country,
           role: user.role ?? token.role,
+          company_logo: user.company_logo ?? token.company_logo,
           error: undefined, // Clear any previous errors
         };
 
@@ -206,6 +209,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           role: token.role as string,
           accessToken: token.accessToken as string,
           refreshToken: token.refreshToken as string,
+          company_logo: token.company_logo as string,
           accessTokenExpires: token.accessTokenExpires as number,
         };
       } else {
