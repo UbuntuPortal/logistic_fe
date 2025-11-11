@@ -177,7 +177,6 @@ export default function SignupPage() {
         phone: formattedPhoneNumber,
       };
 
-      console.log("Regular signup with data:", finalSignUpData);
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/registration/`,
         {
@@ -213,9 +212,6 @@ export default function SignupPage() {
         toast.error(errorMessage);
         return;
       }
-
-      // const result = await response.json();
-      // console.log("Signup successful:", result);
       toast.success(
         "Signup successful! Please check your email for verification."
       );
@@ -246,8 +242,12 @@ export default function SignupPage() {
         return;
       }
 
+      // Format the phone number with the country dial code
+      const formattedPhoneNumber = `${selectedCountry.dial_code}${signUpData.phone}`;
+
       const completeData = {
         ...signUpData,
+        phone: formattedPhoneNumber, // ✅ Use formatted phone number
         ...data,
         // company_logo: companyLogoUrl || undefined,
         // document: documentUrl || undefined,
@@ -262,9 +262,6 @@ export default function SignupPage() {
           cleanData[key] = value as any;
         }
       });
-
-      // console.log("Step 2 Submitted:", data);
-      // console.log("Freight Forwarder signup with complete data:", completeData);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/freight-forwarder-registration/`,
@@ -301,9 +298,6 @@ export default function SignupPage() {
         toast.error(errorMessage);
         return;
       }
-
-      // const result = await response.json();
-      // console.log("Freight Forwarder signup successful:", result);
       toast.success(
         "Signup successful! Please check your email for verification."
       );
