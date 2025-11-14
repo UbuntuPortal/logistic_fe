@@ -5,8 +5,8 @@ import Image from "next/image";
 import {
   ChevronRight,
   ChevronLeft,
-  Calendar,
-  ArrowUpRight,
+  // Calendar,
+  // ArrowUpRight,
   Leaf,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,28 +17,28 @@ import { Separator } from "@/components/ui/separator";
 export default function NewsSection() {
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
-  const newsItems = [
-    {
-      id: 1,
-      title: "Ubuntu Logistics Expands Digital Platform Capabilities",
-      excerpt:
-        "New AI-powered features help businesses optimize supply chain decisions and reduce costs by up to 25% across African routes.",
-      image: "/container.png",
-      date: "March 15, 2025",
-      category: "Technology",
-      readTime: "3 min read",
-    },
-    {
-      id: 2,
-      title: "Strategic Warehouse Network Expansion",
-      excerpt:
-        "Opening five new distribution centers across Kenya, Tanzania, and Uganda to serve growing e-commerce demand.",
-      image: "/ware.png",
-      date: "March 10, 2025",
-      category: "Infrastructure",
-      readTime: "4 min read",
-    },
-  ];
+  // const newsItems = [
+  //   {
+  //     id: 1,
+  //     title: "Ubuntu Logistics Expands Digital Platform Capabilities",
+  //     excerpt:
+  //       "New AI-powered features help businesses optimize supply chain decisions and reduce costs by up to 25% across African routes.",
+  //     image: "/container.png",
+  //     date: "March 15, 2025",
+  //     category: "Technology",
+  //     readTime: "3 min read",
+  //   },
+  //   {
+  //     id: 2,
+  //     title: "Strategic Warehouse Network Expansion",
+  //     excerpt:
+  //       "Opening five new distribution centers across Kenya, Tanzania, and Uganda to serve growing e-commerce demand.",
+  //     image: "/ware.png",
+  //     date: "March 10, 2025",
+  //     category: "Infrastructure",
+  //     readTime: "4 min read",
+  //   },
+  // ];
 
   const testimonials = [
     {
@@ -72,7 +72,7 @@ export default function NewsSection() {
   return (
     <div className="bg-background">
       {/* News Section */}
-      <section className="py-20">
+      {/* <section className="py-20">
         <div className="mx-auto max-w-7xl px-4">
           <div className="mb-16 text-center">
             <h2 className="mb-4 text-4xl font-bold text-foreground">
@@ -151,7 +151,7 @@ export default function NewsSection() {
             </Button>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Sustainability Section */}
       <section className="bg-gradient-to-br from-green-50 to-emerald-50 py-20 dark:from-green-950/20 dark:to-emerald-950/20">
@@ -299,6 +299,7 @@ export default function NewsSection() {
           <div className="mt-8 flex items-center justify-center gap-3">
             {testimonials.map((_, index) => (
               <button
+                type="button"
                 key={index}
                 onClick={() => setActiveTestimonial(index)}
                 className={`h-3 w-3 rounded-full transition-all duration-300 ${

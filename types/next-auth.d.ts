@@ -10,6 +10,7 @@ declare module "next-auth" {
       accessToken: string;
       refreshToken: string;
       accessTokenExpires: number;
+      company_logo?: string;
     } & DefaultSession["user"];
   }
 
@@ -21,6 +22,7 @@ declare module "next-auth" {
     country: string;
     refreshToken: string;
     accessTokenExpires: number;
+    company_logo?: string;
   }
 }
 
@@ -34,5 +36,6 @@ declare module "next-auth/jwt" {
     refreshToken: string;
     accessTokenExpires: number;
     error?: string;
+    company_logo?: string;
   }
 }
