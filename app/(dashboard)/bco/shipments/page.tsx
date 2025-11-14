@@ -52,6 +52,7 @@ import {
   useDeleteShipment,
   useShipments,
 } from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
+import { useSearchShipments } from "@/lib/api/hooks";
 
 export default function ShipmentsListPage() {
   const router = useRouter();
@@ -116,6 +117,18 @@ export default function ShipmentsListPage() {
     return matchesSearch && matchesStatus && matchesType && matchesMode;
   });
 
+  // Search by tracking id (calls backend endpoint with token via backendClient)
+  const {
+    data: searchResults = [],
+    isFetching: isSearching,
+    error: searchError,
+  } = useSearchShipments(trackingIdSearch);
+
+  // When a tracking id is specified prefer backend search results, else use local filters
+  const displayedShipments = trackingIdSearch
+    ? searchResults
+    : filteredShipments;
+
   const handleDeleteShipment = async (id?: string) => {
     if (!id) {
       toast.error("Shipment id is missing");
@@ -149,7 +162,7 @@ export default function ShipmentsListPage() {
   // Get coordinates for shipment markers (simplified - in real app you'd geocode)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getShipmentMarkers = () => {
-    return filteredShipments.map((shipment, index) => ({
+    return displayedShipments.map((shipment, index) => ({
       ...shipment,
       // Mock coordinates - in real app, geocode the ports
       lat: 37.7749 + index * 0.1,
@@ -178,6 +191,8 @@ export default function ShipmentsListPage() {
     setViewMode("list");
   };
 
+  // Only show full-page loading while the primary shipments query is loading.
+  // Searching by tracking id should show a local/loading state inside the shipments list only.
   if (isLoading) {
     return (
       <div className="container mx-auto max-w-7xl px-4 py-6">
@@ -466,10 +481,15 @@ export default function ShipmentsListPage() {
         /* Shipments Table */
         <Card>
           <CardHeader>
-            <CardTitle>Shipments ({filteredShipments.length})</CardTitle>
+            <CardTitle>Shipments ({displayedShipments.length})</CardTitle>
           </CardHeader>
           <CardContent>
-            {filteredShipments.length === 0 ? (
+            {isSearching ? (
+              <div className="py-8 text-center">
+                <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                <p className="text-gray-600">Searching shipments...</p>
+              </div>
+            ) : displayedShipments.length === 0 ? (
               <div className="py-8 text-center">
                 <Package className="mx-auto mb-4 h-12 w-12 text-gray-400" />
                 <p className="text-lg font-medium text-gray-900">
@@ -509,7 +529,7 @@ export default function ShipmentsListPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredShipments.map(shipment => (
+                    {displayedShipments.map(shipment => (
                       <TableRow key={shipment.id}>
                         <TableCell className="font-mono font-medium">
                           {shipment.tracking_id}
@@ -650,18 +670,23 @@ export default function ShipmentsListPage() {
           <div className="lg:col-span-1">
             <Card>
               <CardHeader>
-                <CardTitle>Shipments ({filteredShipments.length})</CardTitle>
+                <CardTitle>Shipments ({displayedShipments.length})</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="max-h-96 overflow-y-auto">
-                  {filteredShipments.length === 0 ? (
+                  {isSearching ? (
+                    <div className="p-6 text-center">
+                      <div className="mx-auto mb-2 h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                      <p className="text-gray-600">Searching shipments...</p>
+                    </div>
+                  ) : displayedShipments.length === 0 ? (
                     <div className="p-6 text-center">
                       <Package className="mx-auto mb-2 h-8 w-8 text-gray-400" />
                       <p className="text-gray-600">No shipments found</p>
                     </div>
                   ) : (
                     <div className="space-y-2 p-4">
-                      {filteredShipments.map(shipment => (
+                      {displayedShipments.map(shipment => (
                         <div
                           key={shipment.id}
                           className={`cursor-pointer rounded-lg border p-4 transition-colors hover:bg-gray-50 ${
