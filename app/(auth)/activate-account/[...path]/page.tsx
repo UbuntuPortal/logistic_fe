@@ -85,6 +85,7 @@ export default function ActivateAccountPage({
       const result = await verify();
       setStatus(result.status);
       setMessage(result.message);
+      // Start a 3s timer to update the
 
       // progress indicator then redirect to `/verify-account`
       let elapsed = 0;
