@@ -14,8 +14,9 @@ import {
   MessageSquareText,
   MessageCircle,
 } from "lucide-react";
+import { UserProfileProvider } from "@/contexts/UserProfileProvider";
 
-export default function Rootayout({
+function Rootayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -64,5 +65,17 @@ export default function Rootayout({
         </div>
       </div>
     </main>
+  );
+}
+
+export default function ProfileLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <UserProfileProvider>
+      <Rootayout>{children}</Rootayout>
+    </UserProfileProvider>
   );
 }
