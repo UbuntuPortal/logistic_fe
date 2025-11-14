@@ -46,4 +46,12 @@ export const shipmentsService = {
   runScheduledTask: async (): Promise<void> => {
     await backendClient.post("/shipments/run-scheduled-task/");
   },
+
+  // Search shipments by tracking id (returns array)
+  searchByTrackingId: async (trackingId: string): Promise<Shipment[]> => {
+    const response = await backendClient.get(`/shipments/shipments/`, {
+      params: { tracking_id: trackingId },
+    });
+    return response.data;
+  },
 };
