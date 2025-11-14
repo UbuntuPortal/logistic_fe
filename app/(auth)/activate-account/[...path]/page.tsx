@@ -47,9 +47,7 @@ export default function ActivateAccountPage({
     // actual response instead of relying on stale closure-captured state.
     const verify = async (): Promise<{ status: string; message: string }> => {
       try {
-        const base =
-          process.env.NEXT_PUBLIC_AUTH_API_URL ||
-          "https://authapi.ubuntuport.com";
+        const base = process.env.NEXT_PUBLIC_AUTH_API_URL;
         const res = await fetch(`${base}/auth/verify-email/`, {
           method: "POST",
           headers: {
