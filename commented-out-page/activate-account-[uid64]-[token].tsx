@@ -1,3 +1,5 @@
+// Archived: original route moved here to avoid Next dynamic slug conflict.
+// File moved from app/(auth)/activate-account/[uid64]/[token]/page.tsx
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -8,10 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { toast } from "sonner";
 
-export default function ActivateAccount({
+export default function ArchivedActivateAccountUid64Token({
   params,
 }: {
-  params: { token: string };
+  params: { token: string; uid64: string };
 }) {
   const router = useRouter();
   const [activationStatus, setActivationStatus] = useState<
@@ -23,7 +25,7 @@ export default function ActivateAccount({
       if (params.token) {
         try {
           const response = await axios.get(
-            `${process.env.NEXT_PUBLIC_AUTH_API_URL}/activate-account/${params.token}/`
+            `${process.env.NEXT_PUBLIC_AUTH_API_URL}/activate-account/${params.uid64}/${params.token}/`
           );
 
           if (response.status === 200) {
@@ -39,7 +41,6 @@ export default function ActivateAccount({
         } catch (error) {
           console.error("Error activating account:", error);
           setActivationStatus("error");
-          // Try to surface backend message if available
           const message =
             error &&
             typeof error === "object" &&
