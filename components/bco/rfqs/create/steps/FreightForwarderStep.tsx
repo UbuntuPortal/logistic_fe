@@ -18,7 +18,7 @@ import useSWR from "swr";
 import { toast } from "sonner";
 import { Building2, Check, Globe, Mail, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AFRICAN_COUNTRIES as countries } from "@/constants/countries";
+import { countries } from "@/lib/countries";
 
 export type FFSelectionInfo = {
   selectedCountry: string;
