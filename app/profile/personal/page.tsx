@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
+import { useUserProfileContext } from "@/contexts/UserProfileProvider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Camera,
@@ -43,20 +44,25 @@ const uploadToCloudinary = async (file: File): Promise<string> => {
     process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "ubuntu"
   );
 
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/auto/upload`,
-    {
-      method: "POST",
-      body: formData,
+  try {
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/auto/upload`,
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error?.message || "Failed to upload image");
     }
-  );
 
-  if (!response.ok) {
-    throw new Error("Failed to upload image");
+    const data = await response.json();
+    return data.secure_url;
+  } catch (error) {
+    throw error;
   }
-
-  const data = await response.json();
-  return data.secure_url;
 };
 
 const getRoleDisplayName = (role: string): string => {
@@ -79,6 +85,7 @@ export default function PersonalInfo() {
     },
   });
   const { data: session } = useSession();
+  const { profile, refresh } = useUserProfileContext();
   const { toast: useToastHook } = useToast();
 
   const [user, setUser] = useState<PersonalFormData | null>(null);
@@ -97,6 +104,21 @@ export default function PersonalInfo() {
     company_logo: null,
     role: "beneficial_cargo_owner",
   });
+
+  useEffect(() => {
+    if (profile) {
+      setFormData({
+        username: profile.username || "",
+        first_name: profile.first_name || "",
+        last_name: profile.last_name || "",
+        email: profile.email || "",
+        phone: profile.phone || "",
+        country: profile.country || "",
+        company_logo: profile.company_logo || null,
+        role: profile.role || "beneficial_cargo_owner",
+      });
+    }
+  }, [profile]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -144,9 +166,9 @@ export default function PersonalInfo() {
     setIsSaving(true);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/profile/`,
+        `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/profile/update/`,
         {
-          method: "PUT",
+          method: "PATCH",
           headers: {
             Authorization: `Bearer ${session.user.accessToken}`,
             "Content-Type": "application/json",
@@ -156,17 +178,29 @@ export default function PersonalInfo() {
       );
 
       if (!response.ok) {
-        toast.error("Failed to update profile");
-        return;
+        if (response.status === 401) {
+          toast.error("Session expired. Please login again.");
+          redirect("/login");
+          return;
+        }
+
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.message || errorData.detail || "Failed to update profile"
+        );
       }
 
       const data = await response.json();
       setFormData(data);
       setUser(data);
       setIsEditing(false);
+
+      await refresh();
       toast.success("Personal information updated successfully");
-    } catch {
-      toast.error("Failed to update profile");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update profile"
+      );
     } finally {
       setIsSaving(false);
     }
@@ -194,15 +228,25 @@ export default function PersonalInfo() {
         );
 
         if (!response.ok) {
-          toast.error("Failed to fetch profile");
-          return;
+          if (response.status === 401) {
+            toast.error("Session expired. Please login again.");
+            redirect("/login");
+            return;
+          }
+
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(
+            errorData.message || errorData.detail || "Failed to fetch profile"
+          );
         }
 
         const data = await response.json();
         setFormData(data);
         setUser(data);
-      } catch {
-        toast.error("Failed to fetch profile");
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Failed to fetch profile"
+        );
       } finally {
         setIsLoading(false);
       }
