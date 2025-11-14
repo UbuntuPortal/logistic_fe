@@ -115,40 +115,29 @@ export default function ActivateAccountPage({
   }, [params, router]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-blue-100 via-white to-purple-100 p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="space-y-1">
-          <div className="mb-4 flex justify-center">
-            <Image
-              src="/logo_complete.png"
-              width={180}
-              height={60}
-              alt="UbuntuPortal Logo"
-              className="h-12 w-auto"
-            />
-          </div>
-          <CardTitle className="text-center text-2xl font-bold">
-            Verifying account...
-          </CardTitle>
-          <CardDescription className="text-center text-gray-600">
-            Please wait while we verify your account.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2 text-center">
-            <Icons.mail className="mx-auto h-12 w-12 text-primary" />
-            <p className="text-base text-gray-600">
-              This should only take a moment. You will be redirected shortly.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <p className="text-center text-sm text-gray-500">
-              Redirecting in a few seconds...
-            </p>
-            <Progress value={progress} className="w-full" />
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <Card className="w-full max-w-md">
+      <CardHeader className="space-y-1">
+        <CardTitle className="text-center text-2xl font-bold">
+          Verifying account...
+        </CardTitle>
+        <CardDescription className="text-center text-gray-600">
+          Please wait while we verify your account.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-2 text-center">
+          <Icons.mail className="mx-auto h-12 w-12 text-primary" />
+          <p className="text-base text-gray-600">
+            This should only take a moment. You will be redirected shortly.
+          </p>
+        </div>
+        <div className="space-y-2">
+          <p className="text-center text-sm text-gray-500">
+            Redirecting in a few seconds...
+          </p>
+          <Progress value={progress} className="w-full" />
+        </div>
+      </CardContent>
+    </Card>
   );
 }
