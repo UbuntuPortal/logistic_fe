@@ -10,6 +10,15 @@ export const useShipments = () => {
   });
 };
 
+export const useSearchShipments = (trackingId?: string) => {
+  return useQuery({
+    queryKey: ["shipments", "tracking", trackingId],
+    queryFn: () => shipmentsService.searchByTrackingId(trackingId ?? ""),
+    enabled: !!trackingId,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+  });
+};
+
 export const useShipment = (id: string) => {
   return useQuery({
     queryKey: ["shipments", id],
