@@ -43,3 +43,6 @@ next-env.d.ts
 .idea
 
 .claude
+
+# package-lock
+*-lock.json
