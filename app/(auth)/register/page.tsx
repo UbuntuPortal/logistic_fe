@@ -142,6 +142,11 @@ export default function SignupPage() {
   const selectedRole = step1Form.watch("role");
 
   const onStep1Submit = async (data: Step1FormValues) => {
+    if (!selectedCountry) {
+      toast.error("Please select a country");
+      return;
+    }
+
     const formattedPhoneNumber = `${selectedCountry.dial_code}${data.phone}`;
     const { terms, ...signUpData } = data;
     if (!terms) {
