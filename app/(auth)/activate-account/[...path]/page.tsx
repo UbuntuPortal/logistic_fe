@@ -1,145 +1,142 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import axios from "axios";
+import Image from "next/image";
 import {
   Card,
-  CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
+  CardContent,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { Icons } from "@/components/ui/icons";
-import { toast } from "sonner";
 
-export default function ActivateAccountCatchAll({
+export default function ActivateAccountPage({
   params,
 }: {
-  params: { path: string[] };
+  params: { path?: string[] };
 }) {
   const router = useRouter();
-  const [status, setStatus] = useState<"loading" | "success" | "error">(
-    "loading"
-  );
+  const [progress, setProgress] = useState(0);
+  const [message, setMessage] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    const run = async () => {
-      const segments = params.path || [];
-      if (segments.length === 0) {
-        setStatus("error");
-        toast.error("Invalid activation link.");
-        return;
-      }
+    // Extract token as the last segment of the catch-all `path` param.
+    // If user visits /activate-account/uid/token we only take `token`.
+    const pathParam = params?.path;
+    let token: string | undefined;
 
-      // The token should be the last segment. Join in case segment splitting
-      // produced partial pieces (it shouldn't for dots, but this is robust).
-      const token = segments.join("/");
+    if (Array.isArray(pathParam) && pathParam.length > 0) {
+      token = pathParam[pathParam.length - 1];
+    } else if (typeof pathParam === "string") {
+      token = pathParam;
+    }
 
+    if (!token) {
+      // No token found in URL — redirect to verify page with failure
+      router.replace(
+        `/verify-account?status=failed&message=${encodeURIComponent("Invalid activation link")}`
+      );
+      return;
+    }
+
+    // Perform verification and return the result so the timer/redirect can use the
+    // actual response instead of relying on stale closure-captured state.
+    const verify = async (): Promise<{ status: string; message: string }> => {
       try {
-        const resp = await axios.post(
-          "https://authapi.ubuntuport.com/auth/verify-email/",
-          { token },
-          { headers: { "Content-Type": "application/json" } }
-        );
+        const base = process.env.NEXT_PUBLIC_AUTH_API_URL;
+        const res = await fetch(`${base}/auth/verify-email/`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          // IMPORTANT: send ONLY the token in the body per backend contract
+          body: JSON.stringify({ token }),
+        });
 
-        if (resp.status === 200) {
-          setStatus("success");
-          const message =
-            resp.data?.message || resp.data?.messae || "Email verified";
-          toast.success(message);
-          const nextStep = resp.data?.next_step;
-          if (nextStep === "login")
-            setTimeout(() => router.push("/login"), 1200);
-        } else {
-          setStatus("error");
-          toast.error(resp.data?.message || "Verification failed.");
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          return {
+            status: "success",
+            message: data.message || "Your account has been verified.",
+          };
         }
+
+        return {
+          status: "failed",
+          message: data.message || data.detail || "Verification failed.",
+        };
       } catch (err: any) {
-        setStatus("error");
-        const serverMsg =
-          err?.response?.data?.message ||
-          err?.response?.data?.messae ||
-          err?.message;
-        toast.error(serverMsg || "An error occurred during verification.");
-        console.error("Activation catch-all error:", err);
+        return {
+          status: "failed",
+          message: err?.message || "An unexpected error occurred.",
+        };
       }
     };
 
-    run();
-  }, [params.path, router]);
+    // Run verification, then start a short progress timer and redirect using the
+    // verification result (avoids stale closure values).
+    (async () => {
+      const result = await verify();
+      setStatus(result.status);
+      setMessage(result.message);
+      // Start a 3s timer to update the
 
-  const render = () => {
-    switch (status) {
-      case "success":
-        return (
-          <>
-            <CardHeader className="items-center space-y-1 text-center">
-              <CardTitle className="text-2xl font-bold text-green-600">
-                Email Verified
-              </CardTitle>
-              <CardDescription className="text-center text-primary">
-                Your email has been verified
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center justify-center gap-4">
-              <p className="text-lg text-gray-700">
-                Your email was verified successfully. Redirecting to login...
-              </p>
-              <Icons.checkCircle className="h-16 w-16 animate-bounce text-green-600" />
-            </CardContent>
-          </>
-        );
-      case "error":
-        return (
-          <>
-            <CardHeader className="items-center space-y-1 text-center">
-              <CardTitle className="text-2xl font-bold text-red-600">
-                Verification Failed
-              </CardTitle>
-              <CardDescription className="text-center text-primary">
-                We couldn't verify your email
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center justify-center gap-4">
-              <p className="text-lg text-gray-700">
-                The activation link is invalid or the token has expired. Please
-                request a new verification email or contact support.
-              </p>
-              <Icons.alertCircle className="h-16 w-16 animate-pulse text-red-600" />
-              <Button
-                className="mx-auto mt-4"
-                onClick={() => router.push("/login")}
-              >
-                Return to Login
-              </Button>
-            </CardContent>
-          </>
-        );
-      default:
-        return (
-          <>
-            <CardHeader className="items-center space-y-1 text-center">
-              <CardTitle className="text-2xl font-bold text-blue-600">
-                Verifying Email
-              </CardTitle>
-              <CardDescription className="text-center text-primary">
-                Please wait while we confirm your account
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center justify-center gap-4">
-              <p className="text-lg text-gray-700">
-                Please wait while we verify your email...
-              </p>
-              <Icons.loader className="h-16 w-16 animate-spin text-blue-600" />
-            </CardContent>
-          </>
-        );
-    }
-  };
+      // progress indicator then redirect to `/verify-account`
+      let elapsed = 0;
+      const total = 3000; // 3s before redirect
+      const interval = 100;
+      const t = setInterval(() => {
+        elapsed += interval;
+        setProgress((elapsed / total) * 100);
+        if (elapsed >= total) {
+          clearInterval(t);
+          router.replace(
+            `/verify-account?status=${result.status}&message=${encodeURIComponent(
+              result.message ||
+                (result.status === "success"
+                  ? "Account verified."
+                  : "Verification failed.")
+            )}`
+          );
+        }
+      }, interval);
 
-  // Use the auth layout's centering — render a card with the same size used
-  // in Login/Register pages for visual consistency.
-  return <Card className="w-full max-w-md">{render()}</Card>;
+      return () => clearInterval(t);
+    })();
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, router]);
+
+  return (
+    <Card className="w-full max-w-md">
+      <CardHeader className="space-y-1">
+        <CardTitle className="text-center text-2xl font-bold">
+          Verifying account...
+        </CardTitle>
+        <CardDescription className="text-center text-gray-600">
+          Please wait while we verify your account.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-2 text-center">
+          <Icons.mail className="mx-auto h-12 w-12 text-primary" />
+          <p className="text-base text-gray-600">
+            This should only take a moment. You will be redirected shortly.
+          </p>
+        </div>
+        <div className="space-y-2">
+          <p className="text-center text-sm text-gray-500">
+            Redirecting in a few seconds...
+          </p>
+          <Progress value={progress} className="w-full" />
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
