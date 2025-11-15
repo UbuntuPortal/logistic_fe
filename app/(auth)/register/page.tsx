@@ -103,6 +103,12 @@ const step2Schema = z.object({
 type Step1FormValues = z.infer<typeof step1Schema>;
 type Step2FormValues = z.infer<typeof step2Schema>;
 
+type Country = {
+  name: string;
+  code: string;
+  dial_code: string;
+};
+
 export default function SignupPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
@@ -111,7 +117,7 @@ export default function SignupPage() {
   const [step2Data, setStep2Data] = useState<Step2FormValues | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
-  const [selectedCountry, setSelectedCountry] = useState(countries[0]);
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   // const [companyLogoUrl, setCompanyLogoUrl] = useState<string>("");
   // const [documentUrl, setDocumentUrl] = useState<string>("");
   // const [isUploading, setIsUploading] = useState(false); // Used in FileUpload component
@@ -142,7 +148,12 @@ export default function SignupPage() {
   const selectedRole = step1Form.watch("role");
 
   const onStep1Submit = async (data: Step1FormValues) => {
-    const formattedPhoneNumber = `${selectedCountry.dial_code}${data.phone}`;
+    if (!selectedCountry) {
+      toast.error("Please select a country");
+      return;
+    }
+
+    const formattedPhoneNumber = `${selectedCountry!.dial_code}${data.phone}`;
     const { terms, ...signUpData } = data;
     if (!terms) {
       toast.error("Please agree to the terms");
@@ -176,6 +187,7 @@ export default function SignupPage() {
         ...signUpData,
         phone: formattedPhoneNumber,
       };
+
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/registration/`,
         {
@@ -211,8 +223,6 @@ export default function SignupPage() {
         toast.error(errorMessage);
         return;
       }
-
-      // const result = await response.json();
       toast.success(
         "Signup successful! Please check your email for verification."
       );
@@ -243,8 +253,17 @@ export default function SignupPage() {
         return;
       }
 
+      if (!selectedCountry) {
+        toast.error("Please select a country");
+        return;
+      }
+
+      // Format the phone number with the country dial code
+      const formattedPhoneNumber = `${selectedCountry!.dial_code}${signUpData.phone}`;
+
       const completeData = {
         ...signUpData,
+        phone: formattedPhoneNumber, // ✅ Use formatted phone number
         ...data,
         // company_logo: companyLogoUrl || undefined,
         // document: documentUrl || undefined,
@@ -256,11 +275,10 @@ export default function SignupPage() {
         Object.entries(completeData) as [keyof typeof completeData, unknown][]
       ).forEach(([key, value]) => {
         if (value !== undefined && value !== "") {
-          cleanData[key] = value as any;
+          cleanData[key] =
+            value as (typeof completeData)[keyof typeof completeData];
         }
       });
-
-      // Step 2 submitted; debug logs removed in production
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/freight-forwarder-registration/`,
@@ -297,9 +315,6 @@ export default function SignupPage() {
         toast.error(errorMessage);
         return;
       }
-
-      // const result = await response.json();
-      // console.log("Freight Forwarder signup successful:", result);
       toast.success(
         "Signup successful! Please check your email for verification."
       );
@@ -451,8 +466,7 @@ export default function SignupPage() {
                           onValueChange={value => {
                             field.onChange(value);
                             setSelectedCountry(
-                              countries.find(c => c.code === value) ||
-                                countries[0]
+                              countries.find(c => c.code === value) || null
                             );
                           }}
                           defaultValue={field.value}
@@ -486,9 +500,12 @@ export default function SignupPage() {
                         <FormLabel>Phone Number</FormLabel>
                         <FormControl>
                           <div className="flex">
-                            <span className="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-200 px-1 text-xs text-gray-900">
-                              {selectedCountry.dial_code}
+                            <span className="inline-flex w-20 items-center justify-center rounded-l-md border border-r-0 border-gray-300 bg-gray-200 text-xs text-gray-900">
+                              {selectedCountry
+                                ? selectedCountry.dial_code
+                                : "+--"}
                             </span>
+
                             <Input
                               placeholder="(555) 123-4567"
                               type="tel"
