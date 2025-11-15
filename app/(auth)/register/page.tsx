@@ -153,7 +153,7 @@ export default function SignupPage() {
       return;
     }
 
-    const formattedPhoneNumber = `${selectedCountry.dial_code}${data.phone}`;
+    const formattedPhoneNumber = `${selectedCountry!.dial_code}${data.phone}`;
     const { terms, ...signUpData } = data;
     if (!terms) {
       toast.error("Please agree to the terms");
