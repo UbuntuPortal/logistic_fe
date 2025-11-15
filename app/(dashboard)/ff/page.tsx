@@ -10,6 +10,7 @@ import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { redirect } from "next/navigation";
 import { Loader2 } from "lucide-react";
+// import { shipmentsService } from "@/lib/api";
 
 const sampleLocations: OperationLocation[] = [
   { lat: 39.8283, lng: -98.5795, name: "United States", country: "US" },
@@ -160,7 +161,6 @@ export default function DashboardPage() {
   const { data: session } = useSession();
   const { toast: useToastHook } = useToast();
   const [isLoading, setIsLoading] = useState(true);
-  const [shipments, setShipments] = useState<Shipment[]>([]);
   const [metrics, setMetrics] = useState<DashboardMetrics>({
     totalShipments: {
       value: 0,
@@ -212,21 +212,19 @@ export default function DashboardPage() {
         }
 
         const shipmentData: Shipment[] = await response.json();
-        setShipments(shipmentData);
-
         // Calculate metrics with trends
         const shipmentTrend = calculateTrend(shipmentData, "count");
         const completedTrend = calculateTrend(shipmentData, "completed");
 
-        // Get current month shipments count
-        const now = new Date();
-        const currentMonthShipments = shipmentData.filter(s => {
-          const date = new Date(s.shipment_start_date);
-          return (
-            date.getMonth() === now.getMonth() &&
-            date.getFullYear() === now.getFullYear()
-          );
-        });
+        // // Get current month shipments count
+        // const now = new Date();
+        // const currentMonthShipments = shipmentData.filter(s => {
+        //   const date = new Date(s.shipment_start_date);
+        //   return (
+        //     date.getMonth() === now.getMonth() &&
+        //     date.getFullYear() === now.getFullYear()
+        //   );
+        // });
 
         setMetrics({
           totalShipments: {
