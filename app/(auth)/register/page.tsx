@@ -103,6 +103,12 @@ const step2Schema = z.object({
 type Step1FormValues = z.infer<typeof step1Schema>;
 type Step2FormValues = z.infer<typeof step2Schema>;
 
+type Country = {
+  name: string;
+  code: string;
+  dial_code: string;
+};
+
 export default function SignupPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
@@ -111,7 +117,7 @@ export default function SignupPage() {
   const [step2Data, setStep2Data] = useState<Step2FormValues | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
-  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   // const [companyLogoUrl, setCompanyLogoUrl] = useState<string>("");
   // const [documentUrl, setDocumentUrl] = useState<string>("");
   // const [isUploading, setIsUploading] = useState(false); // Used in FileUpload component
