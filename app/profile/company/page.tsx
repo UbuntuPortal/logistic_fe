@@ -91,12 +91,12 @@ export default function CompanyInfo() {
             return;
           }
 
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(
-            errorData.message ||
-              errorData.detail ||
-              "Failed to fetch company information"
-          );
+          // const errorData = await response.json().catch(() => ({}));
+          // throw new Error(
+          //   errorData.message ||
+          //     errorData.detail ||
+          //     "Failed to fetch company information"
+          // );
         }
 
         const data = await response.json();

@@ -111,7 +111,7 @@ export default function SignupPage() {
   const [step2Data, setStep2Data] = useState<Step2FormValues | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
-  const [selectedCountry, setSelectedCountry] = useState(countries[0]);
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   // const [companyLogoUrl, setCompanyLogoUrl] = useState<string>("");
   // const [documentUrl, setDocumentUrl] = useState<string>("");
   // const [isUploading, setIsUploading] = useState(false); // Used in FileUpload component
@@ -449,8 +449,7 @@ export default function SignupPage() {
                           onValueChange={value => {
                             field.onChange(value);
                             setSelectedCountry(
-                              countries.find(c => c.code === value) ||
-                                countries[0]
+                              countries.find(c => c.code === value) || null
                             );
                           }}
                           defaultValue={field.value}
@@ -484,9 +483,12 @@ export default function SignupPage() {
                         <FormLabel>Phone Number</FormLabel>
                         <FormControl>
                           <div className="flex">
-                            <span className="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-200 px-1 text-xs text-gray-900">
-                              {selectedCountry.dial_code}
+                            <span className="inline-flex w-20 items-center justify-center rounded-l-md border border-r-0 border-gray-300 bg-gray-200 text-xs text-gray-900">
+                              {selectedCountry
+                                ? selectedCountry.dial_code
+                                : "+--"}
                             </span>
+
                             <Input
                               placeholder="(555) 123-4567"
                               type="tel"
