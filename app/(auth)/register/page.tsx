@@ -253,8 +253,13 @@ export default function SignupPage() {
         return;
       }
 
+      if (!selectedCountry) {
+        toast.error("Please select a country");
+        return;
+      }
+
       // Format the phone number with the country dial code
-      const formattedPhoneNumber = `${selectedCountry.dial_code}${signUpData.phone}`;
+      const formattedPhoneNumber = `${selectedCountry!.dial_code}${signUpData.phone}`;
 
       const completeData = {
         ...signUpData,
@@ -270,7 +275,8 @@ export default function SignupPage() {
         Object.entries(completeData) as [keyof typeof completeData, unknown][]
       ).forEach(([key, value]) => {
         if (value !== undefined && value !== "") {
-          cleanData[key] = value as any;
+          cleanData[key] =
+            value as (typeof completeData)[keyof typeof completeData];
         }
       });
 
