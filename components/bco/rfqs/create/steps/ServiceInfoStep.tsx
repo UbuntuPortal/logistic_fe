@@ -29,12 +29,24 @@ interface ServiceInfoStepProps {
 }
 
 const availableServices = [
-  { value: "firstMile", label: "First Mile" },
-  { value: "customs", label: "Customs Clearance" },
+  { value: "sea_shipping", label: "Sea Shipping" },
+  { value: "cargo_insurance", label: "Cargo Insurance" },
+  { value: "customs_clearance", label: "Customs Clearance" },
+  { value: "trade_finance", label: "Trade Finance" },
   { value: "warehousing", label: "Warehousing" },
-  { value: "delivery", label: "Delivery" },
-  { value: "insurance", label: "Insurance" },
-  { value: "tracking", label: "Tracking" },
+  { value: "truck_shipping", label: "Truck Shipping" },
+  { value: "railway_shipping", label: "Railway Shipping" },
+  { value: "air_shipping", label: "Air Shipping" },
+  { value: "multimodal_solution", label: "Multimodal Solution" },
+];
+
+const bcoTypes = [
+  { value: "importer", label: "Importer" },
+  { value: "exporter", label: "Exporter" },
+  { value: "distributor", label: "Distributor" },
+  { value: "end_user", label: "End User" },
+  { value: "manufacturer", label: "Manufacturer" },
+  { value: "supplier", label: "Supplier" },
 ];
 
 export default function ServiceInfoStep({
@@ -49,6 +61,7 @@ export default function ServiceInfoStep({
     const isValid =
       data.requiredServices.length > 0 &&
       data.origin.trim() !== "" &&
+      data.bcoShipment.trim() !== "" &&
       data.bcoCompanyName.trim() !== "" &&
       data.contactPersonEmail.trim() !== "";
 
@@ -154,6 +167,26 @@ export default function ServiceInfoStep({
             />
             <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           </div>
+        </div>
+
+        {/* BCO Type */}
+        <div className="space-y-2">
+          <Label htmlFor="bco-type">BCO Type *</Label>
+          <Select
+            value={data.bcoShipment}
+            onValueChange={value => updateField("bcoShipment", value)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select BCO type" />
+            </SelectTrigger>
+            <SelectContent>
+              {bcoTypes.map(type => (
+                <SelectItem key={type.value} value={type.value}>
+                  {type.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         {/* BCO Company Name */}
