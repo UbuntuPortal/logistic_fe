@@ -25,7 +25,7 @@ export type ServiceInfo = {
 interface ServiceInfoStepProps {
   data: ServiceInfo;
   onDataChange: (data: ServiceInfo) => void;
-  onValidationChange: (isValid: boolean) => void;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
 const availableServices = [
@@ -54,8 +54,6 @@ export default function ServiceInfoStep({
   onDataChange,
   onValidationChange,
 }: ServiceInfoStepProps) {
-  const [selectedService, setSelectedService] = useState("");
-
   useEffect(() => {
     // Validate required fields
     const isValid =
@@ -65,7 +63,7 @@ export default function ServiceInfoStep({
       data.bcoCompanyName.trim() !== "" &&
       data.contactPersonEmail.trim() !== "";
 
-    onValidationChange(isValid);
+    onValidationChange?.(isValid);
   }, [data]);
 
   const updateField = (field: keyof ServiceInfo, value: any) => {
@@ -76,26 +74,6 @@ export default function ServiceInfoStep({
     onDataChange(updatedData);
   };
 
-  const addService = (serviceValue: string) => {
-    if (serviceValue && !data.requiredServices.includes(serviceValue)) {
-      const updatedServices = [...data.requiredServices, serviceValue];
-      updateField("requiredServices", updatedServices);
-      setSelectedService("");
-    }
-  };
-
-  const removeService = (serviceToRemove: string) => {
-    const updatedServices = data.requiredServices.filter(
-      service => service !== serviceToRemove
-    );
-    updateField("requiredServices", updatedServices);
-  };
-
-  const getServiceLabel = (value: string) => {
-    const service = availableServices.find(s => s.value === value);
-    return service ? service.label : value;
-  };
-
   return (
     <div className="space-y-6">
       <div>
@@ -104,54 +82,24 @@ export default function ServiceInfoStep({
       </div>
 
       <div className="space-y-6">
-        {/* Required Services */}
-        <div className="space-y-3">
-          <Label>What Service(S) Are You Handling?</Label>
-          <div className="space-y-3">
-            <Select
-              value={selectedService}
-              onValueChange={value => {
-                addService(value);
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Please select" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableServices.map(service => (
-                  <SelectItem
-                    key={service.value}
-                    value={service.value}
-                    disabled={data.requiredServices.includes(service.value)}
-                  >
-                    {service.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {data.requiredServices.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {data.requiredServices.map(service => (
-                  <Badge
-                    key={service}
-                    variant="secondary"
-                    className="flex items-center gap-1"
-                  >
-                    {getServiceLabel(service)}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-4 w-4 p-0 hover:bg-transparent"
-                      onClick={() => removeService(service)}
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </div>
+        {/* Required Service */}
+        <div className="space-y-2">
+          <Label>What Service Are You Handling? *</Label>
+          <Select
+            value={data.requiredServices[0] || ""}
+            onValueChange={value => updateField("requiredServices", [value])}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Please select a service" />
+            </SelectTrigger>
+            <SelectContent>
+              {availableServices.map(service => (
+                <SelectItem key={service.value} value={service.value}>
+                  {service.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Origin */}

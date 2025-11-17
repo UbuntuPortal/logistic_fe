@@ -25,7 +25,7 @@ export type RequestInfo = {
 interface RequestInfoStepProps {
   data: RequestInfo;
   onDataChange: (data: RequestInfo) => void;
-  onValidationChange: (isValid: boolean) => void;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
 export default function RequestInfoStep({
@@ -43,7 +43,7 @@ export default function RequestInfoStep({
       data.shipment_type !== "" &&
       data.shipment_mode !== "";
 
-    onValidationChange(isValid);
+    onValidationChange?.(isValid);
   }, [data]);
 
   const updateField = (field: keyof RequestInfo, value: string) => {
@@ -202,7 +202,7 @@ export default function RequestInfoStep({
           </div>
           <div className="flex items-center space-x-3">
             <RadioGroupItem
-              value="land freigt"
+              value="land freight"
               id="landFreight"
               className="h-5 w-5 border-2 border-gray-300"
             />
