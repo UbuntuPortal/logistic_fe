@@ -30,7 +30,7 @@ export type Commodity = {
 interface CommodityInfoStepProps {
   data: Commodity[];
   onDataChange: (data: Commodity[]) => void;
-  onValidationChange: (isValid: boolean) => void;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
 export default function CommodityInfoStep({
@@ -62,7 +62,7 @@ export default function CommodityInfoStep({
           commodity.value.trim() !== ""
       );
 
-    onValidationChange(isValid);
+    onValidationChange?.(isValid);
   }, [data]);
 
   const openAddDialog = () => {

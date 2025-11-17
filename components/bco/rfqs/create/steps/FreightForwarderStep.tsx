@@ -43,7 +43,7 @@ type FreightForwarder = {
 interface FreightForwarderStepProps {
   data: FFSelectionInfo;
   onDataChange: (data: FFSelectionInfo) => void;
-  onValidationChange: (isValid: boolean) => void;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
 const MIN_SELECTION = 1;
@@ -194,7 +194,7 @@ export default function FreightForwarderStep({
     const selectedCount = (data.freightForwarders || []).length;
     const isValid =
       data.selectedCountry !== "" && selectedCount >= MIN_SELECTION;
-    onValidationChange(isValid);
+    onValidationChange?.(isValid);
   }, [data.selectedCountry, data.freightForwarders?.length]);
 
   return (
