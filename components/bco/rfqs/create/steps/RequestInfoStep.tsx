@@ -189,7 +189,7 @@ export default function RequestInfoStep({
         >
           <div className="flex items-center space-x-3">
             <RadioGroupItem
-              value="airFreight"
+              value="air freight"
               id="airFreight"
               className="h-5 w-5 border-2 border-gray-300"
             />
@@ -202,7 +202,7 @@ export default function RequestInfoStep({
           </div>
           <div className="flex items-center space-x-3">
             <RadioGroupItem
-              value="landFreight"
+              value="land freigt"
               id="landFreight"
               className="h-5 w-5 border-2 border-gray-300"
             />
@@ -215,7 +215,7 @@ export default function RequestInfoStep({
           </div>
           <div className="flex items-center space-x-3">
             <RadioGroupItem
-              value="seaFreightFCL"
+              value="sea freight ssl"
               id="seaFreightFCL"
               className="h-5 w-5 border-2 border-gray-300"
             />
@@ -228,7 +228,7 @@ export default function RequestInfoStep({
           </div>
           <div className="flex items-center space-x-3">
             <RadioGroupItem
-              value="seaFreightLCL"
+              value="sea freight lcl"
               id="seaFreightLCL"
               className="h-5 w-5 border-2 border-gray-300"
             />

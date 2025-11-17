@@ -393,7 +393,7 @@ export default function NewRequestPage() {
         container_numbers: shippingInfo.container_numbers.join(", "),
         shipping_line: shippingInfo.shipping_line,
         vessel_name: shippingInfo.vessel_name,
-        service_type: serviceInfo.requiredServices.join(", "),
+        service_type: serviceInfo.requiredServices,
         bco_type: serviceInfo.bcoShipment,
         freight_forwarders_ids: ffSelection.freightForwarders,
         selected_country: ffSelection.selectedCountry,
