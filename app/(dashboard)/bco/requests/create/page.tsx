@@ -94,7 +94,7 @@ const shortSteps = [
 ];
 
 export default function NewRequestPage() {
-  const router = useRouter();
+  // const router = useRouter();
   const session = useSession();
   const { currentStep, setCurrentStep, setHasUploadedFiles, setIsManualFlow } =
     useStepContext();
