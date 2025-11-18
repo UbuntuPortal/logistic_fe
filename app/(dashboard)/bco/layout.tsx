@@ -14,6 +14,7 @@ import {
   ShipWheel,
   SlidersHorizontalIcon,
   User,
+  WalletIcon,
 } from "lucide-react";
 
 function LayoutContent({
@@ -37,6 +38,7 @@ function LayoutContent({
     // { name: "Request", icon: User, href: "/bco/request" },
     { name: "Requests", icon: User, href: "/bco/requests" },
     { name: "Shipments", icon: ShipWheel, href: "/bco/shipments" },
+    { name: "Wallet", icon: WalletIcon, href: "/bco/wallet" },
     // { name: "Vendors/LSPs", icon: ShoppingCart, href: "/bco/vendors-lsp" },
     // { name: "Workflows", icon: Cable, href: "/bco/workflows" },
     { name: "Messaging", icon: MessageCircle, href: "/bco/messaging" },
