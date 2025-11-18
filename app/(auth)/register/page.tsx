@@ -271,12 +271,10 @@ export default function SignupPage() {
 
       // Create a new object with only defined and non-empty values
       const cleanData: Partial<typeof completeData> = {};
-      (
-        Object.entries(completeData) as [keyof typeof completeData, unknown][]
-      ).forEach(([key, value]) => {
+
+      Object.entries(completeData).forEach(([key, value]) => {
         if (value !== undefined && value !== "") {
-          cleanData[key] =
-            value as (typeof completeData)[keyof typeof completeData];
+          (cleanData as any)[key] = value;
         }
       });
 
