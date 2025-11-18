@@ -11,12 +11,12 @@ export const uploadToCloudinary = async (
   formData.append("file", file);
   formData.append(
     "upload_preset",
-    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "ubuntu"
+    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!
   );
 
   // Add folder if provided
   if (folder) {
-    formData.append("folder", `logistics-portal/${folder}`);
+    formData.append("folder", `logistics/${folder}`);
   }
 
   formData.append("resource_type", "auto");
@@ -48,6 +48,6 @@ export const deleteFromCloudinary = async (publicId: string): Promise<void> => {
 
 export const getPublicIdFromUrl = (url: string): string | null => {
   // Extract public ID from Cloudinary URL
-  const matches = url.match(/upload\/(?:v\d+\/)?([^/]+)/);
+  const matches = url.match(/upload\/(?:v\d+\/)?(.+)\.[^/.]+$/);
   return matches ? matches[1] : null;
 };

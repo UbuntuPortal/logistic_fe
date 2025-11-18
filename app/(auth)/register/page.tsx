@@ -43,7 +43,7 @@ import {
 } from "@/components/ui/form";
 import { toast } from "sonner";
 import { countries } from "@/lib/countries";
-// import { FileUpload } from "@/components/ui/file-upload";
+import { FileUpload } from "@/components/ui/file-upload";
 
 // Step 1 Schema
 const step1Schema = z.object({
@@ -118,9 +118,9 @@ export default function SignupPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
-  // const [companyLogoUrl, setCompanyLogoUrl] = useState<string>("");
-  // const [documentUrl, setDocumentUrl] = useState<string>("");
-  // const [isUploading, setIsUploading] = useState(false); // Used in FileUpload component
+  const [companyLogoUrl, setCompanyLogoUrl] = useState<string>("");
+  const [documentUrl, setDocumentUrl] = useState<string>("");
+  const [isUploading, setIsUploading] = useState(false); // Used in FileUpload component
 
   const step1Form = useForm<Step1FormValues>({
     resolver: zodResolver(step1Schema),
@@ -265,8 +265,8 @@ export default function SignupPage() {
         ...signUpData,
         phone: formattedPhoneNumber, // ✅ Use formatted phone number
         ...data,
-        // company_logo: companyLogoUrl || undefined,
-        // document: documentUrl || undefined,
+        company_logo: companyLogoUrl || undefined,
+        document: documentUrl || undefined,
       };
 
       // Create a new object with only defined and non-empty values
@@ -734,22 +734,22 @@ export default function SignupPage() {
                   )}
                 />
 
-                {/* <div className="space-y-4">
-                <FileUpload
-                  label="Company Logo"
-                  value={companyLogoUrl}
-                  onChange={setCompanyLogoUrl}
-                  folder="company-logos"
-                  accept="image/*"
-                />
-                <FileUpload
-                  label="Company Document"
-                  value={documentUrl}
-                  onChange={setDocumentUrl}
-                  folder="company-documents"
-                  accept=".pdf,.doc,.docx"
-                />
-              </div> */}
+                <div className="space-y-4">
+                  <FileUpload
+                    label="Company Logo"
+                    value={companyLogoUrl}
+                    onChange={setCompanyLogoUrl}
+                    folder="company-logos"
+                    accept="image/*"
+                  />
+                  <FileUpload
+                    label="Company Document"
+                    value={documentUrl}
+                    onChange={setDocumentUrl}
+                    folder="company-documents"
+                    accept=".pdf,.doc,.docx"
+                  />
+                </div>
               </CardContent>
               <CardFooter className="flex flex-col space-y-4">
                 <div className="flex w-full gap-4">
