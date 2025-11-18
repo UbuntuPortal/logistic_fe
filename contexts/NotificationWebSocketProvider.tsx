@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  ReactNode,
+  useCallback,
+  useRef,
+} from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
@@ -50,53 +57,87 @@ export const NotificationWebSocketProvider: React.FC<
   const shouldConnect =
     status === "authenticated" && isFreightForwarder && !!freightForwarderId;
 
-  // Handle incoming WebSocket messages
-  const handleWebSocketMessage = (message: WebSocketMessage) => {
-    switch (message.type) {
-      case "unread_notifications":
-        if (message.notifications) {
-          setNotifications(message.notifications);
-          toast.success(
-            `📬 ${message.notifications.length} unread notifications received`
-          );
-        }
-        break;
+  // Track processed messages to prevent duplicates
+  const processedMessages = useRef(new Set<string>());
 
-      case "new_notification":
-        // Handle new real-time notification
-        if (message.notifications && message.notifications[0]) {
-          const newNotification = message.notifications[0];
-          addNotification(newNotification);
-          toast.info("📨 New request received!", {
-            description: newNotification.message,
-            action: {
-              label: "View",
-              onClick: () =>
-                router.push(
-                  `/ff/request?notification_id=${newNotification.id}`
-                ),
-            },
-          });
-        }
-        break;
+  // Handle incoming WebSocket messages with useCallback to prevent re-creation
+  const handleWebSocketMessage = useCallback(
+    (message: WebSocketMessage) => {
+      // Create a unique message ID to prevent processing the same message multiple times
+      const messageId = `${message.type}-${JSON.stringify(message.notifications || message.notification_id)}`;
 
-      case "notification_marked_read":
-        // Handle confirmation of mark as read
-        if (message.notification_id) {
-          markAsReadInStore(message.notification_id);
-        }
-        break;
+      // If we've already processed this exact message, skip it
+      if (processedMessages.current.has(messageId)) {
+        console.log("🔄 Skipping duplicate message:", messageId);
+        return;
+      }
 
-      default:
-        console.log("🤷‍♂️ Unknown message type:", message.type);
-    }
-  };
+      // Mark message as processed
+      processedMessages.current.add(messageId);
 
-  // Handle initial unread notifications
-  const handleUnreadNotifications = (notifications: NotificationData[]) => {
-    setNotifications(notifications);
-    console.log(`📬 Loaded ${notifications.length} unread notifications`);
-  };
+      // Clean up old message IDs (keep only last 50 to prevent memory leaks)
+      if (processedMessages.current.size > 50) {
+        const messages = Array.from(processedMessages.current);
+        processedMessages.current = new Set(messages.slice(-25));
+      }
+
+      console.log("📨 Processing WebSocket message:", message.type, messageId);
+
+      switch (message.type) {
+        case "unread_notifications":
+          if (message.notifications) {
+            setNotifications(message.notifications);
+            // Only show toast if there are notifications
+            if (message.notifications.length > 0) {
+              toast.success(
+                `📬 ${message.notifications.length} unread notifications loaded`
+              );
+            }
+          }
+          break;
+
+        case "new_notification":
+          // Handle new real-time notification
+          if (message.notifications && message.notifications[0]) {
+            const newNotification = message.notifications[0];
+            addNotification(newNotification);
+            toast.info("📨 New request received!", {
+              description: newNotification.message,
+              action: {
+                label: "View",
+                onClick: () =>
+                  router.push(
+                    `/ff/request?notification_id=${newNotification.id}`
+                  ),
+              },
+            });
+          }
+          break;
+
+        case "notification_marked_read":
+          // Handle confirmation of mark as read
+          if (message.notification_id) {
+            markAsReadInStore(message.notification_id);
+          }
+          break;
+
+        default:
+          console.log("🤷‍♂️ Unknown message type:", message.type);
+      }
+    },
+    [setNotifications, addNotification, markAsReadInStore, router]
+  );
+
+  // Handle initial unread notifications with useCallback
+  const handleUnreadNotifications = useCallback(
+    (notifications: NotificationData[]) => {
+      console.log(
+        `📬 Initial load: ${notifications.length} unread notifications`
+      );
+      setNotifications(notifications);
+    },
+    [setNotifications]
+  );
 
   // Initialize WebSocket connection
   const { markAsRead, isConnected, connectionStatus } =
