@@ -56,90 +56,6 @@ const transformAPIDataToLegacyFormat = (
     : undefined,
 });
 
-const sampleRequests: RequestData[] = [
-  {
-    id: 1,
-    dateSent: "2024-01-15",
-    originPort: "Port of Los Angeles, CA",
-    destinationPort: "Port of Shanghai, China",
-    requester: "Global Trade Corp",
-    commodity: "Electronics & Components",
-    shipmentType: "Import",
-    mode: "Ocean Freight",
-    status: "pending",
-    priority: "high",
-    value: "$125,000",
-  },
-  {
-    id: 2,
-    dateSent: "2024-01-14",
-    originPort: "Hamburg, Germany",
-    destinationPort: "Lagos, Nigeria",
-    requester: "African Imports Ltd",
-    commodity: "Machinery & Equipment",
-    shipmentType: "Export",
-    mode: "Land Freight",
-    status: "approved",
-    priority: "medium",
-    value: "$89,500",
-  },
-  {
-    id: 3,
-    dateSent: "2024-01-13",
-    originPort: "JFK Airport, NY",
-    destinationPort: "Heathrow Airport, UK",
-    requester: "Express Logistics",
-    commodity: "Pharmaceuticals",
-    shipmentType: "Import",
-    mode: "Air Freight",
-    status: "in-progress",
-    priority: "high",
-    value: "$45,200",
-  },
-  {
-    id: 4,
-    dateSent: "2024-01-12",
-    originPort: "Port of Rotterdam, Netherlands",
-    destinationPort: "Port of Mumbai, India",
-    requester: "Spice Trading Co",
-    commodity: "Food & Beverages",
-    shipmentType: "Export",
-    mode: "Ocean Freight",
-    status: "rejected",
-    priority: "low",
-    value: "$32,800",
-  },
-  {
-    id: 5,
-    dateSent: "2024-06-12",
-    originPort: "Port of Badagry, Nigeria",
-    destinationPort: "Port of Mumbai, India",
-    requester: "Greater Trading Co",
-    commodity: "Raw Materials & Chemicals",
-    shipmentType: "Import",
-    mode: "Sea Freight SSL",
-    status: "rejected",
-    priority: "low",
-    value: "$32,800",
-  },
-  {
-    id: 6,
-    dateSent: "2024-07-12",
-    originPort: "Port of Ikoyi, Nigeria",
-    destinationPort: "Port of Mumbai, India",
-    requester: "IfeAde Trans Corp",
-    commodity: "Computer Accessories",
-    shipmentType: "Export",
-    mode: "Sea Freight LCL",
-    status: "rejected",
-    priority: "low",
-    value: "$32,800",
-  },
-];
-
-interface RequestProps {
-  requests?: RequestData[];
-}
 
 export default function Request() {
   const router = useRouter();
@@ -255,6 +171,12 @@ export default function Request() {
     // TODO: Add API call to assign request
   };
 
+  const handleReject = (id: string) => {
+    console.log("Rejecting request:", id);
+    // TODO: Add API call to reject request
+    // This would trigger cache invalidation and UI update
+  };
+
   const handleDelete = (id: string) => {
     console.log("Deleting request:", id);
     // TODO: Add API call to delete request
@@ -368,6 +290,7 @@ export default function Request() {
                   request={request}
                   onView={handleView}
                   onAccept={handleAccept}
+                  onReject={handleReject}
                 />
               ))}
               {filteredRequests.length === 0 && (
@@ -383,6 +306,7 @@ export default function Request() {
                 requests={filteredRequests}
                 onView={handleView}
                 onAccept={handleAccept}
+                onReject={handleReject}
               />
             </div>
           </TabsContent>
@@ -426,6 +350,7 @@ export default function Request() {
                   request={request}
                   onView={handleView}
                   onAssign={handleAssign}
+                  onReject={handleReject}
                 />
               ))}
               {filteredRequests.length === 0 && (
@@ -441,6 +366,7 @@ export default function Request() {
                 requests={filteredRequests}
                 onView={handleView}
                 onAssign={handleAssign}
+                onReject={handleReject}
               />
             </div>
           </TabsContent>

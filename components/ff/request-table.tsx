@@ -28,6 +28,7 @@ import {
   User,
   Check,
   MessageCircle,
+  X,
 } from "lucide-react";
 // import { cn } from "@/lib/utils";
 import type { RequestData } from "./request-card";
@@ -38,6 +39,7 @@ interface RequestTableProps {
   onEdit?: (id: number) => void;
   onDelete?: (id: number) => void;
   onAccept?: (id: number) => void;
+  onReject?: (id: number) => void;
   onAssign?: (id: number) => void;
 }
 
@@ -55,6 +57,7 @@ export function RequestTable({
   onDelete,
   onAssign,
   onAccept, // Uncomment if you want to handle assign action
+  onReject,
 }: RequestTableProps) {
   const RequestActions = ({ request }: { request: RequestData }) => (
     <div className="flex justify-end gap-1">
@@ -125,6 +128,15 @@ export function RequestTable({
             <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
               <Check className="mr-2 h-4 w-4" />
               Accept Request
+            </DropdownMenuItem>
+          )}
+          {onReject && (
+            <DropdownMenuItem 
+              onClick={() => onReject?.(request.id)}
+              className="text-red-600 hover:text-red-700 hover:bg-red-50 focus:text-red-700 focus:bg-red-50"
+            >
+              <X className="mr-2 h-4 w-4 text-red-600" />
+              Reject Request
             </DropdownMenuItem>
           )}
           {onAssign && (
