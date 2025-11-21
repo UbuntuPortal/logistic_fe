@@ -6,7 +6,7 @@ import { Wifi, WifiOff, Loader2 } from "lucide-react";
 import { useNotificationWebSocketContext } from "@/contexts/NotificationWebSocketProvider";
 
 export const ConnectionStatus: React.FC = () => {
-  const { isConnected, connectionStatus } = useNotificationWebSocketContext();
+  const { connectionStatus } = useNotificationWebSocketContext();
 
   const getStatusIcon = () => {
     switch (connectionStatus) {

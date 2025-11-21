@@ -19,7 +19,7 @@ import LogoutButton from "@/components/auth/Logout";
 import { useUserProfileContext } from "@/contexts/UserProfileProvider";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import { ConnectionStatus } from "@/components/notifications/ConnectionStatus";
-import { useNotificationStore } from "@/stores/notificationStore";
+// import { useNotificationStore } from "@/stores/notificationStore";
 import { useSession } from "next-auth/react";
 
 interface HeaderProps {
@@ -44,7 +44,7 @@ function Header({
   try {
     const context = useUserProfileContext();
     profile = context.profile;
-  } catch (error) {
+  } catch {
     // If context is not available, profile stays null
     console.warn("Header used outside UserProfileProvider");
   }
@@ -62,11 +62,11 @@ function Header({
 
   // Get session and notification data
   const { data: session } = useSession();
-  const { getUnreadCount } = useNotificationStore();
+  // const { getUnreadCount } = useNotificationStore();
 
   // Check if current user is freight forwarder and get real-time notifications
   const isFreightForwarder = session?.user?.role === "freight_forwarder";
-  const realTimeNotifications = isFreightForwarder ? getUnreadCount() : 0;
+  // const realTimeNotifications = isFreightForwarder ? getUnreadCount() : 0;
 
   const initials = username
     ?.split(" ")

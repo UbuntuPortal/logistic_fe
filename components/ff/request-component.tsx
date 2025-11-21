@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -11,13 +11,15 @@ import {
 import { Search, Filter } from "lucide-react";
 import { RequestCard } from "@/components/ff/request-card";
 import { RequestTable } from "@/components/ff/request-table";
-// import MultiStepDialog from "./muilti-steps";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useRequests } from "@/hooks/useRequests";
+import type { RequestData as APIRequestData } from "@/hooks/useRequests";
+import { RequestDetailsModal } from "@/components/notifications/RequestDetailsModal";
 
-// Enhanced sample data with more realistic information
+// Legacy interface for backward compatibility with existing components
 export interface RequestData {
-  id: number;
+  id: string; // Changed to string to match API
   dateSent: string;
   originPort: string;
   destinationPort: string;
@@ -25,10 +27,34 @@ export interface RequestData {
   commodity: string;
   shipmentType: string;
   mode: string;
-  status?: "pending" | "approved" | "rejected" | "in-progress";
+  status: "submitted" | "accepted" | "rejected"; // Match API enum
   priority?: "low" | "medium" | "high";
   value?: string;
 }
+
+// Transform API data to component format
+const transformAPIDataToLegacyFormat = (
+  apiData: APIRequestData
+): RequestData => ({
+  id: apiData.id,
+  dateSent: apiData.created_at,
+  originPort: apiData.origin_port,
+  destinationPort: apiData.destination_port,
+  requester: apiData.shipper,
+  commodity: apiData.commodity_name,
+  shipmentType: apiData.shipment_type,
+  mode: apiData.shipment_mode,
+  status: apiData.status,
+  priority:
+    apiData.service_type === "air_shipping"
+      ? "high"
+      : apiData.service_type === "sea_shipping"
+        ? "medium"
+        : "low",
+  value: apiData.cargo_value
+    ? `$${parseFloat(apiData.cargo_value).toLocaleString()}`
+    : undefined,
+});
 
 const sampleRequests: RequestData[] = [
   {
@@ -115,56 +141,123 @@ interface RequestProps {
   requests?: RequestData[];
 }
 
-export default function Request({ requests = sampleRequests }: RequestProps) {
+export default function Request() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Fetch real data from API
+  const { data: apiRequests = [], isLoading, error } = useRequests();
+
+  // Transform API data to legacy format for existing components
+  const requests = useMemo(
+    () => apiRequests.map(transformAPIDataToLegacyFormat),
+    [apiRequests]
+  );
+
+  // State for filters and search
   const [searchQuery, setSearchQuery] = useState("");
-  // const [statusFilter, setStatusFilter] = useState<string>("all");
   const [modeFilter, setModeFilter] = useState<string>("all");
-  // const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [activeTab, setActiveTab] = useState("requests");
 
-  // Filter requests based on search and filters
-  const filteredRequests = requests.filter(request => {
-    const matchesSearch =
-      request.requester.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      request.originPort.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      request.destinationPort
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()) ||
-      request.commodity.toLowerCase().includes(searchQuery.toLowerCase());
+  // Modal state for request details
+  const [selectedRequest, setSelectedRequest] = useState<APIRequestData | null>(
+    null
+  );
+  const [modalOpen, setModalOpen] = useState(false);
 
-    // const matchesStatus =
-    //   statusFilter === "all" || request.status === statusFilter;
-    // const matchesPriority =
-    //   priorityFilter === "all" || request.priority === priorityFilter;
-    const matchesMode = modeFilter === "all" || request.mode === modeFilter;
-    const matchesType =
-      typeFilter === "all" || request.shipmentType === typeFilter;
+  // Handle URL parameters for direct access
+  const requestId =
+    searchParams.get("request_id") || searchParams.get("notification_id");
 
-    return matchesSearch && matchesMode && matchesType;
-    // return matchesSearch && matchesStatus && matchesPriority && matchesMode && matchesType;
-  });
+  // Auto-open modal if request_id in URL
+  React.useEffect(() => {
+    if (requestId && apiRequests.length > 0) {
+      const request = apiRequests.find(r => r.id === requestId);
+      if (request) {
+        setSelectedRequest(request);
+        setModalOpen(true);
+      }
+    }
+  }, [requestId, apiRequests]);
 
-  const handleView = (id: number) => {
+  // Filter requests based on active tab and search criteria
+  const filteredRequests = useMemo(() => {
+    let filtered = requests;
+
+    // Filter by tab
+    if (activeTab === "acceptedRequest") {
+      filtered = filtered.filter(request => request.status === "accepted");
+    } else {
+      // "requests" tab shows submitted and accepted
+      filtered = filtered.filter(
+        request =>
+          request.status === "submitted" || request.status === "accepted"
+      );
+    }
+
+    // Apply search and filter criteria
+    return filtered.filter(request => {
+      const matchesSearch =
+        request.requester.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        request.commodity.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        request.originPort.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        request.destinationPort
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase());
+
+      const matchesMode = modeFilter === "all" || request.mode === modeFilter;
+      const matchesType =
+        typeFilter === "all" || request.shipmentType === typeFilter;
+
+      return matchesSearch && matchesMode && matchesType;
+    });
+  }, [requests, activeTab, searchQuery, modeFilter, typeFilter]);
+
+  const handleView = (id: string) => {
     console.log("Viewing request:", id);
-    // Navigate to the request details page
     router.push(`/ff/request/${id}`);
   };
 
-  const handleEdit = (id: number) => {
-    console.log("Editing request:", id);
+  const handleQuickView = (id: string) => {
+    const apiRequest = apiRequests.find(r => r.id === id);
+    if (apiRequest) {
+      setSelectedRequest(apiRequest);
+      setModalOpen(true);
+    }
   };
 
-  const handleAssign = (id: number) => {
+  const handleAccept = (id: string) => {
+    console.log("Accepting request:", id);
+    // TODO: Add API call to accept request
+    // This would trigger cache invalidation and UI update
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setSelectedRequest(null);
+    // Remove URL parameter when closing modal
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("request_id");
+      url.searchParams.delete("notification_id");
+      router.replace(url.pathname);
+    }
+  };
+
+  const handleViewFullDetails = (requestId: string) => {
+    setModalOpen(false);
+    router.push(`/ff/request/${requestId}`);
+  };
+
+  const handleAssign = (id: string) => {
     console.log("Assigning request:", id);
+    // TODO: Add API call to assign request
   };
 
-  const handleAccept = (id: number) => {
-    console.log("Asssigning request:", id);
-  };
-
-  const handleDelete = (id: number) => {
+  const handleDelete = (id: string) => {
     console.log("Deleting request:", id);
+    // TODO: Add API call to delete request
   };
 
   return (
@@ -232,42 +325,70 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
         </p>
       </div>
 
-      <Tabs defaultValue="requests" className="">
-        <TabsList>
-          <TabsTrigger value="requests">Clients RFQs</TabsTrigger>
-          <TabsTrigger value="acceptedRequest">Accepted RFQs</TabsTrigger>
-          {/* <TabsTrigger value="myRequest">My Requests</TabsTrigger> */}
-        </TabsList>
-        <TabsContent value="requests">
-          {/* Mobile Cards */}
-          <div className="block space-y-4 lg:hidden">
-            {filteredRequests.map(request => (
-              <RequestCard
-                key={request.id}
-                request={request}
+      {/* Loading State */}
+      {isLoading && (
+        <div className="py-12 text-center">
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600"></div>
+          <p className="text-gray-600">Loading requests...</p>
+        </div>
+      )}
+
+      {/* Error State */}
+      {error && !isLoading && (
+        <div className="py-12 text-center text-red-500">
+          <p className="text-lg font-semibold">Failed to load requests</p>
+          <p className="text-sm">Please try refreshing the page</p>
+        </div>
+      )}
+
+      {/* Content */}
+      {!isLoading && !error && (
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="">
+          <TabsList>
+            <TabsTrigger value="requests">
+              Clients RFQs (
+              {
+                requests.filter(
+                  r => r.status === "submitted" || r.status === "accepted"
+                ).length
+              }
+              )
+            </TabsTrigger>
+            <TabsTrigger value="acceptedRequest">
+              Accepted RFQs (
+              {requests.filter(r => r.status === "accepted").length})
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="requests">
+            {/* Mobile Cards */}
+            <div className="block space-y-4 lg:hidden">
+              {filteredRequests.map(request => (
+                <RequestCard
+                  key={request.id}
+                  request={request}
+                  onView={handleView}
+                  onAccept={handleAccept}
+                />
+              ))}
+              {filteredRequests.length === 0 && (
+                <div className="py-12 text-center text-gray-500">
+                  <p>No requests match your current filters</p>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden lg:block">
+              <RequestTable
+                requests={filteredRequests}
                 onView={handleView}
                 onAccept={handleAccept}
               />
-            ))}
-            {filteredRequests.length === 0 && (
-              <div className="py-12 text-center text-gray-500">
-                <p>No requests match your current filters</p>
-              </div>
-            )}
-          </div>
-
-          {/* Desktop Table */}
-          <div className="hidden lg:block">
-            <RequestTable
-              requests={filteredRequests}
-              onView={handleView}
-              onAccept={handleAccept}
-            />
-          </div>
-        </TabsContent>
-        {/* <TabsContent value="myRequest"> */}
-        {/* Mobile Cards */}
-        {/* <div className="block lg:hidden space-y-4">
+            </div>
+          </TabsContent>
+          {/* <TabsContent value="myRequest"> */}
+          {/* Mobile Cards */}
+          {/* <div className="block lg:hidden space-y-4">
             {filteredRequests.map((request) => (
               <RequestCard
                 key={request.id}
@@ -285,8 +406,8 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
             )}
           </div> */}
 
-        {/* Desktop Table */}
-        {/* <div className="hidden lg:block">
+          {/* Desktop Table */}
+          {/* <div className="hidden lg:block">
             <RequestTable
               requests={filteredRequests}
               onView={handleView}
@@ -295,35 +416,44 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
               onAssign={handleAssign}
             />
           </div> */}
-        {/* </TabsContent> */}
-        <TabsContent value="acceptedRequest">
-          {/* Mobile Cards */}
-          <div className="block space-y-4 lg:hidden">
-            {filteredRequests.map(request => (
-              <RequestCard
-                key={request.id}
-                request={request}
+          {/* </TabsContent> */}
+          <TabsContent value="acceptedRequest">
+            {/* Mobile Cards */}
+            <div className="block space-y-4 lg:hidden">
+              {filteredRequests.map(request => (
+                <RequestCard
+                  key={request.id}
+                  request={request}
+                  onView={handleView}
+                  onAssign={handleAssign}
+                />
+              ))}
+              {filteredRequests.length === 0 && (
+                <div className="py-12 text-center text-gray-500">
+                  <p>No requests match your current filters</p>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden lg:block">
+              <RequestTable
+                requests={filteredRequests}
                 onView={handleView}
                 onAssign={handleAssign}
               />
-            ))}
-            {filteredRequests.length === 0 && (
-              <div className="py-12 text-center text-gray-500">
-                <p>No requests match your current filters</p>
-              </div>
-            )}
-          </div>
+            </div>
+          </TabsContent>
+        </Tabs>
+      )}
 
-          {/* Desktop Table */}
-          <div className="hidden lg:block">
-            <RequestTable
-              requests={filteredRequests}
-              onView={handleView}
-              onAssign={handleAssign}
-            />
-          </div>
-        </TabsContent>
-      </Tabs>
+      {/* Request Details Modal */}
+      <RequestDetailsModal
+        request={selectedRequest}
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
+        onViewFullDetails={handleViewFullDetails}
+      />
     </div>
   );
 }

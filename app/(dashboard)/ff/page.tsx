@@ -1,9 +1,17 @@
 "use client";
-import Dashboard, {
+import {
   type DashboardMetrics,
   type OperationLocation,
 } from "@/components/Dashboard/dashboardView";
 import { OrderRequest } from "@/components/Dashboard/order-request";
+import { NotificationOrderRequests } from "@/components/notifications/NotificationOrderRequests";
+import { useRouter } from "next/navigation";
+import { MetricCard } from "@/components/Dashboard/metric-card";
+import { GoogleMap } from "@/components/Dashboard/google-map";
+import { Card } from "@/components/ui/card";
+import { Package, Building2, DollarSign, Wallet, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useSession } from "next-auth/react";
 
 // Sample data - replace with your actual data
 const sampleMetrics: DashboardMetrics = {
@@ -37,59 +45,150 @@ const sampleLocations: OperationLocation[] = [
   { lat: 7.9465, lng: -1.0232, name: "Ghana", country: "GH" },
 ];
 
-const sampleOrderRequests: OrderRequest[] = [
-  {
-    id: "ORDER001",
-    location: "41 Sector 15, Casablanca",
-    subLocation: "Industrial Zone, Morocco",
-    date: "17 Jan 2024 16:45",
-    status: "In Transit",
-    priority: "high",
-  },
-  {
-    id: "ORDER002",
-    location: "Lagos Port Complex",
-    subLocation: "Apapa, Lagos State",
-    date: "17 Jan 2024 14:30",
-    status: "Processing",
-    priority: "medium",
-  },
-  {
-    id: "ORDER003",
-    location: "Tema Industrial Area",
-    subLocation: "Greater Accra, Ghana",
-    date: "16 Jan 2024 09:15",
-    status: "Delivered",
-    priority: "low",
-  },
-  {
-    id: "ORDER004",
-    location: "Cape Town Warehouse",
-    subLocation: "Western Cape, SA",
-    date: "15 Jan 2024 11:20",
-    status: "Pending",
-    priority: "high",
-  },
-];
+// const sampleOrderRequests: OrderRequest[] = [
+//   {
+//     id: "ORDER001",
+//     location: "41 Sector 15, Casablanca",
+//     subLocation: "Industrial Zone, Morocco",
+//     date: "17 Jan 2024 16:45",
+//     status: "In Transit",
+//     priority: "high",
+//   },
+//   {
+//     id: "ORDER002",
+//     location: "Lagos Port Complex",
+//     subLocation: "Apapa, Lagos State",
+//     date: "17 Jan 2024 14:30",
+//     status: "Processing",
+//     priority: "medium",
+//   },
+//   {
+//     id: "ORDER003",
+//     location: "Tema Industrial Area",
+//     subLocation: "Greater Accra, Ghana",
+//     date: "16 Jan 2024 09:15",
+//     status: "Delivered",
+//     priority: "low",
+//   },
+//   {
+//     id: "ORDER004",
+//     location: "Cape Town Warehouse",
+//     subLocation: "Western Cape, SA",
+//     date: "15 Jan 2024 11:20",
+//     status: "Pending",
+//     priority: "high",
+//   },
+// ];
 
 export default function DashboardPage() {
-  const handleViewOrderDetails = (orderId: string) => {
-    console.log("Viewing details for order:", orderId);
-    // Implement your navigation logic here
+  const router = useRouter();
+  const { data: session } = useSession();
+
+  const handleViewOrderDetails = (notificationId: string) => {
+    console.log("Viewing details for notification:", notificationId);
+    router.push(`/ff/request?notification_id=${notificationId}`);
   };
 
   const handleSeeAllOrders = () => {
-    console.log("Navigating to all orders");
-    // Implement your navigation logic here
+    console.log("Navigating to all requests");
+    router.push("/ff/request");
   };
 
   return (
-    <Dashboard
-      metrics={sampleMetrics}
-      operationLocations={sampleLocations}
-      orderRequests={sampleOrderRequests}
-      onViewOrderDetails={handleViewOrderDetails}
-      onSeeAllOrders={handleSeeAllOrders}
-    />
+    <div className="mx-auto max-w-7xl p-6">
+      {/* <Button
+        onClick={async () => {
+          await fetch(`${process.env.NEXT_PUBLIC_REQUEST_BACKEND_API_URL}/api/requests/`, {
+            headers: {
+              Authorization: `Bearer ${session?.user.accessToken}`
+            }
+          })
+            .then(res => res.json())
+            .then(data => console.log(`Request Notifications: ${data} `));
+        }}
+      >
+        click me
+      </Button> */}
+      <div className="mb-8">
+        <h1 className="mb-2 text-2xl font-bold text-gray-900">
+          Dashboard Overview
+        </h1>
+        <p className="text-gray-600">
+          Monitor your logistics operations and performance metrics
+        </p>
+      </div>
+
+      <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard
+          title="Total Shipments"
+          value={sampleMetrics.totalShipments.value}
+          icon={Package}
+          trend={sampleMetrics.totalShipments.trend}
+          variant="primary"
+        />
+        <MetricCard
+          title="Total Hubs"
+          value={sampleMetrics.totalHubs.value}
+          icon={Building2}
+          trend={sampleMetrics.totalHubs.trend}
+        />
+        <MetricCard
+          title="Total Amount"
+          value={sampleMetrics.totalAmount.value}
+          subtitle={sampleMetrics.totalAmount.subtitle}
+          icon={DollarSign}
+          trend={sampleMetrics.totalAmount.trend}
+        />
+        <MetricCard
+          title="Amount Received"
+          value={sampleMetrics.totalReceived.value}
+          subtitle={sampleMetrics.totalReceived.subtitle}
+          icon={Wallet}
+          trend={sampleMetrics.totalReceived.trend}
+          variant="success"
+        />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          {/* Operations Map */}
+          <Card className="p-6">
+            <div className="mb-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-gray-900">
+                  Countries of Operations
+                </h2>
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-gray-500" />
+                  <span className="text-2xl font-bold text-blue-600">
+                    {sampleLocations.length}
+                  </span>
+                  <span className="text-sm text-gray-500">countries</span>
+                </div>
+              </div>
+              <p className="mt-1 text-sm text-gray-600">
+                Global presence and operational coverage
+              </p>
+            </div>
+
+            <GoogleMap
+              className="h-[400px] w-full rounded-lg"
+              center="20,0"
+              zoom={2}
+            />
+          </Card>
+        </div>
+
+        {/* Real-time Order Requests Sidebar */}
+        <div className="lg:col-span-1">
+          <NotificationOrderRequests
+            onViewDetails={handleViewOrderDetails}
+            onSeeAll={handleSeeAllOrders}
+            className="sticky top-6"
+            maxItems={5}
+          />
+        </div>
+      </div>
+    </div>
   );
 }
