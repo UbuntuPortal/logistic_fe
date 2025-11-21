@@ -19,6 +19,7 @@ import {
   Trash,
   ArrowRight,
   Check,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +43,7 @@ interface RequestCardProps {
   onEdit?: (id: number) => void;
   onDelete?: (id: number) => void;
   onAccept?: (id: number) => void;
+  onReject?: (id: number) => void;
   onAssign?: (id: number) => void;
   className?: string;
 }
@@ -66,6 +68,7 @@ export function RequestCard({
   onDelete,
   onAssign,
   onAccept,
+  onReject,
   className,
 }: RequestCardProps) {
   return (
@@ -224,6 +227,16 @@ export function RequestCard({
               <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
                 <Check className="mr-2 h-4 w-4" />
                 Accept Request
+              </DropdownMenuItem>
+            )}
+
+            {onReject && (
+              <DropdownMenuItem 
+                onClick={() => onReject?.(request.id)}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50 focus:text-red-700 focus:bg-red-50"
+              >
+                <X className="mr-2 h-4 w-4 text-red-600" />
+                Reject Request
               </DropdownMenuItem>
             )}
 
