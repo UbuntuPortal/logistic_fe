@@ -13,6 +13,8 @@ import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { useNotificationWebSocket } from "@/lib/websocket/notificationWebSocket";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { useInvalidateRequests } from "@/hooks/useRequests";
+import { useQueryClient } from "@tanstack/react-query";
 import type {
   NotificationData,
   WebSocketMessage,
@@ -40,15 +42,12 @@ export const NotificationWebSocketProvider: React.FC<
   const router = useRouter();
   const pathname = usePathname();
 
-  // Zustand store actions and selectors
-  const {
-    setNotifications,
-    addNotification,
-    markAsRead: markAsReadInStore,
-    setLoading,
-    setError,
-    getUnreadCount,
-  } = useNotificationStore();
+  // Zustand store actions and selectors (keep for connection state only)
+  const { setLoading, setError, getUnreadCount } = useNotificationStore();
+
+  // React Query for cache invalidation
+  const queryClient = useQueryClient();
+  const invalidateRequests = useInvalidateRequests();
 
   // Check if user is FF and get their ID
   const isFreightForwarder = session?.user?.role === "freight_forwarder";
@@ -85,47 +84,42 @@ export const NotificationWebSocketProvider: React.FC<
 
       switch (message.type) {
         case "unread_notifications":
-          if (message.notifications) {
-            setNotifications(message.notifications);
-            // Only show toast if there are notifications
-            if (message.notifications.length > 0) {
-              toast.success(
-                `📬 ${message.notifications.length} unread notifications loaded`
-              );
-            }
-          }
+          // Just invalidate cache and let React Query refetch
+          console.log(
+            "📬 Initial notifications received, invalidating cache..."
+          );
+          invalidateRequests();
           break;
 
         case "new_notification":
-          // Handle new real-time notification
+          // Handle new real-time notification - invalidate cache and show toast
           if (message.notifications && message.notifications[0]) {
             const newNotification = message.notifications[0];
-            addNotification(newNotification);
+
+            console.log("📨 New notification received, invalidating cache...");
+            invalidateRequests();
+
             toast.info("📨 New request received!", {
               description: newNotification.message,
               action: {
                 label: "View",
-                onClick: () =>
-                  router.push(
-                    `/ff/request?notification_id=${newNotification.id}`
-                  ),
+                onClick: () => router.push("/ff/request"),
               },
             });
           }
           break;
 
         case "notification_marked_read":
-          // Handle confirmation of mark as read
-          if (message.notification_id) {
-            markAsReadInStore(message.notification_id);
-          }
+          // Invalidate cache when notification is marked as read
+          console.log("✅ Notification marked as read, invalidating cache...");
+          invalidateRequests();
           break;
 
         default:
           console.log("🤷‍♂️ Unknown message type:", message.type);
       }
     },
-    [setNotifications, addNotification, markAsReadInStore, router]
+    [invalidateRequests, router]
   );
 
   // Handle initial unread notifications with useCallback
@@ -134,9 +128,10 @@ export const NotificationWebSocketProvider: React.FC<
       console.log(
         `📬 Initial load: ${notifications.length} unread notifications`
       );
-      setNotifications(notifications);
+      // Just invalidate cache, don't store notifications in Zustand
+      invalidateRequests();
     },
-    [setNotifications]
+    [invalidateRequests]
   );
 
   // Initialize WebSocket connection
@@ -166,8 +161,8 @@ export const NotificationWebSocketProvider: React.FC<
   const handleMarkAsRead = (notificationId: string) => {
     if (isConnected) {
       markAsRead(notificationId);
-      // Optimistically update the store
-      markAsReadInStore(notificationId);
+      // Invalidate cache to refetch updated data
+      invalidateRequests();
     } else {
       toast.error("Cannot mark as read: No connection");
     }
@@ -196,9 +191,13 @@ export const useNotificationWebSocketContext =
   (): NotificationWebSocketContextValue => {
     const context = useContext(NotificationWebSocketContext);
     if (context === undefined) {
-      throw new Error(
-        "useNotificationWebSocketContext must be used within a NotificationWebSocketProvider"
-      );
+      // Return default values instead of throwing error for better UX
+      return {
+        markAsRead: () => console.warn("WebSocket not available"),
+        isConnected: false,
+        connectionStatus: "Disconnected",
+        unreadCount: 0,
+      };
     }
     return context;
   };
