@@ -23,6 +23,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "../ui/scroll-area";
 
 export interface RequestData {
   id: string;
@@ -33,7 +34,7 @@ export interface RequestData {
   commodity: string;
   shipmentType: string;
   mode: string;
-  status?: "pending" | "accepted" | "rejected" | undefined ;
+  status?: "pending" | "accepted" | "rejected" | undefined;
   priority?: "low" | "medium" | "high";
   value?: string;
 }
@@ -79,182 +80,185 @@ export function RequestCard({
         className
       )}
     >
-      {/* Header */}
-      <div className="mb-2 flex items-start justify-between">
-        <div className="flex-1">
-          <div className="mb-1 flex items-center gap-2">
-            <h3 className="font-semibold text-gray-900">{request.requester}</h3>
-            {request.priority && (
-              <Badge
-                variant="outline"
-                className={cn("text-xs", priorityStyles[request.priority])}
-              >
-                {request.priority}
-              </Badge>
-            )}
-          </div>
-          <div className="flex items-center gap-1 text-sm text-gray-500">
-            <Calendar className="h-3 w-3" />
-            {new Date(request.dateSent).toLocaleDateString()}
-          </div>
-        </div>
-
-        {request.status && (
-          <Badge className={cn("text-xs", statusStyles[request.status])}>
-            {request.status.replace("-", " ")}
-          </Badge>
-        )}
-      </div>
-
-      {/* Route */}
-      <div className="mb-2">
-        <div className="flex items-center gap-2 rounded-lg bg-gray-50 p-3">
+      <ScrollArea>
+        {" "}
+        {/* Header */}
+        <div className="mb-2 flex items-start justify-between">
           <div className="flex-1">
-            <div className="flex items-center gap-2 text-sm">
-              <MapPin className="h-4 w-4 text-green-600" />
-              <span className="font-medium text-gray-900">
-                {request.originPort}
-              </span>
+            <div className="mb-1 flex items-center gap-2">
+              <h3 className="font-semibold text-gray-900">
+                {request.requester}
+              </h3>
+              {request.priority && (
+                <Badge
+                  variant="outline"
+                  className={cn("text-xs", priorityStyles[request.priority])}
+                >
+                  {request.priority}
+                </Badge>
+              )}
             </div>
-            <p className="mt-1 text-xs text-gray-500">Origin</p>
-          </div>
-
-          <ArrowRight className="h-4 w-4 flex-shrink-0 text-gray-400" />
-
-          <div className="flex-1 text-right">
-            <div className="flex items-center justify-end gap-2 text-sm">
-              <span className="font-medium text-gray-900">
-                {request.destinationPort}
-              </span>
-              <MapPin className="h-4 w-4 text-red-600" />
+            <div className="flex items-center gap-1 text-sm text-gray-500">
+              <Calendar className="h-3 w-3" />
+              {new Date(request.dateSent).toLocaleDateString()}
             </div>
-            <p className="mt-1 text-xs text-gray-500">Destination</p>
+          </div>
+
+          {request.status && (
+            <Badge className={cn("text-xs", statusStyles[request.status])}>
+              {request.status.replace("-", " ")}
+            </Badge>
+          )}
+        </div>
+        {/* Route */}
+        <div className="mb-2">
+          <div className="flex items-center gap-2 rounded-lg bg-gray-50 p-3">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 text-sm">
+                <MapPin className="h-4 w-4 text-green-600" />
+                <span className="font-medium text-gray-900">
+                  {request.originPort}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-gray-500">Origin</p>
+            </div>
+
+            <ArrowRight className="h-4 w-4 flex-shrink-0 text-gray-400" />
+
+            <div className="flex-1 text-right">
+              <div className="flex items-center justify-end gap-2 text-sm">
+                <span className="font-medium text-gray-900">
+                  {request.destinationPort}
+                </span>
+                <MapPin className="h-4 w-4 text-red-600" />
+              </div>
+              <p className="mt-1 text-xs text-gray-500">Destination</p>
+            </div>
           </div>
         </div>
-      </div>
+        {/* Details */}
+        <div className="mb-2 grid grid-cols-2 gap-3">
+          <div className="flex items-center gap-2 text-sm">
+            <Package className="h-4 w-4 text-gray-400" />
+            <div>
+              <p className="font-medium text-gray-900">{request.commodity}</p>
+              <p className="text-xs text-gray-500">Commodity</p>
+            </div>
+          </div>
 
-      {/* Details */}
-      <div className="mb-2 grid grid-cols-2 gap-3">
-        <div className="flex items-center gap-2 text-sm">
-          <Package className="h-4 w-4 text-gray-400" />
-          <div>
-            <p className="font-medium text-gray-900">{request.commodity}</p>
-            <p className="text-xs text-gray-500">Commodity</p>
+          <div className="flex items-center gap-2 text-sm">
+            <Ship className="h-4 w-4 text-gray-400" />
+            <div>
+              <p className="font-medium text-gray-900">{request.mode}</p>
+              <p className="text-xs text-gray-500">Mode</p>
+            </div>
           </div>
         </div>
-
-        <div className="flex items-center gap-2 text-sm">
-          <Ship className="h-4 w-4 text-gray-400" />
-          <div>
-            <p className="font-medium text-gray-900">{request.mode}</p>
-            <p className="text-xs text-gray-500">Mode</p>
+        {request.value && (
+          <div className="mb-2 rounded-lg bg-blue-50 p-2">
+            <p className="text-sm font-semibold text-blue-900">
+              {request.value}
+            </p>
+            <p className="text-xs text-blue-600">Estimated Value</p>
           </div>
-        </div>
-      </div>
-
-      {request.value && (
-        <div className="mb-2 rounded-lg bg-blue-50 p-2">
-          <p className="text-sm font-semibold text-blue-900">{request.value}</p>
-          <p className="text-xs text-blue-600">Estimated Value</p>
-        </div>
-      )}
-
-      {/* Actions */}
-      <div className="flex items-center justify-between border-t border-gray-100 pt-2">
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onView?.(request.id)}
-            className="flex items-center gap-1"
-          >
-            <Eye className="h-3 w-3" />
-            View
-          </Button>
-          {onEdit && (
+        )}
+        {/* Actions */}
+        <div className="flex items-center justify-between border-t border-gray-100 pt-2">
+          <div className="flex gap-2">
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onEdit?.(request.id)}
+              onClick={() => onView?.(request.id)}
               className="flex items-center gap-1"
             >
-              <Edit className="h-3 w-3" />
-              Edit
+              <Eye className="h-3 w-3" />
+              View
             </Button>
-          )}
-
-          {onAccept && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onAccept?.(request.id)}
-              className="flex items-center gap-1"
-            >
-              <Check className="h-3 w-3" />
-              Accept
-            </Button>
-          )}
-        </div>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-              <MoreHorizontal className="h-4 w-4" />
-              <span className="sr-only">More actions</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => onView?.(request.id)}>
-              <Eye className="mr-2 h-4 w-4" />
-              View Details
-            </DropdownMenuItem>
-            
-            <DropdownMenuItem onClick={() => onView?.(request.id)}>
-              <MessageCircle className="mr-2 h-4 w-4" />
-              Message
-            </DropdownMenuItem>
             {onEdit && (
-              <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit Request
-              </DropdownMenuItem>
-            )}
-            {onDelete && (
-              <DropdownMenuItem
-                onClick={() => onDelete?.(request.id)}
-                className="text-destructive focus:text-destructive"
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onEdit?.(request.id)}
+                className="flex items-center gap-1"
               >
-                <Trash className="mr-2 h-4 w-4" />
-                Delete Request
-              </DropdownMenuItem>
+                <Edit className="h-3 w-3" />
+                Edit
+              </Button>
             )}
 
             {onAccept && (
-              <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
-                <Check className="mr-2 h-4 w-4" />
-                Accept Request
-              </DropdownMenuItem>
-            )}
-
-            {onReject && (
-              <DropdownMenuItem 
-                onClick={() => onReject?.(request.id)}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50 focus:text-red-700 focus:bg-red-50"
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onAccept?.(request.id)}
+                className="flex items-center gap-1"
               >
-                <X className="mr-2 h-4 w-4 text-red-600" />
-                Reject Request
-              </DropdownMenuItem>
+                <Check className="h-3 w-3" />
+                Accept
+              </Button>
             )}
+          </div>
 
-            {onAssign && (
-              <DropdownMenuItem onClick={() => onAssign?.(request.id)}>
-                <Ship className="mr-2 h-4 w-4" />
-                Assign to Shipment
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <MoreHorizontal className="h-4 w-4" />
+                <span className="sr-only">More actions</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => onView?.(request.id)}>
+                <Eye className="mr-2 h-4 w-4" />
+                View Details
               </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+
+              <DropdownMenuItem onClick={() => onView?.(request.id)}>
+                <MessageCircle className="mr-2 h-4 w-4" />
+                Message
+              </DropdownMenuItem>
+              {onEdit && (
+                <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit Request
+                </DropdownMenuItem>
+              )}
+              {onDelete && (
+                <DropdownMenuItem
+                  onClick={() => onDelete?.(request.id)}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash className="mr-2 h-4 w-4" />
+                  Delete Request
+                </DropdownMenuItem>
+              )}
+
+              {onAccept && (
+                <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
+                  <Check className="mr-2 h-4 w-4" />
+                  Accept Request
+                </DropdownMenuItem>
+              )}
+
+              {onReject && (
+                <DropdownMenuItem
+                  onClick={() => onReject?.(request.id)}
+                  className="text-red-600 hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700"
+                >
+                  <X className="mr-2 h-4 w-4 text-red-600" />
+                  Reject Request
+                </DropdownMenuItem>
+              )}
+
+              {onAssign && (
+                <DropdownMenuItem onClick={() => onAssign?.(request.id)}>
+                  <Ship className="mr-2 h-4 w-4" />
+                  Assign to Shipment
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </ScrollArea>
     </Card>
   );
 }
