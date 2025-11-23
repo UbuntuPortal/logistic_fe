@@ -15,7 +15,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { useRouter } from "next/navigation";
 import { useRequests } from "@/hooks/useRequests";
 import type { RequestData as APIRequestData } from "@/hooks/useRequests";
-import { RequestDetailsModal } from "@/components/notifications/RequestDetailsModal";
 import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
 
 // Legacy interface for backward compatibility with existing components
@@ -80,12 +79,6 @@ export default function Request() {
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [activeTab, setActiveTab] = useState("requests");
 
-  // Modal state for request details
-  const [selectedRequest, setSelectedRequest] = useState<APIRequestData | null>(
-    null
-  );
-  const [modalOpen, setModalOpen] = useState(false);
-
   // Filter requests based on active tab and search criteria
   const filteredRequests = useMemo(() => {
     
@@ -134,22 +127,6 @@ export default function Request() {
     rejectRequest(id);
   };
 
-  const handleCloseModal = () => {
-    setModalOpen(false);
-    setSelectedRequest(null);
-    // Remove URL parameter when closing modal
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("request_id");
-      url.searchParams.delete("notification_id");
-      router.replace(url.pathname);
-    }
-  };
-
-  const handleViewFullDetails = (requestId: string) => {
-    setModalOpen(false);
-    router.push(`/ff/request/${requestId}`);
-  };
 
   const handleAssign = () => {
     // TODO: Add API call to assign request
@@ -343,13 +320,6 @@ export default function Request() {
         </Tabs>
       )}
 
-      {/* Request Details Modal */}
-      <RequestDetailsModal
-        request={selectedRequest}
-        isOpen={modalOpen}
-        onClose={handleCloseModal}
-        onViewFullDetails={handleViewFullDetails}
-      />
     </div>
   );
 }
