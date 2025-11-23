@@ -12,8 +12,8 @@ import type { RequestData } from "@/hooks/useRequests";
 import { RequestDetailsModal } from "./RequestDetailsModal";
 
 interface NotificationOrderRequestsProps {
-  onViewDetails?: (requestId: string) => void;
-  onSeeAll?: () => void;
+  onViewDetails: (requestId: string) => void;
+  onSeeAll: () => void;
   className?: string;
   maxItems?: number;
 }
@@ -44,6 +44,12 @@ const getServiceIcon = (serviceType: string) => {
   }
 };
 
+const statusStyles = {
+  pending: "bg-yellow-100 text-yellow-700 border-yellow-200",
+  accepted: "bg-green-100 text-green-700 border-green-200",
+  rejected: "bg-red-100 text-red-700 border-red-200",
+};
+
 const priorityStyles = {
   low: "bg-green-50 border-green-200",
   medium: "bg-yellow-50 border-yellow-200",
@@ -65,17 +71,11 @@ export function NotificationOrderRequests({
   // Use React Query to fetch requests from API
   const { data: requests = [], isLoading, error } = useRecentRequests(maxItems);
 
-  const handleViewDetails = (request: RequestData) => {
-    // Navigate to dynamic route page for full details
-    if (onViewDetails) {
-      onViewDetails(request.id);
-    } else {
-      router.push(`/ff/request/${request.id}`);
-    }
-  };
-
   const handleQuickView = (request: RequestData, event: React.MouseEvent) => {
     event.stopPropagation();
+    event.preventDefault();
+    
+    // Always show modal for quick view, regardless of context
     setSelectedRequest(request);
     setModalOpen(true);
   };
@@ -147,7 +147,7 @@ export function NotificationOrderRequests({
       </div>
 
       <div className="space-y-4">
-        {requests.map(request => {
+        {!error && requests.map(request => {
           const priority = getRequestPriority(
             request.service_type,
             request.shipment_mode
@@ -160,7 +160,7 @@ export function NotificationOrderRequests({
                 "cursor-pointer rounded-lg border p-4 transition-all duration-200 hover:shadow-sm",
                 priorityStyles[priority]
               )}
-              onClick={() => handleViewDetails(request)}
+              onClick={() => onViewDetails(request.id)}
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-3">
@@ -201,7 +201,7 @@ export function NotificationOrderRequests({
 
                 <div className="flex flex-col items-end gap-2">
                   {/* Service type badge */}
-                  <span className="rounded-full bg-white px-2 py-1 text-xs font-medium text-primary shadow-sm">
+                  <span className="rounded-full line-clamp-1 bg-white px-2 py-1 text-xs font-medium text-primary shadow-sm">
                     {request.service_type.replace("_", " ").toUpperCase()}
                   </span>
 
@@ -229,9 +229,9 @@ export function NotificationOrderRequests({
                             ? "destructive"
                             : "secondary"
                       }
-                      className="text-xs"
+                      className={`text-xs ${statusStyles[request.status]} rounded-full w-fit mx-auto`}
                     >
-                      {request.status.toUpperCase()}
+                      {request.status}
                     </Badge>
                   </div>
                 </div>

@@ -7,10 +7,11 @@ import { useNotificationWebSocketContext } from "@/contexts/NotificationWebSocke
 export const useNotificationWebSocketSafe = () => {
   const { data: session } = useSession();
   const isFreightForwarder = session?.user?.role === "freight_forwarder";
+  const context = useNotificationWebSocketContext();
 
   try {
     if (isFreightForwarder) {
-      return useNotificationWebSocketContext();
+      return context;
     }
   } catch (error) {
     console.warn("WebSocket context not available:", error);
@@ -22,5 +23,5 @@ export const useNotificationWebSocketSafe = () => {
     isConnected: false,
     connectionStatus: "Disconnected" as const,
     unreadCount: 0,
-  };
+  }
 };

@@ -12,10 +12,11 @@ import { Search, Filter } from "lucide-react";
 import { RequestCard } from "@/components/ff/request-card";
 import { RequestTable } from "@/components/ff/request-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useRequests } from "@/hooks/useRequests";
 import type { RequestData as APIRequestData } from "@/hooks/useRequests";
 import { RequestDetailsModal } from "@/components/notifications/RequestDetailsModal";
+import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
 
 // Legacy interface for backward compatibility with existing components
 export interface RequestData {
@@ -27,7 +28,7 @@ export interface RequestData {
   commodity: string;
   shipmentType: string;
   mode: string;
-  status: "submitted" | "accepted" | "rejected"; // Match API enum
+  status: "pending" | "accepted" | "rejected"; // Match API enum
   priority?: "low" | "medium" | "high";
   value?: string;
 }
@@ -59,10 +60,13 @@ const transformAPIDataToLegacyFormat = (
 
 export default function Request() {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   // Fetch real data from API
   const { data: apiRequests = [], isLoading, error } = useRequests();
+  
+  
+  // API actions for accept/reject
+  const { acceptRequest, rejectRequest } = useRequestActions();
 
   // Transform API data to legacy format for existing components
   const requests = useMemo(
@@ -82,38 +86,22 @@ export default function Request() {
   );
   const [modalOpen, setModalOpen] = useState(false);
 
-  // Handle URL parameters for direct access
-  const requestId =
-    searchParams.get("request_id") || searchParams.get("notification_id");
-
-  // Auto-open modal if request_id in URL
-  React.useEffect(() => {
-    if (requestId && apiRequests.length > 0) {
-      const request = apiRequests.find(r => r.id === requestId);
-      if (request) {
-        setSelectedRequest(request);
-        setModalOpen(true);
-      }
-    }
-  }, [requestId, apiRequests]);
-
   // Filter requests based on active tab and search criteria
   const filteredRequests = useMemo(() => {
+    
     let filtered = requests;
 
     // Filter by tab
     if (activeTab === "acceptedRequest") {
       filtered = filtered.filter(request => request.status === "accepted");
+      // console.log("After accepted filter:", filtered.length);
     } else {
-      // "requests" tab shows submitted and accepted
-      filtered = filtered.filter(
-        request =>
-          request.status === "submitted" || request.status === "accepted"
-      );
+      // "requests" tab shows only pending requests
+      filtered = filtered.filter(request => request.status === "pending");
     }
 
     // Apply search and filter criteria
-    return filtered.filter(request => {
+    const finalFiltered = filtered.filter(request => {
       const matchesSearch =
         request.requester.toLowerCase().includes(searchQuery.toLowerCase()) ||
         request.commodity.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -128,25 +116,22 @@ export default function Request() {
 
       return matchesSearch && matchesMode && matchesType;
     });
+
+    return finalFiltered;
   }, [requests, activeTab, searchQuery, modeFilter, typeFilter]);
 
   const handleView = (id: string) => {
-    console.log("Viewing request:", id);
     router.push(`/ff/request/${id}`);
   };
 
-  const handleQuickView = (id: string) => {
-    const apiRequest = apiRequests.find(r => r.id === id);
-    if (apiRequest) {
-      setSelectedRequest(apiRequest);
-      setModalOpen(true);
-    }
-  };
+
 
   const handleAccept = (id: string) => {
-    console.log("Accepting request:", id);
-    // TODO: Add API call to accept request
-    // This would trigger cache invalidation and UI update
+    acceptRequest(id);
+  };
+
+  const handleReject = (id: string) => {
+    rejectRequest(id);
   };
 
   const handleCloseModal = () => {
@@ -166,21 +151,10 @@ export default function Request() {
     router.push(`/ff/request/${requestId}`);
   };
 
-  const handleAssign = (id: string) => {
-    console.log("Assigning request:", id);
+  const handleAssign = () => {
     // TODO: Add API call to assign request
   };
 
-  const handleReject = (id: string) => {
-    console.log("Rejecting request:", id);
-    // TODO: Add API call to reject request
-    // This would trigger cache invalidation and UI update
-  };
-
-  const handleDelete = (id: string) => {
-    console.log("Deleting request:", id);
-    // TODO: Add API call to delete request
-  };
 
   return (
     <div className="mx-auto max-w-7xl p-6">
@@ -269,11 +243,7 @@ export default function Request() {
           <TabsList>
             <TabsTrigger value="requests">
               Clients RFQs (
-              {
-                requests.filter(
-                  r => r.status === "submitted" || r.status === "accepted"
-                ).length
-              }
+              {requests.filter(r => r.status === "pending").length}
               )
             </TabsTrigger>
             <TabsTrigger value="acceptedRequest">

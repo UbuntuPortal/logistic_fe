@@ -25,7 +25,7 @@ export interface RequestData {
   vessel_name: string;
   service_type: string;
   bco_type: string;
-  status: "submitted" | "accepted" | "rejected"; // ✅ New enum field
+  status: "pending" | "accepted" | "rejected"; // ✅ New enum field
   created_at: string;
 }
 
@@ -60,7 +60,7 @@ export const useRequests = () => {
     queryKey: REQUESTS_QUERY_KEY,
     queryFn: () => fetchRequests(accessToken!),
     enabled: !!accessToken,
-    staleTime: 30000, // 30 seconds
+    // staleTime: 30000, // 30 seconds
     gcTime: 300000, // 5 minutes
   });
 };
@@ -81,6 +81,46 @@ export const useRecentRequests = (limit: number = 10) => {
     ...requestsQuery,
     data: recentRequests,
   };
+};
+
+// Fetch a single request by ID
+const fetchRequestById = async (
+  accessToken: string,
+  id: string
+): Promise<RequestData | null> => {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_REQUEST_BACKEND_API_URL}/api/requests/${id}/`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    if (response.status === 404) {
+      return null;
+    }
+    throw new Error(`Failed to fetch request: ${response.statusText}`);
+  }
+
+  return response.json();
+};
+
+// Hook to get a single request by ID
+export const useRequestById = (id: string) => {
+  const { data: session } = useSession();
+  const accessToken = session?.user?.accessToken;
+
+  return useQuery({
+    queryKey: ["request", id],
+    queryFn: () => fetchRequestById(accessToken!, id),
+    enabled: !!accessToken && !!id,
+    staleTime: 30000, // 30 seconds
+    gcTime: 300000, // 5 minutes
+  });
 };
 
 // Hook to invalidate requests cache (for WebSocket triggers)

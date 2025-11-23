@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Clock, Package, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -21,18 +21,26 @@ import type { NotificationData } from "@/lib/websocket/notificationWebSocket";
 
 export const NotificationDropdown: React.FC = () => {
   const router = useRouter();
-  const { getUnreadCount, getRecentNotifications } = useNotificationStore();
+  const { notifications } = useNotificationStore();
   const { markAsRead, isConnected } = useNotificationWebSocketContext();
 
-  const unreadCount = getUnreadCount();
-  const recentNotifications = getRecentNotifications(10);
+  // Computed values with useMemo for performance
+  const { unreadCount, recentNotifications } = useMemo(() => {
+    const sortedNotifications = [...notifications].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+    return {
+      unreadCount: notifications.length,
+      recentNotifications: sortedNotifications.slice(0, 10),
+    };
+  }, [notifications]);
 
   const handleNotificationClick = (notification: NotificationData) => {
     // Mark as read
     markAsRead(notification.id);
 
     // Navigate to requests page with notification ID
-    router.push(`/ff/request?notification_id=${notification.id}`);
+    router.push(`/ff/request/${notification.id}`);
   };
 
   const handleViewAll = () => {

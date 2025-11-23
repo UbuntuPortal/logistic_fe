@@ -2,10 +2,7 @@ import { useEffect, useCallback } from "react";
 import useWebSocket, { ReadyState } from "react-use-websocket";
 // import ReconnectingWebSocket from 'reconnecting-websocket';
 
-export interface NotificationData {
-  id: string;
-  message: string;
-  data: {
+export interface Data {
     shipper: string;
     bco_type: string;
     bl_number: string;
@@ -29,11 +26,17 @@ export interface NotificationData {
     package_weight_net: string;
     package_weight_gross: string;
   };
+
+export interface NotificationData {
+  id: string;
+  message: string;
+  data: Data
   created_at: string;
 }
 
 export interface WebSocketMessage {
   type: string;
+  data?: Data;
   notifications?: NotificationData[];
   action?: string;
   notification_id?: string;
@@ -82,16 +85,16 @@ export const useNotificationWebSocket = ({
     if (lastMessage !== null) {
       try {
         const parsedMessage: WebSocketMessage = JSON.parse(lastMessage.data);
-        console.log("📨 Received WebSocket message:", parsedMessage);
+        // console.log("📨 Received WebSocket message:", parsedMessage);
 
         // Handle unread notifications on initial connection
         if (
           parsedMessage.type === "unread_notifications" &&
           parsedMessage.notifications
         ) {
-          console.log(
-            `📬 Received ${parsedMessage.notifications.length} unread notifications`
-          );
+          // console.log(
+          //   `📬 Received ${parsedMessage.notifications.length} unread notifications`
+          // );
           onUnreadNotifications?.(parsedMessage.notifications);
         }
 
@@ -112,7 +115,7 @@ export const useNotificationWebSocket = ({
           notification_id: notificationId,
         };
 
-        console.log("📤 Marking notification as read:", notificationId);
+        // console.log("📤 Marking notification as read:", notificationId);
         sendMessage(JSON.stringify(message));
       } else {
         console.warn("⚠️ Cannot mark as read: WebSocket not connected");

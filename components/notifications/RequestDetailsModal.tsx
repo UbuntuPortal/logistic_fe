@@ -362,14 +362,6 @@ export function RequestDetailsModal({
                     </span>
                   </div>
                 )}
-                {request.updated_at && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Last Updated</span>
-                    <span className="font-medium">
-                      {formatDate(request.updated_at)}
-                    </span>
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
