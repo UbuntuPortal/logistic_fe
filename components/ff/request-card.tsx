@@ -20,11 +20,12 @@ import {
   ArrowRight,
   Check,
   X,
+  MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface RequestData {
-  id: number;
+  id: string;
   dateSent: string;
   originPort: string;
   destinationPort: string;
@@ -32,27 +33,27 @@ export interface RequestData {
   commodity: string;
   shipmentType: string;
   mode: string;
-  status?: "pending" | "approved" | "rejected" | "in-progress";
+  status?: "pending" | "accepted" | "rejected" | undefined ;
   priority?: "low" | "medium" | "high";
   value?: string;
 }
 
 interface RequestCardProps {
   request: RequestData;
-  onView?: (id: number) => void;
-  onEdit?: (id: number) => void;
-  onDelete?: (id: number) => void;
-  onAccept?: (id: number) => void;
-  onReject?: (id: number) => void;
-  onAssign?: (id: number) => void;
+  onView?: (id: string) => void;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
+  onAccept?: (id: string) => void;
+  onReject?: (id: string) => void;
+  onAssign?: (id: string) => void;
   className?: string;
 }
 
 const statusStyles = {
   pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  approved: "bg-green-100 text-green-800 border-green-200",
+  accepted: "bg-green-100 text-green-800 border-green-200",
   rejected: "bg-red-100 text-red-800 border-red-200",
-  "in-progress": "bg-blue-100 text-blue-800 border-blue-200",
+  // "in-progress": "bg-blue-100 text-blue-800 border-blue-200",
 };
 
 const priorityStyles = {
@@ -206,6 +207,11 @@ export function RequestCard({
             <DropdownMenuItem onClick={() => onView?.(request.id)}>
               <Eye className="mr-2 h-4 w-4" />
               View Details
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem onClick={() => onView?.(request.id)}>
+              <MessageCircle className="mr-2 h-4 w-4" />
+              Message
             </DropdownMenuItem>
             {onEdit && (
               <DropdownMenuItem onClick={() => onEdit?.(request.id)}>

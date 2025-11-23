@@ -3,15 +3,15 @@ import {
   type DashboardMetrics,
   type OperationLocation,
 } from "@/components/Dashboard/dashboardView";
-import { OrderRequest } from "@/components/Dashboard/order-request";
+// import { OrderRequest } from "@/components/Dashboard/order-request";
 import { NotificationOrderRequests } from "@/components/notifications/NotificationOrderRequests";
 import { useRouter } from "next/navigation";
 import { MetricCard } from "@/components/Dashboard/metric-card";
 import { GoogleMap } from "@/components/Dashboard/google-map";
 import { Card } from "@/components/ui/card";
 import { Package, Building2, DollarSign, Wallet, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useSession } from "next-auth/react";
+// import { Button } from "@/components/ui/button";
+
 
 // Sample data - replace with your actual data
 const sampleMetrics: DashboardMetrics = {
@@ -82,11 +82,10 @@ const sampleLocations: OperationLocation[] = [
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { data: session } = useSession();
 
   const handleViewOrderDetails = (notificationId: string) => {
     console.log("Viewing details for notification:", notificationId);
-    router.push(`/ff/request?notification_id=${notificationId}`);
+    router.push(`/ff/request/${notificationId}`);
   };
 
   const handleSeeAllOrders = () => {
@@ -184,7 +183,7 @@ export default function DashboardPage() {
           <NotificationOrderRequests
             onViewDetails={handleViewOrderDetails}
             onSeeAll={handleSeeAllOrders}
-            className="sticky top-6"
+            className="sticky top-6 h-full"
             maxItems={5}
           />
         </div>

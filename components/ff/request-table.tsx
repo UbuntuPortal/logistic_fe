@@ -35,12 +35,12 @@ import type { RequestData } from "./request-card";
 
 interface RequestTableProps {
   requests: RequestData[];
-  onView?: (id: number) => void;
-  onEdit?: (id: number) => void;
-  onDelete?: (id: number) => void;
-  onAccept?: (id: number) => void;
-  onReject?: (id: number) => void;
-  onAssign?: (id: number) => void;
+  onView?: (id: string) => void;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
+  onAccept?: (id: string) => void;
+  onReject?: (id: string) => void;
+  onAssign?: (id: string) => void;
 }
 
 // const statusStyles = {

@@ -9,22 +9,18 @@ import React, {
   useRef,
 } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useNotificationWebSocket } from "@/lib/websocket/notificationWebSocket";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useInvalidateRequests } from "@/hooks/useRequests";
-import { useQueryClient } from "@tanstack/react-query";
-import type {
-  NotificationData,
-  WebSocketMessage,
-} from "@/lib/websocket/notificationWebSocket";
+
+import type { WebSocketMessage } from "@/lib/websocket/notificationWebSocket";
 
 interface NotificationWebSocketContextValue {
   markAsRead: (notificationId: string) => void;
   isConnected: boolean;
   connectionStatus: string;
-  unreadCount: number;
 }
 
 const NotificationWebSocketContext = createContext<
@@ -40,19 +36,22 @@ export const NotificationWebSocketProvider: React.FC<
 > = ({ children }) => {
   const { data: session, status } = useSession();
   const router = useRouter();
-  const pathname = usePathname();
 
-  // Zustand store actions and selectors (keep for connection state only)
-  const { setLoading, setError, getUnreadCount } = useNotificationStore();
+  // Zustand store actions
+  const {
+    setLoading,
+    setError,
+    setNotifications,
+    addNotification,
+    markAsRead: markAsReadInStore,
+  } = useNotificationStore();
 
   // React Query for cache invalidation
-  const queryClient = useQueryClient();
   const invalidateRequests = useInvalidateRequests();
 
   // Check if user is FF and get their ID
   const isFreightForwarder = session?.user?.role === "freight_forwarder";
-  const freightForwarderId =
-    session?.user?.id || session?.user?.freight_forwarder_id;
+  const freightForwarderId = session?.user?.id;
   const shouldConnect =
     status === "authenticated" && isFreightForwarder && !!freightForwarderId;
 
@@ -63,11 +62,14 @@ export const NotificationWebSocketProvider: React.FC<
   const handleWebSocketMessage = useCallback(
     (message: WebSocketMessage) => {
       // Create a unique message ID to prevent processing the same message multiple times
-      const messageId = `${message.type}-${JSON.stringify(message.notifications || message.notification_id)}`;
+      const messageId = `${message.type}-${JSON.stringify(
+        message.notifications ||
+          message.notification_id ||
+          message.data?.request_id
+      )}`;
 
       // If we've already processed this exact message, skip it
       if (processedMessages.current.has(messageId)) {
-        console.log("🔄 Skipping duplicate message:", messageId);
         return;
       }
 
@@ -80,58 +82,72 @@ export const NotificationWebSocketProvider: React.FC<
         processedMessages.current = new Set(messages.slice(-25));
       }
 
-      console.log("📨 Processing WebSocket message:", message.type, messageId);
+      // console.log("📨 Processing WebSocket message:", message.type, messageId);
 
       switch (message.type) {
         case "unread_notifications":
-          // Just invalidate cache and let React Query refetch
-          console.log(
-            "📬 Initial notifications received, invalidating cache..."
-          );
+          // Update Zustand store for immediate UI + invalidate React Query for background sync
+          if (message.notifications) {
+            // console.log(
+            //   `📬 Initial notifications received: ${message.notifications.length} items`
+            // );
+            setNotifications(message.notifications);
+          }
           invalidateRequests();
           break;
 
         case "new_notification":
-          // Handle new real-time notification - invalidate cache and show toast
-          if (message.notifications && message.notifications[0]) {
-            const newNotification = message.notifications[0];
+        case "new_request":
+          // Handle new real-time notification - update Zustand + invalidate React Query + show toast
+          if (message.data) {
+            const rawData = message.data;
 
-            console.log("📨 New notification received, invalidating cache...");
+            // Transform to match expected notification structure
+            const newNotification = {
+              id: rawData.request_id,
+              data: rawData, // Nest the data as expected by UI
+              message: `New ${rawData.service_type} request from ${rawData.shipper}`,
+              created_at: new Date().toISOString(),
+            };
+
+            
+            // Update Zustand store for immediate UI update
+            addNotification(newNotification);
+
+            // Invalidate React Query for background data sync
             invalidateRequests();
 
             toast.info("📨 New request received!", {
               description: newNotification.message,
               action: {
                 label: "View",
-                onClick: () => router.push("/ff/request"),
+                onClick: () => router.push(`/ff/request/${newNotification.id}`),
               },
             });
           }
           break;
 
         case "notification_marked_read":
-          // Invalidate cache when notification is marked as read
-          console.log("✅ Notification marked as read, invalidating cache...");
-          invalidateRequests();
+        case "notification_read":
+          // Update store and invalidate cache when notification is marked as read
+          if (message.notification_id) {
+            // console.log("✅ Notification marked as read, updating store...");
+            markAsReadInStore(message.notification_id);
+            invalidateRequests();
+          }
           break;
 
         default:
           console.log("🤷‍♂️ Unknown message type:", message.type);
       }
     },
-    [invalidateRequests, router]
-  );
-
-  // Handle initial unread notifications with useCallback
-  const handleUnreadNotifications = useCallback(
-    (notifications: NotificationData[]) => {
-      console.log(
-        `📬 Initial load: ${notifications.length} unread notifications`
-      );
-      // Just invalidate cache, don't store notifications in Zustand
-      invalidateRequests();
-    },
-    [invalidateRequests]
+    [
+      invalidateRequests,
+      router,
+      setNotifications,
+      addNotification,
+      markAsReadInStore,
+    ]
   );
 
   // Initialize WebSocket connection
@@ -139,7 +155,6 @@ export const NotificationWebSocketProvider: React.FC<
     useNotificationWebSocket({
       freightForwarderId: shouldConnect ? freightForwarderId : undefined,
       onMessage: handleWebSocketMessage,
-      onUnreadNotifications: handleUnreadNotifications,
       shouldConnect,
     });
 
@@ -157,12 +172,10 @@ export const NotificationWebSocketProvider: React.FC<
     }
   }, [isConnected, connectionStatus, shouldConnect, setLoading, setError]);
 
-  // Enhanced mark as read function
+  // Mark as read function
   const handleMarkAsRead = (notificationId: string) => {
     if (isConnected) {
       markAsRead(notificationId);
-      // Invalidate cache to refetch updated data
-      invalidateRequests();
     } else {
       toast.error("Cannot mark as read: No connection");
     }
@@ -172,7 +185,6 @@ export const NotificationWebSocketProvider: React.FC<
     markAsRead: handleMarkAsRead,
     isConnected,
     connectionStatus,
-    unreadCount: getUnreadCount(),
   };
 
   // Only provide context for freight forwarders
@@ -196,7 +208,6 @@ export const useNotificationWebSocketContext =
         markAsRead: () => console.warn("WebSocket not available"),
         isConnected: false,
         connectionStatus: "Disconnected",
-        unreadCount: 0,
       };
     }
     return context;
