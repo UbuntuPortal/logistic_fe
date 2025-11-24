@@ -56,14 +56,12 @@ const transformAPIDataToLegacyFormat = (
     : undefined,
 });
 
-
 export default function Request() {
   const router = useRouter();
 
   // Fetch real data from API
   const { data: apiRequests = [], isLoading, error } = useRequests();
-  
-  
+
   // API actions for accept/reject
   const { acceptRequest, rejectRequest } = useRequestActions();
 
@@ -81,7 +79,6 @@ export default function Request() {
 
   // Filter requests based on active tab and search criteria
   const filteredRequests = useMemo(() => {
-    
     let filtered = requests;
 
     // Filter by tab
@@ -96,11 +93,13 @@ export default function Request() {
     // Apply search and filter criteria
     const finalFiltered = filtered.filter(request => {
       const matchesSearch =
-        request.requester.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        request.commodity.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        request.originPort.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        request.destinationPort
-          .toLowerCase()
+        request.requester?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
+        request.commodity?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
+        request.originPort
+          ?.toLowerCase()
+          ?.includes(searchQuery.toLowerCase()) ||
+        request?.destinationPort
+          ?.toLowerCase()
           .includes(searchQuery.toLowerCase());
 
       const matchesMode = modeFilter === "all" || request.mode === modeFilter;
@@ -117,8 +116,6 @@ export default function Request() {
     router.push(`/ff/request/${id}`);
   };
 
-
-
   const handleAccept = (id: string) => {
     acceptRequest(id);
   };
@@ -127,11 +124,9 @@ export default function Request() {
     rejectRequest(id);
   };
 
-
   const handleAssign = () => {
     // TODO: Add API call to assign request
   };
-
 
   return (
     <div className="mx-auto max-w-7xl p-6">
@@ -201,7 +196,7 @@ export default function Request() {
       {/* Loading State */}
       {isLoading && (
         <div className="py-12 text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600"></div>
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-primary-600"></div>
           <p className="text-gray-600">Loading requests...</p>
         </div>
       )}
@@ -220,8 +215,7 @@ export default function Request() {
           <TabsList>
             <TabsTrigger value="requests">
               Clients RFQs (
-              {requests.filter(r => r.status === "pending").length}
-              )
+              {requests.filter(r => r.status === "pending").length})
             </TabsTrigger>
             <TabsTrigger value="acceptedRequest">
               Accepted RFQs (
@@ -319,7 +313,6 @@ export default function Request() {
           </TabsContent>
         </Tabs>
       )}
-
     </div>
   );
 }

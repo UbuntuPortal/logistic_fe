@@ -2,7 +2,7 @@
 import { Card } from "@/components/ui/card";
 import { Package, Building2, DollarSign, Wallet, MapPin } from "lucide-react";
 import { MetricCard } from "./metric-card";
-import { GoogleMap } from "./google-map";
+import GoogleMap  from "./google-map";
 import { OrderRequestCard, type OrderRequest } from "./order-request";
 
 export interface DashboardMetrics {
