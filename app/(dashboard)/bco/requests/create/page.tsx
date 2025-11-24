@@ -293,6 +293,7 @@ export default function NewRequestPage() {
   const getTotalSteps = () => {
     return getStepConfig().length;
   };
+  // What is it
 
   // Initialize user's country for FF selection
   useEffect(() => {
