@@ -43,7 +43,7 @@ type FreightForwarder = {
 interface FreightForwarderStepProps {
   data: FFSelectionInfo;
   onDataChange: (data: FFSelectionInfo) => void;
-  onValidationChange: (isValid: boolean) => void;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
 const MIN_SELECTION = 1;
@@ -63,10 +63,15 @@ export default function FreightForwarderStep({
   const itemsPerPage = 4;
   const session = useSession();
 
-  const fetcher = (url: string) => fetch(url).then(res => res.json());
+  const fetcher = (url: string) =>
+    fetch(url, {
+      headers: {
+        Authorization: `Bearer ${session.data?.user?.accessToken}`,
+      },
+    }).then(res => res.json());
 
   const { data: ffListRaw, error: ffError } = useSWR(
-    "https://authapi.ubuntuport.com/auth/freight-forwarder-registration",
+    `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/freight-forwarders/`,
     fetcher
   );
 
@@ -139,7 +144,7 @@ export default function FreightForwarderStep({
     return ffListRaw
       .filter((u: any) => u.role === "freight_forwarder")
       .map((u: any, idx: number) => ({
-        id: u.email ? u.email : `${u.username || "ff"}-${idx}`,
+        id: u.id || u.pk || u.user_id || `${u.username || "ff"}-${idx}`,
         company_name: u.company_name || u.username || null,
         email: u.email || null,
         company_website: u.company_website || null,
@@ -189,7 +194,7 @@ export default function FreightForwarderStep({
     const selectedCount = (data.freightForwarders || []).length;
     const isValid =
       data.selectedCountry !== "" && selectedCount >= MIN_SELECTION;
-    onValidationChange(isValid);
+    onValidationChange?.(isValid);
   }, [data.selectedCountry, data.freightForwarders?.length]);
 
   return (

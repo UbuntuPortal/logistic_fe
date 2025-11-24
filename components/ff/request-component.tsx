@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -11,13 +11,15 @@ import {
 import { Search, Filter } from "lucide-react";
 import { RequestCard } from "@/components/ff/request-card";
 import { RequestTable } from "@/components/ff/request-table";
-// import MultiStepDialog from "./muilti-steps";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { useRouter } from "next/navigation";
+import { useRequests } from "@/hooks/useRequests";
+import type { RequestData as APIRequestData } from "@/hooks/useRequests";
+import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
 
-// Enhanced sample data with more realistic information
+// Legacy interface for backward compatibility with existing components
 export interface RequestData {
-  id: number;
+  id: string; // Changed to string to match API
   dateSent: string;
   originPort: string;
   destinationPort: string;
@@ -25,147 +27,111 @@ export interface RequestData {
   commodity: string;
   shipmentType: string;
   mode: string;
-  status?: "pending" | "approved" | "rejected" | "in-progress";
+  status: "pending" | "accepted" | "rejected"; // Match API enum
   priority?: "low" | "medium" | "high";
   value?: string;
 }
 
-const sampleRequests: RequestData[] = [
-  {
-    id: 1,
-    dateSent: "2024-01-15",
-    originPort: "Port of Los Angeles, CA",
-    destinationPort: "Port of Shanghai, China",
-    requester: "Global Trade Corp",
-    commodity: "Electronics & Components",
-    shipmentType: "Import",
-    mode: "Ocean Freight",
-    status: "pending",
-    priority: "high",
-    value: "$125,000",
-  },
-  {
-    id: 2,
-    dateSent: "2024-01-14",
-    originPort: "Hamburg, Germany",
-    destinationPort: "Lagos, Nigeria",
-    requester: "African Imports Ltd",
-    commodity: "Machinery & Equipment",
-    shipmentType: "Export",
-    mode: "Land Freight",
-    status: "approved",
-    priority: "medium",
-    value: "$89,500",
-  },
-  {
-    id: 3,
-    dateSent: "2024-01-13",
-    originPort: "JFK Airport, NY",
-    destinationPort: "Heathrow Airport, UK",
-    requester: "Express Logistics",
-    commodity: "Pharmaceuticals",
-    shipmentType: "Import",
-    mode: "Air Freight",
-    status: "in-progress",
-    priority: "high",
-    value: "$45,200",
-  },
-  {
-    id: 4,
-    dateSent: "2024-01-12",
-    originPort: "Port of Rotterdam, Netherlands",
-    destinationPort: "Port of Mumbai, India",
-    requester: "Spice Trading Co",
-    commodity: "Food & Beverages",
-    shipmentType: "Export",
-    mode: "Ocean Freight",
-    status: "rejected",
-    priority: "low",
-    value: "$32,800",
-  },
-  {
-    id: 5,
-    dateSent: "2024-06-12",
-    originPort: "Port of Badagry, Nigeria",
-    destinationPort: "Port of Mumbai, India",
-    requester: "Greater Trading Co",
-    commodity: "Raw Materials & Chemicals",
-    shipmentType: "Import",
-    mode: "Sea Freight SSL",
-    status: "rejected",
-    priority: "low",
-    value: "$32,800",
-  },
-  {
-    id: 6,
-    dateSent: "2024-07-12",
-    originPort: "Port of Ikoyi, Nigeria",
-    destinationPort: "Port of Mumbai, India",
-    requester: "IfeAde Trans Corp",
-    commodity: "Computer Accessories",
-    shipmentType: "Export",
-    mode: "Sea Freight LCL",
-    status: "rejected",
-    priority: "low",
-    value: "$32,800",
-  },
-];
+// Transform API data to component format
+const transformAPIDataToLegacyFormat = (
+  apiData: APIRequestData
+): RequestData => ({
+  id: apiData.id,
+  dateSent: apiData.created_at,
+  originPort: apiData.origin_port,
+  destinationPort: apiData.destination_port,
+  requester: apiData.shipper,
+  commodity: apiData.commodity_name,
+  shipmentType: apiData.shipment_type,
+  mode: apiData.shipment_mode,
+  status: apiData.status,
+  priority:
+    apiData.service_type === "air_shipping"
+      ? "high"
+      : apiData.service_type === "sea_shipping"
+        ? "medium"
+        : "low",
+  value: apiData.cargo_value
+    ? `$${parseFloat(apiData.cargo_value).toLocaleString()}`
+    : undefined,
+});
 
-interface RequestProps {
-  requests?: RequestData[];
-}
 
-export default function Request({ requests = sampleRequests }: RequestProps) {
+export default function Request() {
   const router = useRouter();
+
+  // Fetch real data from API
+  const { data: apiRequests = [], isLoading, error } = useRequests();
+  
+  
+  // API actions for accept/reject
+  const { acceptRequest, rejectRequest } = useRequestActions();
+
+  // Transform API data to legacy format for existing components
+  const requests = useMemo(
+    () => apiRequests.map(transformAPIDataToLegacyFormat),
+    [apiRequests]
+  );
+
+  // State for filters and search
   const [searchQuery, setSearchQuery] = useState("");
-  // const [statusFilter, setStatusFilter] = useState<string>("all");
   const [modeFilter, setModeFilter] = useState<string>("all");
-  // const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [activeTab, setActiveTab] = useState("requests");
 
-  // Filter requests based on search and filters
-  const filteredRequests = requests.filter(request => {
-    const matchesSearch =
-      request.requester.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      request.originPort.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      request.destinationPort
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()) ||
-      request.commodity.toLowerCase().includes(searchQuery.toLowerCase());
+  // Filter requests based on active tab and search criteria
+  const filteredRequests = useMemo(() => {
+    
+    let filtered = requests;
 
-    // const matchesStatus =
-    //   statusFilter === "all" || request.status === statusFilter;
-    // const matchesPriority =
-    //   priorityFilter === "all" || request.priority === priorityFilter;
-    const matchesMode = modeFilter === "all" || request.mode === modeFilter;
-    const matchesType =
-      typeFilter === "all" || request.shipmentType === typeFilter;
+    // Filter by tab
+    if (activeTab === "acceptedRequest") {
+      filtered = filtered.filter(request => request.status === "accepted");
+      // console.log("After accepted filter:", filtered.length);
+    } else {
+      // "requests" tab shows only pending requests
+      filtered = filtered.filter(request => request.status === "pending");
+    }
 
-    return matchesSearch && matchesMode && matchesType;
-    // return matchesSearch && matchesStatus && matchesPriority && matchesMode && matchesType;
-  });
+    // Apply search and filter criteria
+    const finalFiltered = filtered.filter(request => {
+      const matchesSearch =
+        request.requester.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        request.commodity.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        request.originPort.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        request.destinationPort
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase());
 
-  const handleView = (id: number) => {
-    console.log("Viewing request:", id);
-    // Navigate to the request details page
+      const matchesMode = modeFilter === "all" || request.mode === modeFilter;
+      const matchesType =
+        typeFilter === "all" || request.shipmentType === typeFilter;
+
+      return matchesSearch && matchesMode && matchesType;
+    });
+
+    return finalFiltered;
+  }, [requests, activeTab, searchQuery, modeFilter, typeFilter]);
+
+  const handleView = (id: string) => {
     router.push(`/ff/request/${id}`);
   };
 
-  const handleEdit = (id: number) => {
-    console.log("Editing request:", id);
+
+
+  const handleAccept = (id: string) => {
+    acceptRequest(id);
   };
 
-  const handleAssign = (id: number) => {
-    console.log("Assigning request:", id);
+  const handleReject = (id: string) => {
+    rejectRequest(id);
   };
 
-  const handleAccept = (id: number) => {
-    console.log("Asssigning request:", id);
+
+  const handleAssign = () => {
+    // TODO: Add API call to assign request
   };
 
-  const handleDelete = (id: number) => {
-    console.log("Deleting request:", id);
-  };
 
   return (
     <div className="mx-auto max-w-7xl p-6">
@@ -232,42 +198,68 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
         </p>
       </div>
 
-      <Tabs defaultValue="requests" className="">
-        <TabsList>
-          <TabsTrigger value="requests">Clients RFQs</TabsTrigger>
-          <TabsTrigger value="acceptedRequest">Accepted RFQs</TabsTrigger>
-          {/* <TabsTrigger value="myRequest">My Requests</TabsTrigger> */}
-        </TabsList>
-        <TabsContent value="requests">
-          {/* Mobile Cards */}
-          <div className="block space-y-4 lg:hidden">
-            {filteredRequests.map(request => (
-              <RequestCard
-                key={request.id}
-                request={request}
+      {/* Loading State */}
+      {isLoading && (
+        <div className="py-12 text-center">
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600"></div>
+          <p className="text-gray-600">Loading requests...</p>
+        </div>
+      )}
+
+      {/* Error State */}
+      {error && !isLoading && (
+        <div className="py-12 text-center text-red-500">
+          <p className="text-lg font-semibold">Failed to load requests</p>
+          <p className="text-sm">Please try refreshing the page</p>
+        </div>
+      )}
+
+      {/* Content */}
+      {!isLoading && !error && (
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="">
+          <TabsList>
+            <TabsTrigger value="requests">
+              Clients RFQs (
+              {requests.filter(r => r.status === "pending").length}
+              )
+            </TabsTrigger>
+            <TabsTrigger value="acceptedRequest">
+              Accepted RFQs (
+              {requests.filter(r => r.status === "accepted").length})
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="requests">
+            {/* Mobile Cards */}
+            <div className="block space-y-4 lg:hidden">
+              {filteredRequests.map(request => (
+                <RequestCard
+                  key={request.id}
+                  request={request}
+                  onView={handleView}
+                  onAccept={handleAccept}
+                  onReject={handleReject}
+                />
+              ))}
+              {filteredRequests.length === 0 && (
+                <div className="py-12 text-center text-gray-500">
+                  <p>No requests match your current filters</p>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden lg:block">
+              <RequestTable
+                requests={filteredRequests}
                 onView={handleView}
                 onAccept={handleAccept}
+                onReject={handleReject}
               />
-            ))}
-            {filteredRequests.length === 0 && (
-              <div className="py-12 text-center text-gray-500">
-                <p>No requests match your current filters</p>
-              </div>
-            )}
-          </div>
-
-          {/* Desktop Table */}
-          <div className="hidden lg:block">
-            <RequestTable
-              requests={filteredRequests}
-              onView={handleView}
-              onAccept={handleAccept}
-            />
-          </div>
-        </TabsContent>
-        {/* <TabsContent value="myRequest"> */}
-        {/* Mobile Cards */}
-        {/* <div className="block lg:hidden space-y-4">
+            </div>
+          </TabsContent>
+          {/* <TabsContent value="myRequest"> */}
+          {/* Mobile Cards */}
+          {/* <div className="block lg:hidden space-y-4">
             {filteredRequests.map((request) => (
               <RequestCard
                 key={request.id}
@@ -285,8 +277,8 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
             )}
           </div> */}
 
-        {/* Desktop Table */}
-        {/* <div className="hidden lg:block">
+          {/* Desktop Table */}
+          {/* <div className="hidden lg:block">
             <RequestTable
               requests={filteredRequests}
               onView={handleView}
@@ -295,35 +287,39 @@ export default function Request({ requests = sampleRequests }: RequestProps) {
               onAssign={handleAssign}
             />
           </div> */}
-        {/* </TabsContent> */}
-        <TabsContent value="acceptedRequest">
-          {/* Mobile Cards */}
-          <div className="block space-y-4 lg:hidden">
-            {filteredRequests.map(request => (
-              <RequestCard
-                key={request.id}
-                request={request}
+          {/* </TabsContent> */}
+          <TabsContent value="acceptedRequest">
+            {/* Mobile Cards */}
+            <div className="block space-y-4 lg:hidden">
+              {filteredRequests.map(request => (
+                <RequestCard
+                  key={request.id}
+                  request={request}
+                  onView={handleView}
+                  onAssign={handleAssign}
+                  onReject={handleReject}
+                />
+              ))}
+              {filteredRequests.length === 0 && (
+                <div className="py-12 text-center text-gray-500">
+                  <p>No requests match your current filters</p>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden lg:block">
+              <RequestTable
+                requests={filteredRequests}
                 onView={handleView}
                 onAssign={handleAssign}
+                onReject={handleReject}
               />
-            ))}
-            {filteredRequests.length === 0 && (
-              <div className="py-12 text-center text-gray-500">
-                <p>No requests match your current filters</p>
-              </div>
-            )}
-          </div>
+            </div>
+          </TabsContent>
+        </Tabs>
+      )}
 
-          {/* Desktop Table */}
-          <div className="hidden lg:block">
-            <RequestTable
-              requests={filteredRequests}
-              onView={handleView}
-              onAssign={handleAssign}
-            />
-          </div>
-        </TabsContent>
-      </Tabs>
     </div>
   );
 }

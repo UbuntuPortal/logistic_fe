@@ -6,6 +6,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "next-auth/react";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "sonner";
+import { NotificationWebSocketProvider } from "@/contexts/NotificationWebSocketProvider";
 
 function Providers({
   children,
@@ -15,9 +16,11 @@ function Providers({
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        {children}
-        <Toaster position="top-right" />
-        <ReactQueryDevtools initialIsOpen={false} />
+        <NotificationWebSocketProvider>
+          {children}
+          <Toaster position="top-right" />
+          <ReactQueryDevtools initialIsOpen={false} />
+        </NotificationWebSocketProvider>
       </SessionProvider>
     </QueryClientProvider>
   );

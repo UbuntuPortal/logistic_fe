@@ -13,7 +13,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { uploadToCloudinary } from "@/lib/cloudinary";
+import {
+  requestInfoSchema,
+  commodityInfoSchema,
+  shippingInfoSchema,
+  serviceInfoSchema,
+  freightForwarderSchema,
+} from "@/lib/validations/bco-request";
 
 // Import step components
 import FreightForwarderStep, {
@@ -86,15 +93,10 @@ const shortSteps = [
 ];
 
 export default function NewRequestPage() {
-  const router = useRouter();
+  // const router = useRouter();
   const session = useSession();
-  const {
-    currentStep,
-    setCurrentStep,
-    setStepValidation,
-    setHasUploadedFiles,
-    setIsManualFlow,
-  } = useStepContext();
+  const { currentStep, setCurrentStep, setHasUploadedFiles, setIsManualFlow } =
+    useStepContext();
 
   // Form data state
   const [selectedFiles, setSelectedFiles] = useState<SelectedFiles>({
@@ -109,7 +111,7 @@ export default function NewRequestPage() {
     shipper: "",
     consignee: "",
     shipment_type: "",
-    shipment_mode: "",
+    shipment_mode: "", // This will be set to proper enum values when user selects
   });
 
   const [commodities, setCommodities] = useState<Commodity[]>([
@@ -327,22 +329,73 @@ export default function NewRequestPage() {
   }, [selectedFiles]);
 
   // Check if any documents are uploaded
+  // Check if all three required documents are uploaded (FLOW 1)
   const hasUploadedDocuments = () => {
     return (
-      selectedFiles.credentialInvoice !== null ||
-      selectedFiles.packingList !== null ||
+      selectedFiles.credentialInvoice !== null &&
+      selectedFiles.packingList !== null &&
       selectedFiles.billOfLading !== null
     );
   };
 
+  // Validation functions using Zod
+  const validateStep = (stepNumber: number): boolean => {
+    try {
+      switch (stepNumber) {
+        case 0: // Upload step - always valid
+          return true;
+        case 1: // Request Info
+          requestInfoSchema.parse(requestInfo);
+          return true;
+        case 2: // Commodity Info
+          commodityInfoSchema.parse({ commodities });
+          return true;
+        case 3: // Shipping Info
+          shippingInfoSchema.parse(shippingInfo);
+          return true;
+        case 4: // Service Info
+          serviceInfoSchema.parse(serviceInfo);
+          return true;
+        case 5: // Freight Forwarder
+          freightForwarderSchema.parse(ffSelection);
+          return true;
+        default:
+          return false;
+      }
+    } catch {
+      return false;
+    }
+  };
+
+  // Check if current step has required fields validated using Zod
+  const isCurrentStepValid = (): boolean => {
+    if (!forceManualFlow && hasUploadedDocuments()) {
+      // Document flow - only validate FF selection
+      return currentStep !== 5 || validateStep(5);
+    }
+
+    // Manual flow - allow progression from step 0, strict validation for other steps
+    if (currentStep === 0) {
+      return true; // Always allow proceeding from upload step
+    }
+
+    // For manual flow steps 1-5, use Zod validation but be more lenient for incomplete forms
+    return validateStep(currentStep);
+  };
+
   const nextStep = () => {
+    // Validate current step before proceeding
+    if (!isCurrentStepValid()) {
+      toast.error("Please complete all required fields before continuing.");
+      return;
+    }
+
     if (currentStep < 5) {
-      // If we're on step 0 (upload) and have documents and not forcing manual flow
+      // FLOW 1: Document upload flow - skip to FF selection
       if (currentStep === 0 && hasUploadedDocuments() && !forceManualFlow) {
-        // Skip directly to FF selection (step 5)
         setCurrentStep(5);
       } else {
-        // Normal progression
+        // FLOW 2: Manual flow - proceed step by step
         setCurrentStep(currentStep + 1);
       }
     }
@@ -369,36 +422,104 @@ export default function NewRequestPage() {
 
   const handleSubmit = async () => {
     try {
-      const primaryCommodity = commodities[0] || {
-        type: "",
-        weight: "0",
-        value: "",
-        description: "",
-      };
+      // Validate freight forwarder selection for both flows
+      if (!ffSelection.freightForwarders.length) {
+        toast.error("Please select at least one freight forwarder.");
+        return;
+      }
 
-      const payload = {
-        origin_port: requestInfo.origin_port,
-        destination_port: requestInfo.destination_port,
-        shipper: requestInfo.shipper,
-        consignee: requestInfo.consignee,
-        shipment_type: requestInfo.shipment_type,
-        shipment_mode: requestInfo.shipment_mode,
-        shipment_date: new Date().toISOString().split("T")[0],
-        commodity_name: primaryCommodity.description,
-        package_type: primaryCommodity.type,
-        package_weight_net: Number.parseFloat(primaryCommodity.weight) || 0,
-        package_weight_gross: Number.parseFloat(primaryCommodity.weight) || 0,
-        cargo_value: primaryCommodity.value,
-        bl_number: shippingInfo.bl_number,
-        container_numbers: shippingInfo.container_numbers.join(", "),
-        shipping_line: shippingInfo.shipping_line,
-        vessel_name: shippingInfo.vessel_name,
-        service_type: serviceInfo.requiredServices.join(", "),
-        bco_type: serviceInfo.bcoShipment,
+      let payload: any = {
         freight_forwarders_ids: ffSelection.freightForwarders,
         selected_country: ffSelection.selectedCountry,
       };
 
+      // FLOW 1: Document Upload Flow
+      if (hasUploadedDocuments() && !forceManualFlow) {
+        toast("Uploading documents to Cloudinary...", {
+          description: "Please wait while we process your documents.",
+        });
+
+        try {
+          // Upload all three documents to Cloudinary
+          const [invoiceUrl, packingListUrl, billOfLadingUrl] =
+            await Promise.all([
+              uploadToCloudinary(
+                selectedFiles.credentialInvoice!,
+                "documents/invoices"
+              ),
+              uploadToCloudinary(
+                selectedFiles.packingList!,
+                "documents/packing-lists"
+              ),
+              uploadToCloudinary(
+                selectedFiles.billOfLading!,
+                "documents/bills-of-lading"
+              ),
+            ]);
+
+          // Document flow payload
+          payload = {
+            ...payload,
+            credential_invoice: invoiceUrl,
+            packing_list: packingListUrl,
+            bill_of_landing: billOfLadingUrl,
+          };
+        } catch (uploadError) {
+          console.error("Cloudinary upload failed:", uploadError);
+          toast.error("Failed to upload documents. Please try again.");
+          return;
+        }
+      }
+      // FLOW 2: Manual Entry Flow
+      else if (forceManualFlow) {
+        // Validate all manual form data using Zod
+        if (
+          !validateStep(1) ||
+          !validateStep(2) ||
+          !validateStep(3) ||
+          !validateStep(4)
+        ) {
+          toast.error("Please complete all required fields before submitting.");
+          return;
+        }
+
+        const primaryCommodity = commodities[0] || {
+          type: "",
+          weight: "0",
+          value: "",
+          description: "",
+        };
+
+        // Manual flow payload
+        payload = {
+          ...payload,
+          origin_port: requestInfo.origin_port,
+          destination_port: requestInfo.destination_port,
+          shipper: requestInfo.shipper,
+          consignee: requestInfo.consignee,
+          shipment_type: requestInfo.shipment_type,
+          shipment_mode: requestInfo.shipment_mode,
+          shipment_date: new Date().toISOString().split("T")[0],
+          commodity_name: primaryCommodity.description,
+          package_type: primaryCommodity.type,
+          package_weight_net: Number.parseFloat(primaryCommodity.weight) || 0,
+          package_weight_gross: Number.parseFloat(primaryCommodity.weight) || 0,
+          cargo_value: primaryCommodity.value,
+          bl_number: shippingInfo.bl_number,
+          container_numbers: shippingInfo.container_numbers.join(", "),
+          shipping_line: shippingInfo.shipping_line,
+          vessel_name: shippingInfo.vessel_name,
+          service_type: serviceInfo.requiredServices[0] || "",
+          bco_type: serviceInfo.bcoShipment,
+        };
+      } else {
+        toast.error(
+          "Invalid submission flow. Please restart the request process."
+        );
+        return;
+      }
+
+      // Submit request to backend
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_REQUEST_BACKEND_API_URL}/api/create/`,
         {
@@ -414,11 +535,11 @@ export default function NewRequestPage() {
       if (response.ok) {
         const result = await response.json();
         toast("Request submitted successfully!", {
-          description: "Your shipment request has been created.",
+          description: `Your ${hasUploadedDocuments() && !forceManualFlow ? "document-based" : "manual"} request has been created.`,
           duration: 3000,
         });
         console.log("Submission successful:", result);
-        router.push("/requests");
+        // router.push("/requests");
       } else {
         console.error("Submission failed:", response.statusText);
         toast.error("Failed to submit request", {
@@ -440,48 +561,33 @@ export default function NewRequestPage() {
           <UploadDocumentsStep
             data={selectedFiles}
             onDataChange={setSelectedFiles}
-            onValidationChange={isValid => setStepValidation(0, isValid)}
             onManualInput={handleManualInput}
           />
         );
       case 1:
         return (
-          <RequestInfoStep
-            data={requestInfo}
-            onDataChange={setRequestInfo}
-            onValidationChange={isValid => setStepValidation(1, isValid)}
-          />
+          <RequestInfoStep data={requestInfo} onDataChange={setRequestInfo} />
         );
       case 2:
         return (
-          <CommodityInfoStep
-            data={commodities}
-            onDataChange={setCommodities}
-            onValidationChange={isValid => setStepValidation(2, isValid)}
-          />
+          <CommodityInfoStep data={commodities} onDataChange={setCommodities} />
         );
       case 3:
         return (
           <ShippingInfoStep
             data={shippingInfo}
             onDataChange={setShippingInfo}
-            onValidationChange={isValid => setStepValidation(3, isValid)}
           />
         );
       case 4:
         return (
-          <ServiceInfoStep
-            data={serviceInfo}
-            onDataChange={setServiceInfo}
-            onValidationChange={isValid => setStepValidation(4, isValid)}
-          />
+          <ServiceInfoStep data={serviceInfo} onDataChange={setServiceInfo} />
         );
       case 5:
         return (
           <FreightForwarderStep
             data={ffSelection}
             onDataChange={setFfSelection}
-            onValidationChange={isValid => setStepValidation(5, isValid)}
           />
         );
       default:
@@ -613,16 +719,22 @@ export default function NewRequestPage() {
           {(hasUploadedDocuments() || forceManualFlow || currentStep > 0) && (
             <Button
               onClick={currentStep === 5 ? handleSubmit : nextStep}
-              className="flex items-center gap-2 rounded-lg bg-primary px-8 py-2.5 font-medium text-white hover:bg-primary/90"
+              disabled={
+                currentStep > 0 && currentStep < 5 && !isCurrentStepValid()
+              }
+              className={`flex items-center gap-2 rounded-lg px-8 py-2.5 font-medium ${
+                currentStep > 0 && currentStep < 5 && !isCurrentStepValid()
+                  ? "cursor-not-allowed bg-gray-300 text-gray-500"
+                  : "bg-primary text-white hover:bg-primary/90"
+              }`}
             >
               {currentStep === 5 ? (
                 "Submit Request"
               ) : currentStep === 0 &&
                 hasUploadedDocuments() &&
                 !forceManualFlow ? (
-                // keep same for now continue text for now
                 <>
-                  Continue
+                  Continue to Freight Forwarders
                   <ChevronRight className="h-4 w-4" />
                 </>
               ) : (

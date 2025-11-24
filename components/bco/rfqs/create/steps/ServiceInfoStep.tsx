@@ -25,16 +25,28 @@ export type ServiceInfo = {
 interface ServiceInfoStepProps {
   data: ServiceInfo;
   onDataChange: (data: ServiceInfo) => void;
-  onValidationChange: (isValid: boolean) => void;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
 const availableServices = [
-  { value: "firstMile", label: "First Mile" },
-  { value: "customs", label: "Customs Clearance" },
+  { value: "sea_shipping", label: "Sea Shipping" },
+  { value: "cargo_insurance", label: "Cargo Insurance" },
+  { value: "customs_clearance", label: "Customs Clearance" },
+  { value: "trade_finance", label: "Trade Finance" },
   { value: "warehousing", label: "Warehousing" },
-  { value: "delivery", label: "Delivery" },
-  { value: "insurance", label: "Insurance" },
-  { value: "tracking", label: "Tracking" },
+  { value: "truck_shipping", label: "Truck Shipping" },
+  { value: "railway_shipping", label: "Railway Shipping" },
+  { value: "air_shipping", label: "Air Shipping" },
+  { value: "multimodal_solution", label: "Multimodal Solution" },
+];
+
+const bcoTypes = [
+  { value: "importer", label: "Importer" },
+  { value: "exporter", label: "Exporter" },
+  { value: "distributor", label: "Distributor" },
+  { value: "end_user", label: "End User" },
+  { value: "manufacturer", label: "Manufacturer" },
+  { value: "supplier", label: "Supplier" },
 ];
 
 export default function ServiceInfoStep({
@@ -42,17 +54,16 @@ export default function ServiceInfoStep({
   onDataChange,
   onValidationChange,
 }: ServiceInfoStepProps) {
-  const [selectedService, setSelectedService] = useState("");
-
   useEffect(() => {
     // Validate required fields
     const isValid =
       data.requiredServices.length > 0 &&
       data.origin.trim() !== "" &&
+      data.bcoShipment.trim() !== "" &&
       data.bcoCompanyName.trim() !== "" &&
       data.contactPersonEmail.trim() !== "";
 
-    onValidationChange(isValid);
+    onValidationChange?.(isValid);
   }, [data]);
 
   const updateField = (field: keyof ServiceInfo, value: any) => {
@@ -63,26 +74,6 @@ export default function ServiceInfoStep({
     onDataChange(updatedData);
   };
 
-  const addService = (serviceValue: string) => {
-    if (serviceValue && !data.requiredServices.includes(serviceValue)) {
-      const updatedServices = [...data.requiredServices, serviceValue];
-      updateField("requiredServices", updatedServices);
-      setSelectedService("");
-    }
-  };
-
-  const removeService = (serviceToRemove: string) => {
-    const updatedServices = data.requiredServices.filter(
-      service => service !== serviceToRemove
-    );
-    updateField("requiredServices", updatedServices);
-  };
-
-  const getServiceLabel = (value: string) => {
-    const service = availableServices.find(s => s.value === value);
-    return service ? service.label : value;
-  };
-
   return (
     <div className="space-y-6">
       <div>
@@ -91,54 +82,24 @@ export default function ServiceInfoStep({
       </div>
 
       <div className="space-y-6">
-        {/* Required Services */}
-        <div className="space-y-3">
-          <Label>What Service(S) Are You Handling?</Label>
-          <div className="space-y-3">
-            <Select
-              value={selectedService}
-              onValueChange={value => {
-                addService(value);
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Please select" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableServices.map(service => (
-                  <SelectItem
-                    key={service.value}
-                    value={service.value}
-                    disabled={data.requiredServices.includes(service.value)}
-                  >
-                    {service.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {data.requiredServices.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {data.requiredServices.map(service => (
-                  <Badge
-                    key={service}
-                    variant="secondary"
-                    className="flex items-center gap-1"
-                  >
-                    {getServiceLabel(service)}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-4 w-4 p-0 hover:bg-transparent"
-                      onClick={() => removeService(service)}
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </div>
+        {/* Required Service */}
+        <div className="space-y-2">
+          <Label>What Service Are You Handling? *</Label>
+          <Select
+            value={data.requiredServices[0] || ""}
+            onValueChange={value => updateField("requiredServices", [value])}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Please select a service" />
+            </SelectTrigger>
+            <SelectContent>
+              {availableServices.map(service => (
+                <SelectItem key={service.value} value={service.value}>
+                  {service.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Origin */}
@@ -154,6 +115,26 @@ export default function ServiceInfoStep({
             />
             <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           </div>
+        </div>
+
+        {/* BCO Type */}
+        <div className="space-y-2">
+          <Label htmlFor="bco-type">BCO Type *</Label>
+          <Select
+            value={data.bcoShipment}
+            onValueChange={value => updateField("bcoShipment", value)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select BCO type" />
+            </SelectTrigger>
+            <SelectContent>
+              {bcoTypes.map(type => (
+                <SelectItem key={type.value} value={type.value}>
+                  {type.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         {/* BCO Company Name */}

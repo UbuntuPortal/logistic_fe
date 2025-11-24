@@ -21,7 +21,7 @@ export type ShippingInfo = {
 interface ShippingInfoStepProps {
   data: ShippingInfo;
   onDataChange: (data: ShippingInfo) => void;
-  onValidationChange: (isValid: boolean) => void;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
 export default function ShippingInfoStep({
@@ -42,7 +42,7 @@ export default function ShippingInfoStep({
       data.shipping_line.trim() !== "" &&
       data.vessel_name.trim() !== "";
 
-    onValidationChange(isValid);
+    onValidationChange?.(isValid);
   }, [data]);
 
   const updateField = (field: keyof ShippingInfo, value: any) => {
