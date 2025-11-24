@@ -18,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // Enhanced sample data with more realistic information
 export interface RequestData {
-  id: number;
+  id: string;
   dateSent: string;
   originPort: string;
   destinationPort: string;
@@ -26,14 +26,14 @@ export interface RequestData {
   commodity: string;
   shipmentType: string;
   mode: string;
-  status?: "pending" | "approved" | "rejected" | "in-progress";
+  status?: "pending" | "accepted" | "rejected" | undefined;
   priority?: "low" | "medium" | "high";
   value?: string;
 }
 
 const sampleRequests: RequestData[] = [
   {
-    id: 1,
+    id: "1",
     dateSent: "2024-01-15",
     originPort: "Port of Los Angeles, CA",
     destinationPort: "Port of Shanghai, China",
@@ -46,7 +46,7 @@ const sampleRequests: RequestData[] = [
     value: "$125,000",
   },
   {
-    id: 2,
+    id: "2",
     dateSent: "2024-01-14",
     originPort: "Hamburg, Germany",
     destinationPort: "Lagos, Nigeria",
@@ -54,12 +54,12 @@ const sampleRequests: RequestData[] = [
     commodity: "Machinery & Equipment",
     shipmentType: "Export",
     mode: "Land Freight",
-    status: "approved",
+    status: "accepted",
     priority: "medium",
     value: "$89,500",
   },
   {
-    id: 3,
+    id: "3",
     dateSent: "2024-01-13",
     originPort: "JFK Airport, NY",
     destinationPort: "Heathrow Airport, UK",
@@ -67,12 +67,12 @@ const sampleRequests: RequestData[] = [
     commodity: "Pharmaceuticals",
     shipmentType: "Import",
     mode: "Air Freight",
-    status: "in-progress",
+    status: "pending",
     priority: "high",
     value: "$45,200",
   },
   {
-    id: 4,
+    id: "4",
     dateSent: "2024-01-12",
     originPort: "Port of Rotterdam, Netherlands",
     destinationPort: "Port of Mumbai, India",
@@ -85,7 +85,7 @@ const sampleRequests: RequestData[] = [
     value: "$32,800",
   },
   {
-    id: 5,
+    id: "5",
     dateSent: "2024-06-12",
     originPort: "Port of Badagry, Nigeria",
     destinationPort: "Port of Mumbai, India",
@@ -98,7 +98,7 @@ const sampleRequests: RequestData[] = [
     value: "$32,800",
   },
   {
-    id: 6,
+    id: "6",
     dateSent: "2024-07-12",
     originPort: "Port of Ikoyi, Nigeria",
     destinationPort: "Port of Mumbai, India",
@@ -135,16 +135,16 @@ export default function Request() {
     return matchesSearch && matchesMode && matchesType;
   });
 
-  const handleView = (id: number) => {
+  const handleView = (id: string) => {
     console.log("Viewing request:", id);
     router.push(`/requests/${id}`);
   };
 
-  const handleEdit = (id: number) => {
+  const handleEdit = (id: string) => {
     console.log("Editing request:", id);
-  };
+  }; 
 
-  const handleDelete = (id: number) => {
+  const handleDelete = (id: string) => {
     console.log("Deleting request:", id);
   };
 
