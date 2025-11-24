@@ -59,7 +59,7 @@ const sampleRequests: RequestData[] = [
     value: "$89,500",
   },
   {
-    id: "3",
+    id: " 3",
     dateSent: "2024-01-13",
     originPort: "JFK Airport, NY",
     destinationPort: "Heathrow Airport, UK",
@@ -67,7 +67,7 @@ const sampleRequests: RequestData[] = [
     commodity: "Pharmaceuticals",
     shipmentType: "Import",
     mode: "Air Freight",
-    status: "pending",
+    status: "accepted",
     priority: "high",
     value: "$45,200",
   },
