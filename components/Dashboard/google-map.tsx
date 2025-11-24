@@ -8,7 +8,7 @@ interface GoogleMapProps {
   locations?: string[]; // Array of location names or coordinates
 }
 
-export function GoogleMap({ className = "w-full h-[400px]" }: GoogleMapProps) {
+export default function GoogleMap({ className = "w-full h-[400px]" }: GoogleMapProps) {
   // Create a simple Google Maps embed URL
 
   return (

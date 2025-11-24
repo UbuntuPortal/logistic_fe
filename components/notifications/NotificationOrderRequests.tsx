@@ -56,7 +56,7 @@ const priorityStyles = {
   high: "bg-red-50 border-red-200",
 };
 
-export function NotificationOrderRequests({
+export default function NotificationOrderRequests({
   onViewDetails,
   onSeeAll,
   className,
@@ -121,7 +121,7 @@ export function NotificationOrderRequests({
   };
 
   return (
-    <Card className={cn("p-6", className)}>
+    <Card className={cn("p-6 ", className)}>
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold text-gray-900">
