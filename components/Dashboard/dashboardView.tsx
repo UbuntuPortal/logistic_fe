@@ -95,7 +95,7 @@ export default function Dashboard({
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {/* Operations Map */}
-          <Card className="p-6">
+          <Card className="flex h-full flex-col p-6">
             <div className="mb-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-gray-900">
@@ -114,11 +114,13 @@ export default function Dashboard({
               </p>
             </div>
 
-            <GoogleMap
-              className="h-[400px] w-full rounded-lg"
-              center="20,0"
-              zoom={2}
-            />
+            <div className="flex-1">
+              <GoogleMap
+                className="h-full w-full rounded-lg"
+                center="20,0"
+                zoom={2}
+              />
+            </div>
           </Card>
         </div>
 
@@ -128,7 +130,7 @@ export default function Dashboard({
             orders={orderRequests}
             onViewDetails={onViewOrderDetails}
             onSeeAll={onSeeAllOrders}
-            className="sticky top-6"
+            className="sticky top-6 h-full"
           />
         </div>
       </div>

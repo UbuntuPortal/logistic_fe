@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { MetricCard } from "@/components/Dashboard/metric-card";
 import { GoogleMap } from "@/components/Dashboard/google-map";
 import { Card } from "@/components/ui/card";
-import { Package, Building2, DollarSign, Wallet, MapPin } from "lucide-react";
+import { Package, Building2, DollarSign, Wallet, MapPin, Loader2 } from "lucide-react";
 // import { Button } from "@/components/ui/button";
 
 
@@ -80,6 +80,87 @@ const sampleLocations: OperationLocation[] = [
 //   },
 // ];
 
+/**
+ * Calculate trend comparing current month to last month
+ */
+// function calculateTrend(
+//   shipments: Shipment[],
+//   metric: "count" | "weight" | "completed" = "count"
+// ): TrendResult {
+//   const now = new Date();
+//   const currentMonth = now.getMonth();
+//   const currentYear = now.getFullYear();
+
+//   // Get last month's date
+//   const lastMonthDate = new Date(currentYear, currentMonth - 1);
+//   const lastMonth = lastMonthDate.getMonth();
+//   const lastMonthYear = lastMonthDate.getFullYear();
+
+//   // Filter shipments by month
+//   const currentMonthShipments = shipments.filter(s => {
+//     const date = new Date(s.shipment_start_date);
+//     return (
+//       date.getMonth() === currentMonth && date.getFullYear() === currentYear
+//     );
+//   });
+
+//   const lastMonthShipments = shipments.filter(s => {
+//     const date = new Date(s.shipment_start_date);
+//     return (
+//       date.getMonth() === lastMonth && date.getFullYear() === lastMonthYear
+//     );
+//   });
+
+//   // Calculate values based on metric
+//   let currentValue = 0;
+//   let lastValue = 0;
+
+//   switch (metric) {
+//     case "count":
+//       currentValue = currentMonthShipments.length;
+//       lastValue = lastMonthShipments.length;
+//       break;
+
+//     case "weight":
+//       currentValue = currentMonthShipments.reduce(
+//         (sum, s) => sum + parseFloat(s.total_cargo_weight || "0"),
+//         0
+//       );
+//       lastValue = lastMonthShipments.reduce(
+//         (sum, s) => sum + parseFloat(s.total_cargo_weight || "0"),
+//         0
+//       );
+//       break;
+
+//     case "completed":
+//       currentValue = currentMonthShipments.filter(
+//         s => s.status === "Completed" || s.status === "Delivered"
+//       ).length;
+//       lastValue = lastMonthShipments.filter(
+//         s => s.status === "Completed" || s.status === "Delivered"
+//       ).length;
+//       break;
+//   }
+
+//   // Calculate percentage change
+//   let percentageChange = 0;
+//   if (lastValue > 0) {
+//     percentageChange = ((currentValue - lastValue) / lastValue) * 100;
+//   } else if (currentValue > 0) {
+//     percentageChange = 100;
+//   }
+
+//   // Format the result
+//   const isPositive = percentageChange >= 0;
+//   const sign = isPositive ? "+" : "";
+//   const roundedChange = Math.abs(Math.round(percentageChange));
+
+//   return {
+//     value: `${sign}${roundedChange}% from last month`,
+//     isPositive,
+//   };
+// }
+
 export default function DashboardPage() {
   const router = useRouter();
 
@@ -92,6 +173,17 @@ export default function DashboardPage() {
     console.log("Navigating to all requests");
     router.push("/ff/request");
   };
+
+  if (status === "loading" ) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="mx-auto mb-4 h-8 w-8 animate-spin text-primary" />
+          <p className="text-gray-600">Loading dashboard information...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl p-6">
