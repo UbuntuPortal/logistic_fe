@@ -26,7 +26,7 @@ export interface RequestData {
   commodity: string;
   shipmentType: string;
   mode: string;
-  status?: "pending" | "accepted" | "rejected";
+  status?: "pending" | "accepted" | "rejected" | undefined;
   priority?: "low" | "medium" | "high";
   value?: string;
 }
@@ -142,7 +142,7 @@ export default function Request() {
 
   const handleEdit = (id: string) => {
     console.log("Editing request:", id);
-  };
+  }; 
 
   const handleDelete = (id: string) => {
     console.log("Deleting request:", id);
