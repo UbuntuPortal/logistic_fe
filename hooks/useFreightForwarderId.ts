@@ -8,10 +8,7 @@ export const useFreightForwarderId = () => {
   const { data: session, status } = useSession();
 
   const isFreightForwarder = session?.user?.role === "freight_forwarder";
-  const freightForwarderId =
-    session?.user?.id ||
-    session?.user?.freight_forwarder_id ||
-    session?.user?.user_id;
+  const freightForwarderId = session?.user?.id;
 
   return {
     freightForwarderId: isFreightForwarder ? freightForwarderId : null,

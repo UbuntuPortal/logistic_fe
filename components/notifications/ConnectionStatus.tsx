@@ -47,7 +47,7 @@ export const ConnectionStatus: React.FC = () => {
 
 // Debug component to show notification store state
 export const NotificationDebugger: React.FC = () => {
-  const { unreadCount, isConnected } = useNotificationWebSocketContext();
+  const { isConnected } = useNotificationWebSocketContext();
 
   if (process.env.NODE_ENV !== "development") {
     return null;
@@ -56,7 +56,6 @@ export const NotificationDebugger: React.FC = () => {
   return (
     <div className="fixed bottom-4 right-4 z-50 rounded-lg bg-black p-3 text-xs text-white shadow-lg">
       <div>🔗 Connected: {isConnected ? "Yes" : "No"}</div>
-      <div>📬 Unread: {unreadCount}</div>
     </div>
   );
 };
