@@ -1,17 +1,28 @@
 "use client";
 import {
   type DashboardMetrics,
-  type OperationLocation,
+  // type OperationLocation,
 } from "@/components/Dashboard/dashboardView";
 // import { OrderRequest } from "@/components/Dashboard/order-request";
-import { NotificationOrderRequests } from "@/components/notifications/NotificationOrderRequests";
 import { useRouter } from "next/navigation";
 import { MetricCard } from "@/components/Dashboard/metric-card";
-import { GoogleMap } from "@/components/Dashboard/google-map";
 import { Card } from "@/components/ui/card";
-import { Package, Building2, DollarSign, Wallet, MapPin, Loader2 } from "lucide-react";
+import {
+  Package,
+  Building2,
+  DollarSign,
+  Wallet,
+  MapPin,
+  Loader2,
+} from "lucide-react";
+import { lazy, Suspense } from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 // import { Button } from "@/components/ui/button";
 
+const GoogleMap = lazy(() => import("@/components/Dashboard/google-map"));
+const NotificationOrderRequests = lazy(
+  () => import("@/components/notifications/NotificationOrderRequests")
+);
 
 // Sample data - replace with your actual data
 const sampleMetrics: DashboardMetrics = {
@@ -35,15 +46,15 @@ const sampleMetrics: DashboardMetrics = {
   },
 };
 
-const sampleLocations: OperationLocation[] = [
-  { lat: 39.8283, lng: -98.5795, name: "United States", country: "US" },
-  { lat: 35.8617, lng: 104.1954, name: "China", country: "CN" },
-  { lat: 20.5937, lng: 78.9629, name: "India", country: "IN" },
-  { lat: -14.235, lng: -51.9253, name: "Brazil", country: "BR" },
-  { lat: -30.5595, lng: 22.9375, name: "South Africa", country: "ZA" },
-  { lat: 9.082, lng: 8.6753, name: "Nigeria", country: "NG" },
-  { lat: 7.9465, lng: -1.0232, name: "Ghana", country: "GH" },
-];
+// const sampleLocations: OperationLocation[] = [
+//   { lat: 39.8283, lng: -98.5795, name: "United States", country: "US" },
+//   { lat: 35.8617, lng: 104.1954, name: "China", country: "CN" },
+//   { lat: 20.5937, lng: 78.9629, name: "India", country: "IN" },
+//   { lat: -14.235, lng: -51.9253, name: "Brazil", country: "BR" },
+//   { lat: -30.5595, lng: 22.9375, name: "South Africa", country: "ZA" },
+//   { lat: 9.082, lng: 8.6753, name: "Nigeria", country: "NG" },
+//   { lat: 7.9465, lng: -1.0232, name: "Ghana", country: "GH" },
+// ];
 
 // const sampleOrderRequests: OrderRequest[] = [
 //   {
@@ -161,7 +172,18 @@ const sampleLocations: OperationLocation[] = [
 //   };
 // }
 
-export default function DashboardPage() {
+const Loading = () => {
+  return (
+    <div className="flex min-h-[400px] items-center justify-center">
+      <div className="text-center">
+        <Loader2 className="mx-auto mb-4 h-8 w-8 animate-spin text-primary" />
+        <p className="text-gray-600">Loading dashboard information...</p>
+      </div>
+    </div>
+  );
+};
+
+export function DashboardPageContent() {
   const router = useRouter();
 
   const handleViewOrderDetails = (notificationId: string) => {
@@ -173,17 +195,6 @@ export default function DashboardPage() {
     console.log("Navigating to all requests");
     router.push("/ff/request");
   };
-
-  if (status === "loading" ) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="mx-auto mb-4 h-8 w-8 animate-spin text-primary" />
-          <p className="text-gray-600">Loading dashboard information...</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-7xl p-6">
@@ -251,10 +262,10 @@ export default function DashboardPage() {
                 </h2>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-gray-500" />
-                  <span className="text-2xl font-bold text-blue-600">
-                    {sampleLocations.length}
-                  </span>
-                  <span className="text-sm text-gray-500">countries</span>
+                  {/* <span className="text-2xl font-bold text-blue-600">
+                    {sampleLocations.length} 
+                  </span> */}
+                  <span className="text-sm text-gray-500">All countries</span>
                 </div>
               </div>
               <p className="mt-1 text-sm text-gray-600">
@@ -271,15 +282,24 @@ export default function DashboardPage() {
         </div>
 
         {/* Real-time Order Requests Sidebar */}
-        <div className="lg:col-span-1">
+
+        <ScrollArea className="h-[526px] lg:col-span-1">
           <NotificationOrderRequests
             onViewDetails={handleViewOrderDetails}
             onSeeAll={handleSeeAllOrders}
-            className="sticky top-6 h-full"
+            className=""
             maxItems={5}
           />
-        </div>
+        </ScrollArea>
       </div>
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <DashboardPageContent />
+    </Suspense>
   );
 }
