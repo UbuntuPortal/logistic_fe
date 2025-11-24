@@ -17,6 +17,10 @@ import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import LogoutButton from "@/components/auth/Logout";
 import { useUserProfileContext } from "@/contexts/UserProfileProvider";
+import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
+import { ConnectionStatus } from "@/components/notifications/ConnectionStatus";
+// import { useNotificationStore } from "@/stores/notificationStore";
+import { useSession } from "next-auth/react";
 
 interface HeaderProps {
   toggleSidebar: () => void;
@@ -40,7 +44,7 @@ function Header({
   try {
     const context = useUserProfileContext();
     profile = context.profile;
-  } catch (error) {
+  } catch {
     // If context is not available, profile stays null
     console.warn("Header used outside UserProfileProvider");
   }
@@ -55,6 +59,14 @@ function Header({
   const username = profile?.username;
   const email = profile?.email;
   const company_logo = profile?.company_logo;
+
+  // Get session and notification data
+  const { data: session } = useSession();
+  // const { getUnreadCount } = useNotificationStore();
+
+  // Check if current user is freight forwarder and get real-time notifications
+  const isFreightForwarder = session?.user?.role === "freight_forwarder";
+  // const realTimeNotifications = isFreightForwarder ? getUnreadCount() : 0;
 
   const initials = username
     ?.split(" ")
@@ -182,18 +194,27 @@ function Header({
             </button>
           )}
 
-          {/* Notifications */}
-          <button className="relative inline-flex items-center justify-center rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <Bell className="h-5 w-5" />
-            {notifications > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-medium text-white">
-                {notifications > 9 ? "9+" : notifications}
+          {/* Notifications - Real-time for FFs */}
+          {isFreightForwarder ? (
+            <NotificationDropdown />
+          ) : (
+            <button className="relative inline-flex items-center justify-center rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <Bell className="h-5 w-5" />
+              {notifications > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-medium text-white">
+                  {notifications > 9 ? "9+" : notifications}
+                </span>
+              )}
+              <span className="sr-only">
+                {notifications} unread notifications
               </span>
-            )}
-            <span className="sr-only">
-              {notifications} unread notifications
-            </span>
-          </button>
+            </button>
+          )}
+
+          {/* Connection Status for FFs (Development only) */}
+          {isFreightForwarder && process.env.NODE_ENV === "development" && (
+            <ConnectionStatus />
+          )}
 
           {/* User menu */}
           <div className="relative" ref={dropdownRef}>
