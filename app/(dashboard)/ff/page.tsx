@@ -183,7 +183,7 @@ const Loading = () => {
   );
 };
 
-export function DashboardPageContent() {
+function DashboardPageContent() {
   const router = useRouter();
 
   const handleViewOrderDetails = (notificationId: string) => {
