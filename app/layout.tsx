@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "@/components/ui/sonner";
 import Providers from "@/app/providers";
 
 // Configure Inter font with all weights and subsets
@@ -55,7 +54,6 @@ export default function RootLayout({
       <body className={`${inter.className} antialiased`}>
         <Providers>
           <>{children}</>
-          <Toaster />
         </Providers>
       </body>
     </html>
