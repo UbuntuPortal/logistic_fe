@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { toast } from "sonner";
 
+// Whats theys
+
 export default function ArchivedActivateAccountToken({
   params,
 }: {
