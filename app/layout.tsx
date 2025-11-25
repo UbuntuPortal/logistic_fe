@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "@/app/providers";
+import { Analytics } from "@vercel/analytics/next";
 
 // Configure Inter font with all weights and subsets
 const inter = Inter({
@@ -56,6 +57,7 @@ export default function RootLayout({
           <>{children}</>
         </Providers>
       </body>
+      <Analytics />
     </html>
   );
 }
