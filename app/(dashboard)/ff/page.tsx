@@ -20,8 +20,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 // import { Button } from "@/components/ui/button";
 
 const GoogleMap = lazy(() => import("@/components/Dashboard/google-map"));
-const NotificationOrderRequests = lazy(
-  () => import("@/components/notifications/NotificationOrderRequests")
+const OrderRequestCard = lazy(
+  () => import("@/components/Dashboard/order-request")
 );
 
 // Sample data - replace with your actual data
@@ -284,7 +284,7 @@ function DashboardPageContent() {
         {/* Real-time Order Requests Sidebar */}
 
         <ScrollArea className="h-[526px] lg:col-span-1">
-          <NotificationOrderRequests
+          <OrderRequestCard
             onViewDetails={handleViewOrderDetails}
             onSeeAll={handleSeeAllOrders}
             className=""

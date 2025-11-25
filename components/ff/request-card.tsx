@@ -25,19 +25,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
 
-export interface RequestData {
-  id: string;
-  dateSent: string;
-  originPort: string;
-  destinationPort: string;
-  requester: string;
-  commodity: string;
-  shipmentType: string;
-  mode: string;
-  status?: "pending" | "accepted" | "rejected" | undefined;
-  priority?: "low" | "medium" | "high";
-  value?: string;
-}
+import type { RequestData } from "@/hooks/useRequests";
 
 interface RequestCardProps {
   request: RequestData;
@@ -73,6 +61,12 @@ export function RequestCard({
   onReject,
   className,
 }: RequestCardProps) {
+  const priority =
+    request.service_type === "air_shipping"
+      ? "high"
+      : request.service_type === "sea_shipping"
+        ? "medium"
+        : "low";
   return (
     <Card
       className={cn(
@@ -87,20 +81,22 @@ export function RequestCard({
           <div className="flex-1">
             <div className="mb-1 flex items-center gap-2">
               <h3 className="font-semibold text-gray-900">
-                {request.requester}
+                {request.shipper || "N/A"}
               </h3>
-              {request.priority && (
+              {priority && (
                 <Badge
                   variant="outline"
-                  className={cn("text-xs", priorityStyles[request.priority])}
+                  className={cn("text-xs", priorityStyles[priority])}
                 >
-                  {request.priority}
+                  {priority}
                 </Badge>
               )}
             </div>
             <div className="flex items-center gap-1 text-sm text-gray-500">
               <Calendar className="h-3 w-3" />
-              {new Date(request.dateSent).toLocaleDateString()}
+              {request.created_at
+                ? new Date(request.created_at).toLocaleDateString()
+                : "N/A"}
             </div>
           </div>
 
@@ -117,7 +113,7 @@ export function RequestCard({
               <div className="flex items-center gap-2 text-sm">
                 <MapPin className="h-4 w-4 text-green-600" />
                 <span className="font-medium text-gray-900">
-                  {request.originPort}
+                  {request.origin_port || "N/A"}
                 </span>
               </div>
               <p className="mt-1 text-xs text-gray-500">Origin</p>
@@ -128,7 +124,7 @@ export function RequestCard({
             <div className="flex-1 text-right">
               <div className="flex items-center justify-end gap-2 text-sm">
                 <span className="font-medium text-gray-900">
-                  {request.destinationPort}
+                  {request.destination_port || "N/A"}
                 </span>
                 <MapPin className="h-4 w-4 text-red-600" />
               </div>
@@ -141,7 +137,9 @@ export function RequestCard({
           <div className="flex items-center gap-2 text-sm">
             <Package className="h-4 w-4 text-gray-400" />
             <div>
-              <p className="font-medium text-gray-900">{request.commodity}</p>
+              <p className="font-medium text-gray-900">
+                {request.commodity_name || "N/A"}
+              </p>
               <p className="text-xs text-gray-500">Commodity</p>
             </div>
           </div>
@@ -149,15 +147,17 @@ export function RequestCard({
           <div className="flex items-center gap-2 text-sm">
             <Ship className="h-4 w-4 text-gray-400" />
             <div>
-              <p className="font-medium text-gray-900">{request.mode}</p>
+              <p className="font-medium text-gray-900">
+                {request.shipment_mode || "N/A"}
+              </p>
               <p className="text-xs text-gray-500">Mode</p>
             </div>
           </div>
         </div>
-        {request.value && (
+        {request.cargo_value && (
           <div className="mb-2 rounded-lg bg-blue-50 p-2">
             <p className="text-sm font-semibold text-blue-900">
-              {request.value}
+              ${request.cargo_value}
             </p>
             <p className="text-xs text-blue-600">Estimated Value</p>
           </div>

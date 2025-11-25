@@ -25,7 +25,7 @@ export const updateRequestStatus = async (
     };
 
     const response = await authClient.post("/accept-request/", payload);
-    
+
     return {
       success: true,
       data: response.data,
@@ -33,10 +33,12 @@ export const updateRequestStatus = async (
     };
   } catch (error: any) {
     console.error(`Error ${status} request:`, error);
-    
+
     return {
       success: false,
-      message: error.response?.data?.message || `Failed to ${status.replace('ed', '')} request`,
+      message:
+        error.response?.data?.message ||
+        `Failed to ${status.replace("ed", "")} request`,
     };
   }
 };
@@ -44,13 +46,42 @@ export const updateRequestStatus = async (
 /**
  * Accept a request
  */
-export const acceptRequest = async (requestId: string): Promise<RequestActionResponse> => {
+export const acceptRequest = async (
+  requestId: string
+): Promise<RequestActionResponse> => {
   return updateRequestStatus(requestId, "accepted");
 };
 
 /**
  * Reject a request
  */
-export const rejectRequest = async (requestId: string): Promise<RequestActionResponse> => {
+export const rejectRequest = async (
+  requestId: string
+): Promise<RequestActionResponse> => {
   return updateRequestStatus(requestId, "rejected");
+};
+
+/**
+ * Update/Edit a request
+ */
+export const updateRequest = async (
+  requestId: string,
+  data: any
+): Promise<RequestActionResponse> => {
+  try {
+    const response = await authClient.put(`/requests/${requestId}/`, data);
+
+    return {
+      success: true,
+      data: response.data,
+      message: "Request updated successfully",
+    };
+  } catch (error: any) {
+    console.error("Error updating request:", error);
+
+    return {
+      success: false,
+      message: error.response?.data?.message || "Failed to update request",
+    };
+  }
 };
