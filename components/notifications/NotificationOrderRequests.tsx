@@ -10,6 +10,7 @@ import { useRecentRequests } from "@/hooks/useRequests";
 import { formatDistanceToNow } from "date-fns";
 import type { RequestData } from "@/hooks/useRequests";
 import { RequestDetailsModal } from "./RequestDetailsModal";
+import { useSession } from "next-auth/react";
 
 interface NotificationOrderRequestsProps {
   onViewDetails: (requestId: string) => void;
@@ -63,10 +64,19 @@ export default function NotificationOrderRequests({
   maxItems = 5,
 }: NotificationOrderRequestsProps) {
   const router = useRouter();
+  const { data: session } = useSession();
   const [selectedRequest, setSelectedRequest] = useState<RequestData | null>(
     null
   );
   const [modalOpen, setModalOpen] = React.useState(false);
+
+  const role = session?.user.role;
+  const pathType =
+    role === "beneficial_cargo_owner"
+      ? "bco"
+      : role === "freight_forwarder"
+        ? "ff"
+        : "lsp";
 
   // Use React Query to fetch requests from API
   const { data: requests = [], isLoading, error } = useRecentRequests(maxItems);
@@ -74,7 +84,7 @@ export default function NotificationOrderRequests({
   const handleQuickView = (request: RequestData, event: React.MouseEvent) => {
     event.stopPropagation();
     event.preventDefault();
-    
+
     // Always show modal for quick view, regardless of context
     setSelectedRequest(request);
     setModalOpen(true);
@@ -82,7 +92,7 @@ export default function NotificationOrderRequests({
 
   const handleViewFullDetails = (requestId: string) => {
     setModalOpen(false);
-    router.push(`/ff/request/${requestId}`);
+    router.push(`/${pathType}/requests/${requestId}`);
   };
 
   const handleCloseModal = () => {
@@ -94,7 +104,7 @@ export default function NotificationOrderRequests({
     if (onSeeAll) {
       onSeeAll();
     } else {
-      router.push("/ff/request");
+      router.push(`/${pathType}/requests`);
     }
   };
 
@@ -121,7 +131,7 @@ export default function NotificationOrderRequests({
   };
 
   return (
-    <Card className={cn("p-6 ", className)}>
+    <Card className={cn("p-6", className)}>
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold text-gray-900">
@@ -147,106 +157,107 @@ export default function NotificationOrderRequests({
       </div>
 
       <div className="space-y-4">
-        {!error && requests.map(request => {
-          const priority = getRequestPriority(
-            request.service_type,
-            request.shipment_mode
-          );
+        {!error &&
+          requests.map(request => {
+            const priority = getRequestPriority(
+              request.service_type,
+              request.shipment_mode
+            );
 
-          return (
-            <div
-              key={request.id}
-              className={cn(
-                "cursor-pointer rounded-lg border p-4 transition-all duration-200 hover:shadow-sm",
-                priorityStyles[priority]
-              )}
-              onClick={() => onViewDetails(request.id)}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-white p-2 shadow-sm">
-                    {getServiceIcon(request.service_type)}
-                  </div>
-                  <div className="flex-1">
-                    {/* Main location/route */}
-                    <div className="mb-1 font-medium text-gray-900">
-                      {request.origin_port} → {request.destination_port}
+            return (
+              <div
+                key={request.id}
+                className={cn(
+                  "cursor-pointer rounded-lg border p-4 transition-all duration-200 hover:shadow-sm",
+                  priorityStyles[priority]
+                )}
+                onClick={() => onViewDetails(request.id)}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex items-start gap-3">
+                    <div className="rounded-lg bg-white p-2 shadow-sm">
+                      {getServiceIcon(request.service_type)}
                     </div>
+                    <div className="flex-1">
+                      {/* Main location/route */}
+                      <div className="mb-1 font-medium text-gray-900">
+                        {request.origin_port} → {request.destination_port}
+                      </div>
 
-                    {/* Shipper and commodity */}
-                    <div className="mb-2 space-y-1">
-                      <div className="text-sm text-gray-600">
-                        <span className="font-medium">From:</span>{" "}
-                        {request.shipper}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        <span className="font-medium">Commodity:</span>{" "}
-                        {request.commodity_name}
-                      </div>
-                      {request.cargo_value && (
+                      {/* Shipper and commodity */}
+                      <div className="mb-2 space-y-1">
                         <div className="text-sm text-gray-600">
-                          <span className="font-medium">Value:</span>{" "}
-                          {formatCurrency(request.cargo_value)}
+                          <span className="font-medium">From:</span>{" "}
+                          {request.shipper}
                         </div>
-                      )}
-                    </div>
+                        <div className="text-sm text-gray-600">
+                          <span className="font-medium">Commodity:</span>{" "}
+                          {request.commodity_name}
+                        </div>
+                        {request.cargo_value && (
+                          <div className="text-sm text-gray-600">
+                            <span className="font-medium">Value:</span>{" "}
+                            {formatCurrency(request.cargo_value)}
+                          </div>
+                        )}
+                      </div>
 
-                    {/* Timestamp */}
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                      <Clock className="h-3 w-3" />
-                      {formatRequestTime(request.created_at)}
+                      {/* Timestamp */}
+                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                        <Clock className="h-3 w-3" />
+                        {formatRequestTime(request.created_at)}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex flex-col items-end gap-2">
-                  {/* Service type badge */}
-                  <span className="rounded-full line-clamp-1 bg-white px-2 py-1 text-xs font-medium text-primary shadow-sm">
-                    {request.service_type.replace("_", " ").toUpperCase()}
-                  </span>
+                  <div className="flex flex-col items-end gap-2">
+                    {/* Service type badge */}
+                    <span className="line-clamp-1 rounded-full bg-white px-2 py-1 text-xs font-medium text-primary shadow-sm">
+                      {request.service_type.replace("_", " ").toUpperCase()}
+                    </span>
 
-                  {/* Shipment mode */}
-                  <Badge variant="outline" className="text-xs">
-                    {request.shipment_mode}
-                  </Badge>
-
-                  {/* Quick view and navigate buttons */}
-                  <div className="flex flex-col gap-1">
-                    <button
-                      onClick={e => handleQuickView(request, e)}
-                      className="flex items-center gap-1 text-xs font-medium text-blue-600 transition-colors hover:text-blue-700"
-                    >
-                      <Eye className="h-3 w-3" />
-                      View Details
-                    </button>
-
-                    {/* Status badge */}
-                    <Badge
-                      variant={
-                        request.status === "accepted"
-                          ? "default"
-                          : request.status === "rejected"
-                            ? "destructive"
-                            : "secondary"
-                      }
-                      className={`text-xs ${statusStyles[request.status]} rounded-full w-fit mx-auto`}
-                    >
-                      {request.status}
+                    {/* Shipment mode */}
+                    <Badge variant="outline" className="text-xs">
+                      {request.shipment_mode}
                     </Badge>
+
+                    {/* Quick view and navigate buttons */}
+                    <div className="flex flex-col gap-1">
+                      <button
+                        onClick={e => handleQuickView(request, e)}
+                        className="flex items-center gap-1 text-xs font-medium text-blue-600 transition-colors hover:text-blue-700"
+                      >
+                        <Eye className="h-3 w-3" />
+                        View Details
+                      </button>
+
+                      {/* Status badge */}
+                      <Badge
+                        variant={
+                          request.status === "accepted"
+                            ? "default"
+                            : request.status === "rejected"
+                              ? "destructive"
+                              : "secondary"
+                        }
+                        className={`text-xs ${statusStyles[request.status]} mx-auto w-fit rounded-full`}
+                      >
+                        {request.status}
+                      </Badge>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Additional status indicator at bottom */}
-              {/* <div className="mt-2 flex justify-between items-center">
+                {/* Additional status indicator at bottom */}
+                {/* <div className="mt-2 flex justify-between items-center">
                 <div className="text-xs text-gray-500">
                   Request ID: {request.id.substring(0, 8)}...
                 </div>
                 <div className="h-2 w-2 rounded-full bg-primary"></div>
               </div> */}
-            </div>
-          );
-        })}
+              </div>
+            );
+          })}
       </div>
 
       {/* Empty state */}

@@ -15,134 +15,81 @@ import { RequestCard } from "@/components/ff/request-card";
 import { RequestTable } from "@/components/ff/request-table";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-// Enhanced sample data with more realistic information
-export interface RequestData {
-  id: string;
-  dateSent: string;
-  originPort: string;
-  destinationPort: string;
-  requester: string;
-  commodity: string;
-  shipmentType: string;
-  mode: string;
-  status?: "pending" | "accepted" | "rejected" | undefined;
-  priority?: "low" | "medium" | "high";
-  value?: string;
-}
-
-const sampleRequests: RequestData[] = [
-  {
-    id: "1",
-    dateSent: "2024-01-15",
-    originPort: "Port of Los Angeles, CA",
-    destinationPort: "Port of Shanghai, China",
-    requester: "Global Trade Corp",
-    commodity: "Electronics & Components",
-    shipmentType: "Import",
-    mode: "Ocean Freight",
-    status: "pending",
-    priority: "high",
-    value: "$125,000",
-  },
-  {
-    id: "2",
-    dateSent: "2024-01-14",
-    originPort: "Hamburg, Germany",
-    destinationPort: "Lagos, Nigeria",
-    requester: "African Imports Ltd",
-    commodity: "Machinery & Equipment",
-    shipmentType: "Export",
-    mode: "Land Freight",
-    status: "accepted",
-    priority: "medium",
-    value: "$89,500",
-  },
-  {
-    id: " 3",
-    dateSent: "2024-01-13",
-    originPort: "JFK Airport, NY",
-    destinationPort: "Heathrow Airport, UK",
-    requester: "Express Logistics",
-    commodity: "Pharmaceuticals",
-    shipmentType: "Import",
-    mode: "Air Freight",
-    status: "accepted",
-    priority: "high",
-    value: "$45,200",
-  },
-  {
-    id: "4",
-    dateSent: "2024-01-12",
-    originPort: "Port of Rotterdam, Netherlands",
-    destinationPort: "Port of Mumbai, India",
-    requester: "Spice Trading Co",
-    commodity: "Food & Beverages",
-    shipmentType: "Export",
-    mode: "Ocean Freight",
-    status: "rejected",
-    priority: "low",
-    value: "$32,800",
-  },
-  {
-    id: "5",
-    dateSent: "2024-06-12",
-    originPort: "Port of Badagry, Nigeria",
-    destinationPort: "Port of Mumbai, India",
-    requester: "Greater Trading Co",
-    commodity: "Raw Materials & Chemicals",
-    shipmentType: "Import",
-    mode: "Sea Freight SSL",
-    status: "rejected",
-    priority: "low",
-    value: "$32,800",
-  },
-  {
-    id: "6",
-    dateSent: "2024-07-12",
-    originPort: "Port of Ikoyi, Nigeria",
-    destinationPort: "Port of Mumbai, India",
-    requester: "IfeAde Trans Corp",
-    commodity: "Computer Accessories",
-    shipmentType: "Export",
-    mode: "Sea Freight LCL",
-    status: "rejected",
-    priority: "low",
-    value: "$32,800",
-  },
-];
+import { useRequests, RequestData } from "@/hooks/useRequests";
+import { useSession } from "next-auth/react";
+import { EditRequestModal } from "@/components/requests/EditRequestModal";
 
 export default function Request() {
   const router = useRouter();
+  const { data: session } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [editingRequest, setEditingRequest] = useState<RequestData | null>(
+    null
+  );
+  const [editModalOpen, setEditModalOpen] = useState(false);
+
+  // Fetch requests from API
+  const { data: requests = [], isLoading, error } = useRequests();
+
+  // Get user role
+  const userRole = session?.user?.role;
 
   // Filter requests based on search and filters
-  const filteredRequests = sampleRequests.filter(request => {
+  const filteredRequests = requests.filter(request => {
     const matchesSearch =
-      request.requester.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      request.originPort.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      request.destinationPort
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()) ||
-      request.commodity.toLowerCase().includes(searchQuery.toLowerCase());
+      (request.shipper?.toLowerCase() || "").includes(
+        searchQuery.toLowerCase()
+      ) ||
+      (request.consignee?.toLowerCase() || "").includes(
+        searchQuery.toLowerCase()
+      ) ||
+      (request.commodity_name?.toLowerCase() || "").includes(
+        searchQuery.toLowerCase()
+      ) ||
+      (request.origin_port?.toLowerCase() || "").includes(
+        searchQuery.toLowerCase()
+      ) ||
+      (request.destination_port?.toLowerCase() || "").includes(
+        searchQuery.toLowerCase()
+      );
 
-    const matchesMode = modeFilter === "all" || request.mode === modeFilter;
+    const matchesMode =
+      modeFilter === "all" || request.shipment_mode === modeFilter;
     const matchesType =
-      typeFilter === "all" || request.shipmentType === typeFilter;
+      typeFilter === "all" || request.shipment_type === typeFilter;
 
     return matchesSearch && matchesMode && matchesType;
   });
 
   const handleView = (id: string) => {
     console.log("Viewing request:", id);
-    router.push(`/requests/${id}`);
+    router.push(`/bco/requests/${id}`);
   };
 
   const handleEdit = (id: string) => {
-    console.log("Editing request:", id);
-  }; 
+    const requestToEdit = requests.find(req => req.id === id);
+    if (requestToEdit) {
+      // Check if user is BCO and request is in pending status
+      if (
+        userRole === "beneficial_cargo_owner" &&
+        requestToEdit.status === "pending"
+      ) {
+        setEditingRequest(requestToEdit);
+        setEditModalOpen(true);
+      } else if (userRole !== "beneficial_cargo_owner") {
+        console.log("Only BCOs can edit requests");
+      } else if (requestToEdit.status !== "pending") {
+        console.log("Only pending requests can be edited");
+      }
+    }
+  };
+
+  const handleCloseEditModal = () => {
+    setEditModalOpen(false);
+    setEditingRequest(null);
+  };
 
   const handleDelete = (id: string) => {
     console.log("Deleting request:", id);
@@ -219,68 +166,110 @@ export default function Request() {
       {/* Results count */}
       <div className="mb-4">
         <p className="text-sm text-gray-600">
-          Showing {filteredRequests.length} of {sampleRequests.length} requests
+          Showing {filteredRequests.length} of {requests.length} requests
         </p>
       </div>
 
-      <Tabs defaultValue="myRequest" className="">
-        <TabsList>
-          <TabsTrigger value="myRequest">My Requests</TabsTrigger>
-          <TabsTrigger value="acceptedRequest">Accepted RFQs</TabsTrigger>
-        </TabsList>
+      {/* Loading and Error States */}
+      {/* Loading State */}
+      {isLoading && (
+        <div className="py-12 text-center">
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-primary-600"></div>
+          <p className="text-gray-600">Loading requests...</p>
+        </div>
+      )}
 
-        <TabsContent value="myRequest">
-          {/* Mobile Cards */}
-          <div className="block space-y-4 lg:hidden">
-            {filteredRequests.map(request => (
-              <RequestCard
-                key={request.id}
-                request={request}
+      {/* Error State */}
+      {error && !isLoading && (
+        <div className="py-12 text-center text-red-500">
+          <p className="text-lg font-semibold">Failed to load requests</p>
+          <p className="text-sm">Please try refreshing the page</p>
+        </div>
+      )}
+
+      {!isLoading && !error && (
+        <Tabs defaultValue="myRequest" className="">
+          <TabsList>
+            <TabsTrigger value="myRequest">My Requests</TabsTrigger>
+            <TabsTrigger value="acceptedRequest">Accepted RFQs</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="myRequest">
+            {/* Mobile Cards */}
+            <div className="block space-y-4 lg:hidden">
+              {filteredRequests.map(request => (
+                <RequestCard
+                  key={request.id}
+                  request={request}
+                  onView={handleView}
+                  onEdit={
+                    userRole === "beneficial_cargo_owner" &&
+                    request.status === "pending"
+                      ? handleEdit
+                      : undefined
+                  }
+                  onDelete={
+                    userRole === "beneficial_cargo_owner" &&
+                    request.status === "pending"
+                      ? handleDelete
+                      : undefined
+                  }
+                />
+              ))}
+              {filteredRequests.length === 0 && (
+                <div className="py-12 text-center text-gray-500">
+                  <p>No requests match your current filters</p>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden lg:block">
+              <RequestTable
+                requests={filteredRequests}
                 onView={handleView}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
+                onEdit={
+                  userRole === "beneficial_cargo_owner" ? handleEdit : undefined
+                }
+                onDelete={
+                  userRole === "beneficial_cargo_owner"
+                    ? handleDelete
+                    : undefined
+                }
               />
-            ))}
-            {filteredRequests.length === 0 && (
-              <div className="py-12 text-center text-gray-500">
-                <p>No requests match your current filters</p>
-              </div>
-            )}
-          </div>
+            </div>
+          </TabsContent>
+          <TabsContent value="acceptedRequest">
+            {/* Mobile Cards */}
+            <div className="block space-y-4 lg:hidden">
+              {filteredRequests.map(request => (
+                <RequestCard
+                  key={request.id}
+                  request={request}
+                  onView={handleView}
+                />
+              ))}
+              {filteredRequests.length === 0 && (
+                <div className="py-12 text-center text-gray-500">
+                  <p>No requests match your current filters</p>
+                </div>
+              )}
+            </div>
 
-          {/* Desktop Table */}
-          <div className="hidden lg:block">
-            <RequestTable
-              requests={filteredRequests}
-              onView={handleView}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          </div>
-        </TabsContent>
-        <TabsContent value="acceptedRequest">
-          {/* Mobile Cards */}
-          <div className="block space-y-4 lg:hidden">
-            {filteredRequests.map(request => (
-              <RequestCard
-                key={request.id}
-                request={request}
-                onView={handleView}
-              />
-            ))}
-            {filteredRequests.length === 0 && (
-              <div className="py-12 text-center text-gray-500">
-                <p>No requests match your current filters</p>
-              </div>
-            )}
-          </div>
+            {/* Desktop Table */}
+            <div className="hidden lg:block">
+              <RequestTable requests={filteredRequests} onView={handleView} />
+            </div>
+          </TabsContent>
+        </Tabs>
+      )}
 
-          {/* Desktop Table */}
-          <div className="hidden lg:block">
-            <RequestTable requests={filteredRequests} onView={handleView} />
-          </div>
-        </TabsContent>
-      </Tabs>
+      {/* Edit Request Modal */}
+      <EditRequestModal
+        request={editingRequest}
+        isOpen={editModalOpen}
+        onClose={handleCloseEditModal}
+      />
     </div>
   );
 }

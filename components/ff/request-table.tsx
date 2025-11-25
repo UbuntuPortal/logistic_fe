@@ -31,7 +31,7 @@ import {
   X,
 } from "lucide-react";
 // import { cn } from "@/lib/utils";
-import type { RequestData } from "./request-card";
+import type { RequestData } from "@/hooks/useRequests";
 
 interface RequestTableProps {
   requests: RequestData[];
@@ -131,9 +131,9 @@ export function RequestTable({
             </DropdownMenuItem>
           )}
           {onReject && (
-            <DropdownMenuItem 
+            <DropdownMenuItem
               onClick={() => onReject?.(request.id)}
-              className="text-red-600 hover:text-red-700 hover:bg-red-50 focus:text-red-700 focus:bg-red-50"
+              className="text-red-600 hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700"
             >
               <X className="mr-2 h-4 w-4 text-red-600" />
               Reject Request
@@ -176,15 +176,19 @@ export function RequestTable({
                       <Calendar className="h-4 w-4 text-gray-400" />
                       <div>
                         <div className="font-medium">
-                          {new Date(request.dateSent).toLocaleDateString()}
+                          {request.created_at
+                            ? new Date(request.created_at).toLocaleDateString()
+                            : "N/A"}
                         </div>
                         <div className="text-xs text-gray-500">
-                          {new Date(request.dateSent).toLocaleDateString(
-                            "en-US",
-                            {
-                              weekday: "short",
-                            }
-                          )}
+                          {request.created_at
+                            ? new Date(request.created_at).toLocaleDateString(
+                                "en-US",
+                                {
+                                  weekday: "short",
+                                }
+                              )
+                            : ""}
                         </div>
                       </div>
                     </div>
@@ -195,13 +199,13 @@ export function RequestTable({
                       <div className="flex items-center gap-2 text-sm">
                         <MapPin className="h-3 w-3 text-green-600" />
                         <span className="font-medium">
-                          {request.originPort}
+                          {request.origin_port || "N/A"}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-sm">
                         <MapPin className="h-3 w-3 text-red-600" />
                         <span className="font-medium">
-                          {request.destinationPort}
+                          {request.destination_port || "N/A"}
                         </span>
                       </div>
                     </div>
@@ -210,21 +214,23 @@ export function RequestTable({
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-400" />
-                      <span className="font-medium">{request.requester}</span>
+                      <span className="font-medium">
+                        {request.shipper || "N/A"}
+                      </span>
                     </div>
                   </TableCell>
 
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Package className="h-4 w-4 text-gray-400" />
-                      <span>{request.commodity}</span>
+                      <span>{request.commodity_name || "N/A"}</span>
                     </div>
                   </TableCell>
 
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Ship className="h-4 w-4 text-gray-400" />
-                      <span>{request.mode}</span>
+                      <span>{request.shipment_mode || "N/A"}</span>
                     </div>
                   </TableCell>
 

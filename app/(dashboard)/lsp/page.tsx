@@ -3,7 +3,6 @@ import Dashboard, {
   type DashboardMetrics,
   type OperationLocation,
 } from "@/components/Dashboard/dashboardView";
-import { OrderRequest } from "@/components/Dashboard/order-request";
 
 // Sample data - replace with your actual data
 const sampleMetrics: DashboardMetrics = {
@@ -37,40 +36,40 @@ const sampleLocations: OperationLocation[] = [
   { lat: 7.9465, lng: -1.0232, name: "Ghana", country: "GH" },
 ];
 
-const sampleOrderRequests: OrderRequest[] = [
-  {
-    id: "ORDER001",
-    location: "41 Sector 15, Casablanca",
-    subLocation: "Industrial Zone, Morocco",
-    date: "17 Jan 2024 16:45",
-    status: "In Transit",
-    priority: "high",
-  },
-  {
-    id: "ORDER002",
-    location: "Lagos Port Complex",
-    subLocation: "Apapa, Lagos State",
-    date: "17 Jan 2024 14:30",
-    status: "Processing",
-    priority: "medium",
-  },
-  {
-    id: "ORDER003",
-    location: "Tema Industrial Area",
-    subLocation: "Greater Accra, Ghana",
-    date: "16 Jan 2024 09:15",
-    status: "Delivered",
-    priority: "low",
-  },
-  {
-    id: "ORDER004",
-    location: "Cape Town Warehouse",
-    subLocation: "Western Cape, SA",
-    date: "15 Jan 2024 11:20",
-    status: "Pending",
-    priority: "high",
-  },
-];
+// const sampleOrderRequests: OrderRequest[] = [
+//   {
+//     id: "ORDER001",
+//     location: "41 Sector 15, Casablanca",
+//     subLocation: "Industrial Zone, Morocco",
+//     date: "17 Jan 2024 16:45",
+//     status: "In Transit",
+//     priority: "high",
+//   },
+//   {
+//     id: "ORDER002",
+//     location: "Lagos Port Complex",
+//     subLocation: "Apapa, Lagos State",
+//     date: "17 Jan 2024 14:30",
+//     status: "Processing",
+//     priority: "medium",
+//   },
+//   {
+//     id: "ORDER003",
+//     location: "Tema Industrial Area",
+//     subLocation: "Greater Accra, Ghana",
+//     date: "16 Jan 2024 09:15",
+//     status: "Delivered",
+//     priority: "low",
+//   },
+//   {
+//     id: "ORDER004",
+//     location: "Cape Town Warehouse",
+//     subLocation: "Western Cape, SA",
+//     date: "15 Jan 2024 11:20",
+//     status: "Pending",
+//     priority: "high",
+//   },
+// ];
 
 export default function DashboardPage() {
   const handleViewOrderDetails = (orderId: string) => {
@@ -87,7 +86,7 @@ export default function DashboardPage() {
     <Dashboard
       metrics={sampleMetrics}
       operationLocations={sampleLocations}
-      orderRequests={sampleOrderRequests}
+      // orderRequests={sampleOrderRequests}
       onViewOrderDetails={handleViewOrderDetails}
       onSeeAllOrders={handleSeeAllOrders}
     />

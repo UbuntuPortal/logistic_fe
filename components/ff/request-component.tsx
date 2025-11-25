@@ -14,47 +14,7 @@ import { RequestTable } from "@/components/ff/request-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { useRouter } from "next/navigation";
 import { useRequests } from "@/hooks/useRequests";
-import type { RequestData as APIRequestData } from "@/hooks/useRequests";
 import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
-
-// Legacy interface for backward compatibility with existing components
-export interface RequestData {
-  id: string; // Changed to string to match API
-  dateSent: string;
-  originPort: string;
-  destinationPort: string;
-  requester: string;
-  commodity: string;
-  shipmentType: string;
-  mode: string;
-  status: "pending" | "accepted" | "rejected"; // Match API enum
-  priority?: "low" | "medium" | "high";
-  value?: string;
-}
-
-// Transform API data to component format
-const transformAPIDataToLegacyFormat = (
-  apiData: APIRequestData
-): RequestData => ({
-  id: apiData.id,
-  dateSent: apiData.created_at,
-  originPort: apiData.origin_port,
-  destinationPort: apiData.destination_port,
-  requester: apiData.shipper,
-  commodity: apiData.commodity_name,
-  shipmentType: apiData.shipment_type,
-  mode: apiData.shipment_mode,
-  status: apiData.status,
-  priority:
-    apiData.service_type === "air_shipping"
-      ? "high"
-      : apiData.service_type === "sea_shipping"
-        ? "medium"
-        : "low",
-  value: apiData.cargo_value
-    ? `$${parseFloat(apiData.cargo_value).toLocaleString()}`
-    : undefined,
-});
 
 export default function Request() {
   const router = useRouter();
@@ -65,11 +25,8 @@ export default function Request() {
   // API actions for accept/reject
   const { acceptRequest, rejectRequest } = useRequestActions();
 
-  // Transform API data to legacy format for existing components
-  const requests = useMemo(
-    () => apiRequests.map(transformAPIDataToLegacyFormat),
-    [apiRequests]
-  );
+  // Use API requests directly
+  const requests = apiRequests;
 
   // State for filters and search
   const [searchQuery, setSearchQuery] = useState("");
@@ -93,18 +50,23 @@ export default function Request() {
     // Apply search and filter criteria
     const finalFiltered = filtered.filter(request => {
       const matchesSearch =
-        request.requester?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
-        request.commodity?.toLowerCase()?.includes(searchQuery.toLowerCase()) ||
-        request.originPort
-          ?.toLowerCase()
-          ?.includes(searchQuery.toLowerCase()) ||
-        request?.destinationPort
-          ?.toLowerCase()
-          .includes(searchQuery.toLowerCase());
+        (request.shipper?.toLowerCase() || "").includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (request.commodity_name?.toLowerCase() || "").includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (request.origin_port?.toLowerCase() || "").includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (request.destination_port?.toLowerCase() || "").includes(
+          searchQuery.toLowerCase()
+        );
 
-      const matchesMode = modeFilter === "all" || request.mode === modeFilter;
+      const matchesMode =
+        modeFilter === "all" || request.shipment_mode === modeFilter;
       const matchesType =
-        typeFilter === "all" || request.shipmentType === typeFilter;
+        typeFilter === "all" || request.shipment_type === typeFilter;
 
       return matchesSearch && matchesMode && matchesType;
     });
@@ -164,11 +126,11 @@ export default function Request() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Mode</SelectItem>
-                <SelectItem value="Ocean Freight">Ocean Freight</SelectItem>
-                <SelectItem value="Air Freight">Air Freight</SelectItem>
-                <SelectItem value="Land Freight">Land Freight</SelectItem>
-                <SelectItem value="Sea Freight SSL">Sea Freight SSL</SelectItem>
-                <SelectItem value="Sea Freight LCL">Sea Freight LCL</SelectItem>
+                <SelectItem value="Air">Air</SelectItem>
+                <SelectItem value="Land">Land</SelectItem>
+                <SelectItem value="Sea - SSL">Sea - SSL</SelectItem>
+                <SelectItem value="Sea - LCL">Sea - LCL</SelectItem>
+                <SelectItem value="Sea - FCL">Sea - FCL</SelectItem>
               </SelectContent>
             </Select>
 

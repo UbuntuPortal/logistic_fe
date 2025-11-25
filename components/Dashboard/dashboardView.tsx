@@ -1,9 +1,22 @@
 "use client";
 import { Card } from "@/components/ui/card";
-import { Package, Building2, DollarSign, Wallet, MapPin } from "lucide-react";
+import {
+  Package,
+  Building2,
+  DollarSign,
+  Wallet,
+  MapPin,
+  Loader2,
+} from "lucide-react";
 import { MetricCard } from "./metric-card";
-import GoogleMap  from "./google-map";
-import { OrderRequestCard, type OrderRequest } from "./order-request";
+import { useRouter } from "next/navigation";
+import { ScrollArea } from "../ui/scroll-area";
+import { lazy, Suspense } from "react";
+import { useSession } from "next-auth/react";
+const GoogleMap = lazy(() => import("@/components/Dashboard/google-map"));
+const OrderRequestCard = lazy(
+  () => import("@/components/Dashboard/order-request")
+);
 
 export interface DashboardMetrics {
   totalShipments: {
@@ -36,20 +49,49 @@ export interface OperationLocation {
 interface DashboardProps {
   metrics: DashboardMetrics;
   operationLocations: OperationLocation[];
-  orderRequests: OrderRequest[];
+  // orderRequests: OrderRequest[];
   onViewOrderDetails?: (orderId: string) => void;
   onSeeAllOrders?: () => void;
   className?: string;
 }
 
-export default function Dashboard({
+const Loading = () => {
+  return (
+    <div className="flex min-h-[400px] items-center justify-center">
+      <div className="text-center">
+        <Loader2 className="mx-auto mb-4 h-8 w-8 animate-spin text-primary" />
+        <p className="text-gray-600">Loading dashboard information...</p>
+      </div>
+    </div>
+  );
+};
+
+const DashboardContent = ({
   metrics,
-  operationLocations,
-  orderRequests,
-  onViewOrderDetails,
-  onSeeAllOrders,
+  // operationLocations,
+  // onViewOrderDetails,
+  // onSeeAllOrders,
   className,
-}: DashboardProps) {
+}: DashboardProps) => {
+  const router = useRouter();
+  const { data: session } = useSession();
+  const role = session?.user.role;
+  const pathType =
+    role === "beneficial_cargo_owner"
+      ? "bco"
+      : role === "freight_forwarder"
+        ? "ff"
+        : "lsp";
+
+  const handleViewOrderDetails = (notificationId: string) => {
+    console.log("Viewing details for notification:", notificationId);
+    router.push(`/${pathType}/requests/${notificationId}`);
+  };
+
+  const handleSeeAllOrders = () => {
+    console.log("Navigating to all requests");
+    router.push(`/${pathType}/requests`);
+  };
   return (
     <div className={`mx-auto max-w-7xl p-6 ${className}`}>
       <div className="mb-8">
@@ -103,10 +145,10 @@ export default function Dashboard({
                 </h2>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-gray-500" />
-                  <span className="text-2xl font-bold text-blue-600">
+                  {/* <span className="text-2xl font-bold text-blue-600">
                     {operationLocations.length}
-                  </span>
-                  <span className="text-sm text-gray-500">countries</span>
+                  </span> */}
+                  <span className="text-sm text-gray-500">All countries</span>
                 </div>
               </div>
               <p className="mt-1 text-sm text-gray-600">
@@ -125,15 +167,33 @@ export default function Dashboard({
         </div>
 
         {/* Sidebar */}
-        <div className="lg:col-span-1">
+        <ScrollArea className="h-[526px] lg:col-span-1">
           <OrderRequestCard
-            orders={orderRequests}
-            onViewDetails={onViewOrderDetails}
-            onSeeAll={onSeeAllOrders}
-            className="sticky top-6 h-full"
+            onViewDetails={handleViewOrderDetails}
+            onSeeAll={handleSeeAllOrders}
+            className="flex-shrink"
+            maxItems={5}
           />
-        </div>
+        </ScrollArea>
       </div>
     </div>
+  );
+};
+
+export default function Dashboard({
+  metrics,
+  operationLocations,
+  // onViewOrderDetails,
+  // onSeeAllOrders,
+  className,
+}: DashboardProps) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <DashboardContent
+        metrics={metrics}
+        operationLocations={operationLocations}
+        className={className}
+      />
+    </Suspense>
   );
 }
