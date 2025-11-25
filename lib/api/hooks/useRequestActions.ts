@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { acceptRequest, rejectRequest, RequestActionResponse } from "../services/requests";
+import {
+  acceptRequest,
+  rejectRequest,
+  updateRequest,
+  RequestActionResponse,
+} from "../services/requests";
 import { toast } from "sonner";
 
 /**
@@ -10,7 +15,7 @@ export const useRequestActions = () => {
 
   const acceptMutation = useMutation<RequestActionResponse, Error, string>({
     mutationFn: acceptRequest,
-    onSuccess: (data) => {
+    onSuccess: data => {
       if (data.success) {
         toast.success("Request accepted successfully!");
         // Invalidate and refetch requests data
@@ -19,7 +24,7 @@ export const useRequestActions = () => {
         toast.error(data.message || "Failed to accept request");
       }
     },
-    onError: (error) => {
+    onError: error => {
       console.error("Accept request error:", error);
       toast.error("Failed to accept request. Please try again.");
     },
@@ -27,7 +32,7 @@ export const useRequestActions = () => {
 
   const rejectMutation = useMutation<RequestActionResponse, Error, string>({
     mutationFn: rejectRequest,
-    onSuccess: (data) => {
+    onSuccess: data => {
       if (data.success) {
         toast.success("Request rejected successfully!");
         // Invalidate and refetch requests data
@@ -36,17 +41,44 @@ export const useRequestActions = () => {
         toast.error(data.message || "Failed to reject request");
       }
     },
-    onError: (error) => {
+    onError: error => {
       console.error("Reject request error:", error);
       toast.error("Failed to reject request. Please try again.");
+    },
+  });
+
+  const updateMutation = useMutation<
+    RequestActionResponse,
+    Error,
+    { requestId: string; data: any }
+  >({
+    mutationFn: ({ requestId, data }) => updateRequest(requestId, data),
+    onSuccess: data => {
+      if (data.success) {
+        toast.success("Request updated successfully!");
+        // Invalidate and refetch requests data
+        queryClient.invalidateQueries({ queryKey: ["requests"] });
+        queryClient.invalidateQueries({ queryKey: ["request"] });
+      } else {
+        toast.error(data.message || "Failed to update request");
+      }
+    },
+    onError: error => {
+      console.error("Update request error:", error);
+      toast.error("Failed to update request. Please try again.");
     },
   });
 
   return {
     acceptRequest: acceptMutation.mutate,
     rejectRequest: rejectMutation.mutate,
+    updateRequest: updateMutation.mutate,
     isAccepting: acceptMutation.isPending,
     isRejecting: rejectMutation.isPending,
-    isLoading: acceptMutation.isPending || rejectMutation.isPending,
+    isUpdating: updateMutation.isPending,
+    isLoading:
+      acceptMutation.isPending ||
+      rejectMutation.isPending ||
+      updateMutation.isPending,
   };
 };
