@@ -200,29 +200,28 @@ export default function SignupPage() {
       );
 
       if (!response.ok) {
-        const errorText = await response.text();
+        const errorText = (await response.text())?.trim() || "";
+        const lower = errorText.toLowerCase();
 
-        // Map common errors to user-friendly messages
+        // If backend gives a clean readable error → show it
+        if (errorText && !lower.includes("duplicate key")) {
+          toast.error(errorText);
+          return;
+        }
+
+        // Fallback map only for ugly DB or unknown errors
         const errorMap = {
-          email: "Email is already in use.",
-          phone: "Phone number is already in use.",
           401: "Unauthorized: Please check your credentials.",
         };
 
-        // Try to detect keyword-based errors
-        const matchedKeyword = Object.keys(errorMap).find(key =>
-          errorText.toLowerCase().includes(key)
-        );
+        const fallback =
+          errorMap[response.status as keyof typeof errorMap] ||
+          `Signup failed: ${response.statusText || "Unexpected backend error"}`;
 
-        // Choose message: by keyword, by status code, or fallback
-        const errorMessage = matchedKeyword
-          ? errorMap[matchedKeyword as keyof typeof errorMap] // ✅ cast the key
-          : errorMap[response.status as keyof typeof errorMap] ||
-            `Signup failed: ${response.statusText || "Unexpected error"}`;
-
-        toast.error(errorMessage);
+        toast.error(fallback);
         return;
       }
+
       toast.success(
         "Signup successful! Please check your email for verification."
       );

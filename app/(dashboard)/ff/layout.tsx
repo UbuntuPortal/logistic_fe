@@ -28,7 +28,7 @@ function LayoutContent({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { profile: userProfile } = useUserProfileContext();
+  // const { profile: userProfile } = useUserProfileContext();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const toggleCollapse = () => setIsCollapsed(!isCollapsed);
@@ -70,7 +70,7 @@ function LayoutContent({
           {!shouldExclude && (
             <Header
               toggleSidebar={toggleSidebar}
-              role={userProfile?.role || "ff"}
+              role="ff"
               isCollapsed={isCollapsed}
               onToggleCollapse={toggleCollapse}
             />
