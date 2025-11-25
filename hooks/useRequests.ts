@@ -1,31 +1,50 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
-// Request data structure from API
+// Request data structure from API with proper enums
 export interface RequestData {
   id: string;
-  credential_invoice: string;
-  packing_list: string;
-  bill_of_landing: string;
+  credential_invoice: string | null;
+  packing_list: string | null;
+  bill_of_landing: string | null;
   origin_port: string;
   destination_port: string;
   shipper: string;
   consignee: string;
-  shipment_type: string;
-  shipment_mode: string;
+  shipment_type: "import" | "export";
+  shipment_mode:
+    | "air freight"
+    | "land freigt"
+    | "sea freight ssl"
+    | "sea freight lcl";
   shipment_date: string;
-  commodity_name: string; // ✅ Changed from 'commodity'
+  commodity_name: string;
   package_type: string;
-  package_weight_net: number; // ✅ Changed from string
-  package_weight_gross: number; // ✅ Changed from string
+  package_weight_net: number;
+  package_weight_gross: number;
   cargo_value: string;
   bl_number: string;
   container_numbers: string;
   shipping_line: string;
   vessel_name: string;
-  service_type: string;
-  bco_type: string;
-  status: "pending" | "accepted" | "rejected"; // ✅ New enum field
+  service_type:
+    | "sea_shipping"
+    | "cargo_insurance"
+    | "customs_clearance"
+    | "trade_finance"
+    | "warehousing"
+    | "truck_shipping"
+    | "railway_shipping"
+    | "air_shipping"
+    | "multimodal_solution";
+  bco_type:
+    | "importer"
+    | "exporter"
+    | "distributor"
+    | "end_user"
+    | "manufacturer"
+    | "supplier";
+  status: "pending" | "accepted" | "rejected";
   created_at: string;
 }
 

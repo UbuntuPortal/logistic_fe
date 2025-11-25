@@ -20,18 +20,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+// import { Textarea } from "@/components/ui/textarea";
 import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
 import type { RequestData } from "@/hooks/useRequests";
 
-// Schema for request editing
+type FormDataFields = Omit<
+  RequestData,
+  | "id"
+  | "credential_invoice"
+  | "packing_list"
+  | "bill_of_landing"
+  | "bl_number"
+  | "container_numbers"
+  | "shipping_line"
+  | "vessel_name"
+  | "bco_type"
+  | "status"
+  | "created_at"
+>;
+
+// Schema for request editing with proper enums
 const editRequestSchema = z.object({
   origin_port: z.string().min(1, "Origin port is required"),
   destination_port: z.string().min(1, "Destination port is required"),
   shipper: z.string().min(1, "Shipper is required"),
   consignee: z.string().min(1, "Consignee is required"),
-  shipment_type: z.enum(["Import", "Export"]),
-  shipment_mode: z.string().min(1, "Shipment mode is required"),
+  shipment_type: z.enum(["import", "export"]),
+  shipment_mode: z.enum([
+    "air freight",
+    "land freigt",
+    "sea freight ssl",
+    "sea freight lcl",
+  ]),
   commodity_name: z.string().min(1, "Commodity name is required"),
   package_type: z.string().min(1, "Package type is required"),
   package_weight_net: z.number().min(0.1, "Net weight must be greater than 0"),
@@ -39,7 +59,17 @@ const editRequestSchema = z.object({
     .number()
     .min(0.1, "Gross weight must be greater than 0"),
   cargo_value: z.string().min(1, "Cargo value is required"),
-  service_type: z.string().min(1, "Service type is required"),
+  service_type: z.enum([
+    "sea_shipping",
+    "cargo_insurance",
+    "customs_clearance",
+    "trade_finance",
+    "warehousing",
+    "truck_shipping",
+    "railway_shipping",
+    "air_shipping",
+    "multimodal_solution",
+  ]),
   shipment_date: z.string().min(1, "Shipment date is required"),
 });
 
@@ -65,14 +95,14 @@ export function EditRequestModal({
       destination_port: "",
       shipper: "",
       consignee: "",
-      shipment_type: "Import",
-      shipment_mode: "",
+      shipment_type: "import",
+      shipment_mode: "air freight",
       commodity_name: "",
       package_type: "",
       package_weight_net: 0,
       package_weight_gross: 0,
       cargo_value: "",
-      service_type: "",
+      service_type: "sea_shipping",
       shipment_date: "",
     },
   });
@@ -80,12 +110,15 @@ export function EditRequestModal({
   // Populate form when request data changes
   useEffect(() => {
     if (request && isOpen) {
-      form.reset({
+      // console.log("Populating form with request data:", request);
+
+      // Use API values directly without mapping
+      const formData: FormDataFields = {
         origin_port: request.origin_port || "",
         destination_port: request.destination_port || "",
         shipper: request.shipper || "",
         consignee: request.consignee || "",
-        shipment_type: request.shipment_type as "Import" | "Export",
+        shipment_type: request.shipment_type || "",
         shipment_mode: request.shipment_mode || "",
         commodity_name: request.commodity_name || "",
         package_type: request.package_type || "",
@@ -96,7 +129,15 @@ export function EditRequestModal({
         shipment_date: request.shipment_date
           ? new Date(request.shipment_date).toISOString().split("T")[0]
           : "",
-      });
+      };
+
+      // console.log("Form data being set:", formData);
+      form.reset(formData);
+
+      // Force trigger re-render for selects
+      setTimeout(() => {
+        form.trigger();
+      }, 100);
     }
   }, [request, isOpen, form]);
 
@@ -193,17 +234,19 @@ export function EditRequestModal({
             <div>
               <Label htmlFor="shipment_type">Shipment Type</Label>
               <Select
-                value={form.watch("shipment_type")}
+                value={form.watch("shipment_type") || ""}
                 onValueChange={value =>
-                  form.setValue("shipment_type", value as "Import" | "Export")
+                  form.setValue("shipment_type", value as "import" | "export", {
+                    shouldValidate: true,
+                  })
                 }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select shipment type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Import">Import</SelectItem>
-                  <SelectItem value="Export">Export</SelectItem>
+                  <SelectItem value="import">Import</SelectItem>
+                  <SelectItem value="export">Export</SelectItem>
                 </SelectContent>
               </Select>
               {form.formState.errors.shipment_type && (
@@ -217,18 +260,31 @@ export function EditRequestModal({
             <div>
               <Label htmlFor="shipment_mode">Shipment Mode</Label>
               <Select
-                value={form.watch("shipment_mode")}
-                onValueChange={value => form.setValue("shipment_mode", value)}
+                value={form.watch("shipment_mode") || ""}
+                onValueChange={value =>
+                  form.setValue(
+                    "shipment_mode",
+                    value as
+                      | "air freight"
+                      | "land freigt"
+                      | "sea freight ssl"
+                      | "sea freight lcl",
+                    { shouldValidate: true }
+                  )
+                }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select shipment mode" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Air">Air</SelectItem>
-                  <SelectItem value="Land">Land</SelectItem>
-                  <SelectItem value="Sea - SSL">Sea - SSL</SelectItem>
-                  <SelectItem value="Sea - LCL">Sea - LCL</SelectItem>
-                  <SelectItem value="Sea - FCL">Sea - FCL</SelectItem>
+                  <SelectItem value="air freight">Air Freight</SelectItem>
+                  <SelectItem value="land freigt">Land Freight</SelectItem>
+                  <SelectItem value="sea freight ssl">
+                    Sea Freight SSL
+                  </SelectItem>
+                  <SelectItem value="sea freight lcl">
+                    Sea Freight LCL
+                  </SelectItem>
                 </SelectContent>
               </Select>
               {form.formState.errors.shipment_mode && (
@@ -325,16 +381,34 @@ export function EditRequestModal({
             <div>
               <Label htmlFor="service_type">Service Type</Label>
               <Select
-                value={form.watch("service_type")}
-                onValueChange={value => form.setValue("service_type", value)}
+                value={form.watch("service_type") || ""}
+                onValueChange={value =>
+                  form.setValue("service_type", value as any, {
+                    shouldValidate: true,
+                  })
+                }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select service type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="sea_shipping">Sea Shipping</SelectItem>
-                  <SelectItem value="air_shipping">Air Shipping</SelectItem>
+                  <SelectItem value="cargo_insurance">
+                    Cargo Insurance
+                  </SelectItem>
+                  <SelectItem value="customs_clearance">
+                    Customs Clearance
+                  </SelectItem>
+                  <SelectItem value="trade_finance">Trade Finance</SelectItem>
+                  <SelectItem value="warehousing">Warehousing</SelectItem>
                   <SelectItem value="truck_shipping">Truck Shipping</SelectItem>
+                  <SelectItem value="railway_shipping">
+                    Railway Shipping
+                  </SelectItem>
+                  <SelectItem value="air_shipping">Air Shipping</SelectItem>
+                  <SelectItem value="multimodal_solution">
+                    Multimodal Solution
+                  </SelectItem>
                 </SelectContent>
               </Select>
               {form.formState.errors.service_type && (
