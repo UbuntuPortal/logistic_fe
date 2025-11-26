@@ -1,7 +1,7 @@
 import { SendHorizontal, ArrowDown, ArrowUp, BanknoteIcon } from "lucide-react";
 
 interface TransactionHistory {
-  id: number;
+  id: string;
   type: string;
   description: string;
   date: string;
@@ -10,41 +10,51 @@ interface TransactionHistory {
 
 const transactionHistory: TransactionHistory[] = [
   {
-    id: 1,
+    id: "TXN-789012",
     type: "credit",
     description: "Wallet Top-up",
     date: "Oct 26, 2023",
     amount: 500.0,
   },
   {
-    id: 2,
+    id: "TXN-654321",
     type: "debit",
     description: "Shipment #A8D3F",
     date: "Oct 24, 2023",
     amount: 128.5,
   },
   {
-    id: 3,
+    id: "TXN-345678",
     type: "debit",
     description: "Sent to VendorX",
     date: "Oct 22, 2023",
     amount: 350.0,
   },
   {
-    id: 4,
-    type: "credit",
+    id: "TXN-901234",
+    type: "pending",
     description: "Refund for #C4E1G",
     date: "Oct 21, 2023",
     amount: 75.2,
   },
   {
-    id: 5,
+    id: "TXN-567890",
     type: "debit",
     description: "Service Fee",
     date: "Oct 20, 2023",
     amount: 5.0,
   },
 ];
+
+const transactionType = (type: string) => {
+  if (type === "credit") {
+    return "text-green";
+  } else if (type === "debit") {
+    return "text-red";
+  } else {
+    return "text-yellow";
+  }
+};
 
 const Wallet = () => {
   return (
@@ -131,10 +141,10 @@ const Wallet = () => {
                 >
                   <div className="flex items-center gap-4">
                     <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-full ${transaction.type === "credit" ? "bg-green-100" : "bg-red-100"}`}
+                      className={`flex h-10 w-10 items-center justify-center rounded-full ${transactionType(transaction.type)}-100`}
                     >
                       <span
-                        className={`${transaction.type === "credit" ? "text-green-600" : "text-red-600"}`}
+                        className={`${transactionType(transaction.type)}-600`}
                       >
                         {transaction.type === "credit" ? (
                           <ArrowUp />
@@ -153,7 +163,7 @@ const Wallet = () => {
                     </div>
                   </div>
                   <p
-                    className={`font-semibold ${transaction.type === "credit" ? "text-green-600" : "text-red-600"}`}
+                    className={`font-semibold ${transactionType(transaction.type)}-600`}
                   >
                     {transaction.type === "credit" ? "+" : "-"}$
                     {transaction.amount.toFixed(2)}
