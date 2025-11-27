@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     canonical: "https://www.ubuntuport.com/",
   },
   icons: {
-    icon: "/portexperience.png",
+    icon: "/portex.png",
   },
   openGraph: {
     title: "Ubuntu Logistics - Leading African Logistics Solutions",
