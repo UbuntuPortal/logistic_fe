@@ -27,7 +27,8 @@ export const NotificationDropdown: React.FC = () => {
   // Computed values with useMemo for performance
   const { unreadCount, recentNotifications } = useMemo(() => {
     const sortedNotifications = [...notifications].sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
     return {
       unreadCount: notifications.length,
@@ -124,7 +125,11 @@ export const NotificationDropdown: React.FC = () => {
                     <div className="flex-1 space-y-1">
                       {/* Message */}
                       <p className="text-sm font-medium leading-none">
-                        New {notification.data.service_type.replace("_", " ")}{" "}
+                        New{" "}
+                        {(notification.data.service_type || "").replace(
+                          "_",
+                          " "
+                        )}{" "}
                         request
                       </p>
 
