@@ -35,6 +35,11 @@ export const metadata: Metadata = {
     "supply chain",
     "East Africa",
     "digital freight forwarder",
+    "ubuntu",
+    "ubuntu port",
+    "ubuntu logistics",
+    "shipping",
+    "shipment",
   ],
   authors: [{ name: "Ubuntu Logistics" }],
   alternates: {
