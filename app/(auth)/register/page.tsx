@@ -200,29 +200,28 @@ export default function SignupPage() {
       );
 
       if (!response.ok) {
-        const errorText = await response.text();
+        let errorMessage = "Unexpected error";
 
-        // Map common errors to user-friendly messages
-        const errorMap = {
-          email: "Email is already in use.",
-          phone: "Phone number is already in use.",
-          401: "Unauthorized: Please check your credentials.",
-        };
+        try {
+          const data = await response.json();
 
-        // Try to detect keyword-based errors
-        const matchedKeyword = Object.keys(errorMap).find(key =>
-          errorText.toLowerCase().includes(key)
-        );
+          // Example backend shape: { email: ["user with this email already exists."] }
+          const firstKey = Object.keys(data)[0];
 
-        // Choose message: by keyword, by status code, or fallback
-        const errorMessage = matchedKeyword
-          ? errorMap[matchedKeyword as keyof typeof errorMap] // ✅ cast the key
-          : errorMap[response.status as keyof typeof errorMap] ||
-            `Signup failed: ${response.statusText || "Unexpected error"}`;
+          if (firstKey && Array.isArray(data[firstKey])) {
+            errorMessage = data[firstKey][0]; // Take the first message
+          } else if (typeof data === "string") {
+            errorMessage = data;
+          }
+        } catch {
+          // Fallback if JSON parsing fails
+          errorMessage = response.statusText || "Unexpected error";
+        }
 
         toast.error(errorMessage);
         return;
       }
+
       toast.success(
         "Signup successful! Please check your email for verification."
       );
@@ -290,29 +289,28 @@ export default function SignupPage() {
       );
 
       if (!response.ok) {
-        const errorText = await response.text();
+        let errorMessage = "Unexpected error";
 
-        // Map common errors to user-friendly messages
-        const errorMap = {
-          email: "Email is already in use.",
-          phone: "Phone number is already in use.",
-          401: "Unauthorized: Please check your credentials.",
-        };
+        try {
+          const data = await response.json();
 
-        // Try to detect keyword-based errors
-        const matchedKeyword = Object.keys(errorMap).find(key =>
-          errorText.toLowerCase().includes(key)
-        );
+          // Example backend shape: { email: ["user with this email already exists."] }
+          const firstKey = Object.keys(data)[0];
 
-        // Choose message: by keyword, by status code, or fallback
-        const errorMessage = matchedKeyword
-          ? errorMap[matchedKeyword as keyof typeof errorMap] // ✅ cast the key
-          : errorMap[response.status as keyof typeof errorMap] ||
-            `Signup failed: ${response.statusText || "Unexpected error"}`;
+          if (firstKey && Array.isArray(data[firstKey])) {
+            errorMessage = data[firstKey][0]; // Take the first message
+          } else if (typeof data === "string") {
+            errorMessage = data;
+          }
+        } catch {
+          // Fallback if JSON parsing fails
+          errorMessage = response.statusText || "Unexpected error";
+        }
 
         toast.error(errorMessage);
         return;
       }
+
       toast.success(
         "Signup successful! Please check your email for verification."
       );
