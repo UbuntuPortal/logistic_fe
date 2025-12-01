@@ -36,8 +36,40 @@ export default function Request() {
   // Get user role
   const userRole = session?.user?.role;
 
-  // Filter requests based on search and filters
-  const filteredRequests = requests.filter(request => {
+  // Filter function for search and filters (excluding status)
+  const getFilteredRequests = (
+    statusFilter?: "pending" | "accepted" | "rejected"
+  ) => {
+    return requests.filter(request => {
+      const matchesSearch =
+        (request.shipper?.toLowerCase() || "").includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (request.consignee?.toLowerCase() || "").includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (request.commodity_name?.toLowerCase() || "").includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (request.origin_port?.toLowerCase() || "").includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (request.destination_port?.toLowerCase() || "").includes(
+          searchQuery.toLowerCase()
+        );
+
+      const matchesMode =
+        modeFilter === "all" || request.shipment_mode === modeFilter;
+      const matchesType =
+        typeFilter === "all" || request.shipment_type === typeFilter;
+      const matchesStatus = !statusFilter || request.status === statusFilter;
+
+      return matchesSearch && matchesMode && matchesType && matchesStatus;
+    });
+  };
+
+  // Separate filtered data for each tab
+  const myRequests = requests.filter(request => {
     const matchesSearch =
       (request.shipper?.toLowerCase() || "").includes(
         searchQuery.toLowerCase()
@@ -60,8 +92,14 @@ export default function Request() {
     const matchesType =
       typeFilter === "all" || request.shipment_type === typeFilter;
 
-    return matchesSearch && matchesMode && matchesType;
+    // Only show pending and rejected requests in "My Requests"
+    const isMyRequest =
+      request.status === "pending" || request.status === "rejected";
+
+    return matchesSearch && matchesMode && matchesType && isMyRequest;
   });
+
+  const acceptedRequests = getFilteredRequests("accepted"); // Only accepted requests
 
   const handleView = (id: string) => {
     console.log("Viewing request:", id);
@@ -163,12 +201,7 @@ export default function Request() {
         </div>
       </div>
 
-      {/* Results count */}
-      <div className="mb-4">
-        <p className="text-sm text-gray-600">
-          Showing {filteredRequests.length} of {requests.length} requests
-        </p>
-      </div>
+      {/* Results count will be shown per tab */}
 
       {/* Loading and Error States */}
       {/* Loading State */}
@@ -195,9 +228,17 @@ export default function Request() {
           </TabsList>
 
           <TabsContent value="myRequest">
+            {/* Results count for My Requests */}
+            <div className="mb-4">
+              <p className="text-sm text-gray-600">
+                Showing {myRequests.length} of {requests.length} requests
+                (pending & rejected)
+              </p>
+            </div>
+
             {/* Mobile Cards */}
             <div className="block space-y-4 lg:hidden">
-              {filteredRequests.map(request => (
+              {myRequests.map(request => (
                 <RequestCard
                   key={request.id}
                   request={request}
@@ -216,7 +257,7 @@ export default function Request() {
                   }
                 />
               ))}
-              {filteredRequests.length === 0 && (
+              {myRequests.length === 0 && (
                 <div className="py-12 text-center text-gray-500">
                   <p>No requests match your current filters</p>
                 </div>
@@ -226,7 +267,7 @@ export default function Request() {
             {/* Desktop Table */}
             <div className="hidden lg:block">
               <RequestTable
-                requests={filteredRequests}
+                requests={myRequests}
                 onView={handleView}
                 onEdit={
                   userRole === "beneficial_cargo_owner" ? handleEdit : undefined
@@ -240,25 +281,38 @@ export default function Request() {
             </div>
           </TabsContent>
           <TabsContent value="acceptedRequest">
+            {/* Results count for Accepted RFQs */}
+            <div className="mb-4">
+              <p className="text-sm text-gray-600">
+                Showing {acceptedRequests.length} of {requests.length} requests
+                (accepted)
+              </p>
+            </div>
+
             {/* Mobile Cards */}
             <div className="block space-y-4 lg:hidden">
-              {filteredRequests.map(request => (
+              {acceptedRequests.map(request => (
                 <RequestCard
                   key={request.id}
                   request={request}
                   onView={handleView}
+                  // No edit/delete for accepted requests
                 />
               ))}
-              {filteredRequests.length === 0 && (
+              {acceptedRequests.length === 0 && (
                 <div className="py-12 text-center text-gray-500">
-                  <p>No requests match your current filters</p>
+                  <p>No accepted RFQs match your current filters</p>
                 </div>
               )}
             </div>
 
             {/* Desktop Table */}
             <div className="hidden lg:block">
-              <RequestTable requests={filteredRequests} onView={handleView} />
+              <RequestTable
+                requests={acceptedRequests}
+                onView={handleView}
+                // No edit/delete for accepted requests
+              />
             </div>
           </TabsContent>
         </Tabs>
