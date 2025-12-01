@@ -15,9 +15,10 @@ import { RequestCard } from "@/components/ff/request-card";
 import { RequestTable } from "@/components/ff/request-table";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useRequests, RequestData } from "@/hooks/useRequests";
+import { useRequests } from "@/hooks/useRequests";
+import type { RequestData } from "@/hooks/useRequests";
 import { useSession } from "next-auth/react";
-import { EditRequestModal } from "@/components/requests/EditRequestModal";
+// import { EditRequestModal } from "@/components/requests/EditRequestModal";
 
 export default function Request() {
   const router = useRouter();
@@ -69,7 +70,7 @@ export default function Request() {
   };
 
   // Separate filtered data for each tab
-  const myRequests = requests.filter(request => {
+  const myRequests = requests.filter((request: RequestData) => {
     const matchesSearch =
       (request.shipper?.toLowerCase() || "").includes(
         searchQuery.toLowerCase()
