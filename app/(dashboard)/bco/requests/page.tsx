@@ -25,10 +25,10 @@ export default function Request() {
   const [searchQuery, setSearchQuery] = useState("");
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
-  const [editingRequest, setEditingRequest] = useState<RequestData | null>(
-    null
-  );
-  const [editModalOpen, setEditModalOpen] = useState(false);
+  // const [editingRequest, setEditingRequest] = useState<RequestData | null>(
+  //   null
+  // );
+  // const [editModalOpen, setEditModalOpen] = useState(false);
 
   // Fetch requests from API
   const { data: requests = [], isLoading, error } = useRequests();
@@ -106,28 +106,28 @@ export default function Request() {
     router.push(`/bco/requests/${id}`);
   };
 
-  const handleEdit = (id: string) => {
-    const requestToEdit = requests.find(req => req.id === id);
-    if (requestToEdit) {
-      // Check if user is BCO and request is in pending status
-      if (
-        userRole === "beneficial_cargo_owner" &&
-        requestToEdit.status === "pending"
-      ) {
-        setEditingRequest(requestToEdit);
-        setEditModalOpen(true);
-      } else if (userRole !== "beneficial_cargo_owner") {
-        console.log("Only BCOs can edit requests");
-      } else if (requestToEdit.status !== "pending") {
-        console.log("Only pending requests can be edited");
-      }
-    }
-  };
+  // const handleEdit = (id: string) => {
+  //   const requestToEdit = requests.find(req => req.id === id);
+  //   if (requestToEdit) {
+  //     // Check if user is BCO and request is in pending status
+  //     if (
+  //       userRole === "beneficial_cargo_owner" &&
+  //       requestToEdit.status === "pending"
+  //     ) {
+  //       setEditingRequest(requestToEdit);
+  //       setEditModalOpen(true);
+  //     } else if (userRole !== "beneficial_cargo_owner") {
+  //       console.log("Only BCOs can edit requests");
+  //     } else if (requestToEdit.status !== "pending") {
+  //       console.log("Only pending requests can be edited");
+  //     }
+  //   }
+  // };
 
-  const handleCloseEditModal = () => {
-    setEditModalOpen(false);
-    setEditingRequest(null);
-  };
+  // const handleCloseEditModal = () => {
+  //   setEditModalOpen(false);
+  //   setEditingRequest(null);
+  // };
 
   const handleDelete = (id: string) => {
     console.log("Deleting request:", id);
@@ -243,12 +243,12 @@ export default function Request() {
                   key={request.id}
                   request={request}
                   onView={handleView}
-                  onEdit={
-                    userRole === "beneficial_cargo_owner" &&
-                    request.status === "pending"
-                      ? handleEdit
-                      : undefined
-                  }
+                  // onEdit={
+                  //   userRole === "beneficial_cargo_owner" &&
+                  //   request.status === "pending"
+                  //     ? handleEdit
+                  //     : undefined
+                  // }
                   onDelete={
                     userRole === "beneficial_cargo_owner" &&
                     request.status === "pending"
@@ -269,9 +269,9 @@ export default function Request() {
               <RequestTable
                 requests={myRequests}
                 onView={handleView}
-                onEdit={
-                  userRole === "beneficial_cargo_owner" ? handleEdit : undefined
-                }
+                // onEdit={
+                //   userRole === "beneficial_cargo_owner" ? handleEdit : undefined
+                // }
                 onDelete={
                   userRole === "beneficial_cargo_owner"
                     ? handleDelete
@@ -319,11 +319,11 @@ export default function Request() {
       )}
 
       {/* Edit Request Modal */}
-      <EditRequestModal
+      {/* <EditRequestModal
         request={editingRequest}
         isOpen={editModalOpen}
         onClose={handleCloseEditModal}
-      />
+      /> */}
     </div>
   );
 }
