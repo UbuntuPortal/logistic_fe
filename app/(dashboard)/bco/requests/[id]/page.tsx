@@ -71,7 +71,7 @@ export default function RequestDetailsPage() {
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <Link
-          href="/ff/request"
+          href="/bco/requests"
           className="flex items-center text-lg font-medium"
         >
           <ArrowLeft className="mr-2 h-5 w-5" />

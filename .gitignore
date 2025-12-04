@@ -51,3 +51,5 @@ next-env.d.ts
 *-lock*
 
 .vscode/settings.json
+AGENTS.md
+Users/ACE/Users/ACE/.local/share/extended-memory-mcp/memory.db
