@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { MapPin } from "lucide-react";
+import { MapPin, Building2, User } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -100,10 +100,23 @@ export default function RequestInfoStep({
       {/* Shipper and Consignee Section */}
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <div className="space-y-4">
-          <Label className="text-base font-semibold text-gray-900">
+          <Label
+            htmlFor="shipper"
+            className="text-base font-semibold text-gray-900"
+          >
             Shipper
           </Label>
-          <Select
+          <div className="relative">
+            <Input
+              id="shipper"
+              placeholder="Enter shipper company name"
+              value={data.shipper}
+              onChange={e => updateField("shipper", e.target.value)}
+              className="h-12 rounded-lg border-gray-300 pl-12 text-base focus:border-primary focus:ring-primary"
+            />
+            <Building2 className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+          </div>
+          {/* <Select
             value={data.shipper}
             onValueChange={value => updateField("shipper", value)}
           >
@@ -115,26 +128,26 @@ export default function RequestInfoStep({
               <SelectItem value="shipper2">Global Imports Ltd</SelectItem>
               <SelectItem value="shipper3">Express Logistics Inc</SelectItem>
             </SelectContent>
-          </Select>
+          </Select> */}
         </div>
 
         <div className="space-y-4">
-          <Label className="text-base font-semibold text-gray-900">
+          <Label
+            htmlFor="consignee"
+            className="text-base font-semibold text-gray-900"
+          >
             Consignee
           </Label>
-          <Select
-            value={data.consignee}
-            onValueChange={value => updateField("consignee", value)}
-          >
-            <SelectTrigger className="h-12 rounded-lg border-gray-300 text-base">
-              <SelectValue placeholder="Please select" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="consignee1">XYZ Manufacturing</SelectItem>
-              <SelectItem value="consignee2">Regional Distributors</SelectItem>
-              <SelectItem value="consignee3">Local Warehouse Co</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="relative">
+            <Input
+              id="consignee"
+              placeholder="Enter consignee company name"
+              value={data.consignee}
+              onChange={e => updateField("consignee", e.target.value)}
+              className="h-12 rounded-lg border-gray-300 pl-12 text-base focus:border-primary focus:ring-primary"
+            />
+            <User className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+          </div>
         </div>
       </div>
 
