@@ -297,7 +297,7 @@ export default function RequestDetailsPage() {
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
                 <div className="mb-1 text-sm text-gray-500">Cargo Value</div>
                 <div className="font-medium">
