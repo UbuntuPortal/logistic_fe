@@ -1,5 +1,8 @@
 "use client";
+
+import { useState, useRef } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BarChart3,
@@ -9,51 +12,59 @@ import {
   Truck,
   Warehouse,
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useRouter } from "next/navigation";
+
+type Service = {
+  title: string;
+  description: string;
+  image: string;
+  icon: any;
+  href: string;
+  features: string[];
+};
 
 export default function ServicesSection() {
   const router = useRouter();
-  const mainServices = [
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const mainServices: Service[] = [
     {
       title: "Container Shipping",
       description:
-        "Comprehensive ocean freight solutions with full visibility from port to port across Africa's shipping routes.",
+        "Ocean freight with end-to-end visibility and flexible FCL / LCL options for African trade lanes.",
       image: "/container.png",
       icon: Container,
-      href: "/services/container",
+      href: "/register",
       features: [
-        "LCL & FCL Services",
-        "Port-to-Port Delivery",
+        "LCL & FCL Options",
+        "Port-to-Port Visibility",
         "Customs Clearance",
       ],
     },
     {
-      title: "Warehousing Solutions",
+      title: "Warehousing & Distribution",
       description:
-        "Modern distribution centers strategically located across East Africa for optimal inventory management.",
+        "Distributed DCs and smart inventory strategies to reduce lead times and working capital.",
       image: "/ware.png",
       icon: Warehouse,
-      href: "/services/warehouse",
-      features: [
-        "Distribution Centers",
-        "Inventory Management",
-        "Cross-Docking",
-      ],
+      href: "/register",
+      features: ["Inventory Management", "Cross-Docking", "Pick & Pack"],
     },
     {
-      title: "Freight Transport",
+      title: "Road & Freight Transport",
       description:
-        "Reliable road freight services connecting major commercial hubs across the African continent.",
+        "Reliable inland transport and last-mile delivery connecting major economic hubs across Africa.",
       image: "/truck.png",
       icon: Truck,
-      href: "/services/freight",
+      href: "/register",
       features: [
-        "Road Transport",
         "Last-Mile Delivery",
-        "Multi-Modal Solutions",
+        "Multi-Modal Routing",
+        "Real-time Tracking",
       ],
     },
   ];
@@ -61,151 +72,287 @@ export default function ServicesSection() {
   const valueProps = [
     {
       icon: BarChart3,
-      title: "Optimise your supply chain costs",
+      title: "Reduce supply chain costs",
       description:
-        "Take control of your margins with clear visibility over costs at every step of your supply chain. We help you optimise rates, routes, and transport modes.",
+        "Actionable insights to reduce freight spend and optimise routes across the continent.",
     },
     {
       icon: Navigation,
-      title: "Streamline working capital",
+      title: "Improve cashflow & inventory",
       description:
-        "Order the right volumes at the right time with reliable forecasting and agile inventory management across African markets.",
+        "Smarter forecasting and inventory orchestration to free up working capital.",
     },
     {
       icon: Shield,
-      title: "Maximise revenue and service",
+      title: "Reliable, compliant operations",
       description:
-        "Eliminate stock outs and prioritise key products to enhance revenue. We help you adapt to changing African market conditions.",
+        "Local compliance, secure handling and SLAs that protect your brand and revenue.",
     },
   ];
 
+  // Framer Motion variants
+  const list = {
+    visible: { transition: { staggerChildren: 0.08, delayChildren: 0.06 } },
+  };
+  const item = {
+    hidden: { opacity: 0, y: 28 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.45, ease: "easeOut" },
+    },
+  };
+
+  const toggle = (i: number) => {
+    setOpenIndex(prev => (prev === i ? null : i));
+    // move into view on open
+    if (containerRef.current) {
+      setTimeout(() => {
+        const el = containerRef.current!.querySelector(`#service-${i}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 200);
+    }
+  };
+
   return (
-    <section className="bg-background py-20">
-      <div className="mx-auto max-w-7xl px-4">
-        {/* Section Header */}
-        <div className="mx-auto mb-16 max-w-3xl text-center">
-          <h2 className="mb-6 text-4xl font-bold text-foreground md:text-5xl">
+    <section className="bg-background py-24">
+      <div className="mx-auto max-w-7xl px-6">
+        {/* Header */}
+        <motion.header
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 1 }}
+          className="mx-auto max-w-3xl text-center"
+        >
+          <Badge
+            variant="secondary"
+            className="mx-auto mb-6 inline-flex items-center gap-2 border border-primary/20 bg-primary/10 text-primary"
+          >
+            Tailored logistics for Africa
+          </Badge>
+
+          <h2 className="mb-4 text-4xl font-extrabold leading-tight md:text-5xl">
             Bespoke{" "}
             <span className="bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
               freight solutions
-            </span>
+            </span>{" "}
+            that move your business forward
           </h2>
-          <p className="text-xl leading-relaxed text-muted-foreground">
-            Expect more from your freight forwarder. Our logistics experts act
-            as an extension of your team to provide solutions that keep you
-            ahead of the competition.
+
+          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
+            We build supply chains for African growth — combining technology,
+            local know-how and global standards.
           </p>
-        </div>
+        </motion.header>
 
-        {/* Main Services Cards */}
-        <div className="mb-20 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {mainServices.map((service, index) => (
-            <Card
-              key={index}
-              className="group transform overflow-hidden border shadow-lg transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl"
-            >
-              <div className="relative h-48 overflow-hidden">
-                <Image
-                  src={service.image}
-                  alt={service.title}
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <Badge
-                  variant="secondary"
-                  className="absolute left-4 top-4 border-0 bg-white/20 text-white backdrop-blur-sm hover:bg-white/30"
+        {/* Services Grid */}
+        <motion.div
+          ref={containerRef}
+          className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          variants={list}
+          initial="hidden"
+          whileInView="visible"
+          transition={{ duration: 1 }}
+          viewport={{ once: true }}
+        >
+          {mainServices.map((s, i) => {
+            const Icon = s.icon;
+            const isOpen = openIndex === i;
+            return (
+              <motion.article
+                id={`service-${i}`}
+                key={s.title}
+                variants={item}
+                className="relative"
+              >
+                <Card
+                  className={`duration-400 group transform overflow-hidden border-0 shadow-lg transition-all ${isOpen ? "shadow-2xl ring-2 ring-primary/40" : "hover:-translate-y-2 hover:shadow-2xl"} `}
                 >
-                  <service.icon className="mr-2 h-4 w-4" />
-                  Service
-                </Badge>
-              </div>
-
-              <CardContent className="p-8">
-                <h3 className="mb-3 text-xl font-bold text-foreground transition-colors group-hover:text-primary">
-                  {service.title}
-                </h3>
-                <p className="mb-6 leading-relaxed text-muted-foreground">
-                  {service.description}
-                </p>
-
-                <div className="mb-6 space-y-2">
-                  {service.features.map((feature, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center text-sm text-muted-foreground"
-                    >
-                      <div className="mr-3 h-1 w-1 rounded-full bg-primary"></div>
-                      {feature}
+                  {/* top image with overlay */}
+                  <div className="relative h-48 w-full">
+                    <Image
+                      src={s.image}
+                      alt={s.title}
+                      fill
+                      sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    <div className="absolute left-4 top-4 flex items-center gap-3">
+                      <div
+                        className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/10 backdrop-blur"
+                        aria-hidden
+                      >
+                        <Icon className="h-5 w-5 text-white" />
+                      </div>
+                      <Badge
+                        variant="secondary"
+                        className="border-0 bg-white/10 text-white"
+                      >
+                        Service
+                      </Badge>
                     </div>
-                  ))}
-                </div>
+                  </div>
 
-                {/* <Link
-                  href={service.href}
-                  className="group/link inline-flex items-center font-semibold text-primary hover:text-primary/80"
-                >
-                  Learn more
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover/link:translate-x-1" />
-                </Link> */}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="text-lg font-semibold text-foreground">
+                          {s.title}
+                        </h3>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                          {s.description}
+                        </p>
+                      </div>
+
+                      {/* quick action */}
+                      <div className="flex flex-col items-end gap-3">
+                        <Button
+                          aria-expanded={isOpen}
+                          aria-controls={`details-${i}`}
+                          onClick={() => toggle(i)}
+                          size="sm"
+                          className="rounded-full px-4 py-2 shadow-sm"
+                        >
+                          {isOpen ? "Close" : "Explore"}
+                        </Button>
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => router.push(s.href)}
+                          className="rounded-full px-3 py-2"
+                        >
+                          Book
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Expandable details */}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          id={`details-${i}`}
+                          key={`details-${i}`}
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.35, ease: "easeInOut" }}
+                          className="mt-6 overflow-hidden"
+                        >
+                          <div className="mb-4 grid gap-2">
+                            {s.features.map((f, idx) => (
+                              <div
+                                key={idx}
+                                className="flex items-center gap-3 rounded-md bg-muted/10 p-3 text-sm"
+                              >
+                                <span className="inline-flex h-2 w-2 flex-shrink-0 rounded-full bg-primary" />
+                                <span className="text-muted-foreground">
+                                  {f}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3">
+                            <Button
+                              onClick={() => router.push(`${s.href}#quote`)}
+                              size="sm"
+                              className="rounded-full px-4"
+                            >
+                              Request Quote
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                window.scrollTo({
+                                  top: window.innerHeight,
+                                  behavior: "smooth",
+                                })
+                              }
+                            >
+                              Learn about our process
+                            </Button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </CardContent>
+                </Card>
+              </motion.article>
+            );
+          })}
+        </motion.div>
 
         {/* Value Propositions */}
-        <Card className="border bg-gradient-to-br from-muted/50 to-background shadow-lg">
-          <CardContent className="p-12">
-            <div className="mb-12 text-center">
-              <h3 className="mb-4 text-3xl font-bold text-foreground">
-                Why choose Ubuntu Logistics?
-              </h3>
-              <p className="text-lg text-muted-foreground">
-                Transform your supply chain with our comprehensive solutions
-              </p>
-            </div>
-
-            <div className="grid gap-8 md:grid-cols-3">
-              {valueProps.map((prop, index) => (
-                <div key={index} className="group text-center">
-                  <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary p-4 transition-transform duration-300 group-hover:scale-110">
-                    <prop.icon className="h-8 w-8 text-primary-foreground" />
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mt-12 grid gap-6 md:grid-cols-3"
+        >
+          {valueProps.map(v => {
+            const Icon = v.icon;
+            return (
+              <motion.div
+                key={v.title}
+                whileHover={{ y: -6 }}
+                className="rounded-2xl bg-gradient-to-br from-muted/20 to-background p-6 shadow"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary p-3 text-white">
+                    <Icon className="h-6 w-6" />
                   </div>
-                  <h4 className="mb-4 text-xl font-bold text-foreground">
-                    {prop.title}
-                  </h4>
-                  <p className="leading-relaxed text-muted-foreground">
-                    {prop.description}
-                  </p>
+                  <div>
+                    <h4 className="text-lg font-semibold">{v.title}</h4>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {v.description}
+                    </p>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+              </motion.div>
+            );
+          })}
+        </motion.section>
 
-        {/* CTA Section */}
-        <div className="mt-16 text-center">
-          <p className="mb-8 text-lg text-muted-foreground">
-            Ready to optimize your African supply chain?
+        {/* CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mt-12 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-background p-8 text-center shadow-lg"
+        >
+          <h3 className="mb-3 text-2xl font-bold">
+            Ready to optimise your African supply chain?
+          </h3>
+          <p className="mb-6 text-muted-foreground">
+            Book a consult or request a tailored quote — we’ll partner with you
+            end-to-end.
           </p>
-          <div className="flex flex-col justify-center gap-4 sm:flex-row">
+
+          <div className="mx-auto flex max-w-md items-center justify-center gap-4 sm:gap-6">
             <Button
-              onClick={() => router.push("/register")}
               size="lg"
-              className="transform rounded-full px-8 py-4 font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+              onClick={() => router.push("/register")}
+              className="rounded-full px-8"
             >
-              Get started now
+              Get started
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
+
             <Button
               variant="outline"
               size="lg"
-              className="rounded-full px-8 py-4 font-semibold transition-all duration-300"
+              onClick={() => router.push("/contact")}
+              className="rounded-full px-8"
             >
-              Request Custom Quote
+              Request bespoke quote
             </Button>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -11,12 +11,16 @@ export default function RequestDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const requestId = params.id as string;
-  
+
   // Fetch request data
   const { data: request, isLoading, error } = useRequestById(requestId);
-  
+
   // API actions for accept/reject
-  const { acceptRequest, rejectRequest, isLoading: isActionLoading } = useRequestActions();
+  const {
+    acceptRequest,
+    rejectRequest,
+    isLoading: isActionLoading,
+  } = useRequestActions();
 
   // Handle accept/reject actions
   const handleAccept = () => {
@@ -34,7 +38,7 @@ export default function RequestDetailsPage() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="container mx-auto max-w-5xl py-6 sm:px-8 px-4">
+      <div className="container mx-auto max-w-5xl px-4 py-6 sm:px-8">
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin" />
           <span className="ml-2">Loading request details...</span>
@@ -46,11 +50,12 @@ export default function RequestDetailsPage() {
   // Error state
   if (error || !request) {
     return (
-      <div className="container mx-auto max-w-5xl py-6 sm:px-8 px-4">
-        <div className="text-center py-12">
-          <h2 className="text-xl font-semibold mb-2">Request Not Found</h2>
-          <p className="text-gray-600 mb-4">
-            The request you&apos;re looking for doesn&apos;t exist or you don&apos;t have access to it.
+      <div className="container mx-auto max-w-5xl px-4 py-6 sm:px-8">
+        <div className="py-12 text-center">
+          <h2 className="mb-2 text-xl font-semibold">Request Not Found</h2>
+          <p className="mb-4 text-gray-600">
+            The request you&apos;re looking for doesn&apos;t exist or you
+            don&apos;t have access to it.
           </p>
           <Link href="/ff/request">
             <Button>Back to Requests</Button>
@@ -60,7 +65,7 @@ export default function RequestDetailsPage() {
     );
   }
   return (
-    <div className="container mx-auto max-w-5xl py-6 sm:px-8 px-4">
+    <div className="container mx-auto max-w-5xl px-4 py-6 sm:px-8">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <Link
@@ -71,10 +76,10 @@ export default function RequestDetailsPage() {
           Request Details
         </Link>
         <div className="flex gap-3">
-          <Button 
+          <Button
             variant="destructive"
             onClick={handleReject}
-            disabled={isActionLoading || request.status !== 'pending'}
+            disabled={isActionLoading || request.status !== "pending"}
             className="max-md:!px-2 max-md:text-xs"
           >
             {isActionLoading ? (
@@ -90,7 +95,7 @@ export default function RequestDetailsPage() {
             variant="default"
             className="border-0 bg-green-500 hover:bg-green-400 max-md:!px-2 max-md:text-xs"
             onClick={handleAccept}
-            disabled={isActionLoading || request.status !== 'pending'}
+            disabled={isActionLoading || request.status !== "pending"}
           >
             {isActionLoading ? (
               <>
@@ -106,18 +111,22 @@ export default function RequestDetailsPage() {
 
       {/* Export Type */}
       <div className="mb-6 flex items-center gap-4">
-        <span className="font-medium capitalize">{request.bco_type || 'Export'}</span>
-        <div className="rounded-full bg-primary px-2 md:px-4 py-2 text-xs md:text-sm font-medium text-white">
-          {request.service_type?.toUpperCase() || 'SEA FREIGHT LCL'}
+        <span className="font-medium capitalize">
+          {request.bco_type || "Export"}
+        </span>
+        <div className="rounded-full bg-primary px-2 py-2 text-xs font-medium text-white md:px-4 md:text-sm">
+          {request.service_type?.toUpperCase() || "SEA FREIGHT LCL"}
         </div>
         {request.status && (
-          <div className={`rounded-full px-2 md:px-4 py-2 text-xs md:text-sm font-medium ${
-            request.status === 'accepted' 
-              ? 'bg-green-100 text-green-800' 
-              : request.status === 'rejected'
-              ? 'bg-red-100 text-red-800'
-              : 'bg-yellow-100 text-yellow-800'
-          }`}>
+          <div
+            className={`rounded-full px-2 py-2 text-xs font-medium md:px-4 md:text-sm ${
+              request.status === "accepted"
+                ? "bg-green-100 text-green-800"
+                : request.status === "rejected"
+                  ? "bg-red-100 text-red-800"
+                  : "bg-yellow-100 text-yellow-800"
+            }`}
+          >
             {request.status.toUpperCase()}
           </div>
         )}
@@ -136,7 +145,9 @@ export default function RequestDetailsPage() {
               <div className="mb-1 text-sm uppercase text-gray-500">
                 ORIGIN PORT
               </div>
-              <div className="font-medium">{request.origin_port || 'Not specified'}</div>
+              <div className="font-medium">
+                {request.origin_port || "Not specified"}
+              </div>
             </div>
           </div>
 
@@ -149,7 +160,9 @@ export default function RequestDetailsPage() {
               <div className="mb-1 text-sm uppercase text-gray-500">
                 DESTINATION PORT
               </div>
-              <div className="font-medium">{request.destination_port || 'Not specified'}</div>
+              <div className="font-medium">
+                {request.destination_port || "Not specified"}
+              </div>
             </div>
           </div>
 
@@ -162,7 +175,9 @@ export default function RequestDetailsPage() {
               <div className="mb-1 text-sm uppercase text-gray-500">
                 Shipper
               </div>
-              <div className="font-medium">{request.shipper || 'Not specified'}</div>
+              <div className="font-medium">
+                {request.shipper || "Not specified"}
+              </div>
             </div>
           </div>
 
@@ -175,7 +190,9 @@ export default function RequestDetailsPage() {
               <div className="mb-1 text-sm uppercase text-gray-500">
                 Consignee
               </div>
-              <div className="font-medium">{request.consignee || 'Not specified'}</div>
+              <div className="font-medium">
+                {request.consignee || "Not specified"}
+              </div>
             </div>
           </div>
         </div>
@@ -238,23 +255,29 @@ export default function RequestDetailsPage() {
         <div className="space-y-6">
           {/* Single Commodity from API */}
           <div className="border-b pb-6">
-            <div className="mb-4 grid grid-cols-2 gap-4 md:grid-cols-4 500">
+            <div className="mb-4 grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
                 <div className="mb-1 text-sm text-gray-500">
                   Commercial/Package Name
                 </div>
-                <div className="font-medium">{request.commodity_name || 'Not specified'}</div>
+                <div className="font-medium">
+                  {request.commodity_name || "Not specified"}
+                </div>
               </div>
               <div className="">
                 <div className="mb-1 text-sm text-gray-500">Package Type</div>
-                <div className="font-medium">{request.package_type || 'Not specified'}</div>
+                <div className="font-medium">
+                  {request.package_type || "Not specified"}
+                </div>
               </div>
               <div>
                 <div className="mb-1 text-sm text-gray-500">
                   Package Weight (NET)
                 </div>
                 <div className="font-medium">
-                  {request.package_weight_net ? `${request.package_weight_net} kg` : 'Not specified'}
+                  {request.package_weight_net
+                    ? `${request.package_weight_net} kg`
+                    : "Not specified"}
                 </div>
               </div>
               <div>
@@ -262,23 +285,31 @@ export default function RequestDetailsPage() {
                   Package Weight (GROSS)
                 </div>
                 <div className="font-medium">
-                  {request.package_weight_gross ? `${request.package_weight_gross} kg` : 'Not specified'}
+                  {request.package_weight_gross
+                    ? `${request.package_weight_gross} kg`
+                    : "Not specified"}
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
                 <div className="mb-1 text-sm text-gray-500">Cargo Value</div>
-                <div className="font-medium">{request.cargo_value || 'Not specified'}</div>
+                <div className="font-medium">
+                  {request.cargo_value || "Not specified"}
+                </div>
               </div>
               <div>
                 <div className="mb-1 text-sm text-gray-500">Shipment Mode</div>
-                <div className="font-medium">{request.shipment_mode || 'Not specified'}</div>
+                <div className="font-medium">
+                  {request.shipment_mode || "Not specified"}
+                </div>
               </div>
               <div>
                 <div className="mb-1 text-sm text-gray-500">Shipment Date</div>
                 <div className="font-medium">
-                  {request.shipment_date ? new Date(request.shipment_date).toLocaleDateString() : 'Not specified'}
+                  {request.shipment_date
+                    ? new Date(request.shipment_date).toLocaleDateString()
+                    : "Not specified"}
                 </div>
               </div>
             </div>
@@ -290,19 +321,25 @@ export default function RequestDetailsPage() {
             <div className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {request.bl_number && (
                 <div>
-                  <div className="mb-1 text-sm text-gray-500">Bill of Lading Number</div>
+                  <div className="mb-1 text-sm text-gray-500">
+                    Bill of Lading Number
+                  </div>
                   <div className="font-medium">{request.bl_number}</div>
                 </div>
               )}
               {request.container_numbers && (
                 <div>
-                  <div className="mb-1 text-sm text-gray-500">Container Numbers</div>
+                  <div className="mb-1 text-sm text-gray-500">
+                    Container Numbers
+                  </div>
                   <div className="font-medium">{request.container_numbers}</div>
                 </div>
               )}
               {request.shipping_line && (
                 <div>
-                  <div className="mb-1 text-sm text-gray-500">Shipping Line</div>
+                  <div className="mb-1 text-sm text-gray-500">
+                    Shipping Line
+                  </div>
                   <div className="font-medium">{request.shipping_line}</div>
                 </div>
               )}

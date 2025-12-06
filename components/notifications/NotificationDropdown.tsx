@@ -125,7 +125,11 @@ export const NotificationDropdown: React.FC = () => {
                     <div className="flex-1 space-y-1">
                       {/* Message */}
                       <p className="text-sm font-medium leading-none">
-                        New {notification.data.service_type.replace("_", " ")}{" "}
+                        New{" "}
+                        {(notification.data.service_type || "").replace(
+                          "_",
+                          " "
+                        )}{" "}
                         request
                       </p>
 
