@@ -209,7 +209,7 @@ const FFWallet = () => {
                       <td className="p-3 text-sm">{transaction.id}</td>
                       <td className="p-3 text-sm">{transaction.description}</td>
                       <td
-                        className={`p-3 text-right text-sm font-medium ${getStatusClasses(transaction.status).badge}`}
+                        className={`p-3 text-right text-sm font-medium ${getStatusClasses(transaction.status).text}`}
                       >
                         {transaction.status === "credit" ? "+" : "-"}$
                         {transaction.amount.toFixed(2)}
