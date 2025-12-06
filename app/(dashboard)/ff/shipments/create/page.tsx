@@ -12,7 +12,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { useRequestById } from "@/hooks/useRequests";
 
 // Import step components
 import UploadDocumentsStep, {
@@ -81,6 +83,70 @@ export default function CreateShipmentPage() {
   const { data: shipments = [] } = useShipments();
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const [templateSearch, setTemplateSearch] = useState("");
+
+  // Handle request data population
+  const searchParams = useSearchParams();
+  const requestId = searchParams.get("requestId");
+  const { data: requestData } = useRequestById(requestId || "");
+
+  useEffect(() => {
+    if (requestData && requestId) {
+      // Request Info
+      setRequestInfo({
+        origin_port: requestData.origin_port || "",
+        destination_port: requestData.destination_port || "",
+        shipper: requestData.shipper || "",
+        consignee_number: requestData.consignee || "", // Map consignee to consignee_number
+        shipment_type: (requestData.bco_type ||
+          "") as RequestInfo["shipment_type"],
+        shipment_mode: (requestData.shipment_mode ||
+          "") as RequestInfo["shipment_mode"],
+      });
+
+      // Commodity Info
+      setCommodityInfo({
+        commodity_name: requestData.commodity_name || "",
+        cargo_description: "", // Not directly in request response
+        total_cargo_weight: requestData.package_weight_gross
+          ? String(requestData.package_weight_gross)
+          : "",
+        cargo_quantity: 1,
+        cargo_weight_measurement: "Kilograms (kg)",
+        packaging: (requestData.package_type ||
+          "Boxes and cartons") as CommodityInfo["packaging"],
+      });
+
+      // Shipping Info
+      setShippingInfo({
+        bl_number: requestData.bl_number || "",
+        container_number: requestData.container_numbers || "",
+        shipping_line: requestData.shipping_line || "",
+        vessel_name: requestData.vessel_name || "",
+      });
+
+      // Service Info
+      setServiceInfo({
+        shipment_start_date: requestData.shipment_date
+          ? new Date(requestData.shipment_date).toISOString().split("T")[0]
+          : "",
+        shipment_start_time: "",
+        estimated_delivery: "",
+        estimated_delivery_time: "",
+        timezone: "UTC",
+      });
+
+      // BCO Info - Assuming we can get this from request or it's left blank for now
+      setFreightForwarderInfo({
+        bco_name: "",
+        bco_email: "",
+      });
+
+      // Move to next step if we have data
+      if (currentStep === 0) {
+        setCurrentStep(1);
+      }
+    }
+  }, [requestData, requestId]);
 
   // Form data state
   const [uploadDocuments, setUploadDocuments] = useState<UploadDocumentsInfo>({
