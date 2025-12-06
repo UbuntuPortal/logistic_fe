@@ -26,7 +26,10 @@ export default function RequestDetailsPage() {
   const handleAccept = () => {
     acceptRequest(requestId);
     // Navigate back to requests list after action
-    setTimeout(() => router.push("/ff/request"), 1000);
+    setTimeout(
+      () => router.push(`/ff/shipments/create?requestId=${requestId}`),
+      1000
+    );
   };
 
   const handleReject = () => {
