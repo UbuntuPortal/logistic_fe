@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, Package, Ship, User, CreditCard } from "lucide-react";
+import { Calendar, Package, Ship, User } from "lucide-react";
 
 // Zod schema matching API requirements
 const shipmentSchema = z.object({

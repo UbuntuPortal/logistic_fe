@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -97,7 +96,7 @@ export default function CreateShipmentPage() {
         destination_port: requestData.destination_port || "",
         shipper: requestData.shipper || "",
         consignee_number: requestData.consignee || "", // Map consignee to consignee_number
-        shipment_type: (requestData.bco_type ||
+        shipment_type: (requestData.shipment_type ||
           "") as RequestInfo["shipment_type"],
         shipment_mode: (requestData.shipment_mode ||
           "") as RequestInfo["shipment_mode"],
@@ -137,8 +136,10 @@ export default function CreateShipmentPage() {
 
       // BCO Info - Assuming we can get this from request or it's left blank for now
       setFreightForwarderInfo({
-        bco_name: "",
+        // bco_name: requestData.bco_name || "",
+        // bco_email: requestData.bco_email || "",
         bco_email: "",
+        bco_name: "",
       });
 
       // Move to next step if we have data
@@ -146,7 +147,7 @@ export default function CreateShipmentPage() {
         setCurrentStep(1);
       }
     }
-  }, [requestData, requestId]);
+  }, [requestData, requestId, currentStep, setCurrentStep]);
 
   // Form data state
   const [uploadDocuments, setUploadDocuments] = useState<UploadDocumentsInfo>({
