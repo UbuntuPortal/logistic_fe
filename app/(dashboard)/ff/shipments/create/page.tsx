@@ -72,6 +72,30 @@ const stepConfig = [
   },
 ];
 
+// Helper functions to map API values to component state
+const mapShipmentType = (
+  type: string | undefined | null
+): "Import" | "Export" | "" => {
+  if (!type) return "";
+  const lower = type.toLowerCase();
+  if (lower === "import") return "Import";
+  if (lower === "export") return "Export";
+  return "";
+};
+
+const mapShipmentMode = (
+  mode: string | undefined | null
+): RequestInfo["shipment_mode"] => {
+  if (!mode) return "";
+  const lower = mode.toLowerCase();
+  if (lower.includes("air")) return "Air Freight";
+  if (lower.includes("land")) return "Land Freight";
+  if (lower.includes("ssl")) return "Sea Freight SSL";
+  if (lower.includes("lcl")) return "Sea Freight LCL";
+  if (lower.includes("fcl")) return "Sea Freight FCL";
+  return "";
+};
+
 export default function CreateShipmentPage() {
   const router = useRouter();
   const { currentStep, setCurrentStep, setStepValidation, totalSteps } =
@@ -95,24 +119,21 @@ export default function CreateShipmentPage() {
         origin_port: requestData.origin_port || "",
         destination_port: requestData.destination_port || "",
         shipper: requestData.shipper || "",
-        consignee_number: requestData.consignee || "", // Map consignee to consignee_number
-        shipment_type: (requestData.shipment_type ||
-          "") as RequestInfo["shipment_type"],
-        shipment_mode: (requestData.shipment_mode ||
-          "") as RequestInfo["shipment_mode"],
+        consignee_number: requestData.consignee || "",
+        shipment_type: mapShipmentType(requestData.shipment_type),
+        shipment_mode: mapShipmentMode(requestData.shipment_mode),
       });
 
       // Commodity Info
       setCommodityInfo({
         commodity_name: requestData.commodity_name || "",
-        cargo_description: "", // Not directly in request response
+        cargo_description: "",
         total_cargo_weight: requestData.package_weight_gross
           ? String(requestData.package_weight_gross)
           : "",
         cargo_quantity: 1,
         cargo_weight_measurement: "Kilograms (kg)",
-        packaging: (requestData.package_type ||
-          "Boxes and cartons") as CommodityInfo["packaging"],
+        packaging: "",
       });
 
       // Shipping Info
@@ -134,12 +155,10 @@ export default function CreateShipmentPage() {
         timezone: "UTC",
       });
 
-      // BCO Info - Assuming we can get this from request or it's left blank for now
+      // BCO Info
       setFreightForwarderInfo({
-        // bco_name: requestData.bco_name || "",
-        // bco_email: requestData.bco_email || "",
-        bco_email: "",
-        bco_name: "",
+        bco_name: requestData.bco_name || "",
+        bco_email: requestData.bco_email || "",
       });
 
       // Move to next step if we have data
@@ -201,8 +220,8 @@ export default function CreateShipmentPage() {
       destination_port: s.destination_port || "",
       shipper: s.shipper || "",
       consignee_number: s.consignee_number || "",
-      shipment_type: (s.shipment_type ?? "") as RequestInfo["shipment_type"],
-      shipment_mode: (s.shipment_mode ?? "") as RequestInfo["shipment_mode"],
+      shipment_type: mapShipmentType(s.shipment_type),
+      shipment_mode: mapShipmentMode(s.shipment_mode),
     });
 
     // Commodity Info
