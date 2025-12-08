@@ -52,9 +52,9 @@ const steps = [
   },
   {
     id: "selectFF",
-    title: "FF Selection",
+    title: "BCO Information",
     icon: Users,
-    description: "Choose freight forwarder",
+    description: "Provide Beneficial Cargo Owner details",
   },
 ];
 
