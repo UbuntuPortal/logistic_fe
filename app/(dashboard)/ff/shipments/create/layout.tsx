@@ -54,7 +54,7 @@ const steps = [
     id: "selectFF",
     title: "BCO Information",
     icon: Users,
-    description: "Provide Beneficial Cargo Owner details",
+    description: "Provide beneficial cargo owner details",
   },
 ];
 
