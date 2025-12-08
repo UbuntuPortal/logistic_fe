@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -96,6 +96,30 @@ const mapShipmentMode = (
   return "";
 };
 
+const mapPackaging = (
+  pkg: string | undefined | null
+): CommodityInfo["packaging"] => {
+  if (!pkg) return "Boxes and cartons";
+  const lower = pkg.toLowerCase();
+  if (lower.includes("box")) return "Boxes and cartons";
+  if (lower.includes("plate") || lower.includes("crate"))
+    return "Plates & Crates";
+  if (lower.includes("drum") || lower.includes("barrel"))
+    return "Drums and barrels";
+  if (lower.includes("bag") || lower.includes("sack")) return "Bags and Sacks";
+  if (lower.includes("bulk")) return "International Bulk";
+  if (lower.includes("ibc")) return "container(IBCs)";
+  if (lower.includes("tank")) return "Tank Container";
+  if (lower.includes("pallet")) return "Pallets";
+  if (lower.includes("roll")) return "Rolls";
+  if (lower.includes("loose")) return "Loose Cargo";
+  if (lower.includes("dunnage")) return "Dunnage";
+  if (lower.includes("protect"))
+    return "Protective Material( bubble wrap, padding)";
+  if (lower.includes("freed")) return "Freed cargo";
+  return "Other";
+};
+
 export default function CreateShipmentPage() {
   const router = useRouter();
   const { currentStep, setCurrentStep, setStepValidation, totalSteps } =
@@ -111,9 +135,10 @@ export default function CreateShipmentPage() {
   const searchParams = useSearchParams();
   const requestId = searchParams.get("requestId");
   const { data: requestData } = useRequestById(requestId || "");
+  const hasPopulatedFromRequest = useRef(false);
 
   useEffect(() => {
-    if (requestData && requestId) {
+    if (requestData && requestId && !hasPopulatedFromRequest.current) {
       // Request Info
       setRequestInfo({
         origin_port: requestData.origin_port || "",
@@ -133,7 +158,7 @@ export default function CreateShipmentPage() {
           : "",
         cargo_quantity: 1,
         cargo_weight_measurement: "Kilograms (kg)",
-        packaging: "",
+        packaging: mapPackaging(requestData.package_type),
       });
 
       // Shipping Info
@@ -160,6 +185,8 @@ export default function CreateShipmentPage() {
         bco_name: requestData.bco_name || "",
         bco_email: requestData.bco_email || "",
       });
+
+      hasPopulatedFromRequest.current = true;
 
       // Move to next step if we have data
       if (currentStep === 0) {
@@ -345,7 +372,11 @@ export default function CreateShipmentPage() {
         router.push(`/ff/shipments/${response.id}`);
       },
       onError: (error: any) => {
-        console.error("Error creating shipment:", error);
+        console.error(
+          "Error creating shipment:",
+          error.message,
+          error.response?.data?.message
+        );
         toast.error("Failed to create shipment", {
           description:
             error.response?.data?.message || "Please try again later",
