@@ -41,7 +41,7 @@ export const NotificationDropdown: React.FC = () => {
     markAsRead(notification.id);
 
     // Navigate to requests page with notification ID
-    router.push(`/ff/request/${notification.id}`);
+    router.push(`/ff/request/${notification.data.request_id}`);
   };
 
   const handleViewAll = () => {
