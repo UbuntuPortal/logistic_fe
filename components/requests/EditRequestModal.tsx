@@ -129,6 +129,8 @@ export function EditRequestModal({
         shipment_date: request.shipment_date
           ? new Date(request.shipment_date).toISOString().split("T")[0]
           : "",
+        bco_name: request.bco_name || "",
+        bco_email: request.bco_email || "",
       };
 
       // console.log("Form data being set:", formData);

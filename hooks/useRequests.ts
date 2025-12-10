@@ -3,6 +3,8 @@ import { useSession } from "next-auth/react";
 
 // Request data structure from API with proper enums
 export interface RequestData {
+  bco_email: string;
+  bco_name: string;
   id: string;
   credential_invoice: string | null;
   packing_list: string | null;
