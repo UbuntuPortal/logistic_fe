@@ -12,7 +12,7 @@ import {
   Truck,
   Warehouse,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer";
+import { motion, AnimatePresence, easeOut } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -99,7 +99,7 @@ export default function ServicesSection() {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.45, ease: "easeOut" },
+      transition: { duration: 0.45, ease: easeOut },
     },
   };
 

@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, BarChart3, Eye, Users, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer";
-import { useInView } from "framer";
+import { motion, easeOut, easeInOut } from "framer-motion";
+import { useInView } from "framer-motion";
 import { useRef } from "react";
 
 // Animation variants
@@ -27,7 +27,7 @@ const itemVariants = {
     y: 0,
     transition: {
       duration: 0.6,
-      ease: "easeOut",
+      ease: easeOut,
     },
   },
 };
@@ -39,7 +39,7 @@ const imageCardVariants = {
     scale: 1,
     transition: {
       duration: 0.8,
-      ease: "easeOut",
+      ease: easeOut,
     },
   },
 };
@@ -50,7 +50,7 @@ const floatingCardVariants = {
     transition: {
       duration: 4,
       repeat: Infinity,
-      ease: "easeInOut",
+      ease: easeInOut,
     },
   },
 };
@@ -62,7 +62,7 @@ const featureIconVariants = {
     rotate: 5,
     transition: {
       duration: 0.3,
-      ease: "easeInOut",
+      ease: easeInOut,
     },
   },
 };
@@ -73,7 +73,6 @@ const gradientVariants = {
     transition: {
       duration: 5,
       repeat: Infinity,
-      ease: "linear",
     },
   },
 };
