@@ -40,7 +40,7 @@ export default function RequestDetailsPage() {
     return (
       <div className="container mx-auto max-w-5xl px-4 py-6 sm:px-8">
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
           <span className="ml-2">Loading request details...</span>
         </div>
       </div>
