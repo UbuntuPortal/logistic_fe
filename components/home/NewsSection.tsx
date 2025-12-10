@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-import { motion, AnimatePresence } from "framer";
-import { useInView } from "framer";
+import { motion, AnimatePresence } from "framer-motion";
+import { useInView, easeOut, easeInOut } from "framer-motion";
 import { useRef } from "react";
 
 export default function NewsSection() {
@@ -35,7 +35,7 @@ export default function NewsSection() {
       y: 0,
       transition: {
         duration: 0.6,
-        ease: "easeOut",
+        ease: easeOut,
       },
     },
   };
@@ -47,7 +47,7 @@ export default function NewsSection() {
       scale: 1,
       transition: {
         duration: 0.5,
-        ease: "easeOut",
+        ease: easeOut,
       },
     },
     hover: {
@@ -55,7 +55,7 @@ export default function NewsSection() {
       y: -5,
       transition: {
         duration: 0.3,
-        ease: "easeInOut",
+        ease: easeInOut,
       },
     },
   };
@@ -72,7 +72,7 @@ export default function NewsSection() {
       scale: 1,
       transition: {
         duration: 0.5,
-        ease: "easeOut",
+        ease: easeOut,
       },
     },
     exit: (direction: number) => ({
@@ -324,7 +324,7 @@ export default function NewsSection() {
               </motion.span>
             </h2>
             <p className="text-xl text-muted-foreground">
-              See how we're helping companies optimize their supply chains
+              See how we&apos;re helping companies optimize their supply chains
             </p>
           </motion.div>
 
@@ -349,7 +349,7 @@ export default function NewsSection() {
                     className="space-y-8"
                   >
                     <blockquote className="text-2xl font-medium leading-relaxed text-foreground">
-                      "{testimonials[activeTestimonial].content}"
+                      `&quot;{testimonials[activeTestimonial].content}&quot;
                     </blockquote>
 
                     <motion.div
