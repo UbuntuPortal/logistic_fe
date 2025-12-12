@@ -17,34 +17,13 @@ import {
 } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useShipments } from "@/app/(dashboard)/ff/shipments/services/shipmentApi";
 // import { Button } from "@/components/ui/button";
 
 const GoogleMap = lazy(() => import("@/components/Dashboard/google-map"));
 const OrderRequestCard = lazy(
   () => import("@/components/Dashboard/order-request")
 );
-
-// Sample data - replace with your actual data
-const sampleMetrics: DashboardMetrics = {
-  totalShipments: {
-    value: 0,
-    trend: { value: "+12% from last month", isPositive: true },
-  },
-  totalHubs: {
-    value: 0,
-    trend: { value: "+5% from last month", isPositive: true },
-  },
-  totalAmount: {
-    value: "$0",
-    subtitle: "vs $200k Goal",
-    trend: { value: "+8.2% from last month", isPositive: true },
-  },
-  totalReceived: {
-    value: "$0",
-    subtitle: "$30k Pending",
-    trend: { value: "+15% from last month", isPositive: true },
-  },
-};
 
 // const sampleLocations: OperationLocation[] = [
 //   { lat: 39.8283, lng: -98.5795, name: "United States", country: "US" },
@@ -185,6 +164,29 @@ const Loading = () => {
 
 function DashboardPageContent() {
   const router = useRouter();
+  const { data: shipments = [], isLoading, error } = useShipments();
+
+  // Sample data - replace with your actual data
+  const sampleMetrics: DashboardMetrics = {
+    totalShipments: {
+      value: shipments.length,
+      trend: { value: "+12% from last month", isPositive: true },
+    },
+    totalHubs: {
+      value: 0,
+      trend: { value: "+5% from last month", isPositive: true },
+    },
+    totalAmount: {
+      value: "$0",
+      subtitle: "vs $200k Goal",
+      trend: { value: "+8.2% from last month", isPositive: true },
+    },
+    totalReceived: {
+      value: "$0",
+      subtitle: "$30k Pending",
+      trend: { value: "+15% from last month", isPositive: true },
+    },
+  };
 
   const handleViewOrderDetails = (notificationId: string) => {
     console.log("Viewing details for notification:", notificationId);
