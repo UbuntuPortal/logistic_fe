@@ -118,7 +118,7 @@ export function RequestTable({
             <MessageCircle className="mr-2 h-4 w-4" />
             Message
           </DropdownMenuItem>
-          {onApplyWorkflow && (
+          {request.status !== "workflow" && onApplyWorkflow && (
             <DropdownMenuItem onClick={() => onApplyWorkflow?.(request.id)}>
               <Cable className="mr-2 h-4 w-4" />
               Apply Workflow

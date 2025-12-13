@@ -6,6 +6,7 @@ import type { WorkflowFormData, ValidationError } from "../types/workflow";
 import { getSession } from "next-auth/react";
 
 const initialFormData: WorkflowFormData = {
+  request_id: "",
   workflow_name: "",
   description: "",
   shipment_duration: "",
@@ -86,7 +87,9 @@ export function useWorkflowForm() {
     return errors;
   };
 
-  const submitWorkflow = async (): Promise<{ id: string } | false> => {
+  const submitWorkflow = async (
+    requestId: string | undefined
+  ): Promise<{ id: string } | false> => {
     const errors = validateForm();
 
     if (errors.length > 0) {
@@ -125,6 +128,18 @@ export function useWorkflowForm() {
         throw new Error("No Session Found");
       }
 
+      // Create a copy of the form data to avoid mutating state
+      const submissionData = { ...formData };
+
+      if (requestId) {
+        submissionData.request_id = requestId;
+      } else {
+        // Generate a random ID if no request ID is provided
+        submissionData.request_id = crypto.randomUUID();
+      }
+
+      console.log(submissionData);
+
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/workflows/`,
         {
@@ -133,10 +148,9 @@ export function useWorkflowForm() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${session?.user.accessToken}`,
           },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(submissionData),
         }
       );
-
       if (response.ok) {
         const data = await response.json();
         toast({
@@ -147,6 +161,7 @@ export function useWorkflowForm() {
         return { id: data.id };
       } else {
         const errorData = await response.json();
+        console.log(errorData);
         toast({
           title: "Error",
           description: errorData.message || "Failed to create workflow",

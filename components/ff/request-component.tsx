@@ -35,6 +35,7 @@ export default function Request() {
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [activeTab, setActiveTab] = useState("requests");
   const [isWorkflowOpen, setIsWorkflowOpen] = useState(false);
+  const [requestId, setRequestId] = useState<string>("");
 
   // Filter requests based on active tab and search criteria
   const filteredRequests = useMemo(() => {
@@ -77,9 +78,7 @@ export default function Request() {
   }, [requests, activeTab, searchQuery, modeFilter, typeFilter]);
 
   const handleApplyWorkflow = (id: string) => {
-    // You might want to use the ID here to pre-select or fetch data for the workflow
-    // For now, we just open the modal as requested
-    console.log("Applying workflow for request:", id);
+    setRequestId(id);
     setIsWorkflowOpen(true);
   };
 
@@ -104,6 +103,7 @@ export default function Request() {
       <CreateWorkflowDialog
         open={isWorkflowOpen}
         onOpenChange={setIsWorkflowOpen}
+        requestId={requestId}
       />
       {/* Header */}
       <div className="mb-5">
