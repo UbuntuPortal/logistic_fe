@@ -18,7 +18,7 @@ interface LogisticStepApi {
 }
 
 interface FinanceStepApi {
-  name: string;
+  step_name: string;
   finance_category: string;
   amount: number;
   reminder_before_days: number;
@@ -204,7 +204,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
         let steps: Step[] = ((res.data as FinanceStepApi[]) || [])
           .slice(0, 3)
           .map(step => ({
-            label: step.name,
+            label: step.step_name,
             category: step.finance_category,
             amount: String(step.amount),
           }));
@@ -263,7 +263,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     notifySms: false,
   });
   const [financeForm, setFinanceForm] = useState({
-    name: "",
+    step_name: "",
     finance_category: "",
     amount: "",
     reminder_before_days: 0,
@@ -354,7 +354,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     try {
       console.log("[WorkflowSteps] Posting finance step payload", {
         workflow: workflowId,
-        name: financeForm.name,
+        step_name: financeForm.step_name,
         finance_category: financeForm.finance_category,
         amount: financeForm.amount,
         reminder_before_days: financeForm.reminder_before_days,
@@ -364,11 +364,11 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
         `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/finance-steps/`,
         {
           workflow: workflowId,
+          step_name: financeForm.step_name,
           finance_category: financeForm.finance_category,
           amount: financeForm.amount,
           reminder_before_days: Number(financeForm.reminder_before_days),
           auto_remind: financeForm.auto_remind,
-          // name intentionally omitted unless backend supports it
         },
         {
           headers: {
@@ -398,7 +398,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
         const steps: Step[] = ((res.data as FinanceStepApi[]) || [])
           .slice(0, 3)
           .map(step => ({
-            label: step.name,
+            label: step.step_name,
             category: step.finance_category,
             amount: String(step.amount),
           }));
