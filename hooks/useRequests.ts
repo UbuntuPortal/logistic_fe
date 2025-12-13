@@ -46,7 +46,7 @@ export interface RequestData {
     | "end_user"
     | "manufacturer"
     | "supplier";
-  status: "pending" | "accepted" | "rejected";
+  status: "pending" | "accepted" | "rejected" | "workflow";
   created_at: string;
 }
 

@@ -29,11 +29,13 @@ const WORKFLOW_STEPS = [
 interface CreateWorkflowDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  requestId?: string;
 }
 
 export function CreateWorkflowDialog({
   open,
   onOpenChange,
+  requestId,
 }: CreateWorkflowDialogProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [createdWorkflowId, setCreatedWorkflowId] = useState<string | null>(
@@ -57,7 +59,7 @@ export function CreateWorkflowDialog({
   };
 
   const handleSubmit = async () => {
-    const result = await submitWorkflow();
+    const result = await submitWorkflow(requestId);
     if (result && typeof result === "object" && "id" in result) {
       setCreatedWorkflowId(result.id);
       onOpenChange(false);
