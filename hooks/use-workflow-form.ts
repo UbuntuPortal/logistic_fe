@@ -161,7 +161,6 @@ export function useWorkflowForm() {
         return { id: data.id };
       } else {
         const errorData = await response.json();
-        console.log(errorData);
         toast({
           title: "Error",
           description: errorData.message || "Failed to create workflow",
