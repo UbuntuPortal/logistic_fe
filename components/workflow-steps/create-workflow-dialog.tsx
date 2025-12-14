@@ -88,7 +88,7 @@ export function CreateWorkflowDialog({
         "openWorkflowAdd",
         JSON.stringify({ workflowId: createdWorkflowId, tab: "finance" })
       );
-    } catch (e) {
+    } catch {
       // ignore
     }
     router.push(`/ff/workflow/${createdWorkflowId}?tab=finance&openAdd=true`);
@@ -102,7 +102,7 @@ export function CreateWorkflowDialog({
         "openWorkflowAdd",
         JSON.stringify({ workflowId: createdWorkflowId, tab: "logistic" })
       );
-    } catch (e) {}
+    } catch {}
     router.push(`/ff/workflow/${createdWorkflowId}?tab=logistic&openAdd=true`);
     setPostCreateModalOpen(false);
   };
