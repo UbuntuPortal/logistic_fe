@@ -23,17 +23,21 @@ export const ForgotPasswordForm: React.FC = () => {
 
   async function onSubmit(values: ForgotPasswordValues) {
     try {
-      await fetch("/api/auth/forgot-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
+      await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/forgot-password`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(values),
+        }
+      );
 
       toast.success(
         "If an account exists, you'll receive reset instructions by email."
       );
       form.reset();
     } catch (err) {
+      console.error("Error:", err);
       toast.error("Unable to send reset email. Please try again later.");
     }
   }
