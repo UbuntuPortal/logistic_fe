@@ -189,7 +189,7 @@ export default function Page() {
           </Card>
 
           {/* 🕒 Timeline */}
-          <Card>
+          <Card className="h-[280px]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CalendarDays className="h-5 w-5" />

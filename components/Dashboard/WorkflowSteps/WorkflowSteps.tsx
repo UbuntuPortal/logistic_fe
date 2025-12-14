@@ -30,6 +30,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
   workflowId,
   initialActiveTab,
   openAddOnMount,
+  className,
 }) => {
   const { data: session } = useSession();
   const token = session?.user?.accessToken;
@@ -451,9 +452,9 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
   }, [searchParams]);
 
   return (
-    <Card>
+    <Card className={`${className} h-[280px] overflow-y-auto`}>
       <CardHeader>
-        <div className="mb-0 flex items-center justify-center gap-4">
+        <div className="mb-0 flex items-center justify-center gap-2">
           <button
             className={`flex items-center gap-1 rounded border px-2 py-1 text-sm font-medium ${
               activeTab === "logistic"
@@ -478,7 +479,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           </button>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center p-1 pt-0">
+      <CardContent className="flex flex-col items-center justify-center overflow-y-auto p-1 pt-0">
         {steps.length === 0 ? (
           <>{placeholderContent}</>
         ) : (
