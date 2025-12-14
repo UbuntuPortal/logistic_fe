@@ -608,14 +608,14 @@ export default function SignupPage() {
                         <FormLabel className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                           I agree to the{" "}
                           <Link
-                            href="/terms"
+                            href="/term-of-service"
                             className="text-primary hover:underline"
                           >
                             terms of service
                           </Link>{" "}
                           and{" "}
                           <Link
-                            href="/privacy"
+                            href="/privacy-policy"
                             className="text-primary hover:underline"
                           >
                             privacy policy

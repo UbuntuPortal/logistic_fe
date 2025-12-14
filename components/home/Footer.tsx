@@ -33,6 +33,8 @@ export default function Footer() {
     // { name: "Careers", href: PATH_COMING_SOON },
     // { name: "News & Insights", href: PATH_COMING_SOON },
     { name: "Contact Us", href: "/contacts" },
+    { name: "Privacy Policy", href: "/privacy-policy" },
+    { name: "Terms of Service", href: "/term-of-service" },
   ];
 
   const support = [

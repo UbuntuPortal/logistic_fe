@@ -333,11 +333,11 @@ export default function ServicesSection() {
             end-to-end.
           </p>
 
-          <div className="mx-auto flex max-w-md items-center justify-center gap-4 sm:gap-6">
+          <div className="mx-auto flex max-w-md flex-col items-center justify-center gap-4 sm:gap-6 md:flex-row">
             <Button
               size="lg"
               onClick={() => router.push("/register")}
-              className="rounded-full px-8"
+              className="rounded-full px-4"
             >
               Get started
               <ArrowRight className="ml-2 h-5 w-5" />
@@ -346,8 +346,8 @@ export default function ServicesSection() {
             <Button
               variant="outline"
               size="lg"
-              onClick={() => router.push("/contact")}
-              className="rounded-full px-8"
+              onClick={() => router.push("/contacts")}
+              className="rounded-full px-4"
             >
               Request bespoke quote
             </Button>
