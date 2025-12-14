@@ -1,18 +1,18 @@
 "use client";
-
+import { useState } from "react";
 import { ArrowLeft, Building, MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useRequestById } from "@/hooks/useRequests";
 import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
 import { useParams, useRouter } from "next/navigation";
-import { useToast } from "@/hooks/use-toast";
+import { CreateWorkflowDialog } from "@/components/workflow-steps/create-workflow-dialog";
 
 export default function RequestDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const requestId = params.id as string;
-  const { toast } = useToast();
+  const [isWorkflowOpen, setIsWorkflowOpen] = useState(false);
 
   // Fetch request data
   const { data: request, isLoading, error } = useRequestById(requestId);
@@ -24,23 +24,18 @@ export default function RequestDetailsPage() {
     isLoading: isActionLoading,
   } = useRequestActions();
 
+  const handleApplyWorkflow = () => {
+    setIsWorkflowOpen(true);
+  };
+
   // Handle accept/reject actions
   const handleAccept = () => {
-    if (request?.status !== "workflow") {
-      toast({
-        title: "Error",
-        description: "Apply for workflow before accepting request",
-        variant: "destructive",
-      });
-      return false;
-    } else {
-      acceptRequest(requestId);
-      // Navigate back to requests list after action
-      setTimeout(
-        () => router.push(`/ff/shipments/create?requestId=${requestId}`),
-        1000
-      );
-    }
+    acceptRequest(requestId);
+    // Navigate back to requests list after action
+    setTimeout(
+      () => router.push(`/ff/shipments/create?requestId=${requestId}`),
+      1000
+    );
   };
 
   const handleReject = () => {
@@ -80,6 +75,11 @@ export default function RequestDetailsPage() {
   }
   return (
     <div className="container mx-auto max-w-5xl px-4 py-6 sm:px-8">
+      <CreateWorkflowDialog
+        open={isWorkflowOpen}
+        onOpenChange={setIsWorkflowOpen}
+        requestId={requestId}
+      />
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <Link
@@ -89,38 +89,50 @@ export default function RequestDetailsPage() {
           <ArrowLeft className="mr-2 h-5 w-5" />
           Request Details
         </Link>
-        <div className="flex gap-3">
-          <Button
-            variant="destructive"
-            onClick={handleReject}
-            disabled={isActionLoading || request.status !== "pending"}
-            className="max-md:!px-2 max-md:text-xs"
-          >
-            {isActionLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                REJECTING...
-              </>
-            ) : (
-              "DECLINE REQUEST"
-            )}
-          </Button>
-          <Button
-            variant="default"
-            className="border-0 bg-green-500 hover:bg-green-400 max-md:!px-2 max-md:text-xs"
-            onClick={handleAccept}
-            disabled={isActionLoading || request.status !== "pending"}
-          >
-            {isActionLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ACCEPTING...
-              </>
-            ) : (
-              "ACCEPT REQUEST"
-            )}
-          </Button>
-        </div>
+        {request.status !== "workflow" ? (
+          <div className="flex gap-3">
+            <Button
+              variant="default"
+              onClick={handleApplyWorkflow}
+              className="max-md:!px-2 max-md:text-xs"
+            >
+              Apply Workflow
+            </Button>
+          </div>
+        ) : (
+          <div className="flex gap-3">
+            <Button
+              variant="destructive"
+              onClick={handleReject}
+              disabled={isActionLoading}
+              className="max-md:!px-2 max-md:text-xs"
+            >
+              {isActionLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  REJECTING...
+                </>
+              ) : (
+                "DECLINE REQUEST"
+              )}
+            </Button>
+            <Button
+              variant="default"
+              className="border-0 bg-green-500 hover:bg-green-400 max-md:!px-2 max-md:text-xs"
+              onClick={handleAccept}
+              disabled={isActionLoading}
+            >
+              {isActionLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ACCEPTING...
+                </>
+              ) : (
+                "ACCEPT REQUEST"
+              )}
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Export Type */}
