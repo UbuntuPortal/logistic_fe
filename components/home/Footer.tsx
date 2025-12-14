@@ -16,11 +16,14 @@ import { PATH_COMING_SOON } from "@/constants/routes";
 export default function Footer() {
   const services = [
     { name: "Container Shipping", href: "https://ubuntuafrica.tech" },
-    // { name: "Warehousing Solutions", href: PATH_COMING_SOON },
-    // { name: "Freight Transport", href: PATH_COMING_SOON },
-    // { name: "Route Optimization", href: PATH_COMING_SOON },
-    // { name: "Supply Chain Management", href: PATH_COMING_SOON },
-    // { name: "Customs Clearance", href: PATH_COMING_SOON },
+    { name: "Ocean Freight", href: "/" },
+    { name: "Full Container Load (FCL)", href: "/" },
+    {
+      name: "Less Than Container Load (LCL)",
+      href: "/",
+    },
+    { name: "Shared Container Load (SCL)", href: "/" },
+    { name: "Air Freight", href: "/" },
   ];
 
   const company = [
@@ -30,10 +33,13 @@ export default function Footer() {
     // { name: "Careers", href: PATH_COMING_SOON },
     // { name: "News & Insights", href: PATH_COMING_SOON },
     { name: "Contact Us", href: "/contacts" },
+    { name: "Privacy Policy", href: "/privacy-policy" },
+    { name: "Terms of Service", href: "/term-of-service" },
   ];
 
   const support = [
     { name: "Help Center", href: "https://ubuntuafrica.tech" },
+
     // { name: "Track Shipment", href: PATH_COMING_SOON },
     // { name: "Customer Portal", href: PATH_COMING_SOON },
     // { name: "Documentation", href: PATH_COMING_SOON },
@@ -42,11 +48,16 @@ export default function Footer() {
   ];
 
   const locations = [
-    "Nairobi, Kenya",
-    "Dar es Salaam, Tanzania",
-    "Kampala, Uganda",
     "Kigali, Rwanda",
-    "Addis Ababa, Ethiopia",
+    "Nairobi, Kenya",
+    "Accra, Ghana",
+    "Tema, Ghana",
+    "Tangiers, Morocco",
+    "Cape Town, South Africa",
+    "Lagos, Nigeria",
+    "Cairo, Egypt",
+    "Istanbul, Turkey",
+    "Dubai, United Arab Emirates",
   ];
 
   return (
@@ -95,8 +106,8 @@ export default function Footer() {
 
             <p className="max-w-md leading-relaxed text-white">
               Your trusted digital freight and supply chain partner across
-              Africa. Part of Indo-Trans Logistics Corporation, delivering
-              excellence through technology and local expertise.
+              Africa. Part of Ubuntu Africa Group, delivering excellence through
+              technology and local expertise.
             </p>
 
             {/* Contact Information */}
@@ -107,9 +118,7 @@ export default function Footer() {
                 </div>
                 <div>
                   <div className="text-gray-50">24/7 Support</div>
-                  <div className="font-semibold text-white">
-                    +254 700 123 456
-                  </div>
+                  <div className="font-semibold text-white">+252 615058810</div>
                 </div>
               </div>
 
@@ -120,7 +129,7 @@ export default function Footer() {
                 <div>
                   <div className="text-gray-50">Email Us</div>
                   <div className="font-semibold text-white">
-                    info@ubuntulogistics.com
+                    info@ubuntuport.com
                   </div>
                 </div>
               </div>
@@ -131,7 +140,7 @@ export default function Footer() {
                 </div>
                 <div>
                   <div className="text-gray-50">Headquarters</div>
-                  <div className="font-semibold text-white">Nairobi, Kenya</div>
+                  <div className="font-semibold text-white">Kigali, Rwanda</div>
                 </div>
               </div>
             </div>
@@ -170,7 +179,7 @@ export default function Footer() {
                     href={service.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center text-sm text-white transition-colors duration-200 hover:text-primary-600"
+                    className="group flex items-center text-sm text-white transition-colors duration-200 hover:text-white"
                   >
                     <span>{service.name}</span>
                     <ArrowRight className="ml-2 h-3 w-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
@@ -192,7 +201,7 @@ export default function Footer() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center text-sm text-white transition-colors duration-200 hover:text-primary-600"
+                    className="group flex items-center text-sm text-white transition-colors duration-200 hover:text-white"
                   >
                     <span>{item.name}</span>
                     <ArrowRight className="ml-2 h-3 w-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
@@ -212,7 +221,7 @@ export default function Footer() {
                 <li key={item.name}>
                   <Link
                     href={item.href}
-                    className="group flex items-center text-sm text-white transition-colors duration-200 hover:text-primary-600"
+                    className="group flex items-center text-sm text-white transition-colors duration-200 hover:text-white"
                   >
                     <span>{item.name}</span>
                     {item.name === "System Status" && (
@@ -254,7 +263,7 @@ export default function Footer() {
           <div className="flex flex-col items-center justify-between space-y-4 md:flex-row md:space-y-0">
             <div className="text-sm text-white">
               © {new Date().getFullYear()} Ubuntu Logistics. All rights
-              reserved. | Part of Indo-Trans Logistics Corporation
+              reserved. | Part of Ubuntu Africa Group
             </div>
             <div className="flex flex-wrap justify-center gap-6 text-sm">
               <Link

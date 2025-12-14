@@ -43,6 +43,7 @@ import RequestInfoStep, {
 } from "@/components/bco/rfqs/create/steps/RequestInfoStep";
 import { useStepContext } from "@/components/shared/StepContext";
 import StepHeader from "@/components/shared/StepHeader";
+import { useRouter } from "next/navigation";
 
 // Step configuration for headers
 const allSteps = [
@@ -93,7 +94,7 @@ const shortSteps = [
 ];
 
 export default function NewRequestPage() {
-  // const router = useRouter();
+  const router = useRouter();
   const session = useSession();
   const { currentStep, setCurrentStep, setHasUploadedFiles, setIsManualFlow } =
     useStepContext();
@@ -494,6 +495,7 @@ export default function NewRequestPage() {
         // Manual flow payload
         payload = {
           ...payload,
+
           origin_port: requestInfo.origin_port,
           destination_port: requestInfo.destination_port,
           shipper: requestInfo.shipper,
@@ -512,7 +514,11 @@ export default function NewRequestPage() {
           vessel_name: shippingInfo.vessel_name,
           service_type: serviceInfo.requiredServices[0] || "",
           bco_type: serviceInfo.bcoShipment,
+          bco_name: session.data?.user.username,
+          bco_email: session.data?.user.email,
         };
+
+        console.log("This is the BCO Name:", payload["name"]);
       } else {
         toast.error(
           "Invalid submission flow. Please restart the request process."
@@ -539,8 +545,8 @@ export default function NewRequestPage() {
           description: `Your ${hasUploadedDocuments() && !forceManualFlow ? "document-based" : "manual"} request has been created.`,
           duration: 3000,
         });
-        console.log("Submission successful:", result);
-        // router.push("/requests");
+        // console.log("Submission successful:", result);
+        router.push("/bco/requests");
       } else {
         console.error("Submission failed:", response.statusText);
         toast.error("Failed to submit request", {

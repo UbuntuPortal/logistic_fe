@@ -29,13 +29,15 @@ import {
   Check,
   MessageCircle,
   X,
+  Cable,
 } from "lucide-react";
-// import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { RequestData } from "@/hooks/useRequests";
 
 interface RequestTableProps {
   requests: RequestData[];
   onView?: (id: string) => void;
+  onApplyWorkflow?: (id: string) => void;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onAccept?: (id: string) => void;
@@ -53,6 +55,7 @@ interface RequestTableProps {
 export function RequestTable({
   requests,
   onView,
+  onApplyWorkflow,
   onEdit,
   onDelete,
   onAssign,
@@ -115,6 +118,12 @@ export function RequestTable({
             <MessageCircle className="mr-2 h-4 w-4" />
             Message
           </DropdownMenuItem>
+          {request.status !== "workflow" && onApplyWorkflow && (
+            <DropdownMenuItem onClick={() => onApplyWorkflow?.(request.id)}>
+              <Cable className="mr-2 h-4 w-4" />
+              Apply Workflow
+            </DropdownMenuItem>
+          )}
           {onDelete && (
             <DropdownMenuItem
               onClick={() => onDelete?.(request.id)}
@@ -170,7 +179,14 @@ export function RequestTable({
           <TableBody>
             {requests.length > 0 ? (
               requests.map(request => (
-                <TableRow key={request.id} className="hover:bg-gray-50">
+                <TableRow
+                  key={request.id}
+                  className={cn(
+                    "hover:bg-gray-50",
+                    request.status === "rejected" &&
+                      "bg-red-50 hover:bg-red-100"
+                  )}
+                >
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-gray-400" />
