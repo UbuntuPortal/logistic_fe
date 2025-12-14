@@ -6,11 +6,13 @@ import Link from "next/link";
 import { useRequestById } from "@/hooks/useRequests";
 import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
 import { useParams, useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 export default function RequestDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const requestId = params.id as string;
+  const { toast } = useToast();
 
   // Fetch request data
   const { data: request, isLoading, error } = useRequestById(requestId);
@@ -24,12 +26,21 @@ export default function RequestDetailsPage() {
 
   // Handle accept/reject actions
   const handleAccept = () => {
-    acceptRequest(requestId);
-    // Navigate back to requests list after action
-    setTimeout(
-      () => router.push(`/ff/shipments/create?requestId=${requestId}`),
-      1000
-    );
+    if (request?.status !== "workflow") {
+      toast({
+        title: "Error",
+        description: "Apply for workflow before accepting request",
+        variant: "destructive",
+      });
+      return false;
+    } else {
+      acceptRequest(requestId);
+      // Navigate back to requests list after action
+      setTimeout(
+        () => router.push(`/ff/shipments/create?requestId=${requestId}`),
+        1000
+      );
+    }
   };
 
   const handleReject = () => {

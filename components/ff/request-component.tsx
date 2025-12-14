@@ -12,6 +12,7 @@ import { Search, Filter } from "lucide-react";
 import { RequestCard } from "@/components/ff/request-card";
 import { RequestTable } from "@/components/ff/request-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import { CreateWorkflowDialog } from "@/components/workflow-steps/create-workflow-dialog";
 import { useRouter } from "next/navigation";
 import { useRequests } from "@/hooks/useRequests";
 import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
@@ -33,6 +34,8 @@ export default function Request() {
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [activeTab, setActiveTab] = useState("requests");
+  const [isWorkflowOpen, setIsWorkflowOpen] = useState(false);
+  const [requestId, setRequestId] = useState<string>("");
 
   // Filter requests based on active tab and search criteria
   const filteredRequests = useMemo(() => {
@@ -74,6 +77,11 @@ export default function Request() {
     return finalFiltered;
   }, [requests, activeTab, searchQuery, modeFilter, typeFilter]);
 
+  const handleApplyWorkflow = (id: string) => {
+    setRequestId(id);
+    setIsWorkflowOpen(true);
+  };
+
   const handleView = (id: string) => {
     router.push(`/ff/request/${id}`);
   };
@@ -92,6 +100,11 @@ export default function Request() {
 
   return (
     <div className="mx-auto max-w-7xl p-6">
+      <CreateWorkflowDialog
+        open={isWorkflowOpen}
+        onOpenChange={setIsWorkflowOpen}
+        requestId={requestId}
+      />
       {/* Header */}
       <div className="mb-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -192,6 +205,7 @@ export default function Request() {
                   key={request.id}
                   request={request}
                   onView={handleView}
+                  onApplyWorkflow={handleApplyWorkflow}
                   onAccept={handleAccept}
                   onReject={handleReject}
                 />
@@ -208,6 +222,7 @@ export default function Request() {
               <RequestTable
                 requests={filteredRequests}
                 onView={handleView}
+                onApplyWorkflow={handleApplyWorkflow}
                 onAccept={handleAccept}
                 onReject={handleReject}
               />
@@ -251,6 +266,7 @@ export default function Request() {
                 <RequestCard
                   key={request.id}
                   request={request}
+                  onApplyWorkflow={handleApplyWorkflow}
                   onView={handleView}
                   onAssign={handleAssign}
                   onReject={handleReject}
@@ -267,6 +283,7 @@ export default function Request() {
             <div className="hidden lg:block">
               <RequestTable
                 requests={filteredRequests}
+                onApplyWorkflow={handleApplyWorkflow}
                 onView={handleView}
                 onAssign={handleAssign}
                 onReject={handleReject}
