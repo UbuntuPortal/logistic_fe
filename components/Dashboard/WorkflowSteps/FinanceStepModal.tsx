@@ -2,7 +2,7 @@ import React from "react";
 
 interface FinanceStepModalProps {
   financeForm: {
-    name: string;
+    step_name: string;
     finance_category: string;
     amount: string;
     reminder_before_days: number;
@@ -43,8 +43,8 @@ export const FinanceStepModal: React.FC<FinanceStepModalProps> = ({
             Step Name
           </label>
           <input
-            name="name"
-            value={financeForm.name}
+            name="step_name"
+            value={financeForm.step_name}
             onChange={handleFinanceChange}
             placeholder="e.g. Duty Payment"
             className={

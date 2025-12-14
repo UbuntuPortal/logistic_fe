@@ -21,6 +21,7 @@ import {
   Check,
   X,
   MessageCircle,
+  Cable,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
@@ -30,6 +31,7 @@ import type { RequestData } from "@/hooks/useRequests";
 interface RequestCardProps {
   request: RequestData;
   onView?: (id: string) => void;
+  onApplyWorkflow?: (id: string) => void;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onAccept?: (id: string) => void;
@@ -42,6 +44,7 @@ const statusStyles = {
   pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
   accepted: "bg-green-100 text-green-800 border-green-200",
   rejected: "bg-red-100 text-red-800 border-red-200",
+  workflow: "bg-blue-100 text-blue-700 border-blue-200",
   // "in-progress": "bg-blue-100 text-blue-800 border-blue-200",
 };
 
@@ -54,6 +57,7 @@ const priorityStyles = {
 export function RequestCard({
   request,
   onView,
+  onApplyWorkflow,
   onEdit,
   onDelete,
   onAssign,
@@ -216,6 +220,12 @@ export function RequestCard({
                 <MessageCircle className="mr-2 h-4 w-4" />
                 Message
               </DropdownMenuItem>
+
+              <DropdownMenuItem onClick={() => onView?.(request.id)}>
+                <Cable className="mr-2 h-4 w-4" />
+                Apply Workflow
+              </DropdownMenuItem>
+
               {onEdit && (
                 <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
                   <Edit className="mr-2 h-4 w-4" />

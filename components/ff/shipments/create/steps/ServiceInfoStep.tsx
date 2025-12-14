@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Calendar } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { timezones } from "@/lib/timezones";
 
 export type ServiceInfo = {
   shipment_start_date: string;
@@ -32,7 +33,7 @@ export default function ServiceInfoStep({
       data.estimated_delivery_time.trim() !== "";
 
     onValidationChange(isValid);
-  }, [data]);
+  }, [data, onValidationChange]);
 
   const updateField = (field: keyof ServiceInfo, value: string) => {
     onDataChange({ ...data, [field]: value });
@@ -92,12 +93,22 @@ export default function ServiceInfoStep({
 
         <div className="space-y-2 md:col-span-2">
           <Label htmlFor="timezone">Timezone</Label>
-          <Input
+          <select
             id="timezone"
-            placeholder="e.g., UTC, EST, PST"
+            className="w-full rounded-md border border-gray-300 p-2"
             value={data.timezone}
             onChange={e => updateField("timezone", e.target.value)}
-          />
+            aria-label="Timezone"
+            title="Timezone"
+          >
+            <option value="">Select your timezone</option>
+
+            {timezones.map(tz => (
+              <option key={tz.name} value={tz.name}>
+                {tz.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
