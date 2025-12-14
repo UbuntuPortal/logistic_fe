@@ -14,28 +14,20 @@ import {
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="flex min-h-screen w-full flex-col overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
+    <div className="flex min-h-screen w-full flex-col overflow-hidden">
       {/* Toaster is provided globally in Providers */}
       <div className="flex flex-1">
         {/* Left side - Image */}
         <div className="hidden w-1/2 flex-col items-center justify-center p-4 lg:flex">
           <Link href="/" className="mb-4">
             <Image
-              src="/logo_complete.png"
+              src="/portexperience.png"
               width={80}
               height={16}
               alt="Logo"
               className="w-auto"
             />
           </Link>
-          <Image
-            src="/buy (1).png"
-            width={700}
-            height={80}
-            alt="Buy illustration"
-            className="h-auto w-4/5 object-contain"
-            priority
-          />
         </div>
 
         {/* Right side - Reset Password Form */}
@@ -45,8 +37,8 @@ export default function ForgotPasswordPage() {
               <div className="mb-4 flex justify-center">
                 <Link href="/">
                   <Image
-                    src="/logo_complete.png"
-                    width={80}
+                    src="/portexperience.png"
+                    width={40}
                     height={16}
                     alt="Logo"
                     className="w-auto"
