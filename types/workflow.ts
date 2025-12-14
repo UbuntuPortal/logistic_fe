@@ -1,4 +1,5 @@
 export interface WorkflowFormData {
+  request_id?: string;
   workflow_name: string;
   description: string;
   shipment_duration: string;
