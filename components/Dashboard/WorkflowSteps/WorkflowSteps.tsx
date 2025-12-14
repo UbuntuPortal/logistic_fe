@@ -126,52 +126,19 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           }
         );
         console.log("[WorkflowSteps] Logistic steps response:", res.data);
-        let steps: Step[] = ((res.data as LogisticStepApi[]) || [])
+        const steps: Step[] = ((res.data as LogisticStepApi[]) || [])
           .slice(0, 3)
           .map(step => ({
             label: step.theme_title,
             duration: step.estimated_duration,
             provider: step.logistics_service_provider || "-",
           }));
-        if (steps.length === 0) {
-          steps = [
-            {
-              label: "Customs Clearance",
-              duration: "2 days",
-              provider: "Alcance Express",
-            },
-            {
-              label: "Port Handling",
-              duration: "1 day",
-              provider: "APM Terminals",
-            },
-            {
-              label: "Inland Delivery",
-              duration: "3 days",
-              provider: "Alcance Express",
-            },
-          ];
-        }
         setLogisticSteps(steps);
+        setLoading(false);
       } catch (err) {
         console.error("[WorkflowSteps] Error fetching logistic steps:", err);
-        setLogisticSteps([
-          {
-            label: "Customs Clearance",
-            duration: "2 days",
-            provider: "Alcance Express",
-          },
-          {
-            label: "Port Handling",
-            duration: "1 day",
-            provider: "APM Terminals",
-          },
-          {
-            label: "Inland Delivery",
-            duration: "3 days",
-            provider: "Alcance Express",
-          },
-        ]);
+        setLogisticSteps([]);
+        setLoading(false);
       }
     };
     fetchLogisticSteps();
@@ -202,52 +169,19 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           }
         );
         console.log("[WorkflowSteps] Finance steps response:", res.data);
-        let steps: Step[] = ((res.data as FinanceStepApi[]) || [])
+        const steps: Step[] = ((res.data as FinanceStepApi[]) || [])
           .slice(0, 3)
           .map(step => ({
             label: step.step_name,
             category: step.finance_category,
             amount: String(step.amount),
           }));
-        if (steps.length === 0) {
-          steps = [
-            {
-              label: "Duty Payment",
-              category: "Custom Duty",
-              amount: "$1200",
-            },
-            {
-              label: "Freight Charge",
-              category: "Freight",
-              amount: "$800",
-            },
-            {
-              label: "Cargo Insurance",
-              category: "Cargo",
-              amount: "$300",
-            },
-          ];
-        }
         setFinanceSteps(steps);
+        setLoading(false);
       } catch (err) {
         console.error("[WorkflowSteps] Error fetching finance steps:", err);
-        setFinanceSteps([
-          {
-            label: "Duty Payment",
-            category: "Custom Duty",
-            amount: "$1200",
-          },
-          {
-            label: "Freight Charge",
-            category: "Freight",
-            amount: "$800",
-          },
-          {
-            label: "Cargo Insurance",
-            category: "Cargo",
-            amount: "$300",
-          },
-        ]);
+        setFinanceSteps([]);
+        setLoading(false);
       }
     };
     fetchFinanceSteps();
@@ -270,7 +204,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     reminder_before_days: 0,
     auto_remind: false,
   });
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const handleLogisticChange = (
     e: React.ChangeEvent<
@@ -452,7 +386,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
   }, [searchParams]);
 
   return (
-    <Card className={`${className} h-[280px] overflow-y-auto`}>
+    <Card className={`${className} h-[250px] overflow-y-auto`}>
       <CardHeader>
         <div className="mb-0 flex items-center justify-center gap-2">
           <button
@@ -480,7 +414,12 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
         </div>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center overflow-y-auto p-1 pt-0">
-        {steps.length === 0 ? (
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-8">
+            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-500"></div>
+            <p className="mt-2 text-sm text-gray-500">Loading steps...</p>
+          </div>
+        ) : steps.length === 0 ? (
           <>{placeholderContent}</>
         ) : (
           <StepList steps={steps} />
