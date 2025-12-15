@@ -28,6 +28,7 @@ import { FinanceStepModal } from "./FinanceStepModal";
 import { useSearchParams } from "next/navigation";
 
 interface LogisticStepApi {
+  workflow: string;
   theme_title: string;
   estimated_duration: string;
   logistics_service_provider?: string;
@@ -39,6 +40,7 @@ interface LogisticStepApi {
 }
 
 interface FinanceStepApi {
+  workflow: string;
   step_name: string;
   finance_category: string;
   amount: number;
@@ -149,18 +151,21 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
             },
           }
         );
-        console.log("[WorkflowSteps] Logistic steps response:", res.data);
-        const steps: Step[] = ((res.data as LogisticStepApi[]) || [])
-          .slice(0, 3)
-          .map(step => ({
-            label: step.theme_title,
-            duration: step.estimated_duration,
-            provider: step.logistics_service_provider || "-",
-            description: step.description,
-            startAlertDaysBefore: step.start_alert_days_before,
-            notifyEmail: step.notify_email,
-            notifySms: step.notify_sms,
-          }));
+        // console.log("[WorkflowSteps] Logistic steps response:", res.data);
+        const filteredLogisticData = (res.data as LogisticStepApi[]).filter(
+          step => step.workflow === workflowId
+        );
+        const steps: Step[] = (
+          (filteredLogisticData as LogisticStepApi[]) || []
+        ).map(step => ({
+          label: step.theme_title,
+          duration: step.estimated_duration,
+          provider: step.logistics_service_provider || "-",
+          description: step.description,
+          startAlertDaysBefore: step.start_alert_days_before,
+          notifyEmail: step.notify_email,
+          notifySms: step.notify_sms,
+        }));
         setLogisticSteps(steps);
         setLoading(false);
       } catch (err) {
@@ -197,15 +202,18 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           }
         );
         console.log("[WorkflowSteps] Finance steps response:", res.data);
-        const steps: Step[] = ((res.data as FinanceStepApi[]) || [])
-          .slice(0, 3)
-          .map(step => ({
-            label: step.step_name,
-            category: step.finance_category,
-            amount: String(step.amount),
-            reminderBeforeDays: step.reminder_before_days,
-            autoRemind: step.auto_remind,
-          }));
+        const filteredFinanceData = (res.data as FinanceStepApi[]).filter(
+          step => step.workflow === workflowId
+        );
+        const steps: Step[] = (
+          (filteredFinanceData as FinanceStepApi[]) || []
+        ).map(step => ({
+          label: step.step_name,
+          category: step.finance_category,
+          amount: String(step.amount),
+          reminderBeforeDays: step.reminder_before_days,
+          autoRemind: step.auto_remind,
+        }));
         setFinanceSteps(steps);
         setLoading(false);
       } catch (err) {
