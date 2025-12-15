@@ -1,7 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { FiPlus } from "react-icons/fi";
 import { FaTruck, FaMoneyBillWave, FaRegSmileBeam } from "react-icons/fa";
+import {
+  Tag,
+  DollarSign,
+  Clock,
+  Truck,
+  Mail,
+  MessageSquare,
+  Bell,
+  CheckCircle,
+  FileText,
+} from "lucide-react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
 import { WorkflowStepsProps, Vendor, LogisticForm, Step } from "./types";
@@ -11,13 +28,19 @@ import { FinanceStepModal } from "./FinanceStepModal";
 import { useSearchParams } from "next/navigation";
 
 interface LogisticStepApi {
+  workflow: string;
   theme_title: string;
   estimated_duration: string;
   logistics_service_provider?: string;
+  description?: string;
+  start_alert_days_before?: number;
+  notify_email?: boolean;
+  notify_sms?: boolean;
   // ...other fields as needed
 }
 
 interface FinanceStepApi {
+  workflow: string;
   step_name: string;
   finance_category: string;
   amount: number;
@@ -30,6 +53,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
   workflowId,
   initialActiveTab,
   openAddOnMount,
+  className,
 }) => {
   const { data: session } = useSession();
   const token = session?.user?.accessToken;
@@ -51,6 +75,9 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [logisticSteps, setLogisticSteps] = useState<Step[]>([]);
   const [financeSteps, setFinanceSteps] = useState<Step[]>([]);
+
+  const [selectedStep, setSelectedStep] = useState<Step | null>(null);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
 
   // Fallback: if create-workflow stored an instruction in sessionStorage to open add-step,
   // read it and open the modal when this component mounts for the matching workflow.
@@ -90,8 +117,8 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
             },
           }
         );
-        console.log("[WorkflowSteps] Vendors fetch success:", res.data);
-        setVendors(res.data.vendors || []);
+        // console.log("[WorkflowSteps] Vendors fetch success:", res.data);
+        setVendors(res.data || []);
       } catch (err) {
         console.warn("[WorkflowSteps] Vendors fetch failed", err);
         // handle error silently
@@ -124,53 +151,27 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
             },
           }
         );
-        console.log("[WorkflowSteps] Logistic steps response:", res.data);
-        let steps: Step[] = ((res.data as LogisticStepApi[]) || [])
-          .slice(0, 3)
-          .map(step => ({
-            label: step.theme_title,
-            duration: step.estimated_duration,
-            provider: step.logistics_service_provider || "-",
-          }));
-        if (steps.length === 0) {
-          steps = [
-            {
-              label: "Customs Clearance",
-              duration: "2 days",
-              provider: "Alcance Express",
-            },
-            {
-              label: "Port Handling",
-              duration: "1 day",
-              provider: "APM Terminals",
-            },
-            {
-              label: "Inland Delivery",
-              duration: "3 days",
-              provider: "Alcance Express",
-            },
-          ];
-        }
+        // console.log("[WorkflowSteps] Logistic steps response:", res.data);
+        const filteredLogisticData = (res.data as LogisticStepApi[]).filter(
+          step => step.workflow === workflowId
+        );
+        const steps: Step[] = (
+          (filteredLogisticData as LogisticStepApi[]) || []
+        ).map(step => ({
+          label: step.theme_title,
+          duration: step.estimated_duration,
+          provider: step.logistics_service_provider || "-",
+          description: step.description,
+          startAlertDaysBefore: step.start_alert_days_before,
+          notifyEmail: step.notify_email,
+          notifySms: step.notify_sms,
+        }));
         setLogisticSteps(steps);
+        setLoading(false);
       } catch (err) {
         console.error("[WorkflowSteps] Error fetching logistic steps:", err);
-        setLogisticSteps([
-          {
-            label: "Customs Clearance",
-            duration: "2 days",
-            provider: "Alcance Express",
-          },
-          {
-            label: "Port Handling",
-            duration: "1 day",
-            provider: "APM Terminals",
-          },
-          {
-            label: "Inland Delivery",
-            duration: "3 days",
-            provider: "Alcance Express",
-          },
-        ]);
+        setLogisticSteps([]);
+        setLoading(false);
       }
     };
     fetchLogisticSteps();
@@ -201,52 +202,24 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           }
         );
         console.log("[WorkflowSteps] Finance steps response:", res.data);
-        let steps: Step[] = ((res.data as FinanceStepApi[]) || [])
-          .slice(0, 3)
-          .map(step => ({
-            label: step.step_name,
-            category: step.finance_category,
-            amount: String(step.amount),
-          }));
-        if (steps.length === 0) {
-          steps = [
-            {
-              label: "Duty Payment",
-              category: "Custom Duty",
-              amount: "$1200",
-            },
-            {
-              label: "Freight Charge",
-              category: "Freight",
-              amount: "$800",
-            },
-            {
-              label: "Cargo Insurance",
-              category: "Cargo",
-              amount: "$300",
-            },
-          ];
-        }
+        const filteredFinanceData = (res.data as FinanceStepApi[]).filter(
+          step => step.workflow === workflowId
+        );
+        const steps: Step[] = (
+          (filteredFinanceData as FinanceStepApi[]) || []
+        ).map(step => ({
+          label: step.step_name,
+          category: step.finance_category,
+          amount: String(step.amount),
+          reminderBeforeDays: step.reminder_before_days,
+          autoRemind: step.auto_remind,
+        }));
         setFinanceSteps(steps);
+        setLoading(false);
       } catch (err) {
         console.error("[WorkflowSteps] Error fetching finance steps:", err);
-        setFinanceSteps([
-          {
-            label: "Duty Payment",
-            category: "Custom Duty",
-            amount: "$1200",
-          },
-          {
-            label: "Freight Charge",
-            category: "Freight",
-            amount: "$800",
-          },
-          {
-            label: "Cargo Insurance",
-            category: "Cargo",
-            amount: "$300",
-          },
-        ]);
+        setFinanceSteps([]);
+        setLoading(false);
       }
     };
     fetchFinanceSteps();
@@ -269,7 +242,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     reminder_before_days: 0,
     auto_remind: false,
   });
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const handleLogisticChange = (
     e: React.ChangeEvent<
@@ -401,6 +374,8 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
             label: step.step_name,
             category: step.finance_category,
             amount: String(step.amount),
+            reminderBeforeDays: step.reminder_before_days,
+            autoRemind: step.auto_remind,
           }));
         setFinanceSteps(steps);
       }
@@ -451,9 +426,9 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
   }, [searchParams]);
 
   return (
-    <Card>
+    <Card className={`${className} h-[250px] overflow-y-auto`}>
       <CardHeader>
-        <div className="mb-0 flex items-center justify-center gap-4">
+        <div className="mb-0 flex items-center justify-center gap-2">
           <button
             className={`flex items-center gap-1 rounded border px-2 py-1 text-sm font-medium ${
               activeTab === "logistic"
@@ -478,11 +453,22 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           </button>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center p-1 pt-0">
-        {steps.length === 0 ? (
+      <CardContent className="flex flex-col items-center justify-center overflow-y-auto p-1 pt-0">
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-8">
+            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-500"></div>
+            <p className="mt-2 text-sm text-gray-500">Loading steps...</p>
+          </div>
+        ) : steps.length === 0 ? (
           <>{placeholderContent}</>
         ) : (
-          <StepList steps={steps} />
+          <StepList
+            steps={steps}
+            onStepClick={step => {
+              setSelectedStep(step);
+              setShowDetailsModal(true);
+            }}
+          />
         )}
         <button
           className="mt-1 flex items-center gap-1 rounded px-2 py-1 font-semibold text-green-600 transition hover:bg-green-50"
@@ -515,6 +501,159 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
             />
           ))}
       </CardContent>
+
+      <Dialog open={showDetailsModal} onOpenChange={setShowDetailsModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Step Details</DialogTitle>
+          </DialogHeader>
+          {selectedStep && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 rounded-lg border bg-gradient-to-r from-blue-50 to-indigo-50 p-4">
+                <Tag className="h-6 w-6 text-blue-600" />
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {selectedStep.label}
+                  </h3>
+                  <p className="text-sm text-gray-600">Step Details</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {selectedStep.category && (
+                  <div className="flex items-center gap-3 rounded-lg border bg-green-50 p-3">
+                    <FaMoneyBillWave className="h-5 w-5 text-green-600" />
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-green-700">
+                        Category
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.category}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {selectedStep.amount && (
+                  <div className="flex items-center gap-3 rounded-lg border bg-yellow-50 p-3">
+                    <DollarSign className="h-5 w-5 text-yellow-600" />
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-yellow-700">
+                        Amount
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.amount}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {selectedStep.duration && (
+                  <div className="flex items-center gap-3 rounded-lg border bg-purple-50 p-3">
+                    <Clock className="h-5 w-5 text-purple-600" />
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-purple-700">
+                        Duration
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.duration}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {selectedStep.provider && (
+                  <div className="flex items-center gap-3 rounded-lg border bg-blue-50 p-3">
+                    <Truck className="h-5 w-5 text-blue-600" />
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-blue-700">
+                        Provider
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.provider}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {selectedStep.description && (
+                  <div className="flex items-start gap-3 rounded-lg border bg-gray-50 p-3 md:col-span-2">
+                    <FileText className="mt-0.5 h-5 w-5 text-gray-600" />
+                    <div className="flex-1">
+                      <p className="text-xs font-medium uppercase tracking-wide text-gray-700">
+                        Description
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.description}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {selectedStep.startAlertDaysBefore !== undefined && (
+                  <div className="flex items-center gap-3 rounded-lg border bg-orange-50 p-3">
+                    <Bell className="h-5 w-5 text-orange-600" />
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-orange-700">
+                        Alert Days
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.startAlertDaysBefore} days
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {selectedStep.notifyEmail !== undefined && (
+                  <div className="flex items-center gap-3 rounded-lg border bg-indigo-50 p-3">
+                    <Mail className="h-5 w-5 text-indigo-600" />
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-indigo-700">
+                        Email Notify
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.notifyEmail ? "Enabled" : "Disabled"}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {selectedStep.notifySms !== undefined && (
+                  <div className="flex items-center gap-3 rounded-lg border bg-teal-50 p-3">
+                    <MessageSquare className="h-5 w-5 text-teal-600" />
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-teal-700">
+                        SMS Notify
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.notifySms ? "Enabled" : "Disabled"}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {selectedStep.reminderBeforeDays !== undefined && (
+                  <div className="flex items-center gap-3 rounded-lg border bg-red-50 p-3">
+                    <Bell className="h-5 w-5 text-red-600" />
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-red-700">
+                        Reminder Days
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.reminderBeforeDays} days
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {selectedStep.autoRemind !== undefined && (
+                  <div className="flex items-center gap-3 rounded-lg border bg-pink-50 p-3">
+                    <CheckCircle className="h-5 w-5 text-pink-600" />
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-pink-700">
+                        Auto Remind
+                      </p>
+                      <p className="text-sm text-gray-900">
+                        {selectedStep.autoRemind ? "Enabled" : "Disabled"}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 };
