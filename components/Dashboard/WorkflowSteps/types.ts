@@ -2,6 +2,7 @@ export interface WorkflowStepsProps {
   workflowId: string;
   initialActiveTab?: "logistic" | "finance";
   openAddOnMount?: boolean;
+  className?: string;
 }
 
 export interface Vendor {
@@ -15,6 +16,12 @@ export interface Step {
   amount?: string;
   duration?: string;
   provider?: string;
+  description?: string;
+  startAlertDaysBefore?: number;
+  notifyEmail?: boolean;
+  notifySms?: boolean;
+  reminderBeforeDays?: number;
+  autoRemind?: boolean;
 }
 
 export interface LogisticForm {
