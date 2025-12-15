@@ -96,7 +96,7 @@ export default function WorkflowUI() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-6 md:px-8">
+    <div className="h-screen bg-gray-50 px-4 py-6 md:px-8">
       <div className="mx-auto max-w-7xl">
         <Tabs defaultValue="workflows" className="w-full">
           <div className="mb-6 flex flex-col justify-between gap-3 md:flex-row md:items-center">
@@ -114,14 +114,14 @@ export default function WorkflowUI() {
             <CreateWorkflowButton />
           </div>
 
-          <TabsContent value="workflows">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <TabsContent value="workflows" className="h-[calc(100vh-200px)]">
+            <div className="grid h-full grid-cols-1 gap-6 lg:grid-cols-3">
               {/* My Workflows */}
-              <Card className="col-span-2 rounded-lg border-0 bg-white p-6 shadow-sm">
+              <Card className="col-span-2 flex h-full flex-col overflow-y-auto rounded-lg border-0 bg-white p-6 shadow-sm">
                 <h2 className="mb-6 text-center text-xl font-medium text-gray-700">
                   My Workflows
                 </h2>
-                <div className="space-y-4">
+                <div className="flex-1 space-y-4 overflow-y-auto">
                   {workflows.map(workflow => (
                     <div
                       key={workflow.id}
@@ -139,7 +139,7 @@ export default function WorkflowUI() {
               </Card>
 
               {/* Sidebar Cards */}
-              <Card className="col-span-1 overflow-hidden rounded-lg border border-blue-400 bg-white p-0 shadow-sm">
+              <Card className="col-span-1 h-full overflow-y-auto rounded-lg border border-blue-400 bg-white shadow-sm">
                 {workflows.map(workflow => (
                   <Link
                     key={workflow.id}
