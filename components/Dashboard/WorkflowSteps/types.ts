@@ -16,6 +16,12 @@ export interface Step {
   amount?: string;
   duration?: string;
   provider?: string;
+  description?: string;
+  startAlertDaysBefore?: number;
+  notifyEmail?: boolean;
+  notifySms?: boolean;
+  reminderBeforeDays?: number;
+  autoRemind?: boolean;
 }
 
 export interface LogisticForm {
