@@ -115,8 +115,8 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
             },
           }
         );
-        console.log("[WorkflowSteps] Vendors fetch success:", res.data);
-        setVendors(res.data.vendors || []);
+        // console.log("[WorkflowSteps] Vendors fetch success:", res.data);
+        setVendors(res.data || []);
       } catch (err) {
         console.warn("[WorkflowSteps] Vendors fetch failed", err);
         // handle error silently
