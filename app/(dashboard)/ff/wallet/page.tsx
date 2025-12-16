@@ -70,7 +70,7 @@ const getStatusClasses = (status: string) => {
 
 const FFWallet = () => {
   return (
-    <div className="flex-1 overflow-y-auto p-8">
+    <div className="relative h-screen overflow-hidden p-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8">
           <h1 className="mb-2 text-2xl font-black text-gray-900">My Wallet</h1>
@@ -204,7 +204,10 @@ const FFWallet = () => {
                 </thead>
                 <tbody>
                   {transactionHistory.map(transaction => (
-                    <tr className="border-border-light dark:border-border-dark border-b">
+                    <tr
+                      className="border-border-light dark:border-border-dark border-b"
+                      key={transaction.id}
+                    >
                       <td className="p-3 text-sm">{transaction.date}</td>
                       <td className="p-3 text-sm">{transaction.id}</td>
                       <td className="p-3 text-sm">{transaction.description}</td>
@@ -225,6 +228,33 @@ const FFWallet = () => {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* Wallet-only Coming Soon overlay — covers only wallet page content */}
+      <div className="absolute inset-0 z-40 flex items-center justify-center">
+        <div
+          className="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/30 via-white/10 to-transparent backdrop-blur-sm dark:from-slate-900/30 dark:via-slate-900/10"
+          aria-hidden="true"
+        />
+        <div className="border-border-light dark:border-border-dark z-10 mx-4 w-full max-w-2xl transform-gpu overflow-hidden rounded-2xl border bg-white/95 p-10 text-center shadow-2xl dark:bg-slate-900/95">
+          <div className="mb-4 flex items-center justify-center">
+            <span className="relative inline-flex items-center justify-center rounded-full bg-gradient-to-br from-primary/10 to-primary/5 p-4 text-primary">
+              <span className="absolute -inset-2 animate-[spin_8s_linear_infinite] rounded-full bg-gradient-to-r from-primary/20 to-transparent opacity-60" />
+              <Wallet size={36} />
+            </span>
+          </div>
+          <h3 className="mb-2 text-3xl font-extrabold text-gray-900 dark:text-white">
+            Wallet — Coming Soon
+          </h3>
+          <p className="mb-0 text-sm text-gray-600 dark:text-gray-300">
+            We are polishing this experience — new wallet features will arrive
+            soon.
+          </p>
+          <div className="mt-6 flex items-center justify-center">
+            <div className="bg-surface-light dark:bg-surface-dark h-2 w-40 overflow-hidden rounded-full">
+              <div className="h-2 w-1/2 animate-[pulse_2s_infinite] bg-gradient-to-r from-primary to-primary/60" />
             </div>
           </div>
         </div>
