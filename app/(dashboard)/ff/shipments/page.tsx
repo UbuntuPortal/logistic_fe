@@ -628,16 +628,6 @@ export default function ShipmentsListPage() {
                                   <MapPin className="mr-2 h-4 w-4" />
                                   View on Map
                                 </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    router.push(
-                                      `/ff/shipments/${shipment.id}/edit`
-                                    )
-                                  }
-                                >
-                                  <Edit className="mr-2 h-4 w-4" />
-                                  Edit
-                                </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                   onClick={() =>
