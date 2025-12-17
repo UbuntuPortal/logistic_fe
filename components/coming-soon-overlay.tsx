@@ -55,7 +55,7 @@ export function ComingSoonOverlay({
     >
       {/* Backdrop with blur and subtle gradient */}
       <div
-        className="absolute inset-0 bg-white/40 backdrop-blur-md transition-all duration-700 dark:bg-slate-900/60"
+        className="absolute inset-0 bg-white/40 backdrop-blur-sm transition-all duration-700 dark:bg-slate-900/60"
         aria-hidden="true"
       />
 
