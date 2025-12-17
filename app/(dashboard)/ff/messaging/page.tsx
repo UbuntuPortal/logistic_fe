@@ -25,7 +25,9 @@ import {
   Users,
   Video,
   X,
+  MessageSquare,
 } from "lucide-react";
+import { ComingSoonOverlay } from "@/components/coming-soon-overlay";
 
 // Mock data for conversations
 const conversations = [
@@ -363,7 +365,7 @@ const LogisticsMessaging = () => {
   );
 
   return (
-    <div className="flex h-[90vh] bg-gray-50">
+    <div className="relative flex h-[90vh] bg-gray-50">
       {/* Sidebar */}
       <div className="flex w-80 flex-col border-r border-gray-200 bg-white">
         {/* Sidebar Header */}
@@ -754,6 +756,14 @@ const LogisticsMessaging = () => {
           )}
         </div>
       </div>
+      {/* Wallet-only Coming Soon overlay — covers only wallet page content */}
+      {/* Wallet-only Coming Soon overlay — covers only wallet page content */}
+      <ComingSoonOverlay
+        title="Messaging"
+        description="We are polishing this experience — new messaging features will arrive soon."
+        icon={MessageSquare}
+        colorScheme="green"
+      />
     </div>
   );
 };

@@ -16,11 +16,27 @@ export const VendorSelect: React.FC<VendorSelectProps> = ({
 }) => {
   const router = useRouter();
 
-  if (vendors.length === 0) {
-    return (
+  return (
+    <div className="space-y-2">
+      <select
+        name="logistics_service_provider"
+        value={value}
+        onChange={onChange}
+        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-blue-200"
+        required
+      >
+        <option key="select-vendor" value="" disabled>
+          {vendors.length === 0 ? "No vendors available" : "Select vendor"}
+        </option>
+        {vendors.map(vendor => (
+          <option key={vendor.id} value={vendor.id}>
+            {vendor.name}
+          </option>
+        ))}
+      </select>
       <div className="flex items-center justify-center gap-2 rounded-md border border-primary/50 bg-primary/10 p-2">
         <FaTruck className="h-4 w-4 text-primary" />
-        <p className="text-xs text-primary">No vendors available</p>
+        <p className="text-xs text-primary">Add new vendor</p>
         <button
           type="button"
           onClick={() => router.push("/ff/vendors/create")}
@@ -29,25 +45,6 @@ export const VendorSelect: React.FC<VendorSelectProps> = ({
           Create
         </button>
       </div>
-    );
-  }
-
-  return (
-    <select
-      name="logistics_service_provider"
-      value={value}
-      onChange={onChange}
-      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-blue-200"
-      required
-    >
-      <option key="select-vendor" value="" disabled>
-        Select vendor
-      </option>
-      {vendors.map(vendor => (
-        <option key={vendor.id} value={vendor.id}>
-          {vendor.name}
-        </option>
-      ))}
-    </select>
+    </div>
   );
 };
