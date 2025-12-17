@@ -56,6 +56,8 @@ export default function ActivateAccountPage({
 
         const data = await res.json().catch(() => ({}));
 
+        console.log(data);
+
         if (res.ok) {
           return {
             status: "success",
