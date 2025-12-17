@@ -267,13 +267,13 @@ export default function Footer() {
             </div>
             <div className="flex flex-wrap justify-center gap-6 text-sm">
               <Link
-                href={PATH_COMING_SOON}
+                href="/privacy-policy"
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Privacy Policy
               </Link>
               <Link
-                href={PATH_COMING_SOON}
+                href="/terms-of-service"
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Terms of Service

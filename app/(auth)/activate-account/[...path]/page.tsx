@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import {
   Card,
   CardHeader,
@@ -20,14 +19,11 @@ export default function ActivateAccountPage({
 }) {
   const router = useRouter();
   const [progress, setProgress] = useState(0);
-  const [message, setMessage] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    // Extract token as the last segment of the catch-all `path` param.
-    // If user visits /activate-account/uid/token we only take `token`.
     const pathParam = params?.path;
     let token: string | undefined;
+    let t: ReturnType<typeof setInterval> | null = null;
 
     if (Array.isArray(pathParam) && pathParam.length > 0) {
       token = pathParam[pathParam.length - 1];
@@ -36,16 +32,17 @@ export default function ActivateAccountPage({
     }
 
     if (!token) {
-      // No token found in URL — redirect to verify page with failure
       router.replace(
         `/verify-account?status=failed&message=${encodeURIComponent("Invalid activation link")}`
       );
       return;
     }
 
-    // Perform verification and return the result so the timer/redirect can use the
-    // actual response instead of relying on stale closure-captured state.
-    const verify = async (): Promise<{ status: string; message: string }> => {
+    const verify = async (): Promise<{
+      status: "success" | "failed";
+      message: string;
+      hasPassword?: boolean;
+    }> => {
       try {
         const base = process.env.NEXT_PUBLIC_AUTH_API_URL;
         const res = await fetch(`${base}/auth/verify-email/`, {
@@ -54,7 +51,6 @@ export default function ActivateAccountPage({
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          // IMPORTANT: send ONLY the token in the body per backend contract
           body: JSON.stringify({ token }),
         });
 
@@ -64,6 +60,7 @@ export default function ActivateAccountPage({
           return {
             status: "success",
             message: data.message || "Your account has been verified.",
+            hasPassword: data.has_password,
           };
         }
 
@@ -79,23 +76,24 @@ export default function ActivateAccountPage({
       }
     };
 
-    // Run verification, then start a short progress timer and redirect using the
-    // verification result (avoids stale closure values).
     (async () => {
       const result = await verify();
-      setStatus(result.status);
-      setMessage(result.message);
-      // Start a 3s timer to update the
-
-      // progress indicator then redirect to `/verify-account`
+      if (
+        result.status === "success" &&
+        result.hasPassword === false &&
+        token
+      ) {
+        router.replace(`/set-password?token=${encodeURIComponent(token)}`);
+        return;
+      }
       let elapsed = 0;
       const total = 3000; // 3s before redirect
       const interval = 100;
-      const t = setInterval(() => {
+      t = setInterval(() => {
         elapsed += interval;
         setProgress((elapsed / total) * 100);
         if (elapsed >= total) {
-          clearInterval(t);
+          if (t) clearInterval(t);
           router.replace(
             `/verify-account?status=${result.status}&message=${encodeURIComponent(
               result.message ||
@@ -106,11 +104,12 @@ export default function ActivateAccountPage({
           );
         }
       }, interval);
-
-      return () => clearInterval(t);
     })();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      if (t) clearInterval(t);
+    };
   }, [params, router]);
 
   return (

@@ -43,17 +43,34 @@ export const LogisticStepModal: React.FC<LogisticStepModalProps> = ({
           >
             Step Name
           </label>
-          <input
+          <select
             name="name"
             value={logisticForm.name}
             onChange={handleLogisticChange}
-            placeholder="e.g. Customs Clearance"
             className={
               fieldClassName ||
               "rounded border px-3 py-2 text-sm focus:border-purple-400 focus:outline-none focus:ring"
             }
             required
-          />
+          >
+            <option value="" disabled>
+              Select a step name
+            </option>
+            <option value="trucking">Trucking</option>
+            <option value="warehousing">Warehousing</option>
+            <option value="customs clearance">Customs Clearance</option>
+            <option value="rail">Rail</option>
+            <option value="NVOCC">NVOCC</option>
+            <option value="shipping brokerage">Shipping Brokerage</option>
+            <option value="air cargo handling">Air Cargo Handling</option>
+            <option value="insurance">Insurance</option>
+            <option value="consolidation">Consolidation</option>
+            <option value="packaging">Packaging</option>
+            <option value="cross-docking">Cross-Docking</option>
+            <option value="last mile">Last Mile</option>
+            <option value="ground expedite">Ground Expedite</option>
+            <option value="reverse logistics">Reverse Logistics</option>
+          </select>
         </div>
         <div className="flex flex-col gap-2">
           <label
