@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Loader } from "lucide-react";
+import { Edit, Eye, Loader, Trash } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import CreateWorkflowButton from "@/components/workflow-steps/create-workflow-button";
+import { Button } from "@/components/ui/button";
 
 interface ShipmentRequest {
   id: string;
@@ -76,6 +77,37 @@ export default function WorkflowUI() {
     return () => controller.abort();
   }, [session?.user?.accessToken]);
 
+  async function handleWorkflowDelete(id: string) {
+    const token = session?.user?.accessToken;
+
+    if (!token) {
+      setError("No access token found in session");
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/workflows/${id}/`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!res.ok) {
+        const message = await res.text();
+        throw new Error(`Error ${res.status}: ${message}`);
+      }
+
+      setWorkflows(prev => prev.filter(workflow => workflow.id !== id));
+    } catch (err: any) {
+      setError(err.message || "Something went wrong.");
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-white text-gray-600">
@@ -141,9 +173,8 @@ export default function WorkflowUI() {
               {/* Sidebar Cards */}
               <Card className="col-span-1 h-full overflow-y-auto rounded-lg border border-blue-400 bg-white shadow-sm">
                 {workflows.map(workflow => (
-                  <Link
+                  <div
                     key={workflow.id}
-                    href={`/ff/workflow/${workflow.id}`}
                     className="block border-b hover:bg-gray-50"
                   >
                     <div className="flex items-center justify-between border-b p-4">
@@ -154,23 +185,44 @@ export default function WorkflowUI() {
                         SPECIFIED WORKFLOW
                       </span>
                     </div>
-                    <div className="p-4">
-                      <div className="mb-1 font-medium">
-                        {workflow.workflow_name}
+                    <div className="flex items-center justify-between p-4">
+                      <div className="">
+                        <div className="mb-1 font-medium">
+                          {workflow.workflow_name}
+                        </div>
+                        <div className="mb-4 text-xs text-gray-500">
+                          Specified workflow type
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-800">
+                            {workflow.status}
+                          </span>
+                          <span className="rounded bg-blue-100 px-3 py-1 text-sm text-blue-800">
+                            {workflow.shipment_mode}
+                          </span>
+                        </div>
                       </div>
-                      <div className="mb-4 text-xs text-gray-500">
-                        Specified workflow type
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <span className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-800">
-                          Trade FINANCE
-                        </span>
-                        <span className="rounded bg-blue-100 px-3 py-1 text-sm text-blue-800">
-                          {workflow.shipment_mode}
-                        </span>
+                      <div className="flex flex-col items-center gap-2">
+                        <Button
+                          size="icon"
+                          onClick={() => handleWorkflowDelete(workflow.id)}
+                        >
+                          <Trash className="h-4 w-4" />
+                          {/* Delete */}
+                        </Button>
+                        <Button size="icon">
+                          <Edit className="h-4 w-4" />
+                          {/* Edit */}
+                        </Button>
+                        <Button size="icon">
+                          <Link href={`/ff/workflow/${workflow.id}`}>
+                            <Eye className="h-4 w-4" />
+                          </Link>
+                          {/* View */}
+                        </Button>
                       </div>
                     </div>
-                  </Link>
+                  </div>
                 ))}
               </Card>
             </div>

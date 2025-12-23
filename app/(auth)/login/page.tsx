@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -9,7 +9,7 @@ import * as z from "zod";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { getSession, signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import {
   Card,
   CardContent,
@@ -43,6 +43,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const { data: session, status } = useSession();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -66,28 +67,9 @@ function LoginContent() {
         toast.error("Invalid email or password. Please try again.");
       } else {
         toast.success("Login successful");
-        const session = await getSession();
-
-        if (!session || !session.user) {
-          toast.error("Session not found. Please log in again.");
-          return;
-        }
-
-        // Check for callback URL first - it takes priority
         const callbackUrl = searchParams.get("callbackUrl");
         if (callbackUrl) {
           router.push(decodeURIComponent(callbackUrl));
-          return;
-        }
-
-        // Fallback to role-based redirect
-        const role = session?.user?.role;
-        if (role === "beneficial_cargo_owner") {
-          router.push("/bco");
-        } else if (role === "logistics_service_provider") {
-          router.push("/lsp");
-        } else if (role === "freight_forwarder") {
-          router.push("/ff");
         }
       }
     } catch (error: unknown) {
@@ -98,6 +80,24 @@ function LoginContent() {
       setIsLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    const role = session?.user?.role;
+    if (!role) return;
+    const callbackUrl = searchParams.get("callbackUrl");
+    if (callbackUrl) {
+      router.replace(decodeURIComponent(callbackUrl));
+      return;
+    }
+    if (role === "beneficial_cargo_owner") {
+      router.replace("/bco");
+    } else if (role === "logistics_service_provider") {
+      router.replace("/lsp");
+    } else if (role === "freight_forwarder") {
+      router.replace("/ff");
+    }
+  }, [status, session, searchParams, router]);
 
   return (
     <Card className="w-full max-w-md">
