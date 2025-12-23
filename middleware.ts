@@ -8,6 +8,16 @@ const protectedRoutes = [
   { path: "/lsp", roles: ["logistics_service_provider"] },
 ];
 
+function normalizeRole(role?: string) {
+  const r = (role || "").toLowerCase();
+  if (r === "bco" || r === "beneficial_cargo_owner")
+    return "beneficial_cargo_owner";
+  if (r === "ff" || r === "freight_forwarder") return "freight_forwarder";
+  if (r === "lsp" || r === "logistics_service_provider")
+    return "logistics_service_provider";
+  return r;
+}
+
 export async function middleware(request: NextRequest) {
   const session = await auth(); // ✅ This line was missing
   const currentPath = request.nextUrl.pathname;
@@ -25,7 +35,11 @@ export async function middleware(request: NextRequest) {
     }
 
     // If role is not allowed
-    if (!route.roles.includes(session.user.role)) {
+    const role = normalizeRole(
+      // Prefer session.user.role but allow direct role on session for auth() token objects
+      (session as any)?.user?.role ?? (session as any)?.role
+    );
+    if (!route.roles.includes(role)) {
       return NextResponse.redirect(new URL("/login", request.url)); // or "/unauthorized"
     }
   }
