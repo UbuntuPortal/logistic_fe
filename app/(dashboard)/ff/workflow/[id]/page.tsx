@@ -156,7 +156,13 @@ export default function Page() {
               className="bg-primary text-xs text-white"
               onClick={downloadInvoice}
             >
-              {invoiceLoading ? "Downloading..." : "Download Invoice"}
+              {invoiceLoading ? (
+                <div className="flex flex-col items-center space-y-2">
+                  <Loader size={30} className="animate-spin text-white" />
+                </div>
+              ) : (
+                "Download Invoice"
+              )}
             </Button>
           </div>
         </div>
