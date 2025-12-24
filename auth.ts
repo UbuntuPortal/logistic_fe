@@ -134,7 +134,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             accessToken: data.access,
             refreshToken: data.refresh,
             company_logo: data.user.company_logo,
-            accessTokenExpires: Date.now() + 1 * 1000, // 1 hour
+            accessTokenExpires: Date.now() + 60 * 60 * 1000, // 1 hour
           };
 
           return user;

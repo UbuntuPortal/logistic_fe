@@ -1,5 +1,5 @@
 "use client";
-
+import { useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -79,6 +79,30 @@ export default function Page() {
   const searchParams = useSearchParams();
   const tab = searchParams?.get("tab") as "logistic" | "finance" | null;
   const openAdd = searchParams?.get("openAdd") === "true";
+  const [invoiceLoading, setInvoiceLoading] = useState(false);
+
+  const downloadInvoice = async () => {
+    setInvoiceLoading(true);
+    const res = await fetch("/api/invoice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        invoiceNumber: "INV-2025-001",
+        user: { name: "Lambe Boluwatife" },
+        items: [
+          { name: "Event Ticket", price: 5000 },
+          { name: "VIP Access", price: 8000 },
+        ],
+        total: 13000,
+      }),
+    });
+
+    setInvoiceLoading(false);
+
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    window.open(url);
+  };
 
   if (loading) {
     return (
@@ -119,12 +143,22 @@ export default function Page() {
               Workflow ID: {workflow.id}
             </p>
           </div>
-          <Badge
-            className={getStatusColor(workflow.status)}
-            variant="secondary"
-          >
-            {workflow.status}
-          </Badge>
+          <div className="flex flex-col gap-2">
+            <Badge
+              className={getStatusColor(workflow.status)}
+              variant="secondary"
+            >
+              {workflow.status}
+            </Badge>
+
+            <Button
+              variant="outline"
+              className="bg-primary text-xs text-white"
+              onClick={downloadInvoice}
+            >
+              {invoiceLoading ? "Downloading..." : "Download Invoice"}
+            </Button>
+          </div>
         </div>
 
         <p className="leading-relaxed text-gray-700">{workflow.description}</p>
