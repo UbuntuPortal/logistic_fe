@@ -29,6 +29,9 @@ export async function middleware(request: NextRequest) {
   if (route) {
     // If no session, redirect to login
     if (!session) {
+      console.log(
+        `[Middleware] No session for ${currentPath}, redirecting to /login`
+      );
       const signInUrl = new URL("/login", request.url);
       signInUrl.searchParams.set("callbackUrl", currentPath);
       return NextResponse.redirect(signInUrl);
@@ -40,6 +43,9 @@ export async function middleware(request: NextRequest) {
       (session as any)?.user?.role ?? (session as any)?.role
     );
     if (!route.roles.includes(role)) {
+      console.log(
+        `[Middleware] Role mismatch for ${currentPath}. User role: ${role}, required: ${route.roles.join(", ")}, redirecting to /login`
+      );
       return NextResponse.redirect(new URL("/login", request.url)); // or "/unauthorized"
     }
   }
