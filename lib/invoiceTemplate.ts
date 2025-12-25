@@ -85,7 +85,7 @@ export function invoiceHTML(data: any) {
 
     <!-- WATERMARK LOGO -->
     <div class="watermark">
-      <img src="/whiteport.png" />
+      <img src="https://drive.google.com/file/d/1yM6kP4LyjBkhMYqBJDh5ZXRhb0DW0u-9/view?usp=sharing" />
     </div>
 
     <div class="content">

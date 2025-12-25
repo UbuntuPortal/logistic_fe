@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { WorkflowSteps } from "@/components/Dashboard/WorkflowSteps/WorkflowSteps";
+import { toast } from "sonner";
 
 // ======================
 // 🔧 Utility Functions
@@ -82,26 +83,43 @@ export default function Page() {
   const [invoiceLoading, setInvoiceLoading] = useState(false);
 
   const downloadInvoice = async () => {
+    if (!workflow) return;
     setInvoiceLoading(true);
-    const res = await fetch("/api/invoice", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        invoiceNumber: "INV-2025-001",
-        user: { name: "Lambe Boluwatife" },
-        items: [
-          { name: "Event Ticket", price: 5000 },
-          { name: "VIP Access", price: 8000 },
-        ],
-        total: 13000,
-      }),
-    });
+    try {
+      const res = await fetch("/api/invoice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          invoiceNumber: workflow.id.substring(0, 8).toUpperCase(),
+          user: { name: "Lambe Boluwatife" }, // Keep as is or change to real user if available
+          items: [
+            {
+              name: workflow.workflow_name,
+              price: parseFloat(workflow.anticipated_amount) || 0,
+            },
+          ],
+          total: parseFloat(workflow.anticipated_amount) || 0,
+        }),
+      });
 
-    setInvoiceLoading(false);
+      if (!res.ok) {
+        throw new Error("Failed to generate invoice");
+      }
 
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
-    window.open(url);
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `invoice-${workflow.id.substring(0, 8)}.pdf`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+      toast.success("Invoice downloaded successfully");
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to download invoice. Please try again.");
+    } finally {
+      setInvoiceLoading(false);
+    }
   };
 
   if (loading) {
@@ -155,11 +173,13 @@ export default function Page() {
               variant="outline"
               className="bg-primary text-xs text-white"
               onClick={downloadInvoice}
+              disabled={invoiceLoading}
             >
               {invoiceLoading ? (
-                <div className="flex flex-col items-center space-y-2">
-                  <Loader size={30} className="animate-spin text-white" />
-                </div>
+                <>
+                  <Loader size={16} className="mr-2 animate-spin" />
+                  Generating...
+                </>
               ) : (
                 "Download Invoice"
               )}
