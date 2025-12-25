@@ -5,28 +5,39 @@ import { invoiceHTML } from "@/lib/invoiceTemplate";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  const data = await req.json();
+  try {
+    const data = await req.json();
 
-  const browser = await puppeteer.launch({
-    headless: true,
-  });
+    const browser = await puppeteer.launch({
+      headless: true,
+    });
 
-  const page = await browser.newPage();
-  await page.setContent(invoiceHTML(data), {
-    waitUntil: "networkidle0",
-  });
+    const page = await browser.newPage();
+    await page.setContent(invoiceHTML(data), {
+      waitUntil: "networkidle0",
+    });
 
-  const pdf = await page.pdf({
-    format: "A4",
-    printBackground: true,
-  });
+    const pdf = await page.pdf({
+      format: "A4",
+      printBackground: true,
+    });
 
-  await browser.close();
+    await browser.close();
 
-  return new NextResponse(pdf as any, {
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": "attachment; filename=invoice.pdf",
-    },
-  });
+    return new NextResponse(pdf as any, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": "attachment; filename=invoice.pdf",
+      },
+    });
+  } catch (error) {
+    console.error("Invoice generation error:", error);
+    return new NextResponse(
+      JSON.stringify({ error: "Failed to generate invoice" }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
 }

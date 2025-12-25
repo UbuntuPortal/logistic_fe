@@ -11,6 +11,7 @@ export interface Vendor {
 }
 
 export interface Step {
+  id?: number | string;
   label: string;
   category?: string;
   amount?: string;
