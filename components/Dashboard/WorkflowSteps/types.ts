@@ -45,59 +45,27 @@ export interface FinanceStepApi {
   // ...other fields as needed
 }
 
-export interface StepModalProps {
-  activeTab: "logistic" | "finance";
+export interface UnifiedStepModalProps {
   logisticForm: LogisticForm;
-  handleLogisticChange: (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => void;
-  vendors: Vendor[];
-  loading: boolean;
-  handleLogisticSubmit: (e: React.FormEvent) => Promise<void>;
-  setShowModal: React.Dispatch<React.SetStateAction<boolean>>;
   financeForm: {
-    name: string;
+    name?: string;
+    step_name: string;
     finance_category: string;
     amount: string;
     reminder_before_days: number;
     auto_remind: boolean;
   };
-  handleFinanceChange: (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => void;
-  handleFinanceSubmit: (e: React.FormEvent) => Promise<void>;
-}
-
-export interface LogisticStepModalProps {
-  logisticForm: LogisticForm;
   handleLogisticChange: (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) => void;
-  vendors: Vendor[];
-  loading: boolean;
-  handleLogisticSubmit: (e: React.FormEvent) => void;
-  setShowModal: (show: boolean) => void;
-  fieldClassName?: string;
-  labelClassName?: string;
-}
-
-export interface FinanceStepModalProps {
-  financeForm: {
-    name: string;
-    finance_category: string;
-    amount: string;
-    reminder_before_days: number;
-    auto_remind: boolean;
-  };
   handleFinanceChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => void;
+  vendors: Vendor[];
   loading: boolean;
-  handleFinanceSubmit: (e: React.FormEvent) => void;
+  handleSubmit: (e: React.FormEvent) => Promise<void>;
   setShowModal: (show: boolean) => void;
   fieldClassName?: string;
   labelClassName?: string;

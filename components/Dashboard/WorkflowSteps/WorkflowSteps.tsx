@@ -23,8 +23,7 @@ import { useSession } from "next-auth/react";
 import axios from "axios";
 import { WorkflowStepsProps, Vendor, LogisticForm, Step } from "./types";
 import { StepList } from "./StepList";
-import { LogisticStepModal } from "./LogisticStepModal";
-import { FinanceStepModal } from "./FinanceStepModal";
+import { UnifiedStepModal } from "./UnifiedStepModal";
 import { useSearchParams } from "next/navigation";
 
 interface LogisticStepApi {
@@ -262,27 +261,26 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     }));
   };
 
-  const handleLogisticSubmit = async (e: React.FormEvent) => {
+  const handleUnifiedSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("[WorkflowSteps] handleLogisticSubmit triggered");
+    console.log("[WorkflowSteps] handleUnifiedSubmit triggered");
     setLoading(true);
     try {
       const estimated_duration = `${logisticForm.estimatedDurationValue} ${logisticForm.estimatedDurationUnit}`;
-      console.log("[WorkflowSteps] Posting logistic step payload", {
-        workflow: workflowId,
-        theme_title: logisticForm.name,
-        description: logisticForm.description,
-        estimated_duration,
-        logistics_service_provider: logisticForm.logistics_service_provider,
-        start_alert_days_before: logisticForm.startAlertDaysBefore,
-        notify_email: logisticForm.notifyEmail,
-        notify_sms: logisticForm.notifySms,
+      const stepName = logisticForm.name; // Use logistic name for both
+
+      console.log("[WorkflowSteps] Posting unified steps payload", {
+        stepName,
+        logistic: { ...logisticForm, estimated_duration },
+        finance: financeForm,
       });
-      await axios.post(
+
+      // 1. Post Logistic Step
+      const logisticRequest = axios.post(
         `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/logistics-steps/`,
         {
           workflow: workflowId,
-          theme_title: logisticForm.name,
+          theme_title: stepName,
           description: logisticForm.description,
           estimated_duration,
           logistics_service_provider: logisticForm.logistics_service_provider,
@@ -301,35 +299,13 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           },
         }
       );
-      console.log("[WorkflowSteps] Logistic step POST success");
-      setShowModal(false);
-      fetchLogisticSteps();
-    } catch (err) {
-      console.error("[WorkflowSteps] Logistic step POST failed", err);
-      // Optionally show error
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const handleFinanceSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("[WorkflowSteps] handleFinanceSubmit triggered");
-    setLoading(true);
-    try {
-      console.log("[WorkflowSteps] Posting finance step payload", {
-        workflow: workflowId,
-        step_name: financeForm.step_name,
-        finance_category: financeForm.finance_category,
-        amount: financeForm.amount,
-        reminder_before_days: financeForm.reminder_before_days,
-        auto_remind: financeForm.auto_remind,
-      });
-      await axios.post(
+      // 2. Post Finance Step
+      const financeRequest = axios.post(
         `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/finance-steps/`,
         {
           workflow: workflowId,
-          step_name: financeForm.step_name,
+          step_name: stepName,
           finance_category: financeForm.finance_category,
           amount: financeForm.amount,
           reminder_before_days: Number(financeForm.reminder_before_days),
@@ -343,12 +319,40 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           },
         }
       );
-      console.log("[WorkflowSteps] Finance step POST success");
+
+      // Execute both
+      await Promise.all([logisticRequest, financeRequest]);
+
+      console.log("[WorkflowSteps] Unified steps POST success");
       setShowModal(false);
+
+      // Refresh both lists
+      fetchLogisticSteps();
       fetchFinanceSteps();
+
+      // Reset forms
+      setLogisticForm({
+        name: "",
+        description: "",
+        estimatedDurationValue: "",
+        estimatedDurationUnit: "days",
+        logistics_service_provider: "",
+        startAlertDaysBefore: "",
+        notifyEmail: false,
+        notifySms: false,
+      });
+      setFinanceForm({
+        step_name: "",
+        finance_category: "",
+        amount: "",
+        reminder_before_days: 0,
+        auto_remind: false,
+      });
     } catch (err) {
-      console.error("[WorkflowSteps] Finance step POST failed", err);
-      // Optionally show error
+      console.error("[WorkflowSteps] Unified steps POST failed", err);
+      alert(
+        "Failed to create steps. Please ensure all fields are filled correctly."
+      );
     } finally {
       setLoading(false);
     }
@@ -482,29 +486,20 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           <FiPlus className="text-lg text-green-600" />
           ADD NEW STEP
         </button>
-        {showModal &&
-          (activeTab === "logistic" ? (
-            <LogisticStepModal
-              logisticForm={logisticForm}
-              handleLogisticChange={handleLogisticChange}
-              vendors={vendors}
-              loading={loading}
-              handleLogisticSubmit={handleLogisticSubmit}
-              setShowModal={setShowModal}
-              fieldClassName="mb-1 h-8 text-sm px-2 py-1"
-              labelClassName="mb-0 text-xs"
-            />
-          ) : (
-            <FinanceStepModal
-              financeForm={financeForm}
-              handleFinanceChange={handleFinanceChange}
-              loading={loading}
-              handleFinanceSubmit={handleFinanceSubmit}
-              setShowModal={setShowModal}
-              fieldClassName="mb-1 h-8 text-sm px-2 py-1"
-              labelClassName="mb-0 text-xs"
-            />
-          ))}
+        {showModal && (
+          <UnifiedStepModal
+            logisticForm={logisticForm}
+            handleLogisticChange={handleLogisticChange}
+            financeForm={financeForm}
+            handleFinanceChange={handleFinanceChange}
+            vendors={vendors}
+            loading={loading}
+            handleSubmit={handleUnifiedSubmit}
+            setShowModal={setShowModal}
+            fieldClassName="mb-1 h-8 text-sm px-2 py-1"
+            labelClassName="mb-0 text-xs"
+          />
+        )}
       </CardContent>
 
       <Dialog open={showDetailsModal} onOpenChange={setShowDetailsModal}>
