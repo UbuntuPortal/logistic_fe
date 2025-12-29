@@ -1,13 +1,7 @@
 import React from "react";
 import { FaTruck, FaMoneyBillWave, FaRegCheckCircle } from "react-icons/fa";
 
-interface Step {
-  label: string;
-  category?: string;
-  amount?: string;
-  duration?: string;
-  provider?: string;
-}
+import { Step } from "./types";
 
 interface StepListProps {
   steps: Step[];
