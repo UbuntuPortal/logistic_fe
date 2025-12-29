@@ -67,7 +67,7 @@ function LoginContent() {
         toast.error("Invalid email or password. Please try again.");
       } else {
         toast.success("Login successful");
-        const callbackUrl = searchParams.get("callbackUrl");
+        const callbackUrl = searchParams?.get("callbackUrl");
         if (callbackUrl) {
           router.push(decodeURIComponent(callbackUrl));
         }
@@ -85,7 +85,7 @@ function LoginContent() {
     if (status !== "authenticated") return;
     const role = session?.user?.role;
     if (!role) return;
-    const callbackUrl = searchParams.get("callbackUrl");
+    const callbackUrl = searchParams?.get("callbackUrl");
     if (callbackUrl) {
       router.replace(decodeURIComponent(callbackUrl));
       return;

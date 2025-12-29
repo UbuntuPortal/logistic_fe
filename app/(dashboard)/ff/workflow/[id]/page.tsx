@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import axios from "axios";
 import {
   CalendarDays,
   Package,
@@ -20,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { WorkflowSteps } from "@/components/Dashboard/WorkflowSteps/WorkflowSteps";
+import { toast } from "sonner";
 
 // ======================
 // 🔧 Utility Functions
@@ -81,27 +84,101 @@ export default function Page() {
   const openAdd = searchParams?.get("openAdd") === "true";
   const [invoiceLoading, setInvoiceLoading] = useState(false);
 
+  const { data: session } = useSession();
+
   const downloadInvoice = async () => {
+    if (!workflow || !session?.user?.accessToken) return;
     setInvoiceLoading(true);
-    const res = await fetch("/api/invoice", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        invoiceNumber: "INV-2025-001",
-        user: { name: "Lambe Boluwatife" },
-        items: [
-          { name: "Event Ticket", price: 5000 },
-          { name: "VIP Access", price: 8000 },
-        ],
-        total: 13000,
-      }),
-    });
+    try {
+      const token = session.user.accessToken;
 
-    setInvoiceLoading(false);
+      // Fetch Steps
+      const [logisticRes, financeRes] = await Promise.all([
+        axios.get(
+          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/logistics-steps/`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            params: { workflow: workflow.id },
+          }
+        ),
+        axios.get(
+          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/finance-steps/`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            params: { workflow: workflow.id },
+          }
+        ),
+      ]);
 
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
-    window.open(url);
+      const logSteps = (logisticRes.data as any[])
+        .filter(s => s.workflow === workflow.id)
+        .sort((a, b) => a.id - b.id);
+      const finSteps = (financeRes.data as any[])
+        .filter(s => s.workflow === workflow.id)
+        .sort((a, b) => a.id - b.id);
+
+      // Pair steps
+      const pairedSteps = logSteps.map((ls, index) => {
+        const fs = finSteps[index];
+        return {
+          name: ls.theme_title,
+          provider: ls.logistics_service_provider || "-",
+          duration: ls.estimated_duration,
+          category: fs?.finance_category || "-",
+          amount: fs?.amount || 0,
+          description: ls.description,
+        };
+      });
+
+      const res = await fetch("/api/invoice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          invoiceNumber: workflow.id.substring(0, 8).toUpperCase(),
+          user: { name: session.user.name || "Lambe Boluwatife" },
+          workflow: {
+            name: workflow.workflow_name,
+            description: workflow.description,
+            type: workflow.shipment_type,
+            mode: workflow.shipment_mode,
+            duration: workflow.shipment_duration,
+            anticipatedAmount: workflow.anticipated_amount,
+            currency: workflow.currency,
+            status: workflow.status,
+            createdAt: workflow.created_at,
+          },
+          steps: pairedSteps,
+          total:
+            pairedSteps.reduce(
+              (acc, curr) => acc + (parseFloat(curr.amount) || 0),
+              0
+            ) ||
+            parseFloat(workflow.anticipated_amount) ||
+            0,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to generate invoice");
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      const sanitizedWorkflowName = workflow.workflow_name
+        .replace(/[^a-z0-9]/gi, "_")
+        .toLowerCase();
+      link.download = `invoice-${sanitizedWorkflowName}.pdf`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+      toast.success("Invoice downloaded successfully");
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to download invoice. Please try again.");
+    } finally {
+      setInvoiceLoading(false);
+    }
   };
 
   if (loading) {
@@ -155,11 +232,13 @@ export default function Page() {
               variant="outline"
               className="bg-primary text-xs text-white"
               onClick={downloadInvoice}
+              disabled={invoiceLoading}
             >
               {invoiceLoading ? (
-                <div className="flex flex-col items-center space-y-2">
-                  <Loader size={30} className="animate-spin text-white" />
-                </div>
+                <>
+                  <Loader size={16} className="mr-2 animate-spin" />
+                  Generating...
+                </>
               ) : (
                 "Download Invoice"
               )}
