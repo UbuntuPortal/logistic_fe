@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import axios from "axios";
 import {
   CalendarDays,
   Package,
@@ -82,23 +84,77 @@ export default function Page() {
   const openAdd = searchParams?.get("openAdd") === "true";
   const [invoiceLoading, setInvoiceLoading] = useState(false);
 
+  const { data: session } = useSession();
+
   const downloadInvoice = async () => {
-    if (!workflow) return;
+    if (!workflow || !session?.user?.accessToken) return;
     setInvoiceLoading(true);
     try {
+      const token = session.user.accessToken;
+
+      // Fetch Steps
+      const [logisticRes, financeRes] = await Promise.all([
+        axios.get(
+          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/logistics-steps/`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            params: { workflow: workflow.id },
+          }
+        ),
+        axios.get(
+          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/finance-steps/`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            params: { workflow: workflow.id },
+          }
+        ),
+      ]);
+
+      const logSteps = (logisticRes.data as any[])
+        .filter(s => s.workflow === workflow.id)
+        .sort((a, b) => a.id - b.id);
+      const finSteps = (financeRes.data as any[])
+        .filter(s => s.workflow === workflow.id)
+        .sort((a, b) => a.id - b.id);
+
+      // Pair steps
+      const pairedSteps = logSteps.map((ls, index) => {
+        const fs = finSteps[index];
+        return {
+          name: ls.theme_title,
+          provider: ls.logistics_service_provider || "-",
+          duration: ls.estimated_duration,
+          category: fs?.finance_category || "-",
+          amount: fs?.amount || 0,
+          description: ls.description,
+        };
+      });
+
       const res = await fetch("/api/invoice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           invoiceNumber: workflow.id.substring(0, 8).toUpperCase(),
-          user: { name: "Lambe Boluwatife" }, // Keep as is or change to real user if available
-          items: [
-            {
-              name: workflow.workflow_name,
-              price: parseFloat(workflow.anticipated_amount) || 0,
-            },
-          ],
-          total: parseFloat(workflow.anticipated_amount) || 0,
+          user: { name: session.user.name || "Lambe Boluwatife" },
+          workflow: {
+            name: workflow.workflow_name,
+            description: workflow.description,
+            type: workflow.shipment_type,
+            mode: workflow.shipment_mode,
+            duration: workflow.shipment_duration,
+            anticipatedAmount: workflow.anticipated_amount,
+            currency: workflow.currency,
+            status: workflow.status,
+            createdAt: workflow.created_at,
+          },
+          steps: pairedSteps,
+          total:
+            pairedSteps.reduce(
+              (acc, curr) => acc + (parseFloat(curr.amount) || 0),
+              0
+            ) ||
+            parseFloat(workflow.anticipated_amount) ||
+            0,
         }),
       });
 
@@ -110,7 +166,10 @@ export default function Page() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `invoice-${workflow.id.substring(0, 8)}.pdf`;
+      const sanitizedWorkflowName = workflow.workflow_name
+        .replace(/[^a-z0-9]/gi, "_")
+        .toLowerCase();
+      link.download = `invoice-${sanitizedWorkflowName}.pdf`;
       link.click();
       window.URL.revokeObjectURL(url);
       toast.success("Invoice downloaded successfully");
