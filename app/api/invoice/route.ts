@@ -17,6 +17,9 @@ export async function POST(req: Request) {
       waitUntil: "networkidle0",
     });
 
+    // Give a bit more time for base64 images to be fully rendered
+    await new Promise(resolve => setTimeout(resolve, 500));
+
     const pdf = await page.pdf({
       format: "A4",
       printBackground: true,
