@@ -11,11 +11,14 @@ import {
 import { Search, Filter } from "lucide-react";
 import { RequestCard } from "@/components/ff/request-card";
 import { RequestTable } from "@/components/ff/request-table";
+import { DocumentRequestCard } from "@/components/ff/document-request-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { CreateWorkflowDialog } from "@/components/workflow-steps/create-workflow-dialog";
 import { useRouter } from "next/navigation";
 import { useRequests } from "@/hooks/useRequests";
 import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
+
+type DocumentsTab = "pending" | "accepted" | "rejected";
 
 export default function Request() {
   const router = useRouter();
@@ -34,6 +37,15 @@ export default function Request() {
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [activeTab, setActiveTab] = useState("requests");
+  const [documentsTab, setDocumentsTab] = useState<DocumentsTab>("pending");
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const isDocumentBased = (r: any) => {
+    const ci = (r?.credential_invoice ?? "").toString().trim();
+    const pl = (r?.packing_list ?? "").toString().trim();
+    const bol = (r?.bill_of_landing ?? "").toString().trim();
+    return ci.length > 0 && pl.length > 0 && bol.length > 0;
+  };
   const [isWorkflowOpen, setIsWorkflowOpen] = useState(false);
   const [requestId, setRequestId] = useState<string>("");
 
@@ -42,12 +54,23 @@ export default function Request() {
     let filtered = requests;
 
     // Filter by tab
-    if (activeTab === "acceptedRequest") {
+    if (activeTab === "documents") {
+      // Within documents tab, filter by document-based and sub-status
+      filtered = filtered.filter(r => isDocumentBased(r));
+      filtered = filtered.filter(r => {
+        if (documentsTab === "pending") return r.status === "pending";
+        if (documentsTab === "accepted") return r.status === "accepted";
+        if (documentsTab === "rejected") return r.status === "rejected";
+        return true;
+      });
+    } else if (activeTab === "acceptedRequest") {
       filtered = filtered.filter(request => request.status === "accepted");
       // console.log("After accepted filter:", filtered.length);
     } else {
-      // "requests" tab shows only pending requests
-      filtered = filtered.filter(request => request.status === "pending");
+      // "requests" tab shows only pending requests that are NOT document-based
+      filtered = filtered.filter(
+        request => request.status === "pending" && !isDocumentBased(request)
+      );
     }
 
     // Apply search and filter criteria
@@ -75,7 +98,7 @@ export default function Request() {
     });
 
     return finalFiltered;
-  }, [requests, activeTab, searchQuery, modeFilter, typeFilter]);
+  }, [requests, activeTab, documentsTab, searchQuery, modeFilter, typeFilter]);
 
   const handleApplyWorkflow = (id: string) => {
     setRequestId(id);
@@ -190,11 +213,24 @@ export default function Request() {
           <TabsList>
             <TabsTrigger value="requests">
               Clients RFQs (
-              {requests.filter(r => r.status === "pending").length})
+              {
+                requests.filter(
+                  r => r.status === "pending" && !isDocumentBased(r)
+                ).length
+              }
+              )
             </TabsTrigger>
             <TabsTrigger value="acceptedRequest">
               Accepted RFQs (
-              {requests.filter(r => r.status === "accepted").length})
+              {
+                requests.filter(
+                  r => r.status === "accepted" && !isDocumentBased(r)
+                ).length
+              }
+              )
+            </TabsTrigger>
+            <TabsTrigger value="documents">
+              Documents ({requests.filter(r => isDocumentBased(r)).length})
             </TabsTrigger>
           </TabsList>
           <TabsContent value="requests">
@@ -288,6 +324,57 @@ export default function Request() {
                 onAssign={handleAssign}
                 onReject={handleReject}
               />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="documents">
+            <div className="mb-4">
+              <Tabs
+                value={documentsTab}
+                onValueChange={v => setDocumentsTab(v as DocumentsTab)}
+              >
+                <TabsList>
+                  <TabsTrigger value="pending">Pending</TabsTrigger>
+                  <TabsTrigger value="accepted">Accepted</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+
+            {/* Mobile Cards
+            <div className="block space-y-4 lg:hidden">
+              {filteredRequests.map(request => (
+                <DocumentRequestCard
+                  key={request.id}
+
+                  request={request}
+                  onView={handleView}
+                  onReject={handleReject}
+                  onMessage={id => router.push(`/ff/messaging?requestId=${id}`)}
+                />
+              ))}
+              {filteredRequests.length === 0 && (
+                <div className="py-12 text-center text-gray-500">
+                  <p>No document-based requests match your current filters</p>
+                </div>
+              )}
+            </div> */}
+
+            <div className="grid gap-2 lg:grid-cols-2 lg:gap-4">
+              {filteredRequests.map(request => (
+                <DocumentRequestCard
+                  key={request.id}
+                  request={request}
+                  onView={handleView}
+                  onAccept={handleAccept}
+                  onReject={handleReject}
+                  onMessage={id => router.push(`/ff/messaging?requestId=${id}`)}
+                />
+              ))}
+              {filteredRequests.length === 0 && (
+                <div className="py-12 text-center text-gray-500">
+                  <p>No document-based requests match your current filters</p>
+                </div>
+              )}
             </div>
           </TabsContent>
         </Tabs>
