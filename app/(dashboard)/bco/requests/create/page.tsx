@@ -164,6 +164,7 @@ export default function NewRequestPage() {
 
   const [templates, setTemplates] = useState<BcoRequestTemplate[]>([]);
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [isSubmitting, setIsSUbmitting] = useState(false);
   const [templateSearch, setTemplateSearch] = useState("");
   const [newTemplateName, setNewTemplateName] = useState("");
 
@@ -423,6 +424,7 @@ export default function NewRequestPage() {
   };
 
   const handleSubmit = async () => {
+    setIsSUbmitting(true);
     try {
       // Validate freight forwarder selection for both flows
       if (!ffSelection.freightForwarders.length) {
@@ -465,6 +467,8 @@ export default function NewRequestPage() {
             credential_invoice: invoiceUrl,
             packing_list: packingListUrl,
             bill_of_landing: billOfLadingUrl,
+            bco_name: session.data?.user.username,
+            bco_email: session.data?.user.email,
           };
         } catch (uploadError) {
           console.error("Cloudinary upload failed:", uploadError);
@@ -540,7 +544,7 @@ export default function NewRequestPage() {
       );
 
       if (response.ok) {
-        const result = await response.json();
+        // const result = await response.json();
         toast("Request submitted successfully!", {
           description: `Your ${hasUploadedDocuments() && !forceManualFlow ? "document-based" : "manual"} request has been created.`,
           duration: 3000,
@@ -558,6 +562,8 @@ export default function NewRequestPage() {
       toast.error("An error occurred", {
         description: "Please try again later.",
       });
+    } finally {
+      setIsSUbmitting(false);
     }
   };
 
@@ -727,7 +733,8 @@ export default function NewRequestPage() {
             <Button
               onClick={currentStep === 5 ? handleSubmit : nextStep}
               disabled={
-                currentStep > 0 && currentStep < 5 && !isCurrentStepValid()
+                (currentStep > 0 && currentStep < 5 && !isCurrentStepValid()) ||
+                isSubmitting
               }
               className={`flex items-center gap-2 rounded-lg px-8 py-2.5 font-medium ${
                 currentStep > 0 && currentStep < 5 && !isCurrentStepValid()
