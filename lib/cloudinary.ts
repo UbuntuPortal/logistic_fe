@@ -19,12 +19,16 @@ export const uploadToCloudinary = async (
     formData.append("folder", `logistics/${folder}`);
   }
 
-  formData.append("resource_type", "auto");
+  // Fix for PDF upload with q_auto preset error
+  // Use "raw" resource type for PDFs to bypass image transformations like q_auto
+  const isPdf =
+    file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+  const resourceType = isPdf ? "raw" : "auto";
 
   const response = await fetch(
     `https://api.cloudinary.com/v1_1/${
       process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
-    }/auto/upload`,
+    }/${resourceType}/upload`,
     {
       method: "POST",
       body: formData,
@@ -42,6 +46,7 @@ export const uploadToCloudinary = async (
 };
 
 export const deleteFromCloudinary = async (publicId: string): Promise<void> => {
+  console.log("TODO: Implement delete", publicId);
   // Implementation for deletion if needed
   // Note: This requires server-side implementation with your Cloudinary secret key
 };
