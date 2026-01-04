@@ -297,7 +297,6 @@ export default function Request() {
                   key={request.id}
                   request={request}
                   onView={handleView}
-                  // No edit/delete for accepted requests
                 />
               ))}
               {acceptedRequests.length === 0 && (
@@ -309,11 +308,7 @@ export default function Request() {
 
             {/* Desktop Table */}
             <div className="hidden lg:block">
-              <RequestTable
-                requests={acceptedRequests}
-                onView={handleView}
-                // No edit/delete for accepted requests
-              />
+              <RequestTable requests={acceptedRequests} onView={handleView} />
             </div>
           </TabsContent>
         </Tabs>
