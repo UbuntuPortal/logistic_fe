@@ -18,7 +18,7 @@ import {
   Edit,
   Trash,
   ArrowRight,
-  Check,
+  // Check,
   X,
   MessageCircle,
   Cable,
@@ -57,11 +57,11 @@ const priorityStyles = {
 export function RequestCard({
   request,
   onView,
-  onApplyWorkflow,
+  // onApplyWorkflow,
   onEdit,
   onDelete,
   onAssign,
-  onAccept,
+  // onAccept,
   onReject,
   className,
 }: RequestCardProps) {
@@ -190,7 +190,7 @@ export function RequestCard({
               </Button>
             )}
 
-            {onAccept && (
+            {/* {onAccept && (
               <Button
                 variant="outline"
                 size="sm"
@@ -200,7 +200,7 @@ export function RequestCard({
                 <Check className="h-3 w-3" />
                 Accept
               </Button>
-            )}
+            )} */}
           </div>
 
           <DropdownMenu>
@@ -242,12 +242,12 @@ export function RequestCard({
                 </DropdownMenuItem>
               )}
 
-              {onAccept && (
+              {/* {onAccept && (
                 <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
                   <Check className="mr-2 h-4 w-4" />
                   Accept Request
                 </DropdownMenuItem>
-              )}
+              )} */}
 
               {onReject && (
                 <DropdownMenuItem

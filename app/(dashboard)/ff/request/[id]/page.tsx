@@ -26,7 +26,7 @@ export default function RequestDetailsPage() {
 
   // API actions for accept/reject
   const {
-    acceptRequest,
+    // acceptRequest,
     rejectRequest,
     isLoading: isActionLoading,
   } = useRequestActions();
@@ -36,14 +36,14 @@ export default function RequestDetailsPage() {
   };
 
   // Handle accept/reject actions
-  const handleAccept = () => {
-    acceptRequest(requestId);
-    // Navigate back to requests list after action
-    setTimeout(
-      () => router.push(`/ff/shipments/create?requestId=${requestId}`),
-      1000
-    );
-  };
+  // const handleAccept = () => {
+  //   acceptRequest(requestId);
+  //   // Navigate back to requests list after action
+  //   setTimeout(
+  //     () => router.push(`/ff/shipments/create?requestId=${requestId}`),
+  //     1000
+  //   );
+  // };
 
   const handleReject = () => {
     rejectRequest(requestId);
@@ -105,50 +105,47 @@ export default function RequestDetailsPage() {
           <ArrowLeft className="mr-2 h-5 w-5" />
           Request Details
         </Link>
-        {!docBased ? (
-          <div className="flex gap-3">
-            <Button
-              variant="default"
-              onClick={handleApplyWorkflow}
-              className="max-md:!px-2 max-md:text-xs"
-            >
-              Apply Workflow
-            </Button>
-          </div>
-        ) : (
-          <div className="flex gap-3">
-            <Button
-              variant="destructive"
-              onClick={handleReject}
-              disabled={isActionLoading}
-              className="max-md:!px-2 max-md:text-xs"
-            >
-              {isActionLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  REJECTING...
-                </>
-              ) : (
-                "DECLINE REQUEST"
-              )}
-            </Button>
-            <Button
-              variant="default"
-              className="border-0 bg-green-500 hover:bg-green-400 max-md:!px-2 max-md:text-xs"
-              onClick={handleAccept}
-              disabled={isActionLoading}
-            >
-              {isActionLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ACCEPTING...
-                </>
-              ) : (
-                "ACCEPT REQUEST"
-              )}
-            </Button>
-          </div>
-        )}
+
+        <div className="flex gap-3">
+          <Button
+            variant="default"
+            onClick={handleApplyWorkflow}
+            className="max-md:!px-2 max-md:text-xs"
+          >
+            Apply Workflow
+          </Button>
+
+          <Button
+            variant="destructive"
+            onClick={handleReject}
+            disabled={isActionLoading}
+            className="max-md:!px-2 max-md:text-xs"
+          >
+            {isActionLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                REJECTING...
+              </>
+            ) : (
+              "DECLINE REQUEST"
+            )}
+          </Button>
+          {/* <Button
+            variant="default"
+            className="border-0 bg-green-500 hover:bg-green-400 max-md:!px-2 max-md:text-xs"
+            onClick={handleAccept}
+            disabled={isActionLoading}
+          >
+            {isActionLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ACCEPTING...
+              </>
+            ) : (
+              "ACCEPT REQUEST"
+            )}
+          </Button> */}
+        </div>
       </div>
 
       {docBased ? (

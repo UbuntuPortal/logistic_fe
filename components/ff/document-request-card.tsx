@@ -12,12 +12,13 @@ import {
   Download,
   MoreHorizontal,
   Eye,
-  Check,
+  // Check,
   X,
   MessageCircle,
   FileText,
   Calendar,
   User,
+  Cable,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RequestData } from "@/hooks/useRequests";
@@ -45,7 +46,7 @@ const statusStyles: Record<string, string> = {
 export function DocumentRequestCard({
   request,
   onView,
-  onAccept,
+  // onAccept,
   onReject,
   onMessage,
 }: DocumentRequestCardProps) {
@@ -88,7 +89,7 @@ export function DocumentRequestCard({
             >
               <Eye className="mr-2 h-4 w-4" /> View
             </Button>
-            {onAccept && (
+            {/* {onAccept && (
               <Button
                 size="sm"
                 variant="outline"
@@ -96,7 +97,7 @@ export function DocumentRequestCard({
               >
                 <Check className="mr-2 h-4 w-4" /> Accept
               </Button>
-            )}
+            )} */}
             {/* {onReject && (
               <Button size="sm" variant="destructive" onClick={() => onReject?.(request.id)}>
               <X className="mr-2 h-4 w-4" /> Reject
@@ -116,11 +117,15 @@ export function DocumentRequestCard({
               <DropdownMenuItem onClick={() => onMessage?.(request.id)}>
                 <MessageCircle className="mr-2 h-4 w-4" /> Message
               </DropdownMenuItem>
-              {onAccept && (
+              <DropdownMenuItem onClick={() => onView?.(request.id)}>
+                <Cable className="mr-2 h-4 w-4" />
+                Apply Workflow
+              </DropdownMenuItem>
+              {/* {onAccept && (
                 <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
                   <Check className="mr-2 h-4 w-4" /> Accept
                 </DropdownMenuItem>
-              )}
+              )} */}
               {onReject && (
                 <DropdownMenuItem
                   onClick={() => onReject?.(request.id)}
