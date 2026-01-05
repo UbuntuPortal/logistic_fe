@@ -190,7 +190,7 @@ export function DocumentRequestCard({
       {/* Download Documents Mobile View */}
       <Accordion type="single" collapsible className="md:hidden">
         <AccordionItem value="item-1">
-          <AccordionTrigger className="p-3 text-base">
+          <AccordionTrigger className="p-3">
             Download Documents
           </AccordionTrigger>
           <AccordionContent className="grid gap-3 border-t p-3">
