@@ -32,6 +32,8 @@ export default function Request() {
   // Use API requests directly
   const requests = apiRequests;
 
+  // console.log("The deleted request", requests.find(r => r.id === "11d3ff75-4eb4-486d-a3be-965b205d00de"));
+
   // State for filters and search
   const [searchQuery, setSearchQuery] = useState("");
   const [modeFilter, setModeFilter] = useState<string>("all");
