@@ -11,6 +11,7 @@ declare module "next-auth" {
       refreshToken: string;
       accessTokenExpires: number;
       company_logo?: string;
+      bulkRegistration: boolean;
     } & DefaultSession["user"];
   }
 
@@ -22,6 +23,7 @@ declare module "next-auth" {
     country: string;
     refreshToken: string;
     accessTokenExpires: number;
+    bulkRegistration: boolean;
     company_logo?: string;
   }
 }
@@ -37,5 +39,6 @@ declare module "next-auth/jwt" {
     accessTokenExpires: number;
     error?: string;
     company_logo?: string;
+    bulkRegistration: boolean;
   }
 }

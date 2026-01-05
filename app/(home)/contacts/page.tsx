@@ -33,59 +33,59 @@ export default function Contact() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   setSubmitted(true);
+
+  //   try {
+  //     console.log("Form Data Submitted:");
+  //   } catch (error) {
+  //     console.error("Error submitting form:", error);
+  //   } finally {
+  //     setFormData({
+  //       name: "",
+  //       email: "",
+  //       company: "",
+  //       message: "",
+  //     });
+  //   }
+  //   // In a real app, this would send the form data to your backend
+  // };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
+    // In a real app, this would send the form data to your backend
 
     try {
-      console.log("Form Data Submitted:");
+      const formDataToSend = new FormData();
+      formDataToSend.append("name", formData.name);
+      formDataToSend.append("email", formData.email);
+      formDataToSend.append("company", formData.company);
+      formDataToSend.append("message", formData.message);
+      formDataToSend.append(
+        "access_key",
+        "060a88f5-5dc6-404f-b63c-ce94862c1e33"
+      );
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formDataToSend,
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setFormData({
+          name: "",
+          email: "",
+          company: "",
+          message: "",
+        });
+      }
     } catch (error) {
       console.error("Error submitting form:", error);
-    } finally {
-      setFormData({
-        name: "",
-        email: "",
-        company: "",
-        message: "",
-      });
     }
-    // In a real app, this would send the form data to your backend
   };
-
-  //   const handleSubmit = async (e: React.FormEvent) => {
-  //     e.preventDefault();
-  //     setSubmitted(true);
-  //     // In a real app, this would send the form data to your backend
-
-  //     try {
-  //       const formDataToSend = new FormData();
-  //       formDataToSend.append("name", formData.name);
-  //       formDataToSend.append("email", formData.email);
-  //       formDataToSend.append("company", formData.company);
-  //       formDataToSend.append("message", formData.message);
-  //       formDataToSend.append(
-  //         "access_key",
-  //         "060a88f5-5dc6-404f-b63c-ce94862c1e33"
-  //       );
-  //       const response = await fetch("https://api.web3forms.com/submit", {
-  //         method: "POST",
-  //         body: formDataToSend,
-  //       });
-
-  //       const result = await response.json();
-
-  //       if (result.success) {
-  //         setFormData({
-  //           name: "",
-  //           email: "",
-  //           company: "",
-  //           message: "",
-  //         });
-  //       }
-  //     } catch (error) {
-  //       console.error("Error submitting form:", error);
-  //     }
-  //   };
 
   return (
     <div>

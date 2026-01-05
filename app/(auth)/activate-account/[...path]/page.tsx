@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import {
   Card,
   CardHeader,
@@ -20,82 +19,93 @@ export default function ActivateAccountPage({
 }) {
   const router = useRouter();
   const [progress, setProgress] = useState(0);
-  const [message, setMessage] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    // Extract token as the last segment of the catch-all `path` param.
-    // If user visits /activate-account/uid/token we only take `token`.
     const pathParam = params?.path;
-    let token: string | undefined;
+    let intervalId: ReturnType<typeof setInterval> | null = null;
 
-    if (Array.isArray(pathParam) && pathParam.length > 0) {
-      token = pathParam[pathParam.length - 1];
-    } else if (typeof pathParam === "string") {
-      token = pathParam;
-    }
+    // 1️⃣ Extract token safely
+    const token = Array.isArray(pathParam)
+      ? pathParam.at(-1)
+      : typeof pathParam === "string"
+        ? pathParam
+        : undefined;
 
+    // 2️⃣ Guard: invalid or missing token
     if (!token) {
-      // No token found in URL — redirect to verify page with failure
       router.replace(
-        `/verify-account?status=failed&message=${encodeURIComponent("Invalid activation link")}`
+        `/verify-account?status=failed&message=${encodeURIComponent(
+          "Invalid activation link"
+        )}`
       );
       return;
     }
 
-    // Perform verification and return the result so the timer/redirect can use the
-    // actual response instead of relying on stale closure-captured state.
-    const verify = async (): Promise<{ status: string; message: string }> => {
+    // 3️⃣ Verify token with backend
+    const verify = async (): Promise<{
+      status: "success" | "failed";
+      message: string;
+      hasPassword?: boolean;
+    }> => {
       try {
         const base = process.env.NEXT_PUBLIC_AUTH_API_URL;
+
         const res = await fetch(`${base}/auth/verify-email/`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          // IMPORTANT: send ONLY the token in the body per backend contract
           body: JSON.stringify({ token }),
         });
 
         const data = await res.json().catch(() => ({}));
 
-        if (res.ok) {
+        if (!res.ok) {
           return {
-            status: "success",
-            message: data.message || "Your account has been verified.",
+            status: "failed",
+            message: data?.message || data?.detail || "Verification failed.",
           };
         }
 
         return {
-          status: "failed",
-          message: data.message || data.detail || "Verification failed.",
+          status: "success",
+          message: data?.message || "Your account has been verified.",
+          hasPassword: data?.has_password,
         };
-      } catch (err: any) {
+      } catch (error) {
         return {
           status: "failed",
-          message: err?.message || "An unexpected error occurred.",
+          message:
+            error instanceof Error
+              ? error.message
+              : "An unexpected error occurred.",
         };
       }
     };
 
-    // Run verification, then start a short progress timer and redirect using the
-    // verification result (avoids stale closure values).
+    // 4️⃣ Execute verification flow
     (async () => {
       const result = await verify();
-      setStatus(result.status);
-      setMessage(result.message);
-      // Start a 3s timer to update the
 
-      // progress indicator then redirect to `/verify-account`
+      // Redirect immediately if password not set
+      if (result.status === "success" && result.hasPassword === false) {
+        router.replace(`/set-password?token=${encodeURIComponent(token)}`);
+        return;
+      }
+
+      // 5️⃣ Progress animation before redirect
       let elapsed = 0;
-      const total = 3000; // 3s before redirect
-      const interval = 100;
-      const t = setInterval(() => {
-        elapsed += interval;
-        setProgress((elapsed / total) * 100);
+      const total = 3000;
+      const step = 100;
+
+      intervalId = setInterval(() => {
+        elapsed += step;
+        setProgress(Math.min((elapsed / total) * 100, 100));
+
         if (elapsed >= total) {
-          clearInterval(t);
+          if (intervalId) clearInterval(intervalId);
+
           router.replace(
             `/verify-account?status=${result.status}&message=${encodeURIComponent(
               result.message ||
@@ -105,12 +115,13 @@ export default function ActivateAccountPage({
             )}`
           );
         }
-      }, interval);
-
-      return () => clearInterval(t);
+      }, step);
     })();
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // 6️⃣ Cleanup
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
   }, [params, router]);
 
   return (

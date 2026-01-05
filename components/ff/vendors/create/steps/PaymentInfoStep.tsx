@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import {
   CreditCard,
   Clock,
@@ -20,8 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { toast } from "sonner";
-import { useSession } from "next-auth/react";
+import { countries } from "@/lib/countries";
 
 export interface PaymentInfo {
   payment_timing?: "BEFORE" | "AFTER" | string;
@@ -46,44 +45,9 @@ export default function PaymentInfoStep({
   onDataChange,
   onValidationChange,
 }: PaymentInfoStepProps) {
-  const { data: session } = useSession();
-  const [countries, setCountries] = useState<string[]>([]);
-  const [countriesLoading, setCountriesLoading] = useState(true);
+  const [countriesList] = useState<string[]>(countries.map(c => c.name));
 
   useEffect(() => {
-    const fetchCountries = async () => {
-      setCountriesLoading(true);
-      const token = session?.user?.accessToken;
-      if (!token) {
-        toast.error("Authentication required to fetch countries.");
-        setCountriesLoading(false);
-        return;
-      }
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/countries/`,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        const countryData: { name: string }[] = await response.json();
-        if (Array.isArray(countryData)) {
-          setCountries(countryData.map(c => c.name));
-        }
-      } catch (error) {
-        console.error("Failed to fetch countries:", error);
-        toast.error("Failed to fetch countries");
-      } finally {
-        setCountriesLoading(false);
-      }
-    };
-    fetchCountries();
-  }, [session?.user?.accessToken]);
-
-  const validateForm = useCallback(() => {
     const isValid =
       data.payment_timing !== undefined &&
       data.days_due !== "" &&
@@ -93,6 +57,7 @@ export default function PaymentInfoStep({
       data.bank_name !== "" &&
       data.account_number !== "";
     onValidationChange(isValid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     data.payment_timing,
     data.days_due,
@@ -102,10 +67,6 @@ export default function PaymentInfoStep({
     data.bank_name,
     data.account_number,
   ]);
-
-  useEffect(() => {
-    validateForm();
-  }, [validateForm]);
 
   const handleChange = (field: keyof PaymentInfo, value: string) => {
     onDataChange({ ...data, [field]: value });
@@ -255,27 +216,21 @@ export default function PaymentInfoStep({
                 <MapPin className="h-4 w-4" />
                 Country *
               </Label>
-              {countriesLoading ? (
-                <div className="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-400">
-                  Loading countries...
-                </div>
-              ) : (
-                <Select
-                  value={data.country}
-                  onValueChange={value => handleChange("country", value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select country" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {countries.map(country => (
-                      <SelectItem key={country} value={country}>
-                        {country}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+              <Select
+                value={data.country}
+                onValueChange={value => handleChange("country", value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select country" />
+                </SelectTrigger>
+                <SelectContent>
+                  {countriesList.map(country => (
+                    <SelectItem key={country} value={country}>
+                      {country}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Bank Name */}
