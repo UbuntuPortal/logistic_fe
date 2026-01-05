@@ -84,7 +84,7 @@ export function RequestTable({
           <span className="sr-only">Edit</span>
         </Button>
       )}
-      {onAccept && (
+      {onAccept && request.status === "workflow" && (
         <Button
           variant="ghost"
           size="sm"
@@ -133,7 +133,7 @@ export function RequestTable({
               Delete Request
             </DropdownMenuItem>
           )}
-          {onAccept && (
+          {onAccept && request.status === "workflow" && (
             <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
               <Check className="mr-2 h-4 w-4" />
               Accept Request

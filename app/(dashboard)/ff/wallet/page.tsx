@@ -1,4 +1,5 @@
 import { Copy, DollarSign, Landmark, Wallet, Lock, Search } from "lucide-react";
+import { ComingSoonOverlay } from "@/components/coming-soon-overlay";
 
 interface TransactionHistory {
   id: string;
@@ -70,7 +71,7 @@ const getStatusClasses = (status: string) => {
 
 const FFWallet = () => {
   return (
-    <div className="flex-1 overflow-y-auto p-8">
+    <div className="relative h-screen overflow-hidden p-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8">
           <h1 className="mb-2 text-2xl font-black text-gray-900">My Wallet</h1>
@@ -204,7 +205,10 @@ const FFWallet = () => {
                 </thead>
                 <tbody>
                   {transactionHistory.map(transaction => (
-                    <tr className="border-border-light dark:border-border-dark border-b">
+                    <tr
+                      className="border-border-light dark:border-border-dark border-b"
+                      key={transaction.id}
+                    >
                       <td className="p-3 text-sm">{transaction.date}</td>
                       <td className="p-3 text-sm">{transaction.id}</td>
                       <td className="p-3 text-sm">{transaction.description}</td>
@@ -229,6 +233,14 @@ const FFWallet = () => {
           </div>
         </div>
       </div>
+      {/* Wallet-only Coming Soon overlay — covers only wallet page content */}
+      {/* Wallet-only Coming Soon overlay — covers only wallet page content */}
+      <ComingSoonOverlay
+        title="Wallet"
+        description="We are polishing this experience — new wallet features will arrive soon."
+        icon={Wallet}
+        colorScheme="purple"
+      />
     </div>
   );
 };
