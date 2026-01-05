@@ -9,10 +9,6 @@ export const uploadToCloudinary = async (
 ): Promise<string> => {
   const formData = new FormData();
   formData.append("file", file);
-  formData.append(
-    "upload_preset",
-    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!
-  );
 
   // Add folder if provided
   if (folder) {
@@ -23,6 +19,18 @@ export const uploadToCloudinary = async (
   // Use "raw" resource type for PDFs to bypass image transformations like q_auto
   const isPdf =
     file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
+  if (isPdf) {
+    formData.append(
+      "upload_preset",
+      process.env.NEXT_PUBLIC_CLOUDINARY_PDF_UPLOAD_PRESET!
+    );
+  } else {
+    formData.append(
+      "upload_preset",
+      process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!
+    );
+  }
   const resourceType = isPdf ? "raw" : "auto";
 
   const response = await fetch(
@@ -34,6 +42,13 @@ export const uploadToCloudinary = async (
       body: formData,
     }
   );
+  console.log("Upload request:", formData.get("upload_preset"));
+  console.log(
+    `https://api.cloudinary.com/v1_1/${
+      process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
+    }/${resourceType}/upload`
+  );
+  console.log("Upload response:", response);
 
   if (!response.ok) {
     const error = await response.text();
@@ -42,6 +57,7 @@ export const uploadToCloudinary = async (
   }
 
   const data: CloudinaryUploadResponse = await response.json();
+  console.log("Upload successful:", data.secure_url);
   return data.secure_url;
 };
 
