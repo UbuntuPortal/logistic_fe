@@ -44,6 +44,7 @@ import RequestInfoStep, {
 import { useStepContext } from "@/components/shared/StepContext";
 import StepHeader from "@/components/shared/StepHeader";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 
 // Step configuration for headers
 const allSteps = [
@@ -167,6 +168,7 @@ export default function NewRequestPage() {
   const [isSubmitting, setIsSUbmitting] = useState(false);
   const [templateSearch, setTemplateSearch] = useState("");
   const [newTemplateName, setNewTemplateName] = useState("");
+  const queryClient = useQueryClient();
 
   const loadTemplates = () => {
     try {
@@ -549,6 +551,7 @@ export default function NewRequestPage() {
           description: `Your ${hasUploadedDocuments() && !forceManualFlow ? "document-based" : "manual"} request has been created.`,
           duration: 3000,
         });
+        queryClient.invalidateQueries({ queryKey: ["requests"] });
         // console.log("Submission successful:", result);
         router.push("/bco/requests");
       } else {
