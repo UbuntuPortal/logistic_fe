@@ -75,7 +75,6 @@ function LoginContent() {
     } catch (error: unknown) {
       if (error instanceof Error)
         toast.error("An error occurred during login. Please try again.");
-      // console.log(error);
     } finally {
       setIsLoading(false);
     }
@@ -83,19 +82,33 @@ function LoginContent() {
 
   useEffect(() => {
     if (status !== "authenticated") return;
+
     const role = session?.user?.role;
     if (!role) return;
-    const callbackUrl = searchParams?.get("callbackUrl");
+
+    // 1. Force bulk registration completion for freight forwarders
+    if (role === "freight_forwarder" && session?.user?.bulkRegistration) {
+      router.replace("/complete-registration");
+      return;
+    }
+
+    // 2. Redirect to callback URL if present
+    const callbackUrl = searchParams.get("callbackUrl");
     if (callbackUrl) {
       router.replace(decodeURIComponent(callbackUrl));
       return;
     }
-    if (role === "beneficial_cargo_owner") {
-      router.replace("/bco");
-    } else if (role === "logistics_service_provider") {
-      router.replace("/lsp");
-    } else if (role === "freight_forwarder") {
-      router.replace("/ff");
+
+    // 3. Role-based redirects
+    const roleRedirectMap: Record<string, string> = {
+      beneficial_cargo_owner: "/bco",
+      logistics_service_provider: "/lsp",
+      freight_forwarder: "/ff",
+    };
+
+    const redirectPath = roleRedirectMap[role];
+    if (redirectPath) {
+      router.replace(redirectPath);
     }
   }, [status, session, searchParams, router]);
 
