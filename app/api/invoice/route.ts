@@ -8,9 +8,23 @@ export async function POST(req: Request) {
   try {
     const data = await req.json();
 
-    const browser = await puppeteer.launch({
-      headless: true,
-    });
+    let browser;
+
+    if (process.env.NODE_ENV === "production") {
+      const chromium = require("@sparticuz/chromium");
+      const puppeteer = require("puppeteer-core");
+
+      browser = await puppeteer.launch({
+        args: chromium.args,
+        defaultViewport: chromium.defaultViewport,
+        executablePath: await chromium.executablePath(),
+        headless: chromium.headless,
+      });
+    } else {
+      browser = await puppeteer.launch({
+        headless: true,
+      });
+    }
 
     const page = await browser.newPage();
     await page.setContent(invoiceHTML(data), {
