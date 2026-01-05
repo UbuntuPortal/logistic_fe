@@ -368,6 +368,7 @@ export default function Request() {
                   request={request}
                   onView={handleView}
                   onAccept={handleAccept}
+                  onApplyWorkflow={handleApplyWorkflow}
                   onReject={handleReject}
                   onMessage={id => router.push(`/ff/messaging?requestId=${id}`)}
                 />
