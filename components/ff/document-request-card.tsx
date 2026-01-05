@@ -35,6 +35,7 @@ interface DocumentRequestCardProps {
   onAccept?: (id: string) => void;
   onReject?: (id: string) => void;
   onMessage?: (id: string) => void;
+  onApplyWorkflow?: (id: string) => void;
 }
 
 const statusStyles: Record<string, string> = {
@@ -46,6 +47,7 @@ const statusStyles: Record<string, string> = {
 export function DocumentRequestCard({
   request,
   onView,
+  onApplyWorkflow,
   // onAccept,
   onReject,
   onMessage,
@@ -117,10 +119,12 @@ export function DocumentRequestCard({
               <DropdownMenuItem onClick={() => onMessage?.(request.id)}>
                 <MessageCircle className="mr-2 h-4 w-4" /> Message
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onView?.(request.id)}>
-                <Cable className="mr-2 h-4 w-4" />
-                Apply Workflow
-              </DropdownMenuItem>
+              {onApplyWorkflow && (
+                <DropdownMenuItem onClick={() => onView?.(request.id)}>
+                  <Cable className="mr-2 h-4 w-4" />
+                  Apply Workflow
+                </DropdownMenuItem>
+              )}
               {/* {onAccept && (
                 <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
                   <Check className="mr-2 h-4 w-4" /> Accept

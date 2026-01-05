@@ -57,7 +57,7 @@ const priorityStyles = {
 export function RequestCard({
   request,
   onView,
-  // onApplyWorkflow,
+  onApplyWorkflow,
   onEdit,
   onDelete,
   onAssign,
@@ -221,10 +221,12 @@ export function RequestCard({
                 Message
               </DropdownMenuItem>
 
-              <DropdownMenuItem onClick={() => onView?.(request.id)}>
-                <Cable className="mr-2 h-4 w-4" />
-                Apply Workflow
-              </DropdownMenuItem>
+              {onApplyWorkflow && (
+                <DropdownMenuItem onClick={() => onView?.(request.id)}>
+                  <Cable className="mr-2 h-4 w-4" />
+                  Apply Workflow
+                </DropdownMenuItem>
+              )}
 
               {onEdit && (
                 <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
