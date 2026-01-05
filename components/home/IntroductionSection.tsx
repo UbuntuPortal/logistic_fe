@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ArrowRight, Award, Users, Globe, TrendingUp } from "lucide-react";
-import { motion } from "framer";
+import { motion } from "framer-motion";
 
 export default function IntroductionSection() {
   const achievements = [

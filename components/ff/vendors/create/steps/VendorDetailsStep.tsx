@@ -37,6 +37,7 @@ export default function VendorDetailsStep({
     isLoading: servicesLoading,
     error,
   } = useServices();
+
   const createServiceMutation = useCreateService();
   const [showAddService, setShowAddService] = useState(false);
   const [newServiceName, setNewServiceName] = useState("");
@@ -53,9 +54,11 @@ export default function VendorDetailsStep({
     validateForm();
   }, [validateForm]);
 
-  if (error) {
-    toast.error("Failed to fetch services. Please try again.");
-  }
+  useEffect(() => {
+    if (error) {
+      toast.error("Failed to fetch services. Please try again.");
+    }
+  }, [error]);
 
   const handleChange = (field: keyof VendorDetailsInfo, value: any) => {
     onDataChange({ ...data, [field]: value });
