@@ -145,7 +145,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { motion } from "framer";
+import { motion } from "framer-motion";
 
 export default function HeroSection() {
   const router = useRouter();
