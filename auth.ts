@@ -13,6 +13,7 @@ interface CustomUser {
   role: string;
   company_logo?: string;
   accessTokenExpires: number;
+  bulkRegistration: boolean;
 }
 
 async function fetchWithTimeout(
@@ -119,6 +120,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           );
           const data: any = await response.json().catch(() => null);
 
+          console.log("data", data);
+
           if (!response.ok) {
             throw new Error(
               (data && (data.message as string)) || "Invalid login credentials"
@@ -135,8 +138,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             refreshToken: data.refresh,
             company_logo: data.user.company_logo,
             accessTokenExpires: Date.now() + 60 * 60 * 1000, // 1 hour
+            bulkRegistration: data.user.bulk_registered,
           };
-
+          // wsrdyth
           return user;
         } catch (error: unknown) {
           if (error instanceof Error) {
@@ -177,6 +181,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           role: user.role ?? token.role,
           company_logo: user.company_logo ?? token.company_logo,
           error: undefined, // Clear any previous errors
+          bulkRegistration: user.bulkRegistration ?? token.bulkRegistration,
         };
 
         return newToken;
@@ -223,6 +228,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           refreshToken: "",
           company_logo: token.company_logo as string,
           accessTokenExpires: token.accessTokenExpires as number,
+          bulkRegistration: token.bulkRegistration as boolean,
         };
       } else {
       }
