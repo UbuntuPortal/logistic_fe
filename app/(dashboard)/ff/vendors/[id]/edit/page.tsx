@@ -21,6 +21,9 @@ export default function EditVendorPage() {
   const vendorId = params.id as string;
 
   const { data: vendors = [], isLoading, error } = useVendors();
+
+  console.log("Vendors data:", vendors);
+
   const updateVendorMutation = useUpdateVendor();
 
   const vendor = vendors.find(v => v.vendor_id === vendorId);
@@ -52,7 +55,10 @@ export default function EditVendorPage() {
       setVendorDetails({
         name: vendor.name,
         email: vendor?.email ?? "",
-        service_ids: vendor.service_ids.map(id => id.toString()),
+        service_ids:
+          vendor?.services
+            ?.map(service => service?.id)
+            .filter(id => id !== undefined) ?? [],
       });
 
       setPaymentInfo({

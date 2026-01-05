@@ -13,12 +13,27 @@ interface CustomUser {
   role: string;
   company_logo?: string;
   accessTokenExpires: number;
+  bulkRegistration: boolean;
+}
+
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit = {},
+  timeoutMs = 10000
+) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(id);
+  }
 }
 
 // Helper to refresh token
 async function refreshAccessToken(token: JWT): Promise<JWT> {
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/refresh/`,
       {
         method: "POST",
@@ -29,7 +44,8 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
         body: JSON.stringify({
           refresh: token.refreshToken,
         }),
-      }
+      },
+      10000
     );
 
     if (!response.ok) {
@@ -41,14 +57,18 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
 
     const data = await response.json();
 
-    // Update token with new access token and expiration
+    const newRefreshToken =
+      (data && (data.refresh as string)) || (token.refreshToken as string);
+    const expiresInSeconds =
+      data?.expires_in ?? data?.access_expires_in ?? 3600;
+
     return {
       ...token,
-      accessToken: data.access,
-      accessTokenExpires: Date.now() + (data.expires_in || 3600) * 1000, // Default to 1 hour if expires_in not provided
+      accessToken: data.access as string,
+      refreshToken: newRefreshToken,
+      accessTokenExpires: Date.now() + expiresInSeconds * 1000,
     };
-  } catch (error) {
-    // Return token with error to trigger re-authentication
+  } catch {
     return {
       ...token,
       error: "RefreshAccessTokenError",
@@ -86,29 +106,26 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
           // (debug logs removed)
 
-          const response = await fetch(url, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
+          const response = await fetchWithTimeout(
+            url,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+              body: JSON.stringify(requestBody),
             },
-            body: JSON.stringify(requestBody),
-          });
+            10000
+          );
+          const data: any = await response.json().catch(() => null);
 
-          // Read response as text and try to parse JSON once so we can log it regardless
-          const responseText = await response.text();
-          let data: any = null;
-          try {
-            data = responseText ? JSON.parse(responseText) : null;
-          } catch (parseErr) {
-            data = responseText;
-          }
-
-          // (debug logs removed)
+          console.log("data", data);
 
           if (!response.ok) {
-            const errorData = data;
-            throw new Error(errorData?.message || "Invalid login credentials");
+            throw new Error(
+              (data && (data.message as string)) || "Invalid login credentials"
+            );
           }
 
           const user: CustomUser = {
@@ -120,9 +137,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             accessToken: data.access,
             refreshToken: data.refresh,
             company_logo: data.user.company_logo,
-            accessTokenExpires: Date.now() + data.expires_in * 1000,
+            accessTokenExpires: Date.now() + 60 * 60 * 1000, // 1 hour
+            bulkRegistration: data.user.bulk_registered,
           };
-
+          // wsrdyth
           return user;
         } catch (error: unknown) {
           if (error instanceof Error) {
@@ -163,6 +181,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           role: user.role ?? token.role,
           company_logo: user.company_logo ?? token.company_logo,
           error: undefined, // Clear any previous errors
+          bulkRegistration: user.bulkRegistration ?? token.bulkRegistration,
         };
 
         return newToken;
@@ -198,8 +217,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session: Session;
       token: JWT;
     }): Promise<Session> {
-      // Always populate session if we have token data, regardless of errors
-      // Only check for critical missing data
       if (token.id) {
         session.user = {
           id: token.id as string,
@@ -208,9 +225,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           username: token.username as string,
           role: token.role as string,
           accessToken: token.accessToken as string,
-          refreshToken: token.refreshToken as string,
+          refreshToken: "",
           company_logo: token.company_logo as string,
           accessTokenExpires: token.accessTokenExpires as number,
+          bulkRegistration: token.bulkRegistration as boolean,
         };
       } else {
       }
