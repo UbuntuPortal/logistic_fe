@@ -23,11 +23,11 @@ import { useSession } from "next-auth/react";
 import axios from "axios";
 import { WorkflowStepsProps, Vendor, LogisticForm, Step } from "./types";
 import { StepList } from "./StepList";
-import { LogisticStepModal } from "./LogisticStepModal";
-import { FinanceStepModal } from "./FinanceStepModal";
+import { UnifiedStepModal } from "./UnifiedStepModal";
 import { useSearchParams } from "next/navigation";
 
 interface LogisticStepApi {
+  id: number;
   workflow: string;
   theme_title: string;
   estimated_duration: string;
@@ -40,6 +40,7 @@ interface LogisticStepApi {
 }
 
 interface FinanceStepApi {
+  id: number;
   workflow: string;
   step_name: string;
   finance_category: string;
@@ -78,6 +79,11 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
 
   const [selectedStep, setSelectedStep] = useState<Step | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [stepToDelete, setStepToDelete] = useState<{
+    id: string | number;
+    type: "logistic" | "finance";
+  } | null>(null);
 
   // Fallback: if create-workflow stored an instruction in sessionStorage to open add-step,
   // read it and open the modal when this component mounts for the matching workflow.
@@ -104,6 +110,82 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     }
   }, [workflowId]);
 
+  const fetchLogisticSteps = async () => {
+    if (!token) return;
+    try {
+      console.log(
+        "[WorkflowSteps] Fetching logistic steps for workflow:",
+        workflowId
+      );
+      const res = await axios.get(
+        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/logistics-steps/`,
+        {
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+            Accept: "application/json",
+          },
+          params: { workflow: workflowId },
+        }
+      );
+      const filteredLogisticData = (res.data as LogisticStepApi[]).filter(
+        step => step.workflow === workflowId
+      );
+      const steps: Step[] = filteredLogisticData.map(step => ({
+        id: step.id,
+        label: step.theme_title,
+        duration: step.estimated_duration,
+        provider: step.logistics_service_provider || "-",
+        description: step.description,
+        startAlertDaysBefore: step.start_alert_days_before,
+        notifyEmail: step.notify_email,
+        notifySms: step.notify_sms,
+      }));
+      setLogisticSteps(steps);
+      setLoading(false);
+    } catch (err) {
+      console.error("[WorkflowSteps] Error fetching logistic steps:", err);
+      setLogisticSteps([]);
+      setLoading(false);
+    }
+  };
+
+  const fetchFinanceSteps = async () => {
+    if (!token) return;
+    try {
+      console.log(
+        "[WorkflowSteps] Fetching finance steps for workflow:",
+        workflowId
+      );
+      const res = await axios.get(
+        `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/finance-steps/`,
+        {
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+            Accept: "application/json",
+          },
+          params: { workflow: workflowId },
+        }
+      );
+      const filteredFinanceData = (res.data as FinanceStepApi[]).filter(
+        step => step.workflow === workflowId
+      );
+      const steps: Step[] = filteredFinanceData.map(step => ({
+        id: step.id,
+        label: step.step_name,
+        category: step.finance_category,
+        amount: String(step.amount),
+        reminderBeforeDays: step.reminder_before_days,
+        autoRemind: step.auto_remind,
+      }));
+      setFinanceSteps(steps);
+      setLoading(false);
+    } catch (err) {
+      console.error("[WorkflowSteps] Error fetching finance steps:", err);
+      setFinanceSteps([]);
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (!token) return;
     console.log("[WorkflowSteps] Fetching vendors...");
@@ -117,112 +199,20 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
             },
           }
         );
-        // console.log("[WorkflowSteps] Vendors fetch success:", res.data);
         setVendors(res.data || []);
       } catch (err) {
         console.warn("[WorkflowSteps] Vendors fetch failed", err);
-        // handle error silently
       }
     };
     fetchVendors();
   }, [token]);
 
   useEffect(() => {
-    if (!token || activeTab !== "logistic") return;
-    console.log(
-      "[WorkflowSteps] useEffect logistic steps triggered. Active tab:",
-      activeTab
-    );
-    const fetchLogisticSteps = async () => {
-      try {
-        console.log(
-          "[WorkflowSteps] Fetching logistic steps for workflow:",
-          workflowId
-        );
-        const res = await axios.get(
-          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/logistics-steps/`,
-          {
-            headers: {
-              Authorization: token ? `Bearer ${token}` : "",
-              Accept: "application/json",
-            },
-            params: {
-              workflow: workflowId,
-            },
-          }
-        );
-        // console.log("[WorkflowSteps] Logistic steps response:", res.data);
-        const filteredLogisticData = (res.data as LogisticStepApi[]).filter(
-          step => step.workflow === workflowId
-        );
-        const steps: Step[] = (
-          (filteredLogisticData as LogisticStepApi[]) || []
-        ).map(step => ({
-          label: step.theme_title,
-          duration: step.estimated_duration,
-          provider: step.logistics_service_provider || "-",
-          description: step.description,
-          startAlertDaysBefore: step.start_alert_days_before,
-          notifyEmail: step.notify_email,
-          notifySms: step.notify_sms,
-        }));
-        setLogisticSteps(steps);
-        setLoading(false);
-      } catch (err) {
-        console.error("[WorkflowSteps] Error fetching logistic steps:", err);
-        setLogisticSteps([]);
-        setLoading(false);
-      }
-    };
-    fetchLogisticSteps();
-  }, [token, activeTab, workflowId]);
-
-  useEffect(() => {
-    if (!token || activeTab !== "finance") return;
-    console.log(
-      "[WorkflowSteps] useEffect finance steps triggered. Active tab:",
-      activeTab
-    );
-    const fetchFinanceSteps = async () => {
-      try {
-        console.log(
-          "[WorkflowSteps] Fetching finance steps for workflow:",
-          workflowId
-        );
-        const res = await axios.get(
-          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/finance-steps/`,
-          {
-            headers: {
-              Authorization: token ? `Bearer ${token}` : "",
-              Accept: "application/json",
-            },
-            params: {
-              workflow: workflowId,
-            },
-          }
-        );
-        console.log("[WorkflowSteps] Finance steps response:", res.data);
-        const filteredFinanceData = (res.data as FinanceStepApi[]).filter(
-          step => step.workflow === workflowId
-        );
-        const steps: Step[] = (
-          (filteredFinanceData as FinanceStepApi[]) || []
-        ).map(step => ({
-          label: step.step_name,
-          category: step.finance_category,
-          amount: String(step.amount),
-          reminderBeforeDays: step.reminder_before_days,
-          autoRemind: step.auto_remind,
-        }));
-        setFinanceSteps(steps);
-        setLoading(false);
-      } catch (err) {
-        console.error("[WorkflowSteps] Error fetching finance steps:", err);
-        setFinanceSteps([]);
-        setLoading(false);
-      }
-    };
-    fetchFinanceSteps();
+    if (activeTab === "logistic") {
+      fetchLogisticSteps();
+    } else {
+      fetchFinanceSteps();
+    }
   }, [token, activeTab, workflowId]);
 
   const [logisticForm, setLogisticForm] = useState<LogisticForm>({
@@ -271,27 +261,26 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     }));
   };
 
-  const handleLogisticSubmit = async (e: React.FormEvent) => {
+  const handleUnifiedSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("[WorkflowSteps] handleLogisticSubmit triggered");
+    console.log("[WorkflowSteps] handleUnifiedSubmit triggered");
     setLoading(true);
     try {
       const estimated_duration = `${logisticForm.estimatedDurationValue} ${logisticForm.estimatedDurationUnit}`;
-      console.log("[WorkflowSteps] Posting logistic step payload", {
-        workflow: workflowId,
-        theme_title: logisticForm.name,
-        description: logisticForm.description,
-        estimated_duration,
-        logistics_service_provider: logisticForm.logistics_service_provider,
-        start_alert_days_before: logisticForm.startAlertDaysBefore,
-        notify_email: logisticForm.notifyEmail,
-        notify_sms: logisticForm.notifySms,
+      const stepName = logisticForm.name; // Use logistic name for both
+
+      console.log("[WorkflowSteps] Posting unified steps payload", {
+        stepName,
+        logistic: { ...logisticForm, estimated_duration },
+        finance: financeForm,
       });
-      await axios.post(
+
+      // 1. Post Logistic Step
+      const logisticRequest = axios.post(
         `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/logistics-steps/`,
         {
           workflow: workflowId,
-          theme_title: logisticForm.name,
+          theme_title: stepName,
           description: logisticForm.description,
           estimated_duration,
           logistics_service_provider: logisticForm.logistics_service_provider,
@@ -310,34 +299,13 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           },
         }
       );
-      console.log("[WorkflowSteps] Logistic step POST success");
-      setShowModal(false);
-    } catch (err) {
-      console.error("[WorkflowSteps] Logistic step POST failed", err);
-      // Optionally show error
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const handleFinanceSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("[WorkflowSteps] handleFinanceSubmit triggered");
-    setLoading(true);
-    try {
-      console.log("[WorkflowSteps] Posting finance step payload", {
-        workflow: workflowId,
-        step_name: financeForm.step_name,
-        finance_category: financeForm.finance_category,
-        amount: financeForm.amount,
-        reminder_before_days: financeForm.reminder_before_days,
-        auto_remind: financeForm.auto_remind,
-      });
-      await axios.post(
+      // 2. Post Finance Step
+      const financeRequest = axios.post(
         `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/finance-steps/`,
         {
           workflow: workflowId,
-          step_name: financeForm.step_name,
+          step_name: stepName,
           finance_category: financeForm.finance_category,
           amount: financeForm.amount,
           reminder_before_days: Number(financeForm.reminder_before_days),
@@ -351,37 +319,78 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           },
         }
       );
-      console.log("[WorkflowSteps] Finance step POST success");
+
+      // Execute both
+      await Promise.all([logisticRequest, financeRequest]);
+
+      console.log("[WorkflowSteps] Unified steps POST success");
       setShowModal(false);
-      // Refetch finance steps after successful POST
-      if (activeTab === "finance") {
-        console.log("[WorkflowSteps] Refetching finance steps after POST");
-        const res = await axios.get(
-          `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/finance-steps/`,
-          {
-            headers: {
-              Authorization: token ? `Bearer ${token}` : "",
-              Accept: "application/json",
-            },
-            params: {
-              workflow: workflowId,
-            },
-          }
-        );
-        const steps: Step[] = ((res.data as FinanceStepApi[]) || [])
-          .slice(0, 3)
-          .map(step => ({
-            label: step.step_name,
-            category: step.finance_category,
-            amount: String(step.amount),
-            reminderBeforeDays: step.reminder_before_days,
-            autoRemind: step.auto_remind,
-          }));
-        setFinanceSteps(steps);
+
+      // Refresh both lists
+      fetchLogisticSteps();
+      fetchFinanceSteps();
+
+      // Reset forms
+      setLogisticForm({
+        name: "",
+        description: "",
+        estimatedDurationValue: "",
+        estimatedDurationUnit: "days",
+        logistics_service_provider: "",
+        startAlertDaysBefore: "",
+        notifyEmail: false,
+        notifySms: false,
+      });
+      setFinanceForm({
+        step_name: "",
+        finance_category: "",
+        amount: "",
+        reminder_before_days: 0,
+        auto_remind: false,
+      });
+    } catch (err) {
+      console.error("[WorkflowSteps] Unified steps POST failed", err);
+      alert(
+        "Failed to create steps. Please ensure all fields are filled correctly."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteStep = async (
+    id: string | number,
+    type: "logistic" | "finance"
+  ) => {
+    console.log("[WorkflowSteps] Deleting step", id, type);
+    if (!token) return;
+
+    setLoading(true);
+    try {
+      const endpoint =
+        type === "logistic"
+          ? `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/logistics-steps/${id}/`
+          : `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api/workflow/finance-steps/${id}/`;
+
+      await axios.delete(endpoint, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log(`[WorkflowSteps] ${type} step ${id} deleted successfully`);
+      setShowDetailsModal(false);
+      setSelectedStep(null);
+
+      // Refresh the lists
+      if (type === "logistic") {
+        fetchLogisticSteps();
+      } else {
+        fetchFinanceSteps();
       }
     } catch (err) {
-      console.error("[WorkflowSteps] Finance step POST failed", err);
-      // Optionally show error
+      console.error(`[WorkflowSteps] Failed to delete ${type} step:`, err);
+      alert("Failed to delete step. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -477,29 +486,20 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
           <FiPlus className="text-lg text-green-600" />
           ADD NEW STEP
         </button>
-        {showModal &&
-          (activeTab === "logistic" ? (
-            <LogisticStepModal
-              logisticForm={logisticForm}
-              handleLogisticChange={handleLogisticChange}
-              vendors={vendors}
-              loading={loading}
-              handleLogisticSubmit={handleLogisticSubmit}
-              setShowModal={setShowModal}
-              fieldClassName="mb-1 h-8 text-sm px-2 py-1"
-              labelClassName="mb-0 text-xs"
-            />
-          ) : (
-            <FinanceStepModal
-              financeForm={financeForm}
-              handleFinanceChange={handleFinanceChange}
-              loading={loading}
-              handleFinanceSubmit={handleFinanceSubmit}
-              setShowModal={setShowModal}
-              fieldClassName="mb-1 h-8 text-sm px-2 py-1"
-              labelClassName="mb-0 text-xs"
-            />
-          ))}
+        {showModal && (
+          <UnifiedStepModal
+            logisticForm={logisticForm}
+            handleLogisticChange={handleLogisticChange}
+            financeForm={financeForm}
+            handleFinanceChange={handleFinanceChange}
+            vendors={vendors}
+            loading={loading}
+            handleSubmit={handleUnifiedSubmit}
+            setShowModal={setShowModal}
+            fieldClassName="mb-1 h-8 text-sm px-2 py-1"
+            labelClassName="mb-0 text-xs"
+          />
+        )}
       </CardContent>
 
       <Dialog open={showDetailsModal} onOpenChange={setShowDetailsModal}>
@@ -650,8 +650,72 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
                   </div>
                 )}
               </div>
+              <div className="mt-4 flex justify-end gap-3">
+                <button
+                  type="button"
+                  className="flex items-center gap-2 rounded bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100"
+                  onClick={() => {
+                    console.log(
+                      "[WorkflowSteps] Delete button clicked. Selected Step:",
+                      selectedStep
+                    );
+                    if (selectedStep?.id) {
+                      setStepToDelete({
+                        id: selectedStep.id,
+                        type: activeTab === "logistic" ? "logistic" : "finance",
+                      });
+                      setShowDeleteConfirm(true);
+                    } else {
+                      console.warn(
+                        "[WorkflowSteps] Cannot delete: selectedStep has no id",
+                        selectedStep
+                      );
+                    }
+                  }}
+                  disabled={loading}
+                >
+                  <FileText className="h-4 w-4" />
+                  {loading ? "Deleting..." : "Delete Step"}
+                </button>
+              </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-red-600">
+              Confirm Deletion
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="text-gray-600">
+              Are you sure you want to delete this step? This action cannot be
+              undone.
+            </p>
+          </div>
+          <div className="mt-6 flex justify-end gap-3">
+            <button
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              onClick={() => setShowDeleteConfirm(false)}
+            >
+              Cancel
+            </button>
+            <button
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-50"
+              onClick={async () => {
+                if (stepToDelete) {
+                  await handleDeleteStep(stepToDelete.id, stepToDelete.type);
+                  setShowDeleteConfirm(false);
+                  setStepToDelete(null);
+                }
+              }}
+              disabled={loading}
+            >
+              {loading ? "Deleting..." : "Yes, Delete"}
+            </button>
+          </div>
         </DialogContent>
       </Dialog>
     </Card>
