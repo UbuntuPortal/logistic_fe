@@ -130,48 +130,50 @@ export default function Page() {
         };
       });
 
-      const res = await fetch("/api/invoice", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          invoiceNumber: workflow.id.substring(0, 8).toUpperCase(),
-          user: { name: session.user.name || "Lambe Boluwatife" },
-          workflow: {
-            name: workflow.workflow_name,
-            description: workflow.description,
-            type: workflow.shipment_type,
-            mode: workflow.shipment_mode,
-            duration: workflow.shipment_duration,
-            anticipatedAmount: workflow.anticipated_amount,
-            currency: workflow.currency,
-            status: workflow.status,
-            createdAt: workflow.created_at,
-          },
-          steps: pairedSteps,
-          total:
-            pairedSteps.reduce(
-              (acc, curr) => acc + (parseFloat(curr.amount) || 0),
-              0
-            ) ||
-            parseFloat(workflow.anticipated_amount) ||
-            0,
-        }),
-      });
+      const invoiceData = {
+        invoiceNumber: workflow.id.substring(0, 8).toUpperCase(),
+        user: { name: session.user.name || "Lambe Boluwatife" },
+        workflow: {
+          name: workflow.workflow_name,
+          description: workflow.description,
+          type: workflow.shipment_type,
+          mode: workflow.shipment_mode,
+          duration: workflow.shipment_duration,
+          anticipatedAmount: workflow.anticipated_amount,
+          currency: workflow.currency,
+          status: workflow.status,
+          createdAt: workflow.created_at,
+        },
+        steps: pairedSteps,
+        total:
+          pairedSteps.reduce(
+            (acc, curr) => acc + (parseFloat(curr.amount) || 0),
+            0
+          ) ||
+          parseFloat(workflow.anticipated_amount) ||
+          0,
+      };
 
-      if (!res.ok) {
-        throw new Error("Failed to generate invoice");
-      }
+      // Import html2pdf dynamically
+      const html2pdf = (await import("html2pdf.js")).default;
+      const { invoiceHTML } = await import("@/lib/invoiceTemplate");
 
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      const sanitizedWorkflowName = workflow.workflow_name
-        .replace(/[^a-z0-9]/gi, "_")
-        .toLowerCase();
-      link.download = `invoice-${sanitizedWorkflowName}.pdf`;
-      link.click();
-      window.URL.revokeObjectURL(url);
+      // Create element from HTML string
+      const element = document.createElement("div");
+      element.innerHTML = invoiceHTML(invoiceData);
+
+      // Options for PDF generation
+      const opt = {
+        margin: 0,
+        filename: `invoice-${workflow.id.substring(0, 8)}.pdf`,
+        image: { type: "jpeg" as const, quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      };
+
+      // Generate PDF
+      await html2pdf().set(opt).from(element).save();
+
       toast.success("Invoice downloaded successfully");
     } catch (err) {
       console.error(err);
