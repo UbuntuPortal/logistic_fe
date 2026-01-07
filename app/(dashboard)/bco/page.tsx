@@ -51,7 +51,7 @@ const sampleLocations: OperationLocation[] = [
 // ];
 
 export default function DashboardPage() {
-  const { data: shipments = [], isLoading, error } = useShipments();
+  const { data: shipments = [] } = useShipments();
 
   // Sample data - replace with your actual data
   const sampleMetrics: DashboardMetrics = {

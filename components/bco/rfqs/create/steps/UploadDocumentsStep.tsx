@@ -30,11 +30,11 @@ export default function UploadDocumentsStep({
       data.packingList !== null ||
       data.billOfLading !== null;
 
-    // Check if ALL three documents are uploaded (required for document flow)
-    const hasAllDocuments =
-      data.credentialInvoice !== null &&
-      data.packingList !== null &&
-      data.billOfLading !== null;
+    // // Check if ALL three documents are uploaded (required for document flow)
+    // const hasAllDocuments =
+    //   data.credentialInvoice !== null &&
+    //   data.packingList !== null &&
+    //   data.billOfLading !== null;
 
     setHasSelectedFiles(hasFiles);
   }, [data]);
@@ -185,8 +185,8 @@ export default function UploadDocumentsStep({
                       Forwarder selection.
                     </p>
                     <p className="mt-1 text-xs text-blue-700">
-                      Or use "Input Manually" above to fill in details step by
-                      step.
+                      Or use &quot;Input Manually&quot; above to fill in details
+                      step by step.
                     </p>
                   </>
                 ) : (
@@ -196,8 +196,8 @@ export default function UploadDocumentsStep({
                       documents.
                     </p>
                     <p className="mt-1 text-xs text-yellow-700">
-                      Otherwise, click "Input Manually" to enter details step by
-                      step.
+                      Otherwise, click &quot;Input Manually&quot; to enter
+                      details step by step.
                     </p>
                   </>
                 )}

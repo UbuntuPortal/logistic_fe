@@ -18,7 +18,7 @@ import {
   Edit,
   Trash,
   ArrowRight,
-  Check,
+  // Check,
   X,
   MessageCircle,
   Cable,
@@ -61,7 +61,7 @@ export function RequestCard({
   onEdit,
   onDelete,
   onAssign,
-  onAccept,
+  // onAccept,
   onReject,
   className,
 }: RequestCardProps) {
@@ -190,7 +190,7 @@ export function RequestCard({
               </Button>
             )}
 
-            {onAccept && (
+            {/* {onAccept && (
               <Button
                 variant="outline"
                 size="sm"
@@ -200,7 +200,7 @@ export function RequestCard({
                 <Check className="h-3 w-3" />
                 Accept
               </Button>
-            )}
+            )} */}
           </div>
 
           <DropdownMenu>
@@ -221,10 +221,12 @@ export function RequestCard({
                 Message
               </DropdownMenuItem>
 
-              <DropdownMenuItem onClick={() => onView?.(request.id)}>
-                <Cable className="mr-2 h-4 w-4" />
-                Apply Workflow
-              </DropdownMenuItem>
+              {onApplyWorkflow && (
+                <DropdownMenuItem onClick={() => onView?.(request.id)}>
+                  <Cable className="mr-2 h-4 w-4" />
+                  Apply Workflow
+                </DropdownMenuItem>
+              )}
 
               {onEdit && (
                 <DropdownMenuItem onClick={() => onEdit?.(request.id)}>
@@ -242,12 +244,12 @@ export function RequestCard({
                 </DropdownMenuItem>
               )}
 
-              {onAccept && (
+              {/* {onAccept && (
                 <DropdownMenuItem onClick={() => onAccept?.(request.id)}>
                   <Check className="mr-2 h-4 w-4" />
                   Accept Request
                 </DropdownMenuItem>
-              )}
+              )} */}
 
               {onReject && (
                 <DropdownMenuItem

@@ -31,7 +31,6 @@ const completeBulkSchema = z.object({
   username: z.string().min(2, "Full name must be at least 2 characters"),
   job_title: z.string().min(2, "Job title must be at least 2 characters"),
   address: z.string().min(2, "Company address must be at least 2 characters"),
-  company_website: z.string().url("Please enter a valid website URL"),
 });
 
 type CompleteBulkData = z.infer<typeof completeBulkSchema>;
@@ -50,7 +49,6 @@ export default function BulkRegistration() {
       username: "",
       job_title: "",
       address: "",
-      company_website: "",
     },
   });
 
@@ -155,24 +153,6 @@ export default function BulkRegistration() {
                       <Input
                         placeholder="123 Main St, Lagos"
                         autoComplete="address"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="company_website"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Company Website</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="https://www.example.com"
-                        autoComplete="url"
                         {...field}
                       />
                     </FormControl>
