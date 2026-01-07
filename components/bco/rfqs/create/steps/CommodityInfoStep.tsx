@@ -189,7 +189,7 @@ export default function CommodityInfoStep({
 
       <div className="pt-4">
         <Button variant="link" className="p-0 text-sm text-muted-foreground">
-          I'll do this later
+          I&apos;ll do this later
         </Button>
       </div>
 
