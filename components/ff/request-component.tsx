@@ -219,7 +219,10 @@ export default function Request() {
               Clients RFQs (
               {
                 requests.filter(
-                  r => r.status === "pending" || r.status === "workflow"
+                  r =>
+                    r.status === "pending" ||
+                    r.status === "workflow" ||
+                    !isDocumentBased(r)
                 ).length
               }
               )
