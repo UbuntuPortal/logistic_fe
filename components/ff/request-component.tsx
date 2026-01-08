@@ -24,7 +24,7 @@ export default function Request() {
   const router = useRouter();
 
   // Fetch real data from API
-  const { data: apiRequests = [], isLoading, error } = useRequests();
+  const { data: apiRequests = [], isLoading, error, refetch } = useRequests();
 
   // API actions for accept/reject
   const { acceptRequest, rejectRequest } = useRequestActions();
@@ -131,6 +131,19 @@ export default function Request() {
         open={isWorkflowOpen}
         onOpenChange={setIsWorkflowOpen}
         requestId={requestId}
+        onSuccess={() => {
+          // Immediate invalidation
+          refetch();
+
+          // Delayed invalidation to handle race conditions
+          setTimeout(() => {
+            refetch();
+          }, 1000);
+
+          setTimeout(() => {
+            refetch();
+          }, 3000);
+        }}
       />
       {/* Header */}
       <div className="mb-5">
