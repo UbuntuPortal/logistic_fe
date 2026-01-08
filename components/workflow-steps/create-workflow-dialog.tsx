@@ -30,12 +30,14 @@ interface CreateWorkflowDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   requestId?: string;
+  onSuccess?: () => void;
 }
 
 export function CreateWorkflowDialog({
   open,
   onOpenChange,
   requestId,
+  onSuccess,
 }: CreateWorkflowDialogProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [createdWorkflowId, setCreatedWorkflowId] = useState<string | null>(
@@ -68,6 +70,9 @@ export function CreateWorkflowDialog({
       toast("Workflow has been created", {
         description: `${new Date().toLocaleDateString()}`,
       });
+      if (onSuccess) {
+        onSuccess();
+      }
     } else {
       console.log("failed");
     }
