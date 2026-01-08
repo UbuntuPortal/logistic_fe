@@ -69,9 +69,11 @@ export default function Request() {
       filtered = filtered.filter(request => request.status === "accepted");
       // console.log("After accepted filter:", filtered.length);
     } else {
-      // "requests" tab shows only pending requests that are NOT document-based
+      // "requests" tab shows pending and workflow requests
       filtered = filtered.filter(
-        request => request.status === "pending" && !isDocumentBased(request)
+        request =>
+          request.status === "pending" ||
+          (request.status === "workflow" && !isDocumentBased(request))
       );
     }
 
@@ -217,7 +219,10 @@ export default function Request() {
               Clients RFQs (
               {
                 requests.filter(
-                  r => r.status === "pending" && !isDocumentBased(r)
+                  r =>
+                    r.status === "pending" ||
+                    r.status === "workflow" ||
+                    !isDocumentBased(r)
                 ).length
               }
               )
