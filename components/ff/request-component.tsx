@@ -115,6 +115,7 @@ export default function Request() {
 
   const handleAccept = (id: string) => {
     acceptRequest(id);
+    setTimeout(() => router.push(`/ff/shipments/create?requestId=${id}`), 1000);
   };
 
   const handleReject = (id: string) => {
