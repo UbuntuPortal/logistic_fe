@@ -26,7 +26,7 @@ export default function RequestDetailsPage() {
 
   // API actions for accept/reject
   const {
-    // acceptRequest,
+    acceptRequest,
     rejectRequest,
     isLoading: isActionLoading,
   } = useRequestActions();
@@ -36,14 +36,14 @@ export default function RequestDetailsPage() {
   };
 
   // Handle accept/reject actions
-  // const handleAccept = () => {
-  //   acceptRequest(requestId);
-  //   // Navigate back to requests list after action
-  //   setTimeout(
-  //     () => router.push(`/ff/shipments/create?requestId=${requestId}`),
-  //     1000
-  //   );
-  // };
+  const handleAccept = () => {
+    acceptRequest(requestId);
+    // Navigate to create shipments page after action
+    setTimeout(
+      () => router.push(`/ff/shipments/create?requestId=${requestId}`),
+      1000
+    );
+  };
 
   const handleReject = () => {
     rejectRequest(requestId);
@@ -95,6 +95,7 @@ export default function RequestDetailsPage() {
         open={isWorkflowOpen}
         onOpenChange={setIsWorkflowOpen}
         requestId={requestId}
+        bcoName={request.bco_name}
       />
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
@@ -107,13 +108,24 @@ export default function RequestDetailsPage() {
         </Link>
 
         <div className="flex gap-3">
-          <Button
-            variant="default"
-            onClick={handleApplyWorkflow}
-            className="max-md:!px-2 max-md:text-xs"
-          >
-            Apply Workflow
-          </Button>
+          {request.status === "pending" && (
+            <Button
+              variant="default"
+              onClick={handleApplyWorkflow}
+              className="max-md:!px-2 max-md:text-xs"
+            >
+              Apply Workflow
+            </Button>
+          )}
+
+          {request.status === "workflow" && (
+            <Button
+              onClick={handleAccept}
+              className="bg-green-500 hover:bg-green-400 max-md:!px-2 max-md:text-xs"
+            >
+              Accept Request
+            </Button>
+          )}
 
           <Button
             variant="destructive"

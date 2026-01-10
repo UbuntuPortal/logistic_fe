@@ -2,6 +2,7 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 
 export type ShipmentRequest = {
+  bco_name: string;
   id: string;
   anticipated_amount: string;
   created_at: Date;
