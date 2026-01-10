@@ -223,13 +223,6 @@ export default function Page() {
             </p>
           </div>
           <div className="flex flex-col gap-2">
-            <Badge
-              className={getStatusColor(workflow.status)}
-              variant="secondary"
-            >
-              {workflow.status}
-            </Badge>
-
             <Button
               variant="outline"
               className="bg-primary text-xs text-white"
