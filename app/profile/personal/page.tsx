@@ -26,8 +26,6 @@ import Image from "next/image";
 
 interface PersonalFormData {
   username: string;
-  first_name: string;
-  last_name: string;
   email: string;
   phone: string;
   country: string;
@@ -96,8 +94,6 @@ export default function PersonalInfo() {
 
   const [formData, setFormData] = useState<PersonalFormData>({
     username: "",
-    first_name: "",
-    last_name: "",
     email: "",
     phone: "",
     country: "",
@@ -109,8 +105,6 @@ export default function PersonalInfo() {
     if (profile) {
       setFormData({
         username: profile.username || "",
-        first_name: profile.first_name || "",
-        last_name: profile.last_name || "",
         email: profile.email || "",
         phone: profile.phone || "",
         country: profile.country || "",
@@ -406,7 +400,7 @@ export default function PersonalInfo() {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">Full Name</Label>
               <Input
                 id="username"
                 name="username"
@@ -427,32 +421,6 @@ export default function PersonalInfo() {
                 onChange={handleInputChange}
                 disabled={!isEditing}
                 className={cn(!isEditing && "bg-gray-50")}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="first_name">First Name</Label>
-              <Input
-                id="first_name"
-                name="first_name"
-                value={formData.first_name}
-                onChange={handleInputChange}
-                disabled={!isEditing}
-                className={cn(!isEditing && "bg-gray-50")}
-                placeholder="John"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="last_name">Last Name</Label>
-              <Input
-                id="last_name"
-                name="last_name"
-                value={formData.last_name}
-                onChange={handleInputChange}
-                disabled={!isEditing}
-                className={cn(!isEditing && "bg-gray-50")}
-                placeholder="Doe"
               />
             </div>
 

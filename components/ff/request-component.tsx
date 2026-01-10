@@ -24,7 +24,7 @@ export default function Request() {
   const router = useRouter();
 
   // Fetch real data from API
-  const { data: apiRequests = [], isLoading, error } = useRequests();
+  const { data: apiRequests = [], isLoading, error, refetch } = useRequests();
 
   // API actions for accept/reject
   const { acceptRequest, rejectRequest } = useRequestActions();
@@ -115,6 +115,7 @@ export default function Request() {
 
   const handleAccept = (id: string) => {
     acceptRequest(id);
+    setTimeout(() => router.push(`/ff/shipments/create?requestId=${id}`), 1000);
   };
 
   const handleReject = (id: string) => {
@@ -125,12 +126,31 @@ export default function Request() {
     // TODO: Add API call to assign request
   };
 
+  const selectedRequest = useMemo(
+    () => apiRequests.find(r => r.id === requestId),
+    [apiRequests, requestId]
+  );
+
   return (
     <div className="mx-auto max-w-7xl p-6">
       <CreateWorkflowDialog
         open={isWorkflowOpen}
         onOpenChange={setIsWorkflowOpen}
         requestId={requestId}
+        bcoName={selectedRequest?.bco_name}
+        onSuccess={() => {
+          // Immediate invalidation
+          refetch();
+
+          // Delayed invalidation to handle race conditions
+          setTimeout(() => {
+            refetch();
+          }, 1000);
+
+          setTimeout(() => {
+            refetch();
+          }, 3000);
+        }}
       />
       {/* Header */}
       <div className="mb-5">
