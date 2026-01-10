@@ -95,6 +95,7 @@ export default function RequestDetailsPage() {
         open={isWorkflowOpen}
         onOpenChange={setIsWorkflowOpen}
         requestId={requestId}
+        bcoName={request.bco_name}
       />
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
