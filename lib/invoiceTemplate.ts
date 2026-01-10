@@ -98,9 +98,8 @@ export function invoiceHTML(data: any) {
     }
 
     .logo-container img {
-      width: auto;
-      height: 40px;
-      margin-bottom: 8px;
+      width: 100%;
+      height: 35px;
       object-fit: contain;
     }
 
@@ -273,7 +272,7 @@ export function invoiceHTML(data: any) {
 <body>
   <div class="invoice-container">
     <div class="watermark">
-      <img src="data:image/png;base64,${logoBase64}" alt="Watermark">
+      <img src="/ubuntu logo.png" alt="Watermark">
     </div>
 
     <div class="invoice-wrapper">
@@ -285,9 +284,9 @@ export function invoiceHTML(data: any) {
             <p>Date: ${date}</p>
           </div>
           <div class="logo-container">
-            <img src="data:image/png;base64,${logoBase64}" alt="Logo">
+            <img src="/invoice-logo.png" alt="Logo">
             <div class="company-details">
-              Lagos, Nigeria<br>
+              Kigali, Rwanda<br>
               support@ubuntuport.com<br>
               www.ubuntuport.com
             </div>
@@ -305,7 +304,6 @@ export function invoiceHTML(data: any) {
             <p><strong>Mode:</strong> ${workflow.mode}</p>
             <p><strong>Type:</strong> ${workflow.type}</p>
             <p><strong>Duration:</strong> ${workflow.duration}</p>
-            <div class="workflow-badge">${workflow.status}</div>
           </div>
         </div>
 
@@ -381,7 +379,7 @@ export function invoiceHTML(data: any) {
       <div class="footer-links">
         <span>🌐 www.ubuntuport.com</span>
         <span>✉️ support@ubuntuport.com</span>
-        <span>📍 Lagos, Nigeria</span>
+        <span>📍 Kigali, Rwanda</span>
       </div>
       
       <p class="footer-disclaimer" style="opacity: 0.6; font-size: 9px; margin-top: 10px;">This is a computer-generated invoice and does not require a physical signature.</p>
