@@ -132,7 +132,7 @@ export default function Page() {
 
       const invoiceData = {
         invoiceNumber: workflow.id.substring(0, 8).toUpperCase(),
-        user: { name: session.user.name || "Lambe Boluwatife" },
+        user: { name: workflow?.bco_name || "Lambe Boluwatife" },
         workflow: {
           name: workflow.workflow_name,
           description: workflow.description,
