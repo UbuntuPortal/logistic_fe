@@ -8,11 +8,13 @@ import type { WorkflowFormData } from "../../types/workflow";
 interface DescriptionStepProps {
   formData: WorkflowFormData;
   updateFormData: (field: keyof WorkflowFormData, value: any) => void;
+  requestId?: string;
 }
 
 export function DescriptionStep({
   formData,
   updateFormData,
+  requestId,
 }: DescriptionStepProps) {
   return (
     <div className="space-y-6">
@@ -41,6 +43,21 @@ export function DescriptionStep({
           className="min-h-[100px] w-full resize-none"
         />
       </div>
+
+      {!requestId && (
+        <div className="space-y-2">
+          <Label htmlFor="bco-name" className="text-sm font-medium">
+            BCO Name *
+          </Label>
+          <Input
+            id="bco-name"
+            placeholder="Enter BCO name"
+            value={formData.bco_name}
+            onChange={e => updateFormData("bco_name", e.target.value)}
+            className="w-full"
+          />
+        </div>
+      )}
     </div>
   );
 }
