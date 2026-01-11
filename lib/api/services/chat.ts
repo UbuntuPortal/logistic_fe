@@ -1,4 +1,4 @@
-import { authClient } from "../client";
+import { newAuthClient } from "../client";
 import type {
   Conversation,
   ConversationDetail,
@@ -11,7 +11,7 @@ export const chatService = {
    * GET /chat/conversations/
    */
   getConversations: async (): Promise<Conversation[]> => {
-    const response = await authClient.get("/chat/conversations/");
+    const response = await newAuthClient.get("/chat/conversations/");
     return response.data;
   },
 
@@ -22,7 +22,7 @@ export const chatService = {
   startConversation: async (
     payload: StartConversationPayload
   ): Promise<ConversationDetail> => {
-    const response = await authClient.post(
+    const response = await newAuthClient.post(
       "/chat/conversations/start_conversation/",
       payload
     );
@@ -34,7 +34,7 @@ export const chatService = {
    * GET /chat/conversations/{chatId}/
    */
   getConversationById: async (chatId: string): Promise<ConversationDetail> => {
-    const response = await authClient.get(`/chat/conversations/${chatId}/`);
+    const response = await newAuthClient.get(`/chat/conversations/${chatId}/`);
     return response.data;
   },
 };
