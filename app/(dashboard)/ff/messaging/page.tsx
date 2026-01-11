@@ -287,7 +287,6 @@ const LogisticsMessaging = () => {
   const handleWebSocketMessage = useCallback((wsMessage: WSIncomingMessage) => {
     console.log("📨 WebSocket message received:", wsMessage);
 
-    // Add new message to local state
     const newMessage: ChatMessage = {
       message_id: wsMessage.message_id,
       text: wsMessage.text,
@@ -295,7 +294,25 @@ const LogisticsMessaging = () => {
       sender: wsMessage.sender,
     };
 
-    setLocalMessages(prev => [...prev, newMessage]);
+    setLocalMessages(prev => {
+      // Check if this is a confirmation of our optimistic message
+      const tempMessageIndex = prev.findIndex(
+        msg =>
+          msg.message_id.startsWith("temp_") &&
+          msg.text === newMessage.text &&
+          msg.sender === newMessage.sender
+      );
+
+      if (tempMessageIndex !== -1) {
+        // Replace the temporary message with the real one
+        const updated = [...prev];
+        updated[tempMessageIndex] = newMessage;
+        return updated;
+      }
+
+      // Otherwise, it's a new message from the other person
+      return [...prev, newMessage];
+    });
   }, []);
 
   // WebSocket connection
