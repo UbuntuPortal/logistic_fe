@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -25,9 +26,9 @@ import {
   Users,
   Video,
   X,
-  MessageSquare,
+  // MessageSquare,
 } from "lucide-react";
-import { ComingSoonOverlay } from "@/components/coming-soon-overlay";
+// import { ComingSoonOverlay } from "@/components/coming-soon-overlay";
 
 // Mock data for conversations
 const conversations = [
@@ -758,12 +759,12 @@ const LogisticsMessaging = () => {
       </div>
       {/* Wallet-only Coming Soon overlay — covers only wallet page content */}
       {/* Wallet-only Coming Soon overlay — covers only wallet page content */}
-      <ComingSoonOverlay
+      {/* <ComingSoonOverlay
         title="Messaging"
         description="We are polishing this experience — new messaging features will arrive soon."
         icon={MessageSquare}
         colorScheme="green"
-      />
+      /> */}
     </div>
   );
 };
