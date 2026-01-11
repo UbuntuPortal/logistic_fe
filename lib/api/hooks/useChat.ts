@@ -10,8 +10,8 @@ export const useConversations = () => {
   return useQuery({
     queryKey: ["conversations"],
     queryFn: chatService.getConversations,
-    staleTime: 30 * 1000, // 30 seconds
-    refetchInterval: 30 * 1000, // Auto-refetch every 30 seconds
+    staleTime: Infinity, // 30 seconds
+    // refetchInterval: 30 * 1000, // Auto-refetch every 30 seconds
   });
 };
 
@@ -24,7 +24,7 @@ export const useConversation = (chatId: string | null) => {
     queryKey: ["conversation", chatId],
     queryFn: () => chatService.getConversationById(chatId!),
     enabled: !!chatId, // Only fetch when chatId exists
-    staleTime: 10 * 1000, // 10 seconds
+    staleTime: Infinity, // 10 seconds
   });
 };
 
