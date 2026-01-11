@@ -4,36 +4,17 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import {
-  AlertCircle,
-  Bell,
-  Calendar,
-  Check,
-  CheckCheck,
-  Clock,
-  Download,
-  Eye,
   FileText,
-  MapPin,
   MoreVertical,
   Package,
   Paperclip,
-  Phone,
-  Plane,
-  Plus,
-  Search,
   Send,
-  Ship,
-  Truck,
   Users,
-  Video,
   X,
   Loader2,
+  Search,
 } from "lucide-react";
-import {
-  useConversations,
-  useConversation,
-  useInvalidateChat,
-} from "@/lib/api/hooks/useChat";
+import { useConversations, useConversation } from "@/lib/api/hooks/useChat";
 import { useChatWebSocket } from "@/lib/websocket/chatWebSocket";
 import type {
   ChatMessage,
@@ -80,190 +61,71 @@ const formatMessageTime = (timestamp: string): string => {
   }
 };
 
-// Mock data for conversations (REMOVED - using real API)
-const mockConversations = [
-  {
-    id: 1,
-    name: "Lisa Jerardo",
-    company: "Global Trade Corp",
-    avatar: "/api/placeholder/40/40",
-    lastMessage: "The shipment has been cleared at customs. ETA tomorrow 2 PM.",
-    timestamp: "2 min ago",
-    unread: 2,
-    shipmentId: "SH001",
-    priority: "high",
-    status: "in-transit",
-    type: "customer",
-    online: true,
-    shipmentType: "sea",
-  },
-  {
-    id: 2,
-    name: "Mike Chen",
-    company: "FastTrack Logistics",
-    avatar: "/api/placeholder/40/40",
-    lastMessage:
-      "Documents are ready for pickup. Please confirm collection time.",
-    timestamp: "15 min ago",
-    unread: 0,
-    shipmentId: "SH002",
-    priority: "medium",
-    status: "documentation",
-    type: "freight-forwarder",
-    online: true,
-    shipmentType: "air",
-  },
-  {
-    id: 3,
-    name: "Sarah Wilson",
-    company: "Port Authority",
-    avatar: "/api/placeholder/40/40",
-    lastMessage:
-      "Container MSCU1234567 has been discharged. Ready for collection.",
-    timestamp: "1 hour ago",
-    unread: 1,
-    shipmentId: "SH003",
-    priority: "low",
-    status: "arrived",
-    type: "port-agent",
-    online: false,
-    shipmentType: "sea",
-  },
-  {
-    id: 4,
-    name: "David Rodriguez",
-    company: "Customs Clearing",
-    avatar: "/api/placeholder/40/40",
-    lastMessage: "Additional documentation required for clearance process.",
-    timestamp: "2 hours ago",
-    unread: 0,
-    shipmentId: "SH004",
-    priority: "high",
-    status: "customs-hold",
-    type: "customs-agent",
-    online: false,
-    shipmentType: "land",
-  },
-  {
-    id: 5,
-    name: "Emma Thompson",
-    company: "Express Delivery Co",
-    avatar: "/api/placeholder/40/40",
-    lastMessage:
-      "Delivery scheduled for tomorrow morning. Driver will call 30 min before arrival.",
-    timestamp: "3 hours ago",
-    unread: 0,
-    shipmentId: "SH005",
-    priority: "medium",
-    status: "out-for-delivery",
-    type: "delivery-agent",
-    online: true,
-    shipmentType: "land",
-  },
-];
+// const getShipmentIcon = (type: string) => {
+//   switch (type) {
+//     case "sea":
+//       return <Ship className="h-4 w-4" />;
+//     case "air":
+//       return <Plane className="h-4 w-4" />;
+//     case "land":
+//       return <Truck className="h-4 w-4" />;
+//     default:
+//       return <Package className="h-4 w-4" />;
+//   }
+// };
 
-// Mock messages for selected conversation
-const messages = [
-  {
-    id: 1,
-    senderId: 1,
-    senderName: "Lisa Jerardo",
-    content:
-      "Hi! I wanted to check on the status of shipment SH001. The containers left Shanghai port yesterday.",
-    timestamp: "10:30 AM",
-    type: "text",
-    isOwn: false,
-  },
-  {
-    id: 2,
-    senderId: "me",
-    senderName: "You",
-    content:
-      "Hello Lisa! Let me check the latest tracking information for you.",
-    timestamp: "10:32 AM",
-    type: "text",
-    isOwn: true,
-    status: "read",
-  },
-  {
-    id: 3,
-    senderId: "me",
-    senderName: "You",
-    content:
-      "Good news! Your shipment has cleared customs in Singapore and is now en route to the final destination. ETA is tomorrow at 2 PM.",
-    timestamp: "10:35 AM",
-    type: "text",
-    isOwn: true,
-    status: "read",
-  },
-  {
-    id: 4,
-    senderId: 1,
-    senderName: "Lisa Jerardo",
-    content:
-      "That's great! Could you send me the bill of lading and customs clearance documents?",
-    timestamp: "10:37 AM",
-    type: "text",
-    isOwn: false,
-  },
-  {
-    id: 5,
-    senderId: "me",
-    senderName: "You",
-    content: "Absolutely! I'm attaching the documents now.",
-    timestamp: "10:38 AM",
-    type: "text",
-    isOwn: true,
-    status: "delivered",
-  },
-  {
-    id: 6,
-    senderId: "me",
-    senderName: "You",
-    content: "",
-    timestamp: "10:39 AM",
-    type: "file",
-    isOwn: true,
-    status: "read",
-    attachment: {
-      name: "Bill_of_Lading_SH001.pdf",
-      size: "245 KB",
-      type: "pdf",
-    },
-  },
-  {
-    id: 7,
-    senderId: "me",
-    senderName: "You",
-    content: "",
-    timestamp: "10:39 AM",
-    type: "file",
-    isOwn: true,
-    status: "read",
-    attachment: {
-      name: "Customs_Clearance_SH001.pdf",
-      size: "128 KB",
-      type: "pdf",
-    },
-  },
-  {
-    id: 8,
-    senderId: 1,
-    senderName: "Lisa Jerardo",
-    content:
-      "Perfect! Thank you so much. The shipment has been cleared at customs. ETA tomorrow 2 PM.",
-    timestamp: "2 min ago",
-    type: "text",
-    isOwn: false,
-  },
-];
+// const getStatusColor = (status: string) => {
+//   switch (status) {
+//     case "in-transit":
+//       return "bg-blue-100 text-blue-800";
+//     case "arrived":
+//       return "bg-green-100 text-green-800";
+//     case "customs-hold":
+//       return "bg-red-100 text-red-800";
+//     case "out-for-delivery":
+//       return "bg-purple-100 text-purple-800";
+//     case "documentation":
+//       return "bg-yellow-100 text-yellow-800";
+//     default:
+//       return "bg-gray-100 text-gray-800";
+//   }
+// };
+
+// const getPriorityColor = (priority: string) => {
+//   switch (priority) {
+//     case "high":
+//       return "border-l-red-500";
+//     case "medium":
+//       return "border-l-yellow-500";
+//     case "low":
+//       return "border-l-green-500";
+//     default:
+//       return "border-l-gray-300";
+//   }
+// };
+
+// const getTypeIcon = (type: string) => {
+//   switch (type) {
+//     case "customer":
+//       return "👤";
+//     case "freight-forwarder":
+//       return "🚛";
+//     case "port-agent":
+//       return "⚓";
+//     case "customs-agent":
+//       return "📋";
+//     case "delivery-agent":
+//       return "📦";
+//     default:
+//       return "👤";
+//   }
+// };
 
 const LogisticsMessaging = () => {
   const { data: session } = useSession();
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [messageInput, setMessageInput] = useState("");
-  const [filterType, setFilterType] = useState("all");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
   const [localMessages, setLocalMessages] = useState<ChatMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -275,10 +137,6 @@ const LogisticsMessaging = () => {
   // Fetch selected conversation details
   const { data: conversationData, isLoading: loadingConversation } =
     useConversation(selectedChatId);
-
-  // Chat invalidation helpers
-  const { invalidateConversations, invalidateConversation } =
-    useInvalidateChat();
 
   const currentUserId = session?.user?.id || "";
   const accessToken = session?.user?.accessToken || "";
@@ -326,7 +184,12 @@ const LogisticsMessaging = () => {
   // Load messages when conversation data changes
   useEffect(() => {
     if (conversationData?.messages) {
-      setLocalMessages(conversationData.messages);
+      // Sort messages by timestamp (oldest first) to ensure correct order
+      const sortedMessages = [...conversationData.messages].sort(
+        (a, b) =>
+          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+      );
+      setLocalMessages(sortedMessages);
     }
   }, [conversationData]);
 
@@ -368,66 +231,6 @@ const LogisticsMessaging = () => {
     ? getOtherParticipant(selectedConversation, currentUserId)
     : null;
 
-  const getShipmentIcon = (type: string) => {
-    switch (type) {
-      case "sea":
-        return <Ship className="h-4 w-4" />;
-      case "air":
-        return <Plane className="h-4 w-4" />;
-      case "land":
-        return <Truck className="h-4 w-4" />;
-      default:
-        return <Package className="h-4 w-4" />;
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "in-transit":
-        return "bg-blue-100 text-blue-800";
-      case "arrived":
-        return "bg-green-100 text-green-800";
-      case "customs-hold":
-        return "bg-red-100 text-red-800";
-      case "out-for-delivery":
-        return "bg-purple-100 text-purple-800";
-      case "documentation":
-        return "bg-yellow-100 text-yellow-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case "high":
-        return "border-l-red-500";
-      case "medium":
-        return "border-l-yellow-500";
-      case "low":
-        return "border-l-green-500";
-      default:
-        return "border-l-gray-300";
-    }
-  };
-
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case "customer":
-        return "👤";
-      case "freight-forwarder":
-        return "🚛";
-      case "port-agent":
-        return "⚓";
-      case "customs-agent":
-        return "📋";
-      case "delivery-agent":
-        return "📦";
-      default:
-        return "👤";
-    }
-  };
-
   const handleSendMessage = () => {
     if (messageInput.trim() && isConnected) {
       // Optimistically add message to UI
@@ -457,49 +260,6 @@ const LogisticsMessaging = () => {
       handleSendMessage();
     }
   };
-
-  const MessageStatus = ({ status }: any) => {
-    switch (status) {
-      case "sent":
-        return <Check className="h-4 w-4 text-gray-400" />;
-      case "delivered":
-        return <CheckCheck className="h-4 w-4 text-gray-400" />;
-      case "read":
-        return <CheckCheck className="h-4 w-4 text-primary" />;
-      default:
-        return null;
-    }
-  };
-
-  const FileMessage = ({
-    attachment,
-    isOwn,
-  }: {
-    attachment: any;
-    isOwn: boolean;
-  }) => (
-    <div
-      className={`flex items-center space-x-3 rounded-lg border p-3 ${isOwn ? "border-primary/20 bg-primary/10" : "border-gray-200 bg-gray-50"}`}
-    >
-      <div className="flex-shrink-0">
-        <FileText className="h-8 w-8 text-white" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-white">
-          {attachment.name}
-        </p>
-        <p className="text-sm text-white">{attachment.size}</p>
-      </div>
-      <div className="flex space-x-2">
-        <button className="rounded p-1 hover:bg-gray-200">
-          <Eye className="h-4 w-4 text-white" />
-        </button>
-        <button className="rounded p-1 hover:bg-gray-200">
-          <Download className="h-4 w-4 text-white" />
-        </button>
-      </div>
-    </div>
-  );
 
   // Loading state
   if (loadingConversations) {
