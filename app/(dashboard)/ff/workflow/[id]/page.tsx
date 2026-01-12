@@ -132,7 +132,7 @@ export default function Page() {
 
       const invoiceData = {
         invoiceNumber: workflow.id.substring(0, 8).toUpperCase(),
-        user: { name: session.user.name || "Lambe Boluwatife" },
+        user: { name: workflow?.bco_name || "Lambe Boluwatife" },
         workflow: {
           name: workflow.workflow_name,
           description: workflow.description,
@@ -223,13 +223,6 @@ export default function Page() {
             </p>
           </div>
           <div className="flex flex-col gap-2">
-            <Badge
-              className={getStatusColor(workflow.status)}
-              variant="secondary"
-            >
-              {workflow.status}
-            </Badge>
-
             <Button
               variant="outline"
               className="bg-primary text-xs text-white"
