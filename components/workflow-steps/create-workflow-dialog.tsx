@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,6 +30,7 @@ interface CreateWorkflowDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   requestId?: string;
+  bcoName?: string;
   onSuccess?: () => void;
 }
 
@@ -37,6 +38,7 @@ export function CreateWorkflowDialog({
   open,
   onOpenChange,
   requestId,
+  bcoName,
   onSuccess,
 }: CreateWorkflowDialogProps) {
   const [currentStep, setCurrentStep] = useState(0);
@@ -47,6 +49,12 @@ export function CreateWorkflowDialog({
   const { formData, updateFormData, submitWorkflow, isSubmitting, resetForm } =
     useWorkflowForm();
   const router = useRouter();
+
+  useEffect(() => {
+    if (bcoName && formData.bco_name !== bcoName) {
+      updateFormData("bco_name", bcoName);
+    }
+  }, [bcoName, formData.bco_name, updateFormData]);
 
   const handleNext = () => {
     if (currentStep < WORKFLOW_STEPS.length - 1) {
@@ -209,6 +217,7 @@ export function CreateWorkflowDialog({
                 <DescriptionStep
                   formData={formData}
                   updateFormData={updateFormData}
+                  requestId={requestId}
                 />
               )}
               {currentStep === 1 && (

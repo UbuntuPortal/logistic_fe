@@ -55,10 +55,6 @@ export default function DashboardPage() {
 
   // Sample data - replace with your actual data
   const sampleMetrics: DashboardMetrics = {
-    totalShipments: {
-      value: shipments.length,
-      trend: { value: "+12% from last month", isPositive: true },
-    },
     totalHubs: {
       value: 0,
       trend: { value: "+5% from last month", isPositive: true },
@@ -68,7 +64,7 @@ export default function DashboardPage() {
       subtitle: "vs $200k Goal",
       trend: { value: "+8.2% from last month", isPositive: true },
     },
-    totalReceived: {
+    totalSent: {
       value: "$0",
       subtitle: "$30k Pending",
       trend: { value: "+15% from last month", isPositive: true },

@@ -9,6 +9,7 @@ export interface WorkflowFormData {
   shipment_mode: string;
   track_finance: boolean;
   premium_support: boolean;
+  bco_name: string;
 }
 
 export interface ValidationError {

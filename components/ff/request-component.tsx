@@ -126,12 +126,18 @@ export default function Request() {
     // TODO: Add API call to assign request
   };
 
+  const selectedRequest = useMemo(
+    () => apiRequests.find(r => r.id === requestId),
+    [apiRequests, requestId]
+  );
+
   return (
     <div className="mx-auto max-w-7xl p-6">
       <CreateWorkflowDialog
         open={isWorkflowOpen}
         onOpenChange={setIsWorkflowOpen}
         requestId={requestId}
+        bcoName={selectedRequest?.bco_name}
         onSuccess={() => {
           // Immediate invalidation
           refetch();

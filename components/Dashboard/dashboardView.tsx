@@ -19,10 +19,6 @@ const OrderRequestCard = lazy(
 );
 
 export interface DashboardMetrics {
-  totalShipments: {
-    value: number;
-    trend?: { value: string; isPositive: boolean };
-  };
   totalHubs: {
     value: number;
     trend?: { value: string; isPositive: boolean };
@@ -32,7 +28,7 @@ export interface DashboardMetrics {
     subtitle?: string;
     trend?: { value: string; isPositive: boolean };
   };
-  totalReceived: {
+  totalSent: {
     value: string;
     subtitle?: string;
     trend?: { value: string; isPositive: boolean };
@@ -103,14 +99,7 @@ const DashboardContent = ({
         </p>
       </div>
 
-      <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          title="Total Shipments"
-          value={metrics.totalShipments.value}
-          icon={Package}
-          trend={metrics.totalShipments.trend}
-          variant="primary"
-        />
+      <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <MetricCard
           title="Total Hubs"
           value={metrics.totalHubs.value}
@@ -125,11 +114,11 @@ const DashboardContent = ({
           trend={metrics.totalAmount.trend}
         />
         <MetricCard
-          title="Amount Received"
-          value={metrics.totalReceived.value}
-          subtitle={metrics.totalReceived.subtitle}
+          title="Amount Sent"
+          value={metrics.totalSent.value}
+          subtitle={metrics.totalSent.subtitle}
           icon={Wallet}
-          trend={metrics.totalReceived.trend}
+          trend={metrics.totalSent.trend}
           variant="success"
         />
       </div>
