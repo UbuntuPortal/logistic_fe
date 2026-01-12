@@ -5,219 +5,82 @@ import {
   AlertCircle,
   Bell,
   Calendar,
-  Check,
   CheckCheck,
   Clock,
-  Download,
-  Eye,
   FileText,
-  MapPin,
   MoreVertical,
   Package,
   Paperclip,
   Phone,
-  Plane,
   Plus,
   Search,
   Send,
-  Ship,
   Truck,
   Users,
   Video,
   X,
-  MessageSquare,
 } from "lucide-react";
-import { ComingSoonOverlay } from "@/components/coming-soon-overlay";
+import { useConversations, useConversation } from "@/lib/api";
+import type { ChatConversation } from "@/lib/api/types/chat";
 
-// Mock data for conversations
-const conversations = [
-  {
-    id: 1,
-    name: "Lisa Jerardo",
-    company: "Global Trade Corp",
-    avatar: "/api/placeholder/40/40",
-    lastMessage: "The shipment has been cleared at customs. ETA tomorrow 2 PM.",
-    timestamp: "2 min ago",
-    unread: 2,
-    shipmentId: "SH001",
-    priority: "high",
-    status: "in-transit",
-    type: "customer",
-    online: true,
-    shipmentType: "sea",
-  },
-  {
-    id: 2,
-    name: "Mike Chen",
-    company: "FastTrack Logistics",
-    avatar: "/api/placeholder/40/40",
-    lastMessage:
-      "Documents are ready for pickup. Please confirm collection time.",
-    timestamp: "15 min ago",
-    unread: 0,
-    shipmentId: "SH002",
-    priority: "medium",
-    status: "documentation",
-    type: "freight-forwarder",
-    online: true,
-    shipmentType: "air",
-  },
-  {
-    id: 3,
-    name: "Sarah Wilson",
-    company: "Port Authority",
-    avatar: "/api/placeholder/40/40",
-    lastMessage:
-      "Container MSCU1234567 has been discharged. Ready for collection.",
-    timestamp: "1 hour ago",
-    unread: 1,
-    shipmentId: "SH003",
-    priority: "low",
-    status: "arrived",
-    type: "port-agent",
-    online: false,
-    shipmentType: "sea",
-  },
-  {
-    id: 4,
-    name: "David Rodriguez",
-    company: "Customs Clearing",
-    avatar: "/api/placeholder/40/40",
-    lastMessage: "Additional documentation required for clearance process.",
-    timestamp: "2 hours ago",
-    unread: 0,
-    shipmentId: "SH004",
-    priority: "high",
-    status: "customs-hold",
-    type: "customs-agent",
-    online: false,
-    shipmentType: "land",
-  },
-  {
-    id: 5,
-    name: "Emma Thompson",
-    company: "Express Delivery Co",
-    avatar: "/api/placeholder/40/40",
-    lastMessage:
-      "Delivery scheduled for tomorrow morning. Driver will call 30 min before arrival.",
-    timestamp: "3 hours ago",
-    unread: 0,
-    shipmentId: "SH005",
-    priority: "medium",
-    status: "out-for-delivery",
-    type: "delivery-agent",
-    online: true,
-    shipmentType: "land",
-  },
-];
+// Lynuxx* - Helper function to format timestamp
+const formatTimestamp = (timestamp: string): string => {
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
 
-// Mock messages for selected conversation
-const messages = [
-  {
-    id: 1,
-    senderId: 1,
-    senderName: "Lisa Jerardo",
-    content:
-      "Hi! I wanted to check on the status of shipment SH001. The containers left Shanghai port yesterday.",
-    timestamp: "10:30 AM",
-    type: "text",
-    isOwn: false,
-  },
-  {
-    id: 2,
-    senderId: "me",
-    senderName: "You",
-    content:
-      "Hello Lisa! Let me check the latest tracking information for you.",
-    timestamp: "10:32 AM",
-    type: "text",
-    isOwn: true,
-    status: "read",
-  },
-  {
-    id: 3,
-    senderId: "me",
-    senderName: "You",
-    content:
-      "Good news! Your shipment has cleared customs in Singapore and is now en route to the final destination. ETA is tomorrow at 2 PM.",
-    timestamp: "10:35 AM",
-    type: "text",
-    isOwn: true,
-    status: "read",
-  },
-  {
-    id: 4,
-    senderId: 1,
-    senderName: "Lisa Jerardo",
-    content:
-      "That's great! Could you send me the bill of lading and customs clearance documents?",
-    timestamp: "10:37 AM",
-    type: "text",
-    isOwn: false,
-  },
-  {
-    id: 5,
-    senderId: "me",
-    senderName: "You",
-    content: "Absolutely! I'm attaching the documents now.",
-    timestamp: "10:38 AM",
-    type: "text",
-    isOwn: true,
-    status: "delivered",
-  },
-  {
-    id: 6,
-    senderId: "me",
-    senderName: "You",
-    content: "",
-    timestamp: "10:39 AM",
-    type: "file",
-    isOwn: true,
-    status: "read",
-    attachment: {
-      name: "Bill_of_Lading_SH001.pdf",
-      size: "245 KB",
-      type: "pdf",
-    },
-  },
-  {
-    id: 7,
-    senderId: "me",
-    senderName: "You",
-    content: "",
-    timestamp: "10:39 AM",
-    type: "file",
-    isOwn: true,
-    status: "read",
-    attachment: {
-      name: "Customs_Clearance_SH001.pdf",
-      size: "128 KB",
-      type: "pdf",
-    },
-  },
-  {
-    id: 8,
-    senderId: 1,
-    senderName: "Lisa Jerardo",
-    content:
-      "Perfect! Thank you so much. The shipment has been cleared at customs. ETA tomorrow 2 PM.",
-    timestamp: "2 min ago",
-    type: "text",
-    isOwn: false,
-  },
-];
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins} min ago`;
+  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
+  if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`;
+  return date.toLocaleDateString();
+};
 
+// Lynuxx* - Helper function to format message time
+const formatMessageTime = (timestamp: string): string => {
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+};
+
+// Lynuxx* - Helper function to get user initials for avatar fallback
+const getInitials = (name: string): string => {
+  return name
+    .split(" ")
+    .map(n => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+};
+
+/**
+ * Lynuxx* - Messaging Page Component
+ * Uses real API data from useConversations and useConversation hooks
+ */
 const LogisticsMessaging = () => {
-  const [selectedConversation, setSelectedConversation] = useState(
-    conversations[0]
-  );
+  // Lynuxx* - Fetch conversations from API
+  const { data: conversations = [], isLoading, error } = useConversations();
+
+  const [selectedConversation, setSelectedConversation] =
+    useState<ChatConversation | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [messageInput, setMessageInput] = useState("");
-  const [filteredConversations, setFilteredConversations] =
-    useState(conversations);
   const [filterType, setFilterType] = useState("all");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
   const messagesEndRef = useRef<any>(null);
+
+  // Lynuxx* - Fetch conversation details (including messages) when a conversation is selected
+  const { data: conversationDetail, isLoading: isLoadingMessages } =
+    useConversation(selectedConversation?.chat_id || "");
+
+  // Lynuxx* - Set first conversation as selected when data loads
+  useEffect(() => {
+    if (conversations.length > 0 && !selectedConversation) {
+      setSelectedConversation(conversations[0]);
+    }
+  }, [conversations, selectedConversation]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -225,38 +88,37 @@ const LogisticsMessaging = () => {
 
   useEffect(() => {
     scrollToBottom();
-  }, [selectedConversation]);
+  }, [conversationDetail?.messages]);
 
-  useEffect(() => {
+  // Lynuxx* - Filter conversations based on search query and filter type
+  const filteredConversations = React.useMemo(() => {
     let filtered = conversations;
 
     if (searchQuery) {
       filtered = filtered.filter(
         conv =>
-          conv.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          conv.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          conv.shipmentId.toLowerCase().includes(searchQuery.toLowerCase())
+          conv.bco.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          conv.ff.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          conv.bco.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          conv.ff.email.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
-    if (filterType !== "all") {
-      filtered = filtered.filter(conv => conv.type === filterType);
+    if (filterType === "bco") {
+      filtered = filtered.filter(
+        conv => conv.bco.role === "beneficial_cargo_owner"
+      );
+    } else if (filterType === "ff") {
+      filtered = filtered.filter(conv => conv.ff.role === "freight_forwarder");
     }
 
-    setFilteredConversations(filtered);
-  }, [searchQuery, filterType]);
+    return filtered;
+  }, [conversations, searchQuery, filterType]);
 
-  const getShipmentIcon = (type: string) => {
-    switch (type) {
-      case "sea":
-        return <Ship className="h-4 w-4" />;
-      case "air":
-        return <Plane className="h-4 w-4" />;
-      case "land":
-        return <Truck className="h-4 w-4" />;
-      default:
-        return <Package className="h-4 w-4" />;
-    }
+  // Lynuxx* - Get the other participant in the conversation (for FF view, show BCO)
+  const getConversationPartner = (conv: ChatConversation) => {
+    // Assuming the current user is FF, show BCO as the conversation partner
+    return conv.bco;
   };
 
   const getStatusColor = (status: string) => {
@@ -276,33 +138,25 @@ const LogisticsMessaging = () => {
     }
   };
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case "high":
-        return "border-l-red-500";
-      case "medium":
-        return "border-l-yellow-500";
-      case "low":
-        return "border-l-green-500";
+  const getRoleIcon = (role: string) => {
+    switch (role) {
+      case "beneficial_cargo_owner":
+        return "👤";
+      case "freight_forwarder":
+        return "🚛";
       default:
-        return "border-l-gray-300";
+        return "👤";
     }
   };
 
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case "customer":
-        return "👤";
-      case "freight-forwarder":
-        return "🚛";
-      case "port-agent":
-        return "⚓";
-      case "customs-agent":
-        return "📋";
-      case "delivery-agent":
-        return "📦";
+  const getRoleLabel = (role: string) => {
+    switch (role) {
+      case "beneficial_cargo_owner":
+        return "BCO";
+      case "freight_forwarder":
+        return "FF";
       default:
-        return "👤";
+        return role;
     }
   };
 
@@ -321,48 +175,32 @@ const LogisticsMessaging = () => {
     }
   };
 
-  const MessageStatus = ({ status }: any) => {
-    switch (status) {
-      case "sent":
-        return <Check className="h-4 w-4 text-gray-400" />;
-      case "delivered":
-        return <CheckCheck className="h-4 w-4 text-gray-400" />;
-      case "read":
-        return <CheckCheck className="h-4 w-4 text-primary" />;
-      default:
-        return null;
-    }
-  };
+  // Lynuxx* - Loading state
+  if (isLoading) {
+    return (
+      <div className="flex h-[90vh] items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <p className="text-gray-600">Loading conversations...</p>
+        </div>
+      </div>
+    );
+  }
 
-  const FileMessage = ({
-    attachment,
-    isOwn,
-  }: {
-    attachment: any;
-    isOwn: boolean;
-  }) => (
-    <div
-      className={`flex items-center space-x-3 rounded-lg border p-3 ${isOwn ? "border-primary/20 bg-primary/10" : "border-gray-200 bg-gray-50"}`}
-    >
-      <div className="flex-shrink-0">
-        <FileText className="h-8 w-8 text-white" />
+  // Lynuxx* - Error state
+  if (error) {
+    return (
+      <div className="flex h-[90vh] items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-500" />
+          <h2 className="text-xl font-semibold text-gray-900">
+            Failed to load conversations
+          </h2>
+          <p className="text-gray-600">Please try again later.</p>
+        </div>
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-white">
-          {attachment.name}
-        </p>
-        <p className="text-sm text-white">{attachment.size}</p>
-      </div>
-      <div className="flex space-x-2">
-        <button className="rounded p-1 hover:bg-gray-200">
-          <Eye className="h-4 w-4 text-white" />
-        </button>
-        <button className="rounded p-1 hover:bg-gray-200">
-          <Download className="h-4 w-4 text-white" />
-        </button>
-      </div>
-    </div>
-  );
+    );
+  }
 
   return (
     <div className="relative flex h-[90vh] bg-gray-50">
@@ -394,12 +232,12 @@ const LogisticsMessaging = () => {
             />
           </div>
 
-          {/* Filter Tabs */}
+          {/* Lynuxx* - Filter Tabs */}
           <div className="mt-3 flex space-x-1 rounded-lg bg-gray-100 p-1">
             {[
               { key: "all", label: "All", icon: Users },
-              { key: "customer", label: "Customers", icon: Users },
-              { key: "freight-forwarder", label: "FF", icon: Truck },
+              { key: "bco", label: "BCO", icon: Users },
+              { key: "ff", label: "FF", icon: Truck },
             ].map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
@@ -417,353 +255,393 @@ const LogisticsMessaging = () => {
           </div>
         </div>
 
-        {/* Conversations List */}
+        {/* Lynuxx* - Conversations List */}
         <div className="flex-1 overflow-y-auto">
-          {filteredConversations.map(conversation => (
-            <div
-              key={conversation.id}
-              onClick={() => setSelectedConversation(conversation)}
-              className={`cursor-pointer border-b border-l-4 border-gray-100 p-4 hover:bg-gray-50 ${getPriorityColor(conversation.priority)} ${
-                selectedConversation?.id === conversation.id ? "bg-blue-50" : ""
-              }`}
-            >
-              <div className="flex items-start space-x-3">
-                <div className="relative">
-                  <img
-                    src={conversation.avatar}
-                    alt={conversation.name}
-                    className="h-12 w-12 rounded-full object-cover"
-                  />
-                  {conversation.online && (
-                    <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-green-500"></div>
-                  )}
-                  <div className="absolute -bottom-1 -right-1 text-xs">
-                    {getTypeIcon(conversation.type)}
-                  </div>
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <h3 className="truncate text-sm font-semibold text-gray-900">
-                        {conversation.name}
-                      </h3>
-                      {getShipmentIcon(conversation.shipmentType)}
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <span className="text-xs text-gray-500">
-                        {conversation.timestamp}
-                      </span>
-                      {conversation.unread > 0 && (
-                        <span className="min-w-5 rounded-full bg-primary px-2 py-0.5 text-center text-xs text-white">
-                          {conversation.unread}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <p className="mb-1 text-xs text-gray-600">
-                    {conversation.company}
-                  </p>
-
-                  <div className="flex items-center justify-between">
-                    <p className="flex-1 truncate text-sm text-gray-600">
-                      {conversation.lastMessage}
-                    </p>
-                  </div>
-
-                  <div className="mt-2 flex items-center justify-between">
-                    <span className="text-xs font-medium text-gray-500">
-                      #{conversation.shipmentId}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-1 text-xs font-medium ${getStatusColor(conversation.status)}`}
-                    >
-                      {conversation.status.replace("-", " ")}
-                    </span>
-                  </div>
-                </div>
-              </div>
+          {filteredConversations.length === 0 ? (
+            <div className="flex h-full items-center justify-center p-4">
+              <p className="text-center text-gray-500">
+                No conversations found
+              </p>
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Chat Area */}
-      <div className="flex flex-1 flex-col">
-        {/* Chat Header */}
-        <div className="border-b border-gray-200 bg-white px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="relative">
-                <img
-                  src={selectedConversation.avatar}
-                  alt={selectedConversation.name}
-                  className="h-10 w-10 rounded-full object-cover"
-                />
-                {selectedConversation.online && (
-                  <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-green-500"></div>
-                )}
-              </div>
-
-              <div>
-                <div className="flex items-center space-x-2">
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    {selectedConversation.name}
-                  </h2>
-                  {getShipmentIcon(selectedConversation.shipmentType)}
-                  <span
-                    className={`rounded-full px-2 py-1 text-xs font-medium ${getStatusColor(selectedConversation.status)}`}
-                  >
-                    {selectedConversation.status.replace("-", " ")}
-                  </span>
-                </div>
-                <p className="text-sm text-gray-600">
-                  {selectedConversation.company} • #
-                  {selectedConversation.shipmentId}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={() => setShowShipmentDetails(!showShipmentDetails)}
-                className="rounded-lg p-2 hover:bg-gray-100"
-              >
-                <Package className="h-5 w-5 text-gray-500" />
-              </button>
-              <button className="rounded-lg p-2 hover:bg-gray-100">
-                <Phone className="h-5 w-5 text-gray-500" />
-              </button>
-              <button className="rounded-lg p-2 hover:bg-gray-100">
-                <Video className="h-5 w-5 text-gray-500" />
-              </button>
-              <button className="rounded-lg p-2 hover:bg-gray-100">
-                <MoreVertical className="h-5 w-5 text-gray-500" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-1 overflow-hidden">
-          {/* Messages Area */}
-          <div className="flex flex-1 flex-col">
-            {/* Messages */}
-            <div className="flex-1 space-y-4 overflow-y-auto p-6">
-              {messages.map(message => (
+          ) : (
+            filteredConversations.map(conversation => {
+              const partner = getConversationPartner(conversation);
+              return (
                 <div
-                  key={message.id}
-                  className={`flex ${message.isOwn ? "justify-end" : "justify-start"}`}
+                  key={conversation.chat_id}
+                  onClick={() => setSelectedConversation(conversation)}
+                  className={`cursor-pointer border-b border-l-4 border-gray-100 border-l-primary/30 p-4 hover:bg-gray-50 ${
+                    selectedConversation?.chat_id === conversation.chat_id
+                      ? "bg-blue-50"
+                      : ""
+                  }`}
                 >
-                  <div
-                    className={`max-w-xs lg:max-w-md ${message.isOwn ? "order-2" : "order-1"}`}
-                  >
-                    {!message.isOwn && (
-                      <p className="mb-1 ml-1 text-xs text-gray-500">
-                        {message.senderName}
-                      </p>
-                    )}
-
-                    <div
-                      className={`rounded-lg px-4 py-2 ${
-                        message.isOwn
-                          ? "bg-primary text-white"
-                          : "bg-gray-100 text-gray-900"
-                      }`}
-                    >
-                      {message.type === "file" ? (
-                        <FileMessage
-                          attachment={message.attachment}
-                          isOwn={message.isOwn}
+                  <div className="flex items-start space-x-3">
+                    <div className="relative">
+                      {partner.company_logo ? (
+                        <img
+                          src={partner.company_logo}
+                          alt={partner.username}
+                          className="h-12 w-12 rounded-full object-cover"
                         />
                       ) : (
-                        <p className="text-sm">{message.content}</p>
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white">
+                          {getInitials(partner.username)}
+                        </div>
                       )}
-                    </div>
-
-                    <div
-                      className={`mt-1 flex items-center space-x-1 ${
-                        message.isOwn ? "justify-end" : "justify-start"
-                      }`}
-                    >
-                      <span className="text-xs text-gray-500">
-                        {message.timestamp}
-                      </span>
-                      {message.isOwn && (
-                        <MessageStatus status={message.status} />
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Message Input */}
-            <div className="border-t border-gray-200 bg-white p-4">
-              <div className="flex items-end space-x-4">
-                <button className="rounded-lg p-2 hover:bg-gray-100">
-                  <Paperclip className="h-5 w-5 text-gray-500" />
-                </button>
-
-                <div className="flex-1">
-                  <textarea
-                    value={messageInput}
-                    onChange={e => setMessageInput(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    placeholder="Type your message..."
-                    className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
-                    rows={1}
-                  />
-                </div>
-
-                <button
-                  onClick={handleSendMessage}
-                  disabled={!messageInput.trim()}
-                  className="rounded-lg bg-primary p-2 text-white transition-colors hover:bg-blue-600 disabled:bg-gray-300"
-                >
-                  <Send className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Shipment Details Sidebar */}
-          {showShipmentDetails && (
-            <div className="w-80 overflow-y-auto border-l border-gray-200 bg-white p-6">
-              <div className="mb-6 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Shipment Details
-                </h3>
-                <button
-                  onClick={() => setShowShipmentDetails(false)}
-                  className="rounded p-1 hover:bg-gray-100"
-                >
-                  <X className="h-4 w-4 text-gray-500" />
-                </button>
-              </div>
-
-              <div className="space-y-6">
-                {/* Shipment Overview */}
-                <div>
-                  <h4 className="mb-3 text-sm font-medium text-gray-900">
-                    Overview
-                  </h4>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Shipment ID</span>
-                      <span className="text-sm font-medium">
-                        {selectedConversation.shipmentId}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Status</span>
-                      <span
-                        className={`rounded-full px-2 py-1 text-xs font-medium ${getStatusColor(selectedConversation.status)}`}
-                      >
-                        {selectedConversation.status.replace("-", " ")}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Priority</span>
-                      <span
-                        className={`rounded-full px-2 py-1 text-xs font-medium ${
-                          selectedConversation.priority === "high"
-                            ? "bg-red-100 text-red-800"
-                            : selectedConversation.priority === "medium"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : "bg-green-100 text-green-800"
-                        }`}
-                      >
-                        {selectedConversation.priority}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Route Information */}
-                <div>
-                  <h4 className="mb-3 text-sm font-medium text-gray-900">
-                    Route
-                  </h4>
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-2">
-                      <MapPin className="h-4 w-4 text-green-500" />
-                      <div>
-                        <p className="text-sm font-medium">Shanghai Port</p>
-                        <p className="text-xs text-gray-500">Origin</p>
+                      <div className="absolute -bottom-1 -right-1 text-xs">
+                        {getRoleIcon(partner.role)}
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <MapPin className="h-4 w-4 text-red-500" />
-                      <div>
-                        <p className="text-sm font-medium">Los Angeles Port</p>
-                        <p className="text-xs text-gray-500">Destination</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Timeline */}
-                <div>
-                  <h4 className="mb-3 text-sm font-medium text-gray-900">
-                    Timeline
-                  </h4>
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-2">
-                      <Calendar className="h-4 w-4 text-primary" />
-                      <div>
-                        <p className="text-sm font-medium">
-                          Departed: Aug 10, 2024
-                        </p>
-                        <p className="text-xs text-gray-500">Shanghai Port</p>
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1 flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <h3 className="truncate text-sm font-semibold text-gray-900">
+                            {partner.username}
+                          </h3>
+                          <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">
+                            {getRoleLabel(partner.role)}
+                          </span>
+                        </div>
+                        <span className="text-xs text-gray-500">
+                          {conversation.last_message
+                            ? formatTimestamp(
+                                conversation.last_message.timestamp
+                              )
+                            : formatTimestamp(conversation.start_time)}
+                        </span>
                       </div>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Clock className="h-4 w-4 text-orange-500" />
-                      <div>
-                        <p className="text-sm font-medium">ETA: Aug 25, 2024</p>
-                        <p className="text-xs text-gray-500">
-                          Los Angeles Port
+
+                      <p className="mb-1 text-xs text-gray-600">
+                        {partner.email}
+                      </p>
+
+                      <div className="flex items-center justify-between">
+                        <p className="flex-1 truncate text-sm text-gray-600">
+                          {conversation.last_message?.text || "No messages yet"}
                         </p>
                       </div>
+
+                      <div className="mt-2 flex items-center justify-between">
+                        <span className="text-xs font-medium text-gray-500">
+                          {partner.country}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-
-                {/* Quick Actions */}
-                <div>
-                  <h4 className="mb-3 text-sm font-medium text-gray-900">
-                    Quick Actions
-                  </h4>
-                  <div className="space-y-2">
-                    <button className="flex w-full items-center space-x-2 rounded-lg p-2 text-left hover:bg-gray-50">
-                      <FileText className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm">View Documents</span>
-                    </button>
-                    <button className="flex w-full items-center space-x-2 rounded-lg p-2 text-left hover:bg-gray-50">
-                      <MapPin className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm">Track Shipment</span>
-                    </button>
-                    <button className="flex w-full items-center space-x-2 rounded-lg p-2 text-left hover:bg-gray-50">
-                      <AlertCircle className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm">Report Issue</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+              );
+            })
           )}
         </div>
       </div>
+
+      {/* Lynuxx* - Main Chat Area */}
+      <div className="flex flex-1 flex-col">
+        {/* Chat Header */}
+        {selectedConversation ? (
+          <>
+            <div className="border-b border-gray-200 bg-white px-6 py-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-4">
+                  <div className="relative">
+                    {getConversationPartner(selectedConversation)
+                      .company_logo ? (
+                      <img
+                        src={
+                          getConversationPartner(selectedConversation)
+                            .company_logo!
+                        }
+                        alt={
+                          getConversationPartner(selectedConversation).username
+                        }
+                        className="h-10 w-10 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white">
+                        {getInitials(
+                          getConversationPartner(selectedConversation).username
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="flex items-center space-x-2">
+                      <h2 className="text-lg font-semibold text-gray-900">
+                        {getConversationPartner(selectedConversation).username}
+                      </h2>
+                      <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">
+                        {getRoleLabel(
+                          getConversationPartner(selectedConversation).role
+                        )}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      {getConversationPartner(selectedConversation).email}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={() => setShowShipmentDetails(!showShipmentDetails)}
+                    className="rounded-lg p-2 hover:bg-gray-100"
+                  >
+                    <Package className="h-5 w-5 text-gray-500" />
+                  </button>
+                  <button className="rounded-lg p-2 hover:bg-gray-100">
+                    <Phone className="h-5 w-5 text-gray-500" />
+                  </button>
+                  <button className="rounded-lg p-2 hover:bg-gray-100">
+                    <Video className="h-5 w-5 text-gray-500" />
+                  </button>
+                  <button className="rounded-lg p-2 hover:bg-gray-100">
+                    <MoreVertical className="h-5 w-5 text-gray-500" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-1 overflow-hidden">
+              {/* Messages Area */}
+              <div className="flex flex-1 flex-col">
+                {/* Lynuxx* - Messages from API */}
+                <div className="flex-1 space-y-4 overflow-y-auto p-6">
+                  {isLoadingMessages ? (
+                    <div className="flex h-full items-center justify-center">
+                      <div className="text-center">
+                        <div className="mx-auto mb-2 h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                        <p className="text-sm text-gray-500">
+                          Loading messages...
+                        </p>
+                      </div>
+                    </div>
+                  ) : conversationDetail?.messages &&
+                    conversationDetail.messages.length > 0 ? (
+                    // Lynuxx* - Sort messages by timestamp (oldest first)
+                    [...conversationDetail.messages]
+                      .sort(
+                        (a, b) =>
+                          new Date(a.timestamp).getTime() -
+                          new Date(b.timestamp).getTime()
+                      )
+                      .map(message => {
+                        // Lynuxx* - Determine if message is from current user (FF)
+                        const isOwn =
+                          message.sender === conversationDetail.ff.id;
+                        const senderUser = isOwn
+                          ? conversationDetail.ff
+                          : conversationDetail.bco;
+
+                        return (
+                          <div
+                            key={message.message_id}
+                            className={`flex ${isOwn ? "justify-end" : "justify-start"}`}
+                          >
+                            <div
+                              className={`max-w-xs lg:max-w-md ${isOwn ? "order-2" : "order-1"}`}
+                            >
+                              {!isOwn && (
+                                <p className="mb-1 ml-1 text-xs text-gray-500">
+                                  {senderUser.username}
+                                </p>
+                              )}
+
+                              <div
+                                className={`rounded-lg px-4 py-2 ${
+                                  isOwn
+                                    ? "bg-primary text-white"
+                                    : "bg-gray-100 text-gray-900"
+                                }`}
+                              >
+                                <p className="text-sm">{message.text}</p>
+                              </div>
+
+                              <div
+                                className={`mt-1 flex items-center space-x-1 ${
+                                  isOwn ? "justify-end" : "justify-start"
+                                }`}
+                              >
+                                <span className="text-xs text-gray-500">
+                                  {formatMessageTime(message.timestamp)}
+                                </span>
+                                {isOwn && (
+                                  <CheckCheck className="h-4 w-4 text-primary" />
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <p className="text-gray-500">
+                        No messages yet. Start a conversation!
+                      </p>
+                    </div>
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+
+                {/* Message Input */}
+                <div className="border-t border-gray-200 bg-white p-4">
+                  <div className="flex items-end space-x-4">
+                    <button className="rounded-lg p-2 hover:bg-gray-100">
+                      <Paperclip className="h-5 w-5 text-gray-500" />
+                    </button>
+
+                    <div className="flex-1">
+                      <textarea
+                        value={messageInput}
+                        onChange={e => setMessageInput(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        placeholder="Type your message..."
+                        className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                        rows={1}
+                      />
+                    </div>
+
+                    <button
+                      onClick={handleSendMessage}
+                      disabled={!messageInput.trim()}
+                      className="rounded-lg bg-primary p-2 text-white transition-colors hover:bg-blue-600 disabled:bg-gray-300"
+                    >
+                      <Send className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Lynuxx* - Conversation Details Sidebar */}
+              {showShipmentDetails && selectedConversation && (
+                <div className="w-80 overflow-y-auto border-l border-gray-200 bg-white p-6">
+                  <div className="mb-6 flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      Conversation Details
+                    </h3>
+                    <button
+                      onClick={() => setShowShipmentDetails(false)}
+                      className="rounded p-1 hover:bg-gray-100"
+                    >
+                      <X className="h-4 w-4 text-gray-500" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-6">
+                    {/* Participant Info */}
+                    <div>
+                      <h4 className="mb-3 text-sm font-medium text-gray-900">
+                        Participant
+                      </h4>
+                      <div className="space-y-3">
+                        <div className="flex justify-between">
+                          <span className="text-sm text-gray-600">Name</span>
+                          <span className="text-sm font-medium">
+                            {
+                              getConversationPartner(selectedConversation)
+                                .username
+                            }
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-gray-600">Email</span>
+                          <span className="max-w-[150px] truncate text-sm font-medium">
+                            {getConversationPartner(selectedConversation).email}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-gray-600">Role</span>
+                          <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-800">
+                            {getRoleLabel(
+                              getConversationPartner(selectedConversation).role
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-gray-600">Country</span>
+                          <span className="text-sm font-medium">
+                            {
+                              getConversationPartner(selectedConversation)
+                                .country
+                            }
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Conversation Info */}
+                    <div>
+                      <h4 className="mb-3 text-sm font-medium text-gray-900">
+                        Conversation
+                      </h4>
+                      <div className="space-y-3">
+                        <div className="flex items-center space-x-2">
+                          <Calendar className="h-4 w-4 text-primary" />
+                          <div>
+                            <p className="text-sm font-medium">Started</p>
+                            <p className="text-xs text-gray-500">
+                              {new Date(
+                                selectedConversation.start_time
+                              ).toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                        {selectedConversation.last_message && (
+                          <div className="flex items-center space-x-2">
+                            <Clock className="h-4 w-4 text-orange-500" />
+                            <div>
+                              <p className="text-sm font-medium">
+                                Last Activity
+                              </p>
+                              <p className="text-xs text-gray-500">
+                                {formatTimestamp(
+                                  selectedConversation.last_message.timestamp
+                                )}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Quick Actions */}
+                    <div>
+                      <h4 className="mb-3 text-sm font-medium text-gray-900">
+                        Quick Actions
+                      </h4>
+                      <div className="space-y-2">
+                        <button className="flex w-full items-center space-x-2 rounded-lg p-2 text-left hover:bg-gray-50">
+                          <FileText className="h-4 w-4 text-gray-500" />
+                          <span className="text-sm">View Documents</span>
+                        </button>
+                        <button className="flex w-full items-center space-x-2 rounded-lg p-2 text-left hover:bg-gray-50">
+                          <AlertCircle className="h-4 w-4 text-gray-500" />
+                          <span className="text-sm">Report Issue</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-1 items-center justify-center">
+            <p className="text-gray-500">
+              Select a conversation to start messaging
+            </p>
+          </div>
+        )}
+      </div>
       {/* Wallet-only Coming Soon overlay — covers only wallet page content */}
-      {/* Wallet-only Coming Soon overlay — covers only wallet page content */}
-      <ComingSoonOverlay
+      {/* <ComingSoonOverlay
         title="Messaging"
         description="We are polishing this experience — new messaging features will arrive soon."
         icon={MessageSquare}
         colorScheme="green"
-      />
+      /> */}
     </div>
   );
 };
