@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 import ChatScreen from "@/components/chat/chatScreen";
 import { useSession } from "next-auth/react";
