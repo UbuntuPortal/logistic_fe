@@ -8,6 +8,8 @@ import { useChatSocket } from "@/hooks/useChatSocket";
 import { useShallow } from "zustand/react/shallow";
 import { Send, Plus, MessageCircle } from "lucide-react";
 
+// whatare there
+
 interface Props {
   token: string;
   currentUserId: string;
