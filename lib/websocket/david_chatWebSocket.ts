@@ -22,7 +22,7 @@ export const useChatWebSocket = ({
   // Construct WebSocket URL
   const socketUrl =
     chatId && token
-      ? `wss://authapi.ubuntuport.com/ws/chat/${chatId}/?token=${token}`
+      ? `${process.env.NEXT_PUBLIC_CHAT_WEBSOCKET_URL}/${chatId}/?token=${token}`
       : null;
 
   const { sendMessage, lastMessage, readyState, getWebSocket } = useWebSocket(
