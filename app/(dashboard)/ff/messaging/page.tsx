@@ -21,7 +21,76 @@ import {
   X,
 } from "lucide-react";
 import { useConversations, useConversation, useChatWebSocket } from "@/lib/api";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ChatConversation } from "@/lib/api/types/chat";
+
+// Lynuxx* - Conversation List Skeleton Component
+const ConversationListSkeleton = () => (
+  <div className="space-y-2 p-2">
+    {[1, 2, 3, 4, 5].map(i => (
+      <div key={i} className="flex items-start space-x-3 rounded-lg p-3">
+        <Skeleton className="h-12 w-12 rounded-full" />
+        <div className="flex-1 space-y-2">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-3 w-16" />
+          </div>
+          <Skeleton className="h-3 w-32" />
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-20" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+// Lynuxx* - Messages Skeleton Component
+const MessagesSkeleton = () => (
+  <div className="flex-1 space-y-4 overflow-y-auto p-6">
+    {/* Left message */}
+    <div className="flex justify-start">
+      <div className="max-w-xs space-y-1">
+        <Skeleton className="h-3 w-16" />
+        <Skeleton className="h-16 w-48 rounded-lg" />
+        <Skeleton className="h-3 w-12" />
+      </div>
+    </div>
+    {/* Right message */}
+    <div className="flex justify-end">
+      <div className="max-w-xs space-y-1">
+        <Skeleton className="h-20 w-56 rounded-lg" />
+        <div className="flex justify-end">
+          <Skeleton className="h-3 w-12" />
+        </div>
+      </div>
+    </div>
+    {/* Left message */}
+    <div className="flex justify-start">
+      <div className="max-w-xs space-y-1">
+        <Skeleton className="h-3 w-16" />
+        <Skeleton className="h-12 w-40 rounded-lg" />
+        <Skeleton className="h-3 w-12" />
+      </div>
+    </div>
+    {/* Right message */}
+    <div className="flex justify-end">
+      <div className="max-w-xs space-y-1">
+        <Skeleton className="h-14 w-52 rounded-lg" />
+        <div className="flex justify-end">
+          <Skeleton className="h-3 w-12" />
+        </div>
+      </div>
+    </div>
+    {/* Left message */}
+    <div className="flex justify-start">
+      <div className="max-w-xs space-y-1">
+        <Skeleton className="h-3 w-16" />
+        <Skeleton className="h-10 w-36 rounded-lg" />
+        <Skeleton className="h-3 w-12" />
+      </div>
+    </div>
+  </div>
+);
 
 // Lynuxx* - Helper function to format timestamp
 const formatTimestamp = (timestamp: string): string => {
@@ -181,13 +250,61 @@ const LogisticsMessaging = () => {
     }
   };
 
-  // Lynuxx* - Loading state
+  // Lynuxx* - Full page skeleton loading state
   if (isLoading) {
     return (
-      <div className="flex h-[90vh] items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <p className="text-gray-600">Loading conversations...</p>
+      <div className="relative flex h-[90vh] bg-gray-50">
+        {/* Sidebar Skeleton */}
+        <div className="flex w-80 flex-col border-r border-gray-200 bg-white">
+          <div className="border-b border-gray-200 p-4">
+            <div className="mb-4 flex items-center justify-between">
+              <Skeleton className="h-6 w-24" />
+              <div className="flex space-x-2">
+                <Skeleton className="h-8 w-8 rounded-lg" />
+                <Skeleton className="h-8 w-8 rounded-lg" />
+              </div>
+            </div>
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <div className="mt-3 flex space-x-1 rounded-lg bg-gray-100 p-1">
+              <Skeleton className="h-8 flex-1 rounded-md" />
+              <Skeleton className="h-8 flex-1 rounded-md" />
+              <Skeleton className="h-8 flex-1 rounded-md" />
+            </div>
+          </div>
+          <ConversationListSkeleton />
+        </div>
+
+        {/* Main Chat Area Skeleton */}
+        <div className="flex flex-1 flex-col">
+          {/* Header Skeleton */}
+          <div className="border-b border-gray-200 bg-white px-6 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-4">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="space-y-2">
+                  <Skeleton className="h-5 w-32" />
+                  <Skeleton className="h-3 w-48" />
+                </div>
+              </div>
+              <div className="flex space-x-2">
+                <Skeleton className="h-8 w-8 rounded-lg" />
+                <Skeleton className="h-8 w-8 rounded-lg" />
+                <Skeleton className="h-8 w-8 rounded-lg" />
+              </div>
+            </div>
+          </div>
+
+          {/* Messages Skeleton */}
+          <MessagesSkeleton />
+
+          {/* Input Skeleton */}
+          <div className="border-t border-gray-200 bg-white p-4">
+            <div className="flex items-center space-x-4">
+              <Skeleton className="h-8 w-8 rounded-lg" />
+              <Skeleton className="h-24 flex-1 rounded-lg" />
+              <Skeleton className="h-10 w-10 rounded-lg" />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -416,14 +533,7 @@ const LogisticsMessaging = () => {
                 {/* Lynuxx* - Messages from API */}
                 <div className="flex-1 space-y-4 overflow-y-auto p-6">
                   {isLoadingMessages ? (
-                    <div className="flex h-full items-center justify-center">
-                      <div className="text-center">
-                        <div className="mx-auto mb-2 h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                        <p className="text-sm text-gray-500">
-                          Loading messages...
-                        </p>
-                      </div>
-                    </div>
+                    <MessagesSkeleton />
                   ) : conversationDetail?.messages &&
                     conversationDetail.messages.length > 0 ? (
                     // Lynuxx* - Sort messages by timestamp (oldest first)
