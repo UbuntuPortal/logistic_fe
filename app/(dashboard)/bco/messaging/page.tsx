@@ -19,7 +19,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { useConversations, useConversation } from "@/lib/api";
+import { useConversations, useConversation, useChatWebSocket } from "@/lib/api";
 import type { ChatConversation } from "@/lib/api/types/chat";
 
 // Lynuxx* - Helper function to format timestamp
@@ -74,6 +74,12 @@ const BCOMessaging = () => {
   // Lynuxx* - Fetch conversation details (including messages) when a conversation is selected
   const { data: conversationDetail, isLoading: isLoadingMessages } =
     useConversation(selectedConversation?.chat_id || "");
+
+  // Lynuxx* - WebSocket connection for real-time messaging
+  const { sendChatMessage, isConnected, connectionStatus } = useChatWebSocket({
+    conversationId: selectedConversation?.chat_id || "",
+    shouldConnect: !!selectedConversation?.chat_id,
+  });
 
   // Lynuxx* - Set first conversation as selected when data loads
   useEffect(() => {
@@ -144,9 +150,9 @@ const BCOMessaging = () => {
   };
 
   const handleSendMessage = () => {
-    if (messageInput.trim()) {
-      // Here you would typically send the message to your backend
-      console.log("Sending message:", messageInput);
+    if (messageInput.trim() && isConnected) {
+      // Lynuxx* - Send message via WebSocket
+      sendChatMessage(messageInput.trim());
       setMessageInput("");
     }
   };
