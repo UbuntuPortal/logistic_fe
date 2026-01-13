@@ -21,10 +21,10 @@ export const backendClient: AxiosInstance = axios.create({
 
 /**
  * Lynuxx* - Chat API Client
- * Uses NEXT_PUBLIC_LOGISTICS_AUTH_BACKEND_API_URL for chat endpoints
+ * Uses NEXT_PUBLIC_AUTH_API_URL for chat endpoints
  */
 export const chatApiClient: AxiosInstance = axios.create({
-  baseURL: `${process.env.NEXT_PUBLIC_LOGISTICS_AUTH_BACKEND_API_URL}`,
+  baseURL: `${process.env.NEXT_PUBLIC_AUTH_API_URL}`,
   timeout: API_TIMEOUT,
   headers: {
     "Content-Type": "application/json",
