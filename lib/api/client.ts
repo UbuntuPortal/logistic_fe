@@ -19,17 +19,19 @@ export const backendClient: AxiosInstance = axios.create({
   },
 });
 
-/**
- * Lynuxx* - Chat API Client
- * Uses NEXT_PUBLIC_AUTH_API_URL for chat endpoints
- */
-export const chatApiClient: AxiosInstance = axios.create({
+export const newAuthClient: AxiosInstance = axios.create({
   baseURL: `${process.env.NEXT_PUBLIC_AUTH_API_URL}`,
   timeout: API_TIMEOUT,
   headers: {
     "Content-Type": "application/json",
   },
 });
+
+/**
+ * Lynuxx* - Chat API Client (alias for newAuthClient)
+ * Uses NEXT_PUBLIC_AUTH_API_URL for chat endpoints
+ */
+export const chatApiClient = newAuthClient;
 
 // Add JWT token to auth requests
 authClient.interceptors.request.use(
@@ -59,10 +61,8 @@ backendClient.interceptors.request.use(
   }
 );
 
-/**
- * Lynuxx* - Add JWT token to chat API requests
- */
-chatApiClient.interceptors.request.use(
+// Add JWT token to newAuthClient (and chatApiClient)
+newAuthClient.interceptors.request.use(
   async config => {
     const session = await getSession();
     if (session?.user?.accessToken) {
@@ -80,7 +80,6 @@ authClient.interceptors.response.use(
   error => {
     if (error.response?.status === 401) {
       console.error("Unauthorized access - Auth API");
-      // You may want to redirect to login or refresh token here
       if (typeof window !== "undefined") {
         window.location.href = "/login";
       }
@@ -94,7 +93,6 @@ backendClient.interceptors.response.use(
   error => {
     if (error.response?.status === 401) {
       console.error("Unauthorized access - Backend API");
-      // You may want to redirect to login or refresh token here
       if (typeof window !== "undefined") {
         window.location.href = "/login";
       }
@@ -103,14 +101,11 @@ backendClient.interceptors.response.use(
   }
 );
 
-/**
- * Lynuxx* - Chat API response interceptor
- */
-chatApiClient.interceptors.response.use(
+newAuthClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   error => {
     if (error.response?.status === 401) {
-      console.error("Unauthorized access - Chat API");
+      console.error("Unauthorized access - New Auth API");
       if (typeof window !== "undefined") {
         window.location.href = "/login";
       }

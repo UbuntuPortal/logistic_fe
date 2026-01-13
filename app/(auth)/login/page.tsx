@@ -239,7 +239,7 @@ export default function LoginPage() {
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">
             <CardTitle className="text-center text-2xl font-bold">
-              Loading...
+              <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary"></div>
             </CardTitle>
           </CardHeader>
         </Card>
