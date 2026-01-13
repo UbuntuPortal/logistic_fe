@@ -43,6 +43,7 @@ interface RequestTableProps {
   onAccept?: (id: string) => void;
   onReject?: (id: string) => void;
   onAssign?: (id: string) => void;
+  onMessage?: (id: string, bcoEmail: string) => void;
 }
 
 // const statusStyles = {
@@ -61,6 +62,7 @@ export function RequestTable({
   onAssign,
   onAccept, // Uncomment if you want to handle assign action
   onReject,
+  onMessage,
 }: RequestTableProps) {
   const RequestActions = ({ request }: { request: RequestData }) => (
     <div className="flex justify-end gap-1">
@@ -114,10 +116,14 @@ export function RequestTable({
               Edit Request
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={() => onView?.(request.id)}>
-            <MessageCircle className="mr-2 h-4 w-4" />
-            Message
-          </DropdownMenuItem>
+          {onMessage && (
+            <DropdownMenuItem
+              onClick={() => onMessage(request.id, request.bco_email)}
+            >
+              <MessageCircle className="mr-2 h-4 w-4" />
+              Message
+            </DropdownMenuItem>
+          )}
           {request.status !== "workflow" && onApplyWorkflow && (
             <DropdownMenuItem onClick={() => onApplyWorkflow?.(request.id)}>
               <Cable className="mr-2 h-4 w-4" />

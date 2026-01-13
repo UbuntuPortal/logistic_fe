@@ -47,11 +47,12 @@ export interface ChatConversationDetail {
 
 export type ChatConversationListResponse = ChatConversation[];
 
+/**
+ * Lynuxx* - Payload to start a new conversation
+ * FF initiates conversation with BCO using their email
+ */
 export interface StartConversationPayload {
-  participant_ids: string[];
-  initial_message?: string;
-  shipment_id?: string;
-  title?: string;
+  email: string;
 }
 
 export interface StartConversationResponse {

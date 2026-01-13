@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   Bell,
@@ -129,6 +130,10 @@ const getInitials = (name: string): string => {
  * Uses real API data from useConversations and useConversation hooks
  */
 const LogisticsMessaging = () => {
+  // Lynuxx* - Get chatId from URL query params (for direct navigation from requests)
+  const searchParams = useSearchParams();
+  const chatIdFromUrl = searchParams.get("chatId");
+
   // Lynuxx* - Fetch conversations from API
   const { data: conversations = [], isLoading, error } = useConversations();
 
@@ -150,12 +155,23 @@ const LogisticsMessaging = () => {
     shouldConnect: !!selectedConversation?.chat_id,
   });
 
-  // Lynuxx* - Set first conversation as selected when data loads
+  // Lynuxx* - Set conversation from URL param or default to first when data loads
   useEffect(() => {
     if (conversations.length > 0 && !selectedConversation) {
+      // If chatId is in URL, find and select that conversation
+      if (chatIdFromUrl) {
+        const conversationFromUrl = conversations.find(
+          conv => conv.chat_id === chatIdFromUrl
+        );
+        if (conversationFromUrl) {
+          setSelectedConversation(conversationFromUrl);
+          return;
+        }
+      }
+      // Default to first conversation
       setSelectedConversation(conversations[0]);
     }
-  }, [conversations, selectedConversation]);
+  }, [conversations, selectedConversation, chatIdFromUrl]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

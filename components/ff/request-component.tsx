@@ -17,17 +17,24 @@ import { CreateWorkflowDialog } from "@/components/workflow-steps/create-workflo
 import { useRouter } from "next/navigation";
 import { useRequests } from "@/hooks/useRequests";
 import { useRequestActions } from "@/lib/api/hooks/useRequestActions";
+import { useStartConversation } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
 
 type DocumentsTab = "pending" | "accepted" | "rejected";
 
 export default function Request() {
   const router = useRouter();
+  const { toast } = useToast();
 
   // Fetch real data from API
   const { data: apiRequests = [], isLoading, error, refetch } = useRequests();
 
   // API actions for accept/reject
   const { acceptRequest, rejectRequest } = useRequestActions();
+
+  // Lynuxx* - Chat/Messaging hook for starting conversations
+  const { mutateAsync: startConversation, isPending: isStartingChat } =
+    useStartConversation();
 
   // Use API requests directly
   const requests = apiRequests;
@@ -124,6 +131,28 @@ export default function Request() {
 
   const handleAssign = () => {
     // TODO: Add API call to assign request
+  };
+
+  // Lynuxx* - Handle starting a chat conversation with BCO
+  const handleMessage = async (requestId: string, bcoEmail: string) => {
+    try {
+      const response = await startConversation({ email: bcoEmail });
+
+      toast({
+        title: "Conversation started",
+        description: "Redirecting to messaging...",
+      });
+
+      // Navigate to messaging page with the new chat
+      router.push(`/ff/messaging?chatId=${response.chat_id}`);
+    } catch (error) {
+      console.error("Failed to start conversation:", error);
+      toast({
+        title: "Failed to start conversation",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    }
   };
 
   const selectedRequest = useMemo(
@@ -288,6 +317,7 @@ export default function Request() {
                 onApplyWorkflow={handleApplyWorkflow}
                 onAccept={handleAccept}
                 onReject={handleReject}
+                onMessage={handleMessage}
               />
             </div>
           </TabsContent>
@@ -350,6 +380,7 @@ export default function Request() {
                 onView={handleView}
                 onAssign={handleAssign}
                 onReject={handleReject}
+                onMessage={handleMessage}
               />
             </div>
           </TabsContent>
