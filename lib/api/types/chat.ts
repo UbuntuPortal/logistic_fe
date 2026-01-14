@@ -14,6 +14,8 @@ export interface ChatMessage {
   text: string;
   timestamp: string;
   sender: string; // user ID
+  chat_id?: string; // Optional chat ID for store management
+  status?: "sent" | "delivered" | "read"; // Optional message status
 }
 
 // Last message in conversation list
