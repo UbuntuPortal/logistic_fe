@@ -32,6 +32,7 @@ import {
   Cable,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 import type { RequestData } from "@/hooks/useRequests";
 
 interface RequestTableProps {
@@ -62,6 +63,12 @@ export function RequestTable({
   onAccept, // Uncomment if you want to handle assign action
   onReject,
 }: RequestTableProps) {
+  const router = useRouter();
+
+  const handleMessage = (bcoEmail: string) => {
+    router.push(`/ff/chat_dev?email=${encodeURIComponent(bcoEmail)}`);
+  };
+
   const RequestActions = ({ request }: { request: RequestData }) => (
     <div className="flex justify-end gap-1">
       <Button
@@ -114,7 +121,7 @@ export function RequestTable({
               Edit Request
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={() => onView?.(request.id)}>
+          <DropdownMenuItem onClick={() => handleMessage(request.bco_email)}>
             <MessageCircle className="mr-2 h-4 w-4" />
             Message
           </DropdownMenuItem>
