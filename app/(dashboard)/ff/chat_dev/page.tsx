@@ -4,7 +4,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import {
-  FileText,
   MoreVertical,
   Package,
   Paperclip,
@@ -25,6 +24,7 @@ import type { WSIncomingMessage } from "@/lib/api/types/chat";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useDavidChatStore } from "@/stores/david_chatStore";
 
 // Helper function to get other participant
 const getOtherParticipant = (
@@ -128,51 +128,45 @@ const LogisticsMessaging = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [messageInput, setMessageInput] = useState("");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
-  const [localMessages, setLocalMessages] = useState<ChatMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Chat store
+  const chatStore = useDavidChatStore();
+  const localMessages = chatStore.getMessages(selectedChatId || "");
+  const isSyncing = useDavidChatStore(
+    state => state.isSyncing[selectedChatId || ""] || false
+  );
 
   // Fetch conversations
   const { data: conversations = [], isLoading: loadingConversations } =
     useConversations();
 
-  // Fetch selected conversation details
-  const { data: conversationData, isLoading: loadingConversation } =
-    useConversation(selectedChatId);
+  // Fetch selected conversation details (background sync)
+  const { data: conversationData } = useConversation(selectedChatId);
 
   const currentUserId = session?.user?.id || "";
   const accessToken = session?.user?.accessToken || "";
 
   // Handle incoming WebSocket messages
-  const handleWebSocketMessage = useCallback((wsMessage: WSIncomingMessage) => {
-    console.log("📨 WebSocket message received:", wsMessage);
+  const handleWebSocketMessage = useCallback(
+    (wsMessage: WSIncomingMessage) => {
+      console.log("📨 WebSocket message received:", wsMessage);
 
-    const newMessage: ChatMessage = {
-      message_id: wsMessage.message_id,
-      text: wsMessage.text,
-      timestamp: wsMessage.timestamp,
-      sender: wsMessage.sender,
-    };
+      if (!selectedChatId) return;
 
-    setLocalMessages(prev => {
-      // Check if this is a confirmation of our optimistic message
-      const tempMessageIndex = prev.findIndex(
-        msg =>
-          msg.message_id.startsWith("temp_") &&
-          msg.text === newMessage.text &&
-          msg.sender === newMessage.sender
-      );
+      const newMessage: ChatMessage = {
+        message_id: wsMessage.message_id,
+        text: wsMessage.text,
+        timestamp: wsMessage.timestamp,
+        sender: wsMessage.sender,
+        chat_id: selectedChatId,
+      };
 
-      if (tempMessageIndex !== -1) {
-        // Replace the temporary message with the real one
-        const updated = [...prev];
-        updated[tempMessageIndex] = newMessage;
-        return updated;
-      }
-
-      // Otherwise, it's a new message from the other person
-      return [...prev, newMessage];
-    });
-  }, []);
+      // Add message to store (handles deduplication automatically)
+      chatStore.addMessage(newMessage);
+    },
+    [selectedChatId, chatStore]
+  );
 
   // WebSocket connection
   const { sendChatMessage, isConnected, connectionStatus } = useChatWebSocket({
@@ -182,17 +176,13 @@ const LogisticsMessaging = () => {
     shouldConnect: !!selectedChatId && !!accessToken,
   });
 
-  // Load messages when conversation data changes
+  // Background sync: Merge API messages with cached messages
   useEffect(() => {
-    if (conversationData?.messages) {
-      // Sort messages by timestamp (oldest first) to ensure correct order
-      const sortedMessages = [...conversationData.messages].sort(
-        (a, b) =>
-          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-      );
-      setLocalMessages(sortedMessages);
+    if (conversationData?.messages && selectedChatId) {
+      // Merge fresh messages from API with cached
+      chatStore.mergeMessages(selectedChatId, conversationData.messages);
     }
-  }, [conversationData]);
+  }, [conversationData, selectedChatId]);
 
   // Auto-select first conversation
   useEffect(() => {
@@ -233,16 +223,17 @@ const LogisticsMessaging = () => {
     : null;
 
   const handleSendMessage = () => {
-    if (messageInput.trim() && isConnected) {
-      // Optimistically add message to UI
+    if (messageInput.trim() && isConnected && selectedChatId) {
+      // Optimistically add message to store
       const optimisticMessage: ChatMessage = {
         message_id: `temp_${Date.now()}`,
         text: messageInput.trim(),
         timestamp: new Date().toISOString(),
         sender: currentUserId,
+        chat_id: selectedChatId,
       };
 
-      setLocalMessages(prev => [...prev, optimisticMessage]);
+      chatStore.addMessage(optimisticMessage);
 
       // Send via WebSocket
       sendChatMessage(messageInput.trim());
@@ -468,6 +459,14 @@ const LogisticsMessaging = () => {
                       <h2 className="text-lg font-semibold text-gray-900">
                         {otherParticipant.username}
                       </h2>
+                      {isSyncing && (
+                        <div className="flex items-center space-x-1">
+                          <Loader2 className="h-3 w-3 animate-spin text-gray-400" />
+                          <span className="text-xs text-gray-500">
+                            Syncing...
+                          </span>
+                        </div>
+                      )}
                       <span className="text-xs text-gray-500">
                         {otherParticipant.role === "beneficial_cargo_owner"
                           ? "BCO"
@@ -499,23 +498,9 @@ const LogisticsMessaging = () => {
               <div className="flex flex-1 flex-col">
                 {/* Messages */}
                 <div className="flex-1 space-y-4 overflow-y-auto p-6">
-                  {loadingConversation ? (
+                  {localMessages.length === 0 ? (
                     <div className="flex flex-1 items-center justify-center">
-                      <div className="text-center">
-                        <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin text-primary" />
-                        <p className="text-sm text-gray-600">
-                          Loading messages...
-                        </p>
-                      </div>
-                    </div>
-                  ) : localMessages.length === 0 ? (
-                    <div className="flex flex-1 items-center justify-center">
-                      <div className="text-center">
-                        <FileText className="mx-auto mb-2 h-12 w-12 text-gray-400" />
-                        <p className="text-gray-600">
-                          No messages yet. Start the conversation!
-                        </p>
-                      </div>
+                      {/* Blank state as requested */}
                     </div>
                   ) : (
                     localMessages.map(message => {
