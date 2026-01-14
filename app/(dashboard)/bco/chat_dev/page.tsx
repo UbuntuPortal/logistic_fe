@@ -137,12 +137,19 @@ const LogisticsMessaging = () => {
   const [messageInput, setMessageInput] = useState("");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
   const [hasStartedConversation, setHasStartedConversation] = useState(false);
-  // const [optimisticMessages, setOptimisticMessages] = useState<ChatMessage[]>([]);
+  const [optimisticMessages, setOptimisticMessages] = useState<ChatMessage[]>(
+    []
+  );
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Chat store
   const chatStore = useDavidChatStore();
-  const localMessages = chatStore.getMessages(selectedChatId || "");
+  const storedMessages = chatStore.getMessages(selectedChatId || "");
+  // Combine stored messages with optimistic ones (memory only)
+  const localMessages = [
+    ...storedMessages,
+    ...optimisticMessages.filter(m => m.chat_id === selectedChatId),
+  ];
   const isSyncing = useDavidChatStore(
     state => state.isSyncing[selectedChatId || ""] || false
   );
@@ -176,7 +183,20 @@ const LogisticsMessaging = () => {
         chat_id: selectedChatId,
       };
 
-      // Add message to store (handles deduplication automatically)
+      // Remove optimistic message if this is a confirmation
+      setOptimisticMessages(prev =>
+        prev.filter(
+          m =>
+            !(
+              m.text === newMessage.text &&
+              m.sender === newMessage.sender &&
+              m.chat_id === newMessage.chat_id &&
+              m.message_id.startsWith("temp_")
+            )
+        )
+      );
+
+      // Add confirmed message to store (persists to localStorage)
       chatStore.addMessage(newMessage);
     },
     [selectedChatId, chatStore]
@@ -246,6 +266,11 @@ const LogisticsMessaging = () => {
     }
   }, [conversations, selectedChatId, emailParam]);
 
+  // Clear optimistic messages when switching chats
+  useEffect(() => {
+    setOptimisticMessages([]);
+  }, [selectedChatId]);
+
   // Scroll to bottom when messages change
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -264,10 +289,10 @@ const LogisticsMessaging = () => {
         .includes(searchQuery.toLowerCase()) ||
       otherParticipant.email.toLowerCase().includes(searchQuery.toLowerCase());
 
-    // Filter by type is commented out as requested
-    // const matchesFilter = filterType === "all" || otherParticipant.role === filterType;
+    // BCO: hide conversations with no messages yet
+    const hasMessages = !!conv.last_message;
 
-    return matchesSearch;
+    return matchesSearch && hasMessages;
   });
 
   const selectedConversation = conversations.find(
@@ -288,7 +313,7 @@ const LogisticsMessaging = () => {
         chat_id: selectedChatId,
       };
 
-      chatStore.addMessage(optimisticMessage);
+      setOptimisticMessages(prev => [...prev, optimisticMessage]);
 
       // Send via WebSocket
       sendChatMessage(messageInput.trim());

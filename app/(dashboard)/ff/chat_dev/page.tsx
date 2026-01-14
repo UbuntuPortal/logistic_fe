@@ -137,13 +137,19 @@ const LogisticsMessaging = () => {
   const [messageInput, setMessageInput] = useState("");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
   const [hasStartedConversation, setHasStartedConversation] = useState(false);
-  // const [optimisticMessages, setOptimisticMessages] = useState<ChatMessage[]>([]);
+  const [optimisticMessages, setOptimisticMessages] = useState<ChatMessage[]>(
+    []
+  );
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Chat store
   const chatStore = useDavidChatStore();
-  // const storedMessages = chatStore.getMessages(selectedChatId || "");
-  const localMessages = chatStore.getMessages(selectedChatId || "");
+  const storedMessages = chatStore.getMessages(selectedChatId || "");
+  // Combine stored messages with optimistic ones (memory only)
+  const localMessages = [
+    ...storedMessages,
+    ...optimisticMessages.filter(m => m.chat_id === selectedChatId),
+  ];
   const isSyncing = useDavidChatStore(
     state => state.isSyncing[selectedChatId || ""] || false
   );
@@ -177,7 +183,20 @@ const LogisticsMessaging = () => {
         chat_id: selectedChatId,
       };
 
-      // Add message to store (handles deduplication automatically)
+      // Remove optimistic message if this is a confirmation
+      setOptimisticMessages(prev =>
+        prev.filter(
+          m =>
+            !(
+              m.text === newMessage.text &&
+              m.sender === newMessage.sender &&
+              m.chat_id === newMessage.chat_id &&
+              m.message_id.startsWith("temp_")
+            )
+        )
+      );
+
+      // Add confirmed message to store (persists to localStorage)
       chatStore.addMessage(newMessage);
     },
     [selectedChatId, chatStore]
@@ -247,6 +266,11 @@ const LogisticsMessaging = () => {
     }
   }, [conversations, selectedChatId, emailParam]);
 
+  // Clear optimistic messages when switching chats
+  useEffect(() => {
+    setOptimisticMessages([]);
+  }, [selectedChatId]);
+
   // Scroll to bottom when messages change
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -280,7 +304,7 @@ const LogisticsMessaging = () => {
 
   const handleSendMessage = () => {
     if (messageInput.trim() && isConnected && selectedChatId) {
-      // Optimistically add message to store
+      // Optimistically add message to memory only (not persisted)
       const optimisticMessage: ChatMessage = {
         message_id: `temp_${Date.now()}`,
         text: messageInput.trim(),
@@ -289,7 +313,7 @@ const LogisticsMessaging = () => {
         chat_id: selectedChatId,
       };
 
-      chatStore.addMessage(optimisticMessage);
+      setOptimisticMessages(prev => [...prev, optimisticMessage]);
 
       // Send via WebSocket
       sendChatMessage(messageInput.trim());
