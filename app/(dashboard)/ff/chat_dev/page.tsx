@@ -3,6 +3,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import {
   MoreVertical,
   Package,
@@ -13,7 +14,11 @@ import {
   Loader2,
   Search,
 } from "lucide-react";
-import { useConversations, useConversation } from "@/lib/api/hooks/useChat";
+import {
+  useConversations,
+  useConversation,
+  useStartConversation,
+} from "@/lib/api/hooks/useChat";
 import { useChatWebSocket } from "@/lib/websocket/david_chatWebSocket";
 import type {
   ChatMessage,
@@ -124,10 +129,14 @@ const formatMessageTime = (timestamp: string): string => {
 
 const LogisticsMessaging = () => {
   const { data: session } = useSession();
+  const searchParams = useSearchParams();
+  const emailParam = searchParams.get("email");
+
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [messageInput, setMessageInput] = useState("");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
+  const [hasStartedConversation, setHasStartedConversation] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Chat store
@@ -143,6 +152,10 @@ const LogisticsMessaging = () => {
 
   // Fetch selected conversation details (background sync)
   const { data: conversationData } = useConversation(selectedChatId);
+
+  // Start conversation mutation
+  const { mutate: startConversation, isPending: isStartingConversation } =
+    useStartConversation();
 
   const currentUserId = session?.user?.id || "";
   const accessToken = session?.user?.accessToken || "";
@@ -169,7 +182,7 @@ const LogisticsMessaging = () => {
   );
 
   // WebSocket connection
-  const { sendChatMessage, isConnected, connectionStatus } = useChatWebSocket({
+  const { sendChatMessage, isConnected } = useChatWebSocket({
     chatId: selectedChatId || "",
     token: accessToken,
     onMessage: handleWebSocketMessage,
@@ -184,12 +197,53 @@ const LogisticsMessaging = () => {
     }
   }, [conversationData, selectedChatId]);
 
-  // Auto-select first conversation
+  // Handle email parameter - start conversation if provided
   useEffect(() => {
-    if (conversations.length > 0 && !selectedChatId) {
+    if (emailParam && !hasStartedConversation && !isStartingConversation) {
+      // Check if conversation already exists with this email
+      const existingConversation = conversations.find(conv => {
+        const otherParticipant = getOtherParticipant(conv, currentUserId);
+        return otherParticipant.email === emailParam;
+      });
+
+      if (existingConversation) {
+        // Conversation exists, just select it
+        setSelectedChatId(existingConversation.chat_id);
+        setHasStartedConversation(true);
+      } else {
+        // Start new conversation
+        startConversation(
+          { email: emailParam },
+          {
+            onSuccess: newConversation => {
+              setSelectedChatId(newConversation.chat_id);
+              setHasStartedConversation(true);
+              toast.success("Conversation started!");
+            },
+            onError: error => {
+              console.error("Failed to start conversation:", error);
+              toast.error("Failed to start conversation");
+              setHasStartedConversation(true); // Prevent retry loop
+            },
+          }
+        );
+      }
+    }
+  }, [
+    emailParam,
+    conversations,
+    currentUserId,
+    hasStartedConversation,
+    isStartingConversation,
+    startConversation,
+  ]);
+
+  // Auto-select first conversation (only if no email param)
+  useEffect(() => {
+    if (conversations.length > 0 && !selectedChatId && !emailParam) {
       setSelectedChatId(conversations[0].chat_id);
     }
-  }, [conversations, selectedChatId]);
+  }, [conversations, selectedChatId, emailParam]);
 
   // Scroll to bottom when messages change
   const scrollToBottom = () => {
@@ -300,7 +354,7 @@ const LogisticsMessaging = () => {
             <h1 className="text-xl font-semibold text-gray-900">Messages</h1>
             <div className="flex items-center space-x-2">
               {/* Connection Status */}
-              <div className="flex items-center space-x-1">
+              {/* <div className="flex items-center space-x-1">
                 <div
                   className={`h-2 w-2 rounded-full ${
                     isConnected ? "bg-green-500" : "bg-red-500"
@@ -309,7 +363,7 @@ const LogisticsMessaging = () => {
                 <span className="text-xs text-gray-500">
                   {connectionStatus}
                 </span>
-              </div>
+              </div> */}
             </div>
           </div>
 

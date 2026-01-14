@@ -163,10 +163,21 @@ export const useDavidChatStore = create<ChatState>((set, get) => ({
       const existing = state.messages[msg.chat_id] ?? [];
 
       // Check if message already exists (handle duplicates)
-      const exists = existing.some(m => m.message_id === msg.message_id);
-      const updatedMessages = exists
-        ? existing.map(m => (m.message_id === msg.message_id ? msg : m))
-        : [...existing, msg];
+      // Match by ID OR by temp message (text + sender for optimistic updates)
+      const tempMessageIndex = existing.findIndex(
+        m =>
+          m.message_id === msg.message_id || // Exact ID match
+          (m.message_id.startsWith("temp_") && // Optimistic message
+            m.text === msg.text &&
+            m.sender === msg.sender)
+      );
+
+      const updatedMessages =
+        tempMessageIndex !== -1
+          ? // Replace existing message (optimistic or duplicate)
+            existing.map((m, idx) => (idx === tempMessageIndex ? msg : m))
+          : // Add new message
+            [...existing, msg];
 
       const next: Partial<ChatState> = {
         messages: {
