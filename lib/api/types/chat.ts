@@ -33,6 +33,9 @@ export interface Conversation {
   last_message?: LastMessage;
 }
 
+// Alias for backward compatibility
+export type ChatConversation = Conversation;
+
 // Full conversation with messages (from get by ID endpoint)
 export interface ConversationDetail {
   chat_id: string;

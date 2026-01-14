@@ -30,9 +30,13 @@ import {
   MessageCircle,
   X,
   Cable,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RequestData } from "@/hooks/useRequests";
+import { useStartConversation } from "@/lib/api/hooks/useChat";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 interface RequestTableProps {
   requests: RequestData[];
@@ -62,6 +66,32 @@ export function RequestTable({
   onAccept, // Uncomment if you want to handle assign action
   onReject,
 }: RequestTableProps) {
+  const router = useRouter();
+  const startConversation = useStartConversation();
+  const [messagingRequestId, setMessagingRequestId] = useState<string | null>(
+    null
+  );
+
+  // Handle message click - start conversation and navigate to messaging page
+  const handleMessage = async (request: RequestData) => {
+    if (!request.bco_email) return;
+
+    setMessagingRequestId(request.id);
+    try {
+      const response = await startConversation.mutateAsync({
+        email: request.bco_email,
+      });
+      // Navigate to messaging page with the chat_id from the response
+      if (response?.chat_id) {
+        router.push(`/ff/chat_test?chatId=${response.chat_id}`);
+      }
+    } catch (error) {
+      console.error("Failed to start conversation:", error);
+    } finally {
+      setMessagingRequestId(null);
+    }
+  };
+
   const RequestActions = ({ request }: { request: RequestData }) => (
     <div className="flex justify-end gap-1">
       <Button
@@ -114,9 +144,16 @@ export function RequestTable({
               Edit Request
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={() => onView?.(request.id)}>
-            <MessageCircle className="mr-2 h-4 w-4" />
-            Message
+          <DropdownMenuItem
+            onClick={() => handleMessage(request)}
+            disabled={messagingRequestId === request.id}
+          >
+            {messagingRequestId === request.id ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <MessageCircle className="mr-2 h-4 w-4" />
+            )}
+            {messagingRequestId === request.id ? "Starting..." : "Message"}
           </DropdownMenuItem>
           {request.status !== "workflow" && onApplyWorkflow && (
             <DropdownMenuItem onClick={() => onApplyWorkflow?.(request.id)}>

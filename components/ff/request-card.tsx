@@ -22,11 +22,15 @@ import {
   X,
   MessageCircle,
   Cable,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
 
 import type { RequestData } from "@/hooks/useRequests";
+import { useStartConversation } from "@/lib/api/hooks/useChat";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 interface RequestCardProps {
   request: RequestData;
@@ -65,6 +69,30 @@ export function RequestCard({
   onReject,
   className,
 }: RequestCardProps) {
+  const router = useRouter();
+  const startConversation = useStartConversation();
+  const [isMessaging, setIsMessaging] = useState(false);
+
+  // Handle message click - start conversation and navigate to messaging page
+  const handleMessage = async () => {
+    if (!request.bco_email) return;
+
+    setIsMessaging(true);
+    try {
+      const response = await startConversation.mutateAsync({
+        email: request.bco_email,
+      });
+      // Navigate to messaging page with the chat_id from the response
+      if (response?.chat_id) {
+        router.push(`/ff/messaging?chatId=${response.chat_id}`);
+      }
+    } catch (error) {
+      console.error("Failed to start conversation:", error);
+    } finally {
+      setIsMessaging(false);
+    }
+  };
+
   const priority =
     request.service_type === "air_shipping"
       ? "high"
@@ -216,9 +244,13 @@ export function RequestCard({
                 View Details
               </DropdownMenuItem>
 
-              <DropdownMenuItem onClick={() => onView?.(request.id)}>
-                <MessageCircle className="mr-2 h-4 w-4" />
-                Message
+              <DropdownMenuItem onClick={handleMessage} disabled={isMessaging}>
+                {isMessaging ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <MessageCircle className="mr-2 h-4 w-4" />
+                )}
+                {isMessaging ? "Starting..." : "Message"}
               </DropdownMenuItem>
 
               {onApplyWorkflow && (
