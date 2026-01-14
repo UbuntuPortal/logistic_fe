@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
+import { useRouter } from "next/navigation";
 
 import type { RequestData } from "@/hooks/useRequests";
 
@@ -65,6 +66,12 @@ export function RequestCard({
   onReject,
   className,
 }: RequestCardProps) {
+  const router = useRouter();
+
+  const handleMessage = (bcoEmail: string) => {
+    router.push(`/ff/chat_dev?email=${encodeURIComponent(bcoEmail)}`);
+  };
+
   const priority =
     request.service_type === "air_shipping"
       ? "high"
@@ -216,7 +223,9 @@ export function RequestCard({
                 View Details
               </DropdownMenuItem>
 
-              <DropdownMenuItem onClick={() => onView?.(request.id)}>
+              <DropdownMenuItem
+                onClick={() => handleMessage(request.bco_email)}
+              >
                 <MessageCircle className="mr-2 h-4 w-4" />
                 Message
               </DropdownMenuItem>

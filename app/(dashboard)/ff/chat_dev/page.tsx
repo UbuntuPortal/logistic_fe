@@ -3,8 +3,8 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import {
-  FileText,
   MoreVertical,
   Package,
   Paperclip,
@@ -14,7 +14,11 @@ import {
   Loader2,
   Search,
 } from "lucide-react";
-import { useConversations, useConversation } from "@/lib/api/hooks/useChat";
+import {
+  useConversations,
+  useConversation,
+  useStartConversation,
+} from "@/lib/api/hooks/useChat";
 import { useChatWebSocket } from "@/lib/websocket/david_chatWebSocket";
 import type {
   ChatMessage,
@@ -25,6 +29,7 @@ import type { WSIncomingMessage } from "@/lib/api/types/chat";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useDavidChatStore } from "@/stores/david_chatStore";
 
 // Helper function to get other participant
 const getOtherParticipant = (
@@ -124,82 +129,147 @@ const formatMessageTime = (timestamp: string): string => {
 
 const LogisticsMessaging = () => {
   const { data: session } = useSession();
+  const searchParams = useSearchParams();
+  const emailParam = searchParams.get("email");
+
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [messageInput, setMessageInput] = useState("");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
-  const [localMessages, setLocalMessages] = useState<ChatMessage[]>([]);
+  const [hasStartedConversation, setHasStartedConversation] = useState(false);
+  const [optimisticMessages, setOptimisticMessages] = useState<ChatMessage[]>(
+    []
+  );
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Chat store
+  const chatStore = useDavidChatStore();
+  const storedMessages = chatStore.getMessages(selectedChatId || "");
+  // Combine stored messages with optimistic ones (memory only)
+  const localMessages = [
+    ...storedMessages,
+    ...optimisticMessages.filter(m => m.chat_id === selectedChatId),
+  ];
+  const isSyncing = useDavidChatStore(
+    state => state.isSyncing[selectedChatId || ""] || false
+  );
 
   // Fetch conversations
   const { data: conversations = [], isLoading: loadingConversations } =
     useConversations();
 
-  // Fetch selected conversation details
-  const { data: conversationData, isLoading: loadingConversation } =
-    useConversation(selectedChatId);
+  // Fetch selected conversation details (background sync)
+  const { data: conversationData } = useConversation(selectedChatId);
+
+  // Start conversation mutation
+  const { mutate: startConversation, isPending: isStartingConversation } =
+    useStartConversation();
 
   const currentUserId = session?.user?.id || "";
   const accessToken = session?.user?.accessToken || "";
 
   // Handle incoming WebSocket messages
-  const handleWebSocketMessage = useCallback((wsMessage: WSIncomingMessage) => {
-    console.log("📨 WebSocket message received:", wsMessage);
+  const handleWebSocketMessage = useCallback(
+    (wsMessage: WSIncomingMessage) => {
+      console.log("📨 WebSocket message received:", wsMessage);
 
-    const newMessage: ChatMessage = {
-      message_id: wsMessage.message_id,
-      text: wsMessage.text,
-      timestamp: wsMessage.timestamp,
-      sender: wsMessage.sender,
-    };
+      if (!selectedChatId) return;
 
-    setLocalMessages(prev => {
-      // Check if this is a confirmation of our optimistic message
-      const tempMessageIndex = prev.findIndex(
-        msg =>
-          msg.message_id.startsWith("temp_") &&
-          msg.text === newMessage.text &&
-          msg.sender === newMessage.sender
+      const newMessage: ChatMessage = {
+        message_id: wsMessage.message_id,
+        text: wsMessage.text,
+        timestamp: wsMessage.timestamp,
+        sender: wsMessage.sender,
+        chat_id: selectedChatId,
+      };
+
+      // Remove optimistic message if this is a confirmation
+      setOptimisticMessages(prev =>
+        prev.filter(
+          m =>
+            !(
+              m.text === newMessage.text &&
+              m.sender === newMessage.sender &&
+              m.chat_id === newMessage.chat_id &&
+              m.message_id.startsWith("temp_")
+            )
+        )
       );
 
-      if (tempMessageIndex !== -1) {
-        // Replace the temporary message with the real one
-        const updated = [...prev];
-        updated[tempMessageIndex] = newMessage;
-        return updated;
-      }
-
-      // Otherwise, it's a new message from the other person
-      return [...prev, newMessage];
-    });
-  }, []);
+      // Add confirmed message to store (persists to localStorage)
+      chatStore.addMessage(newMessage);
+    },
+    [selectedChatId, chatStore]
+  );
 
   // WebSocket connection
-  const { sendChatMessage, isConnected, connectionStatus } = useChatWebSocket({
+  const { sendChatMessage, isConnected } = useChatWebSocket({
     chatId: selectedChatId || "",
     token: accessToken,
     onMessage: handleWebSocketMessage,
     shouldConnect: !!selectedChatId && !!accessToken,
   });
 
-  // Load messages when conversation data changes
+  // Background sync: Merge API messages with cached messages
   useEffect(() => {
-    if (conversationData?.messages) {
-      // Sort messages by timestamp (oldest first) to ensure correct order
-      const sortedMessages = [...conversationData.messages].sort(
-        (a, b) =>
-          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-      );
-      setLocalMessages(sortedMessages);
+    if (conversationData?.messages && selectedChatId) {
+      // Merge fresh messages from API with cached
+      chatStore.mergeMessages(selectedChatId, conversationData.messages);
     }
-  }, [conversationData]);
+  }, [conversationData, selectedChatId]);
 
-  // Auto-select first conversation
+  // Handle email parameter - start conversation if provided
   useEffect(() => {
-    if (conversations.length > 0 && !selectedChatId) {
+    if (emailParam && !hasStartedConversation && !isStartingConversation) {
+      // Check if conversation already exists with this email
+      const existingConversation = conversations.find(conv => {
+        const otherParticipant = getOtherParticipant(conv, currentUserId);
+        return otherParticipant.email === emailParam;
+      });
+
+      if (existingConversation) {
+        // Conversation exists, just select it
+        setSelectedChatId(existingConversation.chat_id);
+        setHasStartedConversation(true);
+      } else {
+        // Start new conversation
+        startConversation(
+          { email: emailParam },
+          {
+            onSuccess: newConversation => {
+              setSelectedChatId(newConversation.chat_id);
+              setHasStartedConversation(true);
+              toast.success("Conversation started!");
+            },
+            onError: error => {
+              console.error("Failed to start conversation:", error);
+              toast.error("Failed to start conversation");
+              setHasStartedConversation(true); // Prevent retry loop
+            },
+          }
+        );
+      }
+    }
+  }, [
+    emailParam,
+    conversations,
+    currentUserId,
+    hasStartedConversation,
+    isStartingConversation,
+    startConversation,
+  ]);
+
+  // Auto-select first conversation (only if no email param)
+  useEffect(() => {
+    if (conversations.length > 0 && !selectedChatId && !emailParam) {
       setSelectedChatId(conversations[0].chat_id);
     }
-  }, [conversations, selectedChatId]);
+  }, [conversations, selectedChatId, emailParam]);
+
+  // Clear optimistic messages when switching chats
+  useEffect(() => {
+    setOptimisticMessages([]);
+  }, [selectedChatId]);
 
   // Scroll to bottom when messages change
   const scrollToBottom = () => {
@@ -233,16 +303,17 @@ const LogisticsMessaging = () => {
     : null;
 
   const handleSendMessage = () => {
-    if (messageInput.trim() && isConnected) {
-      // Optimistically add message to UI
+    if (messageInput.trim() && isConnected && selectedChatId) {
+      // Optimistically add message to memory only (not persisted)
       const optimisticMessage: ChatMessage = {
         message_id: `temp_${Date.now()}`,
         text: messageInput.trim(),
         timestamp: new Date().toISOString(),
         sender: currentUserId,
+        chat_id: selectedChatId,
       };
 
-      setLocalMessages(prev => [...prev, optimisticMessage]);
+      setOptimisticMessages(prev => [...prev, optimisticMessage]);
 
       // Send via WebSocket
       sendChatMessage(messageInput.trim());
@@ -309,7 +380,7 @@ const LogisticsMessaging = () => {
             <h1 className="text-xl font-semibold text-gray-900">Messages</h1>
             <div className="flex items-center space-x-2">
               {/* Connection Status */}
-              <div className="flex items-center space-x-1">
+              {/* <div className="flex items-center space-x-1">
                 <div
                   className={`h-2 w-2 rounded-full ${
                     isConnected ? "bg-green-500" : "bg-red-500"
@@ -318,7 +389,7 @@ const LogisticsMessaging = () => {
                 <span className="text-xs text-gray-500">
                   {connectionStatus}
                 </span>
-              </div>
+              </div> */}
             </div>
           </div>
 
@@ -371,7 +442,9 @@ const LogisticsMessaging = () => {
                 key={conversation.chat_id}
                 onClick={() => setSelectedChatId(conversation.chat_id)}
                 className={`cursor-pointer border-b border-gray-100 p-4 hover:bg-gray-50 ${
-                  isSelected ? "bg-blue-50" : ""
+                  isSelected
+                    ? "bg-gradient-to-r from-purple-100 to-transparent"
+                    : ""
                 }`}
               >
                 <div className="flex items-start space-x-3">
@@ -468,6 +541,14 @@ const LogisticsMessaging = () => {
                       <h2 className="text-lg font-semibold text-gray-900">
                         {otherParticipant.username}
                       </h2>
+                      {isSyncing && (
+                        <div className="flex items-center space-x-1">
+                          <Loader2 className="h-3 w-3 animate-spin text-gray-400" />
+                          <span className="text-xs text-gray-500">
+                            Syncing...
+                          </span>
+                        </div>
+                      )}
                       <span className="text-xs text-gray-500">
                         {otherParticipant.role === "beneficial_cargo_owner"
                           ? "BCO"
@@ -499,23 +580,11 @@ const LogisticsMessaging = () => {
               <div className="flex flex-1 flex-col">
                 {/* Messages */}
                 <div className="flex-1 space-y-4 overflow-y-auto p-6">
-                  {loadingConversation ? (
+                  {localMessages.length === 0 ? (
                     <div className="flex flex-1 items-center justify-center">
-                      <div className="text-center">
-                        <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin text-primary" />
-                        <p className="text-sm text-gray-600">
-                          Loading messages...
-                        </p>
-                      </div>
-                    </div>
-                  ) : localMessages.length === 0 ? (
-                    <div className="flex flex-1 items-center justify-center">
-                      <div className="text-center">
-                        <FileText className="mx-auto mb-2 h-12 w-12 text-gray-400" />
-                        <p className="text-gray-600">
-                          No messages yet. Start the conversation!
-                        </p>
-                      </div>
+                      <p className="text-sm text-gray-500">
+                        No messages yet. Start the conversation.
+                      </p>
                     </div>
                   ) : (
                     localMessages.map(message => {
@@ -537,7 +606,7 @@ const LogisticsMessaging = () => {
                             <div
                               className={`rounded-lg px-4 py-2 ${
                                 isOwn
-                                  ? "bg-primary text-white"
+                                  ? "bg-gradient-to-br from-purple-600 to-purple-700 text-white"
                                   : "bg-gray-100 text-gray-900"
                               }`}
                             >
@@ -574,7 +643,7 @@ const LogisticsMessaging = () => {
                         onChange={e => setMessageInput(e.target.value)}
                         onKeyPress={handleKeyPress}
                         placeholder="Type your message..."
-                        className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                        className="hide-scrollbar w-full resize-none rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                         rows={1}
                         disabled={!isConnected}
                       />
