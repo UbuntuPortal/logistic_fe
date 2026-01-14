@@ -137,6 +137,7 @@ const LogisticsMessaging = () => {
   const [messageInput, setMessageInput] = useState("");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
   const [hasStartedConversation, setHasStartedConversation] = useState(false);
+  // const [optimisticMessages, setOptimisticMessages] = useState<ChatMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Chat store
@@ -416,7 +417,9 @@ const LogisticsMessaging = () => {
                 key={conversation.chat_id}
                 onClick={() => setSelectedChatId(conversation.chat_id)}
                 className={`cursor-pointer border-b border-gray-100 p-4 hover:bg-gray-50 ${
-                  isSelected ? "bg-blue-50" : ""
+                  isSelected
+                    ? "bg-gradient-to-r from-purple-100 to-transparent"
+                    : ""
                 }`}
               >
                 <div className="flex items-start space-x-3">
@@ -552,7 +555,9 @@ const LogisticsMessaging = () => {
                 <div className="flex-1 space-y-4 overflow-y-auto p-6">
                   {localMessages.length === 0 ? (
                     <div className="flex flex-1 items-center justify-center">
-                      {/* Blank state as requested */}
+                      <p className="text-sm text-gray-500">
+                        No messages yet. Start the conversation.
+                      </p>
                     </div>
                   ) : (
                     localMessages.map(message => {
@@ -574,7 +579,7 @@ const LogisticsMessaging = () => {
                             <div
                               className={`rounded-lg px-4 py-2 ${
                                 isOwn
-                                  ? "bg-primary text-white"
+                                  ? "bg-gradient-to-br from-purple-600 to-purple-700 text-white"
                                   : "bg-gray-100 text-gray-900"
                               }`}
                             >
@@ -611,7 +616,7 @@ const LogisticsMessaging = () => {
                         onChange={e => setMessageInput(e.target.value)}
                         onKeyPress={handleKeyPress}
                         placeholder="Type your message..."
-                        className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                        className="hide-scrollbar w-full resize-none rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                         rows={1}
                         disabled={!isConnected}
                       />
