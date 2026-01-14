@@ -1,13 +1,7 @@
 ﻿import { create } from "zustand";
 import type { ChatMessage, Conversation } from "@/lib/api/types/chat";
 
-// Use the same status type as the API for compatibility
-export type MessageStatus =
-  | "sent"
-  | "delivered"
-  | "read"
-  | "sending"
-  | "failed";
+export type MessageStatus = "sending" | "sent" | "failed";
 
 interface ConversationCache {
   messages: ChatMessage[];
