@@ -19,6 +19,14 @@ export const backendClient: AxiosInstance = axios.create({
   },
 });
 
+export const newAuthClient: AxiosInstance = axios.create({
+  baseURL: `${process.env.NEXT_PUBLIC_AUTH_API_URL}`,
+  timeout: API_TIMEOUT,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
 // Add JWT token to auth requests
 authClient.interceptors.request.use(
   async config => {
@@ -47,6 +55,19 @@ backendClient.interceptors.request.use(
   }
 );
 
+newAuthClient.interceptors.request.use(
+  async config => {
+    const session = await getSession();
+    if (session?.user?.accessToken) {
+      config.headers.Authorization = `Bearer ${session.user.accessToken}`;
+    }
+    return config;
+  },
+  error => {
+    return Promise.reject(error);
+  }
+);
+
 authClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   error => {
@@ -62,6 +83,20 @@ authClient.interceptors.response.use(
 );
 
 backendClient.interceptors.response.use(
+  (response: AxiosResponse) => response,
+  error => {
+    if (error.response?.status === 401) {
+      console.error("Unauthorized access - Backend API");
+      // You may want to redirect to login or refresh token here
+      if (typeof window !== "undefined") {
+        window.location.href = "/login";
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+newAuthClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   error => {
     if (error.response?.status === 401) {

@@ -225,9 +225,9 @@ function DashboardPageContent() {
       <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title="Total Shipments"
-          value={sampleMetrics.totalShipments.value}
+          value={sampleMetrics.totalShipments?.value ?? 0}
           icon={Package}
-          trend={sampleMetrics.totalShipments.trend}
+          trend={sampleMetrics.totalShipments?.trend}
           variant="primary"
         />
         <MetricCard
@@ -245,10 +245,10 @@ function DashboardPageContent() {
         />
         <MetricCard
           title="Amount Received"
-          value={sampleMetrics.totalReceived.value}
-          subtitle={sampleMetrics.totalReceived.subtitle}
+          value={sampleMetrics.totalReceived?.value ?? "0"}
+          subtitle={sampleMetrics.totalReceived?.subtitle}
           icon={Wallet}
-          trend={sampleMetrics.totalReceived.trend}
+          trend={sampleMetrics.totalReceived?.trend}
           variant="success"
         />
       </div>
