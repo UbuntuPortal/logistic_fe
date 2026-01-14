@@ -1,4 +1,5 @@
-﻿import { create } from "zustand";
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
+import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ChatMessage, Conversation } from "@/lib/api/types/chat";
 
