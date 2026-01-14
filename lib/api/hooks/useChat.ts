@@ -18,13 +18,15 @@ export const useConversations = () => {
 /**
  * Hook to fetch a specific conversation with full message history
  * Only runs when chatId is provided
+ * Refetches every time you switch to a different chat
  */
 export const useConversation = (chatId: string | null) => {
   return useQuery({
     queryKey: ["conversation", chatId],
     queryFn: () => chatService.getConversationById(chatId!),
     enabled: !!chatId, // Only fetch when chatId exists
-    staleTime: Infinity, // 10 seconds
+    staleTime: 0, // Always consider data stale
+    refetchOnMount: "always", // Always refetch when component mounts or chatId changes
   });
 };
 
