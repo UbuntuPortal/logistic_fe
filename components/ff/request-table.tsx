@@ -62,6 +62,14 @@ export function RequestTable({
   onAccept, // Uncomment if you want to handle assign action
   onReject,
 }: RequestTableProps) {
+  console.log(requests);
+  // The onMessage function is called when the user clicks the Message button and it takes the bco_email from the request object and leads then to the /ff/messaging page with the email to start a conversation with the business client
+  function onMessage(requestId: string) {
+    const request = requests.find(req => req.id === requestId);
+    if (request?.bco_email) {
+      window.open(`/ff/messaging?email=${request.bco_email}`, "_blank");
+    }
+  }
   const RequestActions = ({ request }: { request: RequestData }) => (
     <div className="flex justify-end gap-1">
       <Button
@@ -114,7 +122,7 @@ export function RequestTable({
               Edit Request
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={() => onView?.(request.id)}>
+          <DropdownMenuItem onClick={() => onMessage?.(request.id)}>
             <MessageCircle className="mr-2 h-4 w-4" />
             Message
           </DropdownMenuItem>

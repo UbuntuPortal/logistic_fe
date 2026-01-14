@@ -18,7 +18,7 @@ export default function BCOMessaging() {
   }
   return (
     <div>
-      <ChatScreen token={token} currentUserId={currentUserId} />
+      <ChatScreen token={token} currentUserId={currentUserId} email={""} />
     </div>
   );
 }

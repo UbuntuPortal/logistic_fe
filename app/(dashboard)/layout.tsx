@@ -11,7 +11,6 @@ export default function DashboardLayout({
   const { data: session, status } = useSession();
 
   useEffect(() => {
-    console.log(session);
     if (
       session?.user.accessTokenExpires &&
       Date.now() > session.user.accessTokenExpires

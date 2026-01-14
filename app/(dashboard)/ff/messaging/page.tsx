@@ -5,6 +5,15 @@ import { useSession } from "next-auth/react";
 import React, { useEffect, useState } from "react";
 
 export default function FFMessaging() {
+  const [email, setEmail] = useState("");
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const emailParam = urlParams.get("email");
+    if (emailParam) {
+      setEmail(emailParam);
+    }
+  }, []);
+
   const session = useSession();
   const token = session.data?.user?.accessToken;
   const currentUserId = session.data?.user?.id;
@@ -18,7 +27,7 @@ export default function FFMessaging() {
   }
   return (
     <div>
-      <ChatScreen token={token} currentUserId={currentUserId} />
+      <ChatScreen token={token} currentUserId={currentUserId} email={email} />
     </div>
   );
 }

@@ -13,9 +13,16 @@ import { Send, Plus, MessageCircle } from "lucide-react";
 interface Props {
   token: string;
   currentUserId: string;
+  email: string;
 }
 
-export default function ChatScreen({ token, currentUserId }: Props) {
+export default function ChatScreen({ token, currentUserId, email }: Props) {
+  // I want to start a chat when there is email
+  useEffect(() => {
+    if (!email) return;
+    handleStartChat(email);
+  }, [email]);
+
   const conversations = useChatStore(
     useShallow(s => Object.values(s.conversations))
   );
@@ -70,6 +77,31 @@ export default function ChatScreen({ token, currentUserId }: Props) {
   const getOtherParticipant = (c: Conversation) => {
     if (c.ff?.id === currentUserId) return c.bco;
     return c.ff;
+  };
+
+  const handleStartChat = async (email: string) => {
+    if (!email) return;
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_AUTH_API_URL}/chat/conversations/start_conversation/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ email }),
+        }
+      );
+      const data = await res.json();
+      if (data.chat_id) {
+        useChatStore.getState().hydrateConversations([data]);
+        setSelectedChatId(data.chat_id);
+        setIsCreatingChat(false);
+      }
+    } catch (err) {
+      console.error("Failed to create chat", err);
+    }
   };
 
   const handleCreateChat = async (e: React.FormEvent) => {
