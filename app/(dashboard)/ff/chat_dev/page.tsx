@@ -14,11 +14,15 @@ import {
   Loader2,
   Search,
   ArrowLeft,
+  FileText,
+  Download,
+  Eye,
 } from "lucide-react";
 import {
   useConversations,
   useConversation,
   useStartConversation,
+  useUploadFile,
 } from "@/lib/api/hooks/useChat";
 import { useChatWebSocket } from "@/lib/websocket/david_chatWebSocket";
 import type {
@@ -31,6 +35,7 @@ import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useDavidChatStore } from "@/stores/david_chatStore";
+import { uploadToCloudinary } from "@/lib/cloudinary";
 
 // Helper function to get other participant
 const getOtherParticipant = (
@@ -128,6 +133,55 @@ const formatMessageTime = (timestamp: string): string => {
 //   }
 // };
 
+const FileMessage = ({
+  message,
+  isOwn,
+}: {
+  message: ChatMessage;
+  isOwn: boolean;
+}) => (
+  <div
+    className={`flex items-center space-x-3 rounded-lg border p-3 ${isOwn ? "border-primary/20 bg-gradient-to-br from-purple-600 to-purple-700 text-white" : "border-gray-200 bg-gray-100 text-gray-900"}`}
+  >
+    <div className="flex-shrink-0">
+      <FileText
+        className={`h-8 w-8 ${isOwn ? "text-white" : "text-gray-700"}`}
+      />
+    </div>
+    <div className="min-w-0 flex-1">
+      <p
+        className={`truncate text-sm font-medium ${isOwn ? "text-white" : "text-gray-900"}`}
+      >
+        {message.file_type?.toUpperCase()} Document
+      </p>
+      {message.text && (
+        <p className={`text-sm ${isOwn ? "text-white/80" : "text-gray-600"}`}>
+          {message.text}
+        </p>
+      )}
+    </div>
+    <div className="flex space-x-2">
+      <a
+        href={message.file_url || "#"}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="rounded p-1 hover:bg-gray-200"
+      >
+        <Eye className={`h-4 w-4 ${isOwn ? "text-white" : "text-gray-700"}`} />
+      </a>
+      <a
+        href={message.file_url || "#"}
+        download
+        className="rounded p-1 hover:bg-gray-200"
+      >
+        <Download
+          className={`h-4 w-4 ${isOwn ? "text-white" : "text-gray-700"}`}
+        />
+      </a>
+    </div>
+  </div>
+);
+
 const LogisticsMessaging = () => {
   const { data: session } = useSession();
   const searchParams = useSearchParams();
@@ -142,7 +196,9 @@ const LogisticsMessaging = () => {
   const [optimisticMessages, setOptimisticMessages] = useState<ChatMessage[]>(
     []
   );
+  const [isUploadingFile, setIsUploadingFile] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Chat store
   const chatStore = useDavidChatStore();
@@ -168,6 +224,9 @@ const LogisticsMessaging = () => {
   const { mutate: startConversation, isPending: isStartingConversation } =
     useStartConversation();
 
+  // Upload file mutation
+  const { mutate: uploadFile } = useUploadFile();
+
   const currentUserId = session?.user?.id || "";
   const accessToken = session?.user?.accessToken || "";
 
@@ -184,6 +243,8 @@ const LogisticsMessaging = () => {
         timestamp: wsMessage.timestamp,
         sender: wsMessage.sender,
         chat_id: selectedChatId,
+        file_url: wsMessage.file_url || null,
+        file_type: wsMessage.file_type || null,
       };
 
       // Remove optimistic message if this is a confirmation
@@ -326,6 +387,84 @@ const LogisticsMessaging = () => {
       setTimeout(scrollToBottom, 100);
     } else if (!isConnected) {
       toast.error("Not connected to chat server");
+    }
+  };
+
+  const handleFileUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file || !selectedChatId) return;
+
+    // Only allow PDF files
+    if (file.type !== "application/pdf") {
+      toast.error("Only PDF files are allowed");
+      return;
+    }
+
+    setIsUploadingFile(true);
+
+    try {
+      // Upload to Cloudinary
+      const fileUrl = await uploadToCloudinary(file);
+
+      // Create optimistic message with file
+      const optimisticMessage: ChatMessage = {
+        message_id: `temp_${Date.now()}`,
+        text: "Sent a document",
+        timestamp: new Date().toISOString(),
+        sender: currentUserId,
+        chat_id: selectedChatId,
+        file_url: fileUrl,
+        file_type: "pdf",
+      };
+
+      setOptimisticMessages(prev => [...prev, optimisticMessage]);
+
+      // Upload file via API
+      uploadFile(
+        {
+          chatId: selectedChatId,
+          file_url: fileUrl,
+          file_type: "pdf",
+          text: messageInput.trim() || "Sent a document",
+        },
+        {
+          onSuccess: data => {
+            // Remove optimistic message
+            setOptimisticMessages(prev =>
+              prev.filter(m => m.message_id !== optimisticMessage.message_id)
+            );
+
+            // Add confirmed message to store
+            chatStore.addMessage(data);
+
+            toast.success("File uploaded successfully");
+            setMessageInput("");
+          },
+          onError: error => {
+            console.error("File upload failed:", error);
+            toast.error("Failed to upload file");
+
+            // Remove optimistic message on error
+            setOptimisticMessages(prev =>
+              prev.filter(m => m.message_id !== optimisticMessage.message_id)
+            );
+          },
+        }
+      );
+
+      // Scroll to bottom
+      setTimeout(scrollToBottom, 100);
+    } catch (error) {
+      console.error("Cloudinary upload failed:", error);
+      toast.error("Failed to upload file to storage");
+    } finally {
+      setIsUploadingFile(false);
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
@@ -609,6 +748,8 @@ const LogisticsMessaging = () => {
                   ) : (
                     localMessages.map(message => {
                       const isOwn = isOwnMessage(message, currentUserId);
+                      const hasFile = message.file_url && message.file_type;
+
                       return (
                         <div
                           key={message.message_id}
@@ -623,15 +764,33 @@ const LogisticsMessaging = () => {
                               </p>
                             )}
 
-                            <div
-                              className={`rounded-lg px-4 py-2 ${
-                                isOwn
-                                  ? "bg-gradient-to-br from-purple-600 to-purple-700 text-white"
-                                  : "bg-gray-100 text-gray-900"
-                              }`}
-                            >
-                              <p className="text-sm">{message.text}</p>
-                            </div>
+                            {hasFile ? (
+                              <div className="space-y-2">
+                                <FileMessage message={message} isOwn={isOwn} />
+                                {message.text &&
+                                  message.text !== "Sent a document" && (
+                                    <div
+                                      className={`rounded-lg px-4 py-2 ${
+                                        isOwn
+                                          ? "bg-gradient-to-br from-purple-600 to-purple-700 text-white"
+                                          : "bg-gray-100 text-gray-900"
+                                      }`}
+                                    >
+                                      <p className="text-sm">{message.text}</p>
+                                    </div>
+                                  )}
+                              </div>
+                            ) : (
+                              <div
+                                className={`rounded-lg px-4 py-2 ${
+                                  isOwn
+                                    ? "bg-gradient-to-br from-purple-600 to-purple-700 text-white"
+                                    : "bg-gray-100 text-gray-900"
+                                }`}
+                              >
+                                <p className="text-sm">{message.text}</p>
+                              </div>
+                            )}
 
                             <div
                               className={`mt-1 flex items-center space-x-1 ${
@@ -653,8 +812,23 @@ const LogisticsMessaging = () => {
                 {/* Message Input */}
                 <div className="border-t border-gray-200 bg-white p-4">
                   <div className="flex items-end space-x-4">
-                    <button className="rounded-lg p-2 hover:bg-gray-100">
-                      <Paperclip className="h-5 w-5 text-gray-500" />
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="application/pdf"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploadingFile || !isConnected}
+                      className="rounded-lg p-2 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isUploadingFile ? (
+                        <Loader2 className="h-5 w-5 animate-spin text-gray-500" />
+                      ) : (
+                        <Paperclip className="h-5 w-5 text-gray-500" />
+                      )}
                     </button>
 
                     <div className="flex-1">
@@ -665,13 +839,15 @@ const LogisticsMessaging = () => {
                         placeholder="Type your message..."
                         className="hide-scrollbar w-full resize-none rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                         rows={1}
-                        disabled={!isConnected}
+                        disabled={!isConnected || isUploadingFile}
                       />
                     </div>
 
                     <button
                       onClick={handleSendMessage}
-                      disabled={!messageInput.trim() || !isConnected}
+                      disabled={
+                        !messageInput.trim() || !isConnected || isUploadingFile
+                      }
                       className="rounded-lg bg-primary p-2 text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-300"
                     >
                       <Send className="h-5 w-5" />
