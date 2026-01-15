@@ -13,6 +13,7 @@ import {
   X,
   Loader2,
   Search,
+  ArrowLeft,
 } from "lucide-react";
 import {
   useConversations,
@@ -137,6 +138,7 @@ const LogisticsMessaging = () => {
   const [messageInput, setMessageInput] = useState("");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
   const [hasStartedConversation, setHasStartedConversation] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [optimisticMessages, setOptimisticMessages] = useState<ChatMessage[]>(
     []
   );
@@ -146,6 +148,7 @@ const LogisticsMessaging = () => {
   const chatStore = useDavidChatStore();
   const storedMessages = chatStore.getMessages(selectedChatId || "");
   // Combine stored messages with optimistic ones (memory only)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const localMessages = [
     ...storedMessages,
     ...optimisticMessages.filter(m => m.chat_id === selectedChatId),
@@ -373,7 +376,9 @@ const LogisticsMessaging = () => {
   return (
     <div className="relative flex h-[90vh] bg-gray-50">
       {/* Sidebar */}
-      <div className="flex w-80 flex-col border-r border-gray-200 bg-white">
+      <div
+        className={`${isMobile ? "translate-x-0" : "max-md:-translate-x-full"} z-25 z-10 flex w-80 transform flex-col border-r border-gray-200 bg-white transition-transform duration-300 max-md:fixed max-md:h-screen`}
+      >
         {/* Sidebar Header */}
         <div className="border-b border-gray-200 p-4">
           <div className="mb-4 flex items-center justify-between">
@@ -390,6 +395,12 @@ const LogisticsMessaging = () => {
                   {connectionStatus}
                 </span>
               </div> */}
+              <button
+                onClick={() => setIsMobile(prev => !prev)}
+                className="md:hidden"
+              >
+                <X className="size-5" />
+              </button>
             </div>
           </div>
 
@@ -518,6 +529,12 @@ const LogisticsMessaging = () => {
             <div className="border-b border-gray-200 bg-white px-6 py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
+                  <button
+                    onClick={() => setIsMobile(true)}
+                    className="rounded-full"
+                  >
+                    <ArrowLeft className="size-5" />
+                  </button>
                   <div className="relative">
                     <Avatar>
                       <AvatarImage
