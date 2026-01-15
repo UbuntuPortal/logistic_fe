@@ -3,6 +3,7 @@ import type {
   Conversation,
   ConversationDetail,
   StartConversationPayload,
+  ChatMessage,
 } from "../types/chat";
 
 export const chatService = {
@@ -35,6 +36,25 @@ export const chatService = {
    */
   getConversationById: async (chatId: string): Promise<ConversationDetail> => {
     const response = await newAuthClient.get(`/chat/conversations/${chatId}/`);
+    return response.data;
+  },
+
+  /**
+   * Upload a file to a conversation
+   * POST /chat/conversations/{chatId}/upload_file/
+   */
+  uploadFile: async (
+    chatId: string,
+    payload: {
+      file_url: string;
+      file_type: string;
+      text: string;
+    }
+  ): Promise<ChatMessage> => {
+    const response = await newAuthClient.post(
+      `/chat/conversations/${chatId}/upload_file/`,
+      payload
+    );
     return response.data;
   },
 };
