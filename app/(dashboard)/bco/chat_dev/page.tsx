@@ -218,7 +218,15 @@ const LogisticsMessaging = () => {
     useConversations();
 
   // Fetch selected conversation details (background sync)
-  const { data: conversationData } = useConversation(selectedChatId);
+  const { data: conversationData, isFetching: isFetchingConversation } =
+    useConversation(selectedChatId);
+
+  // Track syncing status
+  useEffect(() => {
+    if (selectedChatId) {
+      chatStore.setSyncing(selectedChatId, isFetchingConversation);
+    }
+  }, [selectedChatId, isFetchingConversation, chatStore]);
 
   // Start conversation mutation
   const { mutate: startConversation, isPending: isStartingConversation } =
@@ -245,6 +253,7 @@ const LogisticsMessaging = () => {
         chat_id: selectedChatId,
         file_url: wsMessage.file_url || null,
         file_type: wsMessage.file_type || null,
+        status: "sent", // Mark as sent when confirmed by server
       };
 
       // Remove optimistic message if this is a confirmation
@@ -368,13 +377,14 @@ const LogisticsMessaging = () => {
 
   const handleSendMessage = () => {
     if (messageInput.trim() && isConnected && selectedChatId) {
-      // Optimistically add message to store
+      // Optimistically add message to store with "sending" status
       const optimisticMessage: ChatMessage = {
         message_id: `temp_${Date.now()}`,
         text: messageInput.trim(),
         timestamp: new Date().toISOString(),
         sender: currentUserId,
         chat_id: selectedChatId,
+        status: "sending",
       };
 
       setOptimisticMessages(prev => [...prev, optimisticMessage]);
@@ -408,15 +418,16 @@ const LogisticsMessaging = () => {
       // Upload to Cloudinary
       const fileUrl = await uploadToCloudinary(file, "chat_attachments");
 
-      // Create optimistic message with file
+      // Create optimistic message with file and "sending" status
       const optimisticMessage: ChatMessage = {
         message_id: `temp_${Date.now()}`,
-        text: "Sent a document",
+        text: messageInput.trim() || "Sent a document",
         timestamp: new Date().toISOString(),
         sender: currentUserId,
         chat_id: selectedChatId,
         file_url: fileUrl,
         file_type: "pdf",
+        status: "sending",
       };
 
       setOptimisticMessages(prev => [...prev, optimisticMessage]);
@@ -695,14 +706,6 @@ const LogisticsMessaging = () => {
                       <h2 className="text-lg font-semibold text-gray-900">
                         {otherParticipant.username}
                       </h2>
-                      {isSyncing && (
-                        <div className="flex items-center space-x-1">
-                          <Loader2 className="h-3 w-3 animate-spin text-gray-400" />
-                          <span className="text-xs text-gray-500">
-                            Syncing...
-                          </span>
-                        </div>
-                      )}
                       <span className="text-xs text-gray-500">
                         {otherParticipant.role === "freight_forwarder"
                           ? "FF"
@@ -795,6 +798,15 @@ const LogisticsMessaging = () => {
                               <span className="text-xs text-gray-500">
                                 {formatMessageTime(message.timestamp)}
                               </span>
+                              {isOwn &&
+                                message.message_id.startsWith("temp_") && (
+                                  <span className="flex items-center space-x-1">
+                                    <Loader2 className="h-3 w-3 animate-spin text-gray-400" />
+                                    <span className="text-xs text-gray-400">
+                                      Sending...
+                                    </span>
+                                  </span>
+                                )}
                             </div>
                           </div>
                         </div>
@@ -803,6 +815,15 @@ const LogisticsMessaging = () => {
                   )}
                   <div ref={messagesEndRef} />
                 </div>
+
+                {/* Syncing Indicator - Bottom Center */}
+                {isSyncing && (
+                  <div className="flex justify-center">
+                    <div className="animate-pulse rounded-full text-xs text-gray-400">
+                      Syncing messages...
+                    </div>
+                  </div>
+                )}
 
                 {/* Message Input */}
                 <div className="border-t border-gray-200 bg-white p-4">
