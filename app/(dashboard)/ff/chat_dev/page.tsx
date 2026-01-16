@@ -154,7 +154,7 @@ const FileMessage = ({
       >
         {message.file_type?.toUpperCase()} Document
       </p>
-      {message.text && (
+      {message.text === "Sent a document" && (
         <p className={`text-sm ${isOwn ? "text-white/80" : "text-gray-600"}`}>
           {message.text}
         </p>
@@ -461,7 +461,7 @@ const LogisticsMessaging = () => {
               chat_id: selectedChatId,
             });
 
-            toast.success("File uploaded successfully");
+            // toast.success("File uploaded successfully");
             setMessageInput("");
           },
           onError: error => {
