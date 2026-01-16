@@ -187,31 +187,23 @@ const LogisticsMessaging = () => {
   const searchParams = useSearchParams();
   const emailParam = searchParams.get("email");
 
-  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [messageInput, setMessageInput] = useState("");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
   const [hasStartedConversation, setHasStartedConversation] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [optimisticMessages, setOptimisticMessages] = useState<ChatMessage[]>(
-    []
-  );
   const [isUploadingFile, setIsUploadingFile] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Chat store
+  // Chat store - single source of truth
   const chatStore = useDavidChatStore();
-  const storedMessages = chatStore.getMessages(selectedChatId || "");
-  // Combine stored messages with optimistic ones (memory only)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const localMessages = [
-    ...storedMessages,
-    ...optimisticMessages.filter(m => m.chat_id === selectedChatId),
-  ];
-  const isSyncing = useDavidChatStore(
-    state => state.isSyncing[selectedChatId || ""] || false
-  );
+  const selectedChatId = chatStore.selectedChatId;
+  const setSelectedChatId = chatStore.setSelectedChatId;
+
+  // Get messages directly from store (includes optimistic messages)
+  const localMessages = chatStore.getMessages(selectedChatId || "");
+  const isSyncing = chatStore.isSyncing[selectedChatId || ""] || false;
 
   // Fetch conversations
   const { data: conversations = [], isLoading: loadingConversations } =
@@ -226,7 +218,8 @@ const LogisticsMessaging = () => {
     if (selectedChatId) {
       chatStore.setSyncing(selectedChatId, isFetchingConversation);
     }
-  }, [selectedChatId, isFetchingConversation, chatStore]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedChatId, isFetchingConversation]);
 
   // Start conversation mutation
   const { mutate: startConversation, isPending: isStartingConversation } =
@@ -243,36 +236,45 @@ const LogisticsMessaging = () => {
     (wsMessage: WSIncomingMessage) => {
       console.log("📨 WebSocket message received:", wsMessage);
 
-      if (!selectedChatId) return;
+      if (!wsMessage.chat_id) {
+        console.error("❌ Received message without chat_id");
+        return;
+      }
 
       const newMessage: ChatMessage = {
         message_id: wsMessage.message_id,
         text: wsMessage.text,
         timestamp: wsMessage.timestamp,
         sender: wsMessage.sender,
-        chat_id: selectedChatId,
+        chat_id: wsMessage.chat_id,
         file_url: wsMessage.file_url || null,
         file_type: wsMessage.file_type || null,
-        status: "sent", // Mark as sent when confirmed by server
       };
 
-      // Remove optimistic message if this is a confirmation
-      setOptimisticMessages(prev =>
-        prev.filter(
+      // If this is our own message, remove the optimistic version
+      if (wsMessage.sender === currentUserId) {
+        const currentMessages = chatStore.getMessages(wsMessage.chat_id);
+        const optimisticMessage = currentMessages.find(
           m =>
-            !(
-              m.text === newMessage.text &&
-              m.sender === newMessage.sender &&
-              m.chat_id === newMessage.chat_id &&
-              m.message_id.startsWith("temp_")
-            )
-        )
-      );
+            m.message_id.startsWith("temp_") &&
+            m.text === wsMessage.text &&
+            m.sender === wsMessage.sender
+        );
 
-      // Add confirmed message to store (persists to localStorage)
+        if (optimisticMessage) {
+          chatStore.removeOptimisticMessage(
+            wsMessage.chat_id,
+            optimisticMessage.message_id
+          );
+        }
+      }
+
+      // Add confirmed message to store
       chatStore.addMessage(newMessage);
     },
-    [selectedChatId, chatStore]
+    // chatStore is a Zustand store - don't add to dependencies
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [currentUserId]
   );
 
   // WebSocket connection
@@ -285,10 +287,19 @@ const LogisticsMessaging = () => {
 
   // Background sync: Merge API messages with cached messages
   useEffect(() => {
-    if (conversationData?.messages && selectedChatId) {
-      // Merge fresh messages from API with cached
-      chatStore.mergeMessages(selectedChatId, conversationData.messages);
+    if (!conversationData?.messages || !selectedChatId) return;
+
+    // Guard: only merge if API response belongs to selected chat
+    if (conversationData.chat_id !== selectedChatId) {
+      console.warn(
+        `⚠️ Ignoring stale conversation data for ${conversationData.chat_id} (current: ${selectedChatId})`
+      );
+      return;
     }
+
+    // Merge fresh messages from API with cached
+    chatStore.mergeMessages(selectedChatId, conversationData.messages);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationData, selectedChatId]);
 
   // Handle email parameter - start conversation if provided
@@ -337,12 +348,8 @@ const LogisticsMessaging = () => {
     if (conversations.length > 0 && !selectedChatId && !emailParam) {
       setSelectedChatId(conversations[0].chat_id);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversations, selectedChatId, emailParam]);
-
-  // Clear optimistic messages when switching chats
-  useEffect(() => {
-    setOptimisticMessages([]);
-  }, [selectedChatId]);
 
   // Scroll to bottom when messages change
   const scrollToBottom = () => {
@@ -377,7 +384,7 @@ const LogisticsMessaging = () => {
 
   const handleSendMessage = () => {
     if (messageInput.trim() && isConnected && selectedChatId) {
-      // Optimistically add message to memory only (not persisted) with "sending" status
+      // Add optimistic message to store with "sending" status
       const optimisticMessage: ChatMessage = {
         message_id: `temp_${Date.now()}`,
         text: messageInput.trim(),
@@ -387,7 +394,7 @@ const LogisticsMessaging = () => {
         status: "sending",
       };
 
-      setOptimisticMessages(prev => [...prev, optimisticMessage]);
+      chatStore.addOptimisticMessage(optimisticMessage);
 
       // Send via WebSocket
       sendChatMessage(messageInput.trim());
@@ -415,8 +422,8 @@ const LogisticsMessaging = () => {
     setIsUploadingFile(true);
 
     try {
-      // Upload to Cloudinary
-      const fileUrl = await uploadToCloudinary(file);
+      // Upload to Cloudinary (add folder parameter like BCO)
+      const fileUrl = await uploadToCloudinary(file, "chat_attachments");
 
       // Create optimistic message with file and "sending" status
       const optimisticMessage: ChatMessage = {
@@ -430,7 +437,7 @@ const LogisticsMessaging = () => {
         status: "sending",
       };
 
-      setOptimisticMessages(prev => [...prev, optimisticMessage]);
+      chatStore.addOptimisticMessage(optimisticMessage);
 
       // Upload file via API
       uploadFile(
@@ -443,12 +450,16 @@ const LogisticsMessaging = () => {
         {
           onSuccess: data => {
             // Remove optimistic message
-            setOptimisticMessages(prev =>
-              prev.filter(m => m.message_id !== optimisticMessage.message_id)
+            chatStore.removeOptimisticMessage(
+              selectedChatId,
+              optimisticMessage.message_id
             );
 
-            // Add confirmed message to store
-            chatStore.addMessage(data);
+            // Add confirmed message to store with chat_id
+            chatStore.addMessage({
+              ...data,
+              chat_id: selectedChatId,
+            });
 
             toast.success("File uploaded successfully");
             setMessageInput("");
@@ -458,8 +469,9 @@ const LogisticsMessaging = () => {
             toast.error("Failed to upload file");
 
             // Remove optimistic message on error
-            setOptimisticMessages(prev =>
-              prev.filter(m => m.message_id !== optimisticMessage.message_id)
+            chatStore.removeOptimisticMessage(
+              selectedChatId,
+              optimisticMessage.message_id
             );
           },
         }
