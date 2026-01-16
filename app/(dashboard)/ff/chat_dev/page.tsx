@@ -835,7 +835,7 @@ const LogisticsMessaging = () => {
 
                 {/* Syncing Indicator - Bottom Center */}
                 {isSyncing && (
-                  <div className="flex justify-center">
+                  <div className="flex justify-center py-1">
                     <div className="animate-pulse rounded-full text-xs text-gray-400">
                       Syncing messages...
                     </div>
