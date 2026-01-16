@@ -54,6 +54,7 @@ export interface WSIncomingMessage {
   sender: string;
   file_url: string | null;
   file_type: string | null;
+  chat_id?: string; // Added by WebSocket hook after extracting from URL
 }
 
 // WebSocket message format (outgoing)

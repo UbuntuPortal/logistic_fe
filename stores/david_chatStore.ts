@@ -1,326 +1,250 @@
-﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import type { ChatMessage, Conversation } from "@/lib/api/types/chat";
-
-export type MessageStatus = "sending" | "sent" | "failed";
-
-interface ConversationCache {
-  messages: ChatMessage[];
-  lastAccessed: number;
-}
+import { devtools } from "zustand/middleware";
+import type {
+  Conversation,
+  Message,
+  ChatParticipant,
+} from "@/lib/api/types/chat";
 
 interface ChatState {
-  conversations: Record<string, Conversation>;
-  messages: Record<string, ChatMessage[]>;
-  messageCache: Record<string, ConversationCache>; // For LRU eviction
-  isSyncing: Record<string, boolean>; // Track syncing status
+  // Conversations
+  conversations: Conversation[];
+  setConversations: (conversations: Conversation[]) => void;
+  updateConversation: (chatId: string, updates: Partial<Conversation>) => void;
 
-  hydrateConversations: (convos: Conversation[]) => void;
-  hydrateMessages: (chatId: string, msgs: any[]) => void; // Accept any to handle API response
-  mergeMessages: (chatId: string, msgs: any[]) => void; // Accept any to handle API response
-  loadMessagesFromStorage: (chatId: string) => void;
-
-  addMessage: (msg: any) => void; // Accept any to handle different sources
+  // Messages cache (in-memory only)
+  messages: Record<string, Message[]>;
+  getMessages: (chatId: string) => Message[];
+  setMessages: (chatId: string, messages: Message[]) => void;
+  addMessage: (message: Message) => void;
+  mergeMessages: (chatId: string, messages: Message[]) => void;
+  addOptimisticMessage: (message: Message) => void;
   updateMessageStatus: (
     chatId: string,
-    tempId: string,
-    status: MessageStatus,
-    serverId?: string
+    messageId: string,
+    status: "sending" | "sent" | "failed"
   ) => void;
+  removeOptimisticMessage: (chatId: string, messageId: string) => void;
 
-  // New methods for cache management
-  getMessages: (chatId: string) => ChatMessage[];
-  setSyncing: (chatId: string, status: boolean) => void;
-  cleanupStorage: () => void;
+  // UI State
+  selectedChatId: string | null;
+  setSelectedChatId: (chatId: string | null) => void;
+
+  // Sync state
+  isSyncing: Record<string, boolean>;
+  setSyncing: (chatId: string, syncing: boolean) => void;
+
+  // Clear cache
+  clearCache: () => void;
 }
 
-const MAX_MESSAGES_PER_CHAT = 100;
-const MAX_CONVERSATIONS = 20;
-
 export const useDavidChatStore = create<ChatState>()(
-  persist(
+  devtools(
     (set, get) => ({
-      conversations: {},
+      // Initial state
+      conversations: [],
       messages: {},
-      messageCache: {},
+      selectedChatId: null,
       isSyncing: {},
 
-      hydrateConversations: convos =>
-        set(state => {
-          const map = { ...state.conversations };
-          convos.forEach(c => {
-            map[c.chat_id] = c;
-          });
-          return { conversations: map };
-        }),
+      // Conversations
+      setConversations: conversations => {
+        set({ conversations }, false, "setConversations");
+      },
 
-      hydrateMessages: (chatId, msgs) =>
-        set(state => {
-          const incoming = msgs.map(m => ({
-            ...m,
-            chat_id: chatId,
-            status: m.status ?? "sent",
-          }));
-          const existing = state.messages[chatId] ?? [];
-          const byId: Record<string, ChatMessage> = {};
-          [...existing, ...incoming].forEach(m => {
-            byId[m.message_id] = m;
-          });
-          const merged = Object.values(byId).sort(
-            (a, b) =>
-              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-          );
+      updateConversation: (chatId, updates) => {
+        set(
+          state => ({
+            conversations: state.conversations.map(conv =>
+              conv.chat_id === chatId ? { ...conv, ...updates } : conv
+            ),
+          }),
+          false,
+          "updateConversation"
+        );
+      },
 
-          // Trim to last MAX_MESSAGES_PER_CHAT messages
-          const trimmed = merged.slice(-MAX_MESSAGES_PER_CHAT);
+      // Messages
+      getMessages: chatId => {
+        const state = get();
+        const messages = state.messages[chatId] || [];
+        return messages;
+      },
 
-          try {
-            if (typeof window !== "undefined") {
-              localStorage.setItem(
-                `chat_msgs_${chatId}`,
-                JSON.stringify(trimmed)
-              );
-            }
-          } catch {}
-
-          const result = {
+      setMessages: (chatId, messages) => {
+        set(
+          state => ({
             messages: {
               ...state.messages,
-              [chatId]: trimmed,
+              [chatId]: messages,
             },
-            messageCache: {
-              ...state.messageCache,
-              [chatId]: {
-                messages: trimmed,
-                lastAccessed: Date.now(),
-              },
-            },
-          };
+          }),
+          false,
+          "setMessages"
+        );
+      },
 
-          // Cleanup after hydrate
-          setTimeout(() => get().cleanupStorage(), 0);
+      addMessage: message => {
+        const { chat_id } = message;
+        set(
+          state => {
+            const existingMessages = state.messages[chat_id] || [];
 
-          return result;
-        }),
+            // Check if message already exists (prevent duplicates)
+            const messageExists = existingMessages.some(
+              m => m.message_id === message.message_id
+            );
 
-      mergeMessages: (chatId, msgs) =>
-        set(state => {
-          const existing = state.messages[chatId] ?? [];
-          const byId: Record<string, ChatMessage> = {};
-          [...existing, ...msgs].forEach(m => {
-            byId[m.message_id] = { ...m, chat_id: chatId };
-          });
-          const merged = Object.values(byId).sort(
-            (a, b) =>
-              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-          );
-
-          // Trim to last MAX_MESSAGES_PER_CHAT messages
-          const trimmed = merged.slice(-MAX_MESSAGES_PER_CHAT);
-
-          try {
-            if (typeof window !== "undefined") {
-              localStorage.setItem(
-                `chat_msgs_${chatId}`,
-                JSON.stringify(trimmed)
-              );
+            if (messageExists) {
+              return state;
             }
-          } catch {}
 
-          const result = {
-            messages: {
-              ...state.messages,
-              [chatId]: trimmed,
-            },
-            messageCache: {
-              ...state.messageCache,
-              [chatId]: {
-                messages: trimmed,
-                lastAccessed: Date.now(),
-              },
-            },
-          };
-
-          // Cleanup after merge
-          setTimeout(() => get().cleanupStorage(), 0);
-
-          return result;
-        }),
-
-      loadMessagesFromStorage: chatId =>
-        set(state => {
-          try {
-            if (typeof window !== "undefined") {
-              const raw = localStorage.getItem(`chat_msgs_${chatId}`);
-              if (raw) {
-                const saved: ChatMessage[] = JSON.parse(raw);
-                return {
-                  messages: {
-                    ...state.messages,
-                    [chatId]: saved.map(m => ({ ...m, chat_id: chatId })),
-                  },
-                };
-              }
-            }
-          } catch {}
-          return state;
-        }),
-
-      addMessage: msg =>
-        set(state => {
-          if (!msg.chat_id) return state; // Should not happen for client-sent messages
-          const existing = state.messages[msg.chat_id] ?? [];
-
-          // Check if message already exists (handle duplicates)
-          // Match by ID OR by temp message (text + sender for optimistic updates)
-          const tempMessageIndex = existing.findIndex(
-            m =>
-              m.message_id === msg.message_id || // Exact ID match
-              (m.message_id.startsWith("temp_") && // Optimistic message
-                m.text === msg.text &&
-                m.sender === msg.sender)
-          );
-
-          const updatedMessages =
-            tempMessageIndex !== -1
-              ? // Replace existing message (optimistic or duplicate)
-                existing.map((m, idx) => (idx === tempMessageIndex ? msg : m))
-              : // Add new message
-                [...existing, msg];
-
-          const next: Partial<ChatState> = {
-            messages: {
-              ...state.messages,
-              [msg.chat_id]: updatedMessages,
-            },
-          };
-
-          // Only update conversations if it exists
-          if (state.conversations[msg.chat_id]) {
-            next.conversations = {
-              ...state.conversations,
-              [msg.chat_id]: {
-                ...state.conversations[msg.chat_id],
-                last_message: msg,
+            return {
+              messages: {
+                ...state.messages,
+                [chat_id]: [...existingMessages, message],
               },
             };
-          }
-
-          try {
-            if (typeof window !== "undefined") {
-              localStorage.setItem(
-                `chat_msgs_${msg.chat_id}`,
-                JSON.stringify(updatedMessages)
-              );
-            }
-          } catch {}
-          return next;
-        }),
-
-      updateMessageStatus: (chatId, tempId, status, serverId) =>
-        set((state): Partial<ChatState> => {
-          const msgs = state.messages[chatId];
-          if (!msgs) return {};
-
-          const updated = msgs.map(m =>
-            m.message_id === tempId
-              ? {
-                  ...m,
-                  message_id: serverId ?? m.message_id,
-                  status,
-                }
-              : m
-          );
-
-          try {
-            if (typeof window !== "undefined") {
-              localStorage.setItem(
-                `chat_msgs_${chatId}`,
-                JSON.stringify(updated)
-              );
-            }
-          } catch {}
-
-          return {
-            messages: {
-              ...state.messages,
-              [chatId]: updated,
-            },
-          };
-        }),
-
-      // Get messages for a chat (returns empty array if no cache)
-      getMessages: (chatId: string) => {
-        const state = get();
-        return state.messages[chatId] ?? [];
+          },
+          false,
+          "addMessage"
+        );
       },
 
-      // Set syncing status
-      setSyncing: (chatId: string, status: boolean) => {
-        set(state => {
-          // Only update if the status actually changed
-          if (state.isSyncing[chatId] === status) return state;
+      mergeMessages: (chatId, messages) => {
+        set(
+          state => {
+            const existingMessages = state.messages[chatId] || [];
+            const existingIds = new Set(
+              existingMessages.map(m => m.message_id)
+            );
 
-          return {
+            // Only add messages that don't exist yet
+            const newMessages = messages.filter(
+              m => !existingIds.has(m.message_id)
+            );
+
+            // Combine and sort by timestamp
+            const combined = [...existingMessages, ...newMessages].sort(
+              (a, b) =>
+                new Date(a.timestamp).getTime() -
+                new Date(b.timestamp).getTime()
+            );
+
+            return {
+              messages: {
+                ...state.messages,
+                [chatId]: combined,
+              },
+            };
+          },
+          false,
+          "mergeMessages"
+        );
+      },
+
+      addOptimisticMessage: message => {
+        const { chat_id } = message;
+
+        if (!chat_id) {
+          console.error(
+            "❌ [Store] chat_id is undefined in optimistic message!"
+          );
+          return;
+        }
+
+        set(
+          state => {
+            const existingMessages = state.messages[chat_id] || [];
+
+            // Check if message already exists (prevent duplicates)
+            const messageExists = existingMessages.some(
+              m => m.message_id === message.message_id
+            );
+
+            if (messageExists) {
+              return state;
+            }
+
+            return {
+              messages: {
+                ...state.messages,
+                [chat_id]: [...existingMessages, message],
+              },
+            };
+          },
+          false,
+          "addOptimisticMessage"
+        );
+      },
+
+      updateMessageStatus: (chatId, messageId, status) => {
+        set(
+          state => {
+            const messages = state.messages[chatId] || [];
+            return {
+              messages: {
+                ...state.messages,
+                [chatId]: messages.map(msg =>
+                  msg.message_id === messageId ? { ...msg, status } : msg
+                ),
+              },
+            };
+          },
+          false,
+          "updateMessageStatus"
+        );
+      },
+
+      removeOptimisticMessage: (chatId, messageId) => {
+        set(
+          state => {
+            const messages = state.messages[chatId] || [];
+            return {
+              messages: {
+                ...state.messages,
+                [chatId]: messages.filter(msg => msg.message_id !== messageId),
+              },
+            };
+          },
+          false,
+          "removeOptimisticMessage"
+        );
+      },
+
+      // UI State
+      setSelectedChatId: chatId => {
+        set({ selectedChatId: chatId }, false, "setSelectedChatId");
+      },
+
+      // Sync state
+      setSyncing: (chatId, syncing) => {
+        set(
+          state => ({
             isSyncing: {
               ...state.isSyncing,
-              [chatId]: status,
+              [chatId]: syncing,
             },
-          };
-        });
+          }),
+          false,
+          "setSyncing"
+        );
       },
 
-      // LRU eviction - keeps last MAX_CONVERSATIONS based on lastAccessed
-      cleanupStorage: () => {
-        const state = get();
-        const cache = state.messageCache;
-        const chatIds = Object.keys(cache);
-
-        // Only cleanup if we exceed MAX_CONVERSATIONS
-        if (chatIds.length <= MAX_CONVERSATIONS) return;
-
-        // Sort by lastAccessed (oldest first)
-        const sortedChats = chatIds.sort(
-          (a, b) => cache[a].lastAccessed - cache[b].lastAccessed
+      // Clear cache
+      clearCache: () => {
+        set(
+          {
+            messages: {},
+            conversations: [],
+            selectedChatId: null,
+            isSyncing: {},
+          },
+          false,
+          "clearCache"
         );
-
-        // Remove oldest chats to get down to MAX_CONVERSATIONS
-        const toRemove = sortedChats.slice(
-          0,
-          chatIds.length - MAX_CONVERSATIONS
-        );
-
-        set(state => {
-          const newMessages = { ...state.messages };
-          const newCache = { ...state.messageCache };
-
-          toRemove.forEach(chatId => {
-            delete newMessages[chatId];
-            delete newCache[chatId];
-
-            // Also remove from localStorage
-            try {
-              if (typeof window !== "undefined") {
-                localStorage.removeItem(`chat_msgs_${chatId}`);
-              }
-            } catch {}
-          });
-
-          return {
-            messages: newMessages,
-            messageCache: newCache,
-          };
-        });
       },
     }),
-    {
-      name: "david-chat-storage", // localStorage key
-      partialize: state => ({
-        // Persist messages and messageCache, not syncing status
-        messages: state.messages,
-        messageCache: state.messageCache,
-      }),
-    }
+    { name: "david-chat-store" }
   )
 );
