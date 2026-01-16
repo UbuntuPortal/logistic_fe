@@ -193,6 +193,7 @@ const LogisticsMessaging = () => {
   const [hasStartedConversation, setHasStartedConversation] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isUploadingFile, setIsUploadingFile] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -382,9 +383,85 @@ const LogisticsMessaging = () => {
     ? getOtherParticipant(selectedConversation, currentUserId)
     : null;
 
-  const handleSendMessage = () => {
-    if (messageInput.trim() && isConnected && selectedChatId) {
-      // Add optimistic message to store with "sending" status
+  const handleSendMessage = async () => {
+    if (!isConnected || !selectedChatId) {
+      toast.error("Not connected to chat server");
+      return;
+    }
+
+    // If there's a selected file, upload it with the text
+    if (selectedFile) {
+      setIsUploadingFile(true);
+
+      try {
+        // Upload to Cloudinary
+        const fileUrl = await uploadToCloudinary(
+          selectedFile,
+          "chat_attachments"
+        );
+
+        // Create optimistic message with file and "sending" status
+        const optimisticMessage: ChatMessage = {
+          message_id: `temp_${Date.now()}`,
+          text: messageInput.trim() || "Sent a document",
+          timestamp: new Date().toISOString(),
+          sender: currentUserId,
+          chat_id: selectedChatId,
+          file_url: fileUrl,
+          file_type: "pdf",
+          status: "sending",
+        };
+
+        chatStore.addOptimisticMessage(optimisticMessage);
+
+        // Upload file via API
+        uploadFile(
+          {
+            chatId: selectedChatId,
+            file_url: fileUrl,
+            file_type: "pdf",
+            text: messageInput.trim() || "Sent a document",
+          },
+          {
+            onSuccess: data => {
+              // Remove optimistic message
+              chatStore.removeOptimisticMessage(
+                selectedChatId,
+                optimisticMessage.message_id
+              );
+
+              // Add confirmed message to store with chat_id
+              chatStore.addMessage({
+                ...data,
+                chat_id: selectedChatId,
+              });
+
+              setMessageInput("");
+              setSelectedFile(null);
+            },
+            onError: error => {
+              console.error("File upload failed:", error);
+              toast.error("Failed to upload file");
+
+              // Remove optimistic message on error
+              chatStore.removeOptimisticMessage(
+                selectedChatId,
+                optimisticMessage.message_id
+              );
+            },
+          }
+        );
+
+        // Scroll to bottom
+        setTimeout(scrollToBottom, 100);
+      } catch (error) {
+        console.error("Cloudinary upload failed:", error);
+        toast.error("Failed to upload file to storage");
+      } finally {
+        setIsUploadingFile(false);
+      }
+    } else if (messageInput.trim()) {
+      // No file, just send text message
       const optimisticMessage: ChatMessage = {
         message_id: `temp_${Date.now()}`,
         text: messageInput.trim(),
@@ -402,8 +479,6 @@ const LogisticsMessaging = () => {
 
       // Scroll to bottom
       setTimeout(scrollToBottom, 100);
-    } else if (!isConnected) {
-      toast.error("Not connected to chat server");
     }
   };
 
@@ -419,76 +494,18 @@ const LogisticsMessaging = () => {
       return;
     }
 
-    setIsUploadingFile(true);
+    // Just store the file for preview, don't upload yet
+    setSelectedFile(file);
 
-    try {
-      // Upload to Cloudinary (add folder parameter like BCO)
-      const fileUrl = await uploadToCloudinary(file, "chat_attachments");
-
-      // Create optimistic message with file and "sending" status
-      const optimisticMessage: ChatMessage = {
-        message_id: `temp_${Date.now()}`,
-        text: messageInput.trim() || "Sent a document",
-        timestamp: new Date().toISOString(),
-        sender: currentUserId,
-        chat_id: selectedChatId,
-        file_url: fileUrl,
-        file_type: "pdf",
-        status: "sending",
-      };
-
-      chatStore.addOptimisticMessage(optimisticMessage);
-
-      // Upload file via API
-      uploadFile(
-        {
-          chatId: selectedChatId,
-          file_url: fileUrl,
-          file_type: "pdf",
-          text: messageInput.trim() || "Sent a document",
-        },
-        {
-          onSuccess: data => {
-            // Remove optimistic message
-            chatStore.removeOptimisticMessage(
-              selectedChatId,
-              optimisticMessage.message_id
-            );
-
-            // Add confirmed message to store with chat_id
-            chatStore.addMessage({
-              ...data,
-              chat_id: selectedChatId,
-            });
-
-            // toast.success("File uploaded successfully");
-            setMessageInput("");
-          },
-          onError: error => {
-            console.error("File upload failed:", error);
-            toast.error("Failed to upload file");
-
-            // Remove optimistic message on error
-            chatStore.removeOptimisticMessage(
-              selectedChatId,
-              optimisticMessage.message_id
-            );
-          },
-        }
-      );
-
-      // Scroll to bottom
-      setTimeout(scrollToBottom, 100);
-    } catch (error) {
-      console.error("Cloudinary upload failed:", error);
-      toast.error("Failed to upload file to storage");
-    } finally {
-      setIsUploadingFile(false);
-      // Reset file input
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+    // Reset file input so same file can be selected again if needed
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
+  };
+
+  // Handle canceling file selection
+  const handleCancelFile = () => {
+    setSelectedFile(null);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -844,6 +861,32 @@ const LogisticsMessaging = () => {
 
                 {/* Message Input */}
                 <div className="border-t border-gray-200 bg-white p-4">
+                  {/* File Preview */}
+                  {selectedFile && (
+                    <div className="mb-3 flex items-center justify-between rounded-lg border border-gray-300 bg-gray-50 p-3">
+                      <div className="flex items-center space-x-3">
+                        <div className="rounded bg-blue-100 p-2">
+                          <FileText className="h-5 w-5 text-blue-600" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-gray-900">
+                            {selectedFile.name}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {(selectedFile.size / 1024).toFixed(2)} KB
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={handleCancelFile}
+                        className="rounded p-1 hover:bg-gray-200"
+                        disabled={isUploadingFile}
+                      >
+                        <X className="h-4 w-4 text-gray-500" />
+                      </button>
+                    </div>
+                  )}
+
                   <div className="flex items-end space-x-4">
                     <input
                       ref={fileInputRef}
@@ -879,7 +922,9 @@ const LogisticsMessaging = () => {
                     <button
                       onClick={handleSendMessage}
                       disabled={
-                        !messageInput.trim() || !isConnected || isUploadingFile
+                        (!messageInput.trim() && !selectedFile) ||
+                        !isConnected ||
+                        isUploadingFile
                       }
                       className="rounded-lg bg-primary p-2 text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-300"
                     >
