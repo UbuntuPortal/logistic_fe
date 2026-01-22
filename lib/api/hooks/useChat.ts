@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { chatService } from "../services/chat";
-import type { StartConversationPayload } from "../types/chat";
+import type { StartConversationPayload, ChatMessage } from "../types/chat";
 
 /**
  * Hook to fetch all conversations
@@ -18,13 +18,15 @@ export const useConversations = () => {
 /**
  * Hook to fetch a specific conversation with full message history
  * Only runs when chatId is provided
+ * Refetches every time you switch to a different chat
  */
 export const useConversation = (chatId: string | null) => {
   return useQuery({
     queryKey: ["conversation", chatId],
     queryFn: () => chatService.getConversationById(chatId!),
     enabled: !!chatId, // Only fetch when chatId exists
-    staleTime: Infinity, // 10 seconds
+    staleTime: 0, // Always consider data stale
+    refetchOnMount: "always", // Always refetch when component mounts or chatId changes
   });
 };
 
@@ -40,6 +42,37 @@ export const useStartConversation = () => {
       chatService.startConversation(payload),
     onSuccess: () => {
       // Refresh conversations list to show new conversation
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+    },
+  });
+};
+
+/**
+ * Hook to upload a file to a conversation
+ * Automatically adds the message to the chat store
+ */
+export const useUploadFile = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      chatId,
+      file_url,
+      file_type,
+      text,
+    }: {
+      chatId: string;
+      file_url: string;
+      file_type: string;
+      text: string;
+    }) =>
+      chatService.uploadFile(chatId, {
+        file_url,
+        file_type,
+        text,
+      }),
+    onSuccess: (data, variables) => {
+      // Optionally invalidate to refresh
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
     },
   });

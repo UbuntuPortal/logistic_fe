@@ -14,6 +14,10 @@ export interface ChatMessage {
   text: string;
   timestamp: string;
   sender: string; // user ID
+  chat_id?: string; // Optional chat ID for store management
+  status?: "sending" | "sent" | "failed"; // Optional message status
+  file_url?: string | null; // File attachment URL (null if no file)
+  file_type?: string | null; // File type (e.g., "pdf", null if no file)
 }
 
 // Last message in conversation list
@@ -48,6 +52,9 @@ export interface WSIncomingMessage {
   text: string;
   timestamp: string;
   sender: string;
+  file_url: string | null;
+  file_type: string | null;
+  chat_id?: string; // Added by WebSocket hook after extracting from URL
 }
 
 // WebSocket message format (outgoing)

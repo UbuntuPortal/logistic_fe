@@ -47,7 +47,7 @@ function LayoutContent({
     { name: "Tracking", icon: Map, href: "/ff/tracking" },
     { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors" },
     { name: "Wallet", icon: WalletIcon, href: "/ff/wallet" },
-    { name: "Messaging", icon: MessageCircle, href: "/ff/messaging" },
+    { name: "Chats", icon: MessageCircle, href: "/ff/chat" },
     { name: "Workflows", icon: Cable, href: "/ff/workflow" },
     { name: "Analytics", icon: ChartColumn, href: "/ff/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/ff/settings" },

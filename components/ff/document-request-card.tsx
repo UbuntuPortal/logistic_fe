@@ -21,6 +21,7 @@ import {
   Cable,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 import type { RequestData } from "@/hooks/useRequests";
 import {
   Accordion,
@@ -52,6 +53,12 @@ export function DocumentRequestCard({
   onReject,
   onMessage,
 }: DocumentRequestCardProps) {
+  const router = useRouter();
+
+  const handleMessage = (bcoEmail: string) => {
+    router.push(`/ff/chat_dev?email=${encodeURIComponent(bcoEmail)}`);
+  };
+
   return (
     <Card className="relative overflow-hidden border-0 shadow-sm">
       <div className="flex items-start justify-between p-4">
@@ -116,7 +123,9 @@ export function DocumentRequestCard({
               <DropdownMenuItem onClick={() => onView?.(request.id)}>
                 <Eye className="mr-2 h-4 w-4" /> View
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onMessage?.(request.id)}>
+              <DropdownMenuItem
+                onClick={() => handleMessage(request.bco_email)}
+              >
                 <MessageCircle className="mr-2 h-4 w-4" /> Message
               </DropdownMenuItem>
               {onApplyWorkflow && (
