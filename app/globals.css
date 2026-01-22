@@ -10,7 +10,8 @@
   --primary-200: #b4a9d8;
   --primary-300: #9586c6;
   --primary-400: #7764b5;
-  --primary-500: #604c9f; /* Main brand color */
+  --primary-500: #604c9f;
+  /* Main brand color */
   --primary-600: #5e4a9b;
   --primary-700: #493a7a;
   --primary-800: #342958;
@@ -30,6 +31,15 @@
 }
 
 @layer utilities {
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   .text-balance {
     text-wrap: balance;
   }
@@ -54,27 +64,35 @@
   .font-thin {
     font-weight: 100;
   }
+
   .font-extralight {
     font-weight: 200;
   }
+
   .font-light {
     font-weight: 300;
   }
+
   .font-normal {
     font-weight: 400;
   }
+
   .font-medium {
     font-weight: 500;
   }
+
   .font-semibold {
     font-weight: 600;
   }
+
   .font-bold {
     font-weight: 700;
   }
+
   .font-extrabold {
     font-weight: 800;
   }
+
   .font-black {
     font-weight: 900;
   }

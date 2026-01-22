@@ -11,7 +11,7 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap", // Improves font loading performance
 });
-
+// View port configuration
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,

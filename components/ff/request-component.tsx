@@ -233,8 +233,8 @@ export default function Request() {
 
       {/* Content */}
       {!isLoading && !error && (
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="">
-          <TabsList>
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="hide-scrollbar w-full justify-start overflow-x-auto overflow-y-hidden">
             <TabsTrigger value="requests">
               Clients RFQs (
               {

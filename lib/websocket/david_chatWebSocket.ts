@@ -53,12 +53,34 @@ export const useChatWebSocket = ({
         const parsedMessage: WSIncomingMessage = JSON.parse(lastMessage.data);
         console.log("📨 Received chat message:", parsedMessage);
 
-        // Call custom message handler
-        onMessage?.(parsedMessage);
+        // Extract chatId from the WebSocket URL to ensure we use the correct chat
+        // This prevents message bleed when switching chats quickly
+        const ws = getWebSocket();
+        if (ws && ws.url) {
+          // URL format: wss://domain/ws/chat/{chatId}/?token={token}
+          const urlMatch = ws.url.match(/\/ws\/chat\/([^\/\?]+)/);
+          const socketChatId = urlMatch ? urlMatch[1] : chatId;
+
+          // Add chat_id to the message before passing to handler
+          const messageWithChatId = { ...parsedMessage, chat_id: socketChatId };
+          onMessage?.(messageWithChatId as WSIncomingMessage);
+        } else {
+          // Fallback to current chatId if we can't extract from URL
+          console.warn(
+            "⚠️ Could not extract chatId from WebSocket URL, using current chatId"
+          );
+          const messageWithChatId = { ...parsedMessage, chat_id: chatId };
+          onMessage?.(messageWithChatId as WSIncomingMessage);
+        }
       } catch (error) {
         console.error("❌ Failed to parse chat WebSocket message:", error);
       }
     }
+    // DO NOT include chatId or getWebSocket in dependencies!
+    // - chatId causes message bleed when switching chats
+    // - getWebSocket causes infinite loops (new function on every render)
+    // We call getWebSocket inside the effect to get the current WebSocket instance
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastMessage, onMessage]);
 
   /**

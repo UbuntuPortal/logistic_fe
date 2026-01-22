@@ -32,6 +32,7 @@ import {
   Cable,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 import type { RequestData } from "@/hooks/useRequests";
 
 interface RequestTableProps {
@@ -62,14 +63,12 @@ export function RequestTable({
   onAccept, // Uncomment if you want to handle assign action
   onReject,
 }: RequestTableProps) {
-  console.log(requests);
-  // The onMessage function is called when the user clicks the Message button and it takes the bco_email from the request object and leads then to the /ff/messaging page with the email to start a conversation with the business client
-  function onMessage(requestId: string) {
-    const request = requests.find(req => req.id === requestId);
-    if (request?.bco_email) {
-      window.open(`/ff/messaging?email=${request.bco_email}`, "_blank");
-    }
-  }
+  const router = useRouter();
+
+  const handleMessage = (bcoEmail: string) => {
+    router.push(`/ff/chat_dev?email=${encodeURIComponent(bcoEmail)}`);
+  };
+
   const RequestActions = ({ request }: { request: RequestData }) => (
     <div className="flex justify-end gap-1">
       <Button
@@ -122,7 +121,7 @@ export function RequestTable({
               Edit Request
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={() => onMessage?.(request.id)}>
+          <DropdownMenuItem onClick={() => handleMessage(request.bco_email)}>
             <MessageCircle className="mr-2 h-4 w-4" />
             Message
           </DropdownMenuItem>
