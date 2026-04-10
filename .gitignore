@@ -53,3 +53,6 @@ next-env.d.ts
 .vscode/settings.json
 AGENTS.md
 Users/ACE/Users/ACE/.local/share/extended-memory-mcp/memory.db
+temp_auto_push.bat
+temp_interactive_push.bat
+branch_structure.json
