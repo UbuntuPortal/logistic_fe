@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import axios from "axios";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -142,11 +143,13 @@ export default function EditVendorPage() {
           toast.success("Vendor updated successfully!");
           router.push(`/ff/vendors/${vendorId}`);
         },
-        onError: (error: any) => {
-          console.error("Error updating vendor:", error);
+        onError: (error: Error) => {
+          const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+            ? error.response?.data?.message
+            : undefined;
+          console.error("Error updating vendor:", error, apiMessage);
           toast.error("Failed to update vendor", {
-            description:
-              error.response?.data?.message || "Please try again later",
+            description: apiMessage || "Please try again later",
           });
         },
       }

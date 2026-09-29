@@ -15,7 +15,16 @@ import {
   SlidersHorizontalIcon,
   User,
   WalletIcon,
+  PackagePlus,
+  ClipboardList,
+  Map,
+  FileText,
+  Container,
+  BadgeDollarSign,
+  CalendarClock,
+  LifeBuoy,
 } from "lucide-react";
+import { DataStoreProvider } from "@/lib/logistics/store";
 
 function LayoutContent({
   children,
@@ -37,7 +46,30 @@ function LayoutContent({
     { name: "Dashboard", icon: HomeIcon, href: "/bco" },
     // { name: "Request", icon: User, href: "/bco/request" },
     { name: "Requests", icon: User, href: "/bco/requests" },
-    { name: "Shipments", icon: ShipWheel, href: "/bco/shipments" },
+    {
+      name: "Shipments",
+      icon: ShipWheel,
+      children: [
+        { name: "My Shipments", icon: ShipWheel, href: "/bco/shipments" },
+        { name: "Book Shipment", icon: PackagePlus, href: "/bco/book" },
+        { name: "My Bookings", icon: ClipboardList, href: "/bco/bookings" },
+        { name: "Track Shipment", icon: Map, href: "/bco/tracking" },
+        { name: "Documents", icon: FileText, href: "/bco/documents" },
+      ],
+    },
+    {
+      name: "Rates & Schedules",
+      icon: Container,
+      children: [
+        { name: "Rate Finder", icon: BadgeDollarSign, href: "/bco/rates" },
+        {
+          name: "Schedule Explorer",
+          icon: CalendarClock,
+          href: "/bco/schedules",
+        },
+      ],
+    },
+    { name: "Payments", icon: WalletIcon, href: "/bco/payments" },
     { name: "Wallet", icon: WalletIcon, href: "/bco/wallet" },
     // { name: "Vendors/LSPs", icon: ShoppingCart, href: "/bco/vendors-lsp" },
     // { name: "Workflows", icon: Cable, href: "/bco/workflows" },
@@ -45,6 +77,7 @@ function LayoutContent({
     // { name: "Analytics", icon: ChartColumn, href: "/bco/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/bco/settings" },
     { name: "Help Center", icon: MessageSquareText, href: "/bco/help-center" },
+    { name: "Support", icon: LifeBuoy, href: "/bco/support" },
   ];
 
   return (
@@ -84,7 +117,9 @@ export default function ProfileLayout({
 }) {
   return (
     <UserProfileProvider>
-      <LayoutContent>{children}</LayoutContent>
+      <DataStoreProvider>
+        <LayoutContent>{children}</LayoutContent>
+      </DataStoreProvider>
     </UserProfileProvider>
   );
 }

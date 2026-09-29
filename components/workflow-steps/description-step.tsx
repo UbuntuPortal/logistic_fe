@@ -7,7 +7,10 @@ import type { WorkflowFormData } from "../../types/workflow";
 
 interface DescriptionStepProps {
   formData: WorkflowFormData;
-  updateFormData: (field: keyof WorkflowFormData, value: any) => void;
+  updateFormData: (
+    field: keyof WorkflowFormData,
+    value: WorkflowFormData[keyof WorkflowFormData]
+  ) => void;
   requestId?: string;
 }
 

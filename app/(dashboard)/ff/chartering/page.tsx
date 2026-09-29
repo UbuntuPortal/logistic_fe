@@ -6,10 +6,12 @@ export default function CharteringPage() {
   return (
     <div className="relative h-[90vh] overflow-hidden bg-gray-50">
       <div className="absolute inset-0 z-0">
-        <img
+        <Image
           src="/chartering.webp"
           alt="Chartering Background"
-          className="h-full w-full object-cover blur-sm filter"
+          fill
+          sizes="100vw"
+          className="object-cover blur-sm filter"
         />
         <div className="absolute inset-0 bg-black/10" />
       </div>

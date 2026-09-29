@@ -29,7 +29,7 @@ export default function FreightForwarderStep({
       emailRegex.test(data.bco_email);
 
     onValidationChange(isValid);
-  }, [data]);
+  }, [data, onValidationChange]);
 
   const updateField = (field: keyof FreightForwarderInfo, value: string) => {
     onDataChange({ ...data, [field]: value });
