@@ -198,6 +198,8 @@ function DashboardPageContent() {
     router.push("/ff/request");
   };
 
+  if (isLoading) return <Loading />;
+
   return (
     <div className="mx-auto max-w-7xl p-6">
       {/* <Button
@@ -221,6 +223,13 @@ function DashboardPageContent() {
           Monitor your logistics operations and performance metrics
         </p>
       </div>
+
+      {error && (
+        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          Could not load your shipments: {error.message}. Showing empty metrics
+          &mdash; check that the shipments service is reachable.
+        </div>
+      )}
 
       <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard

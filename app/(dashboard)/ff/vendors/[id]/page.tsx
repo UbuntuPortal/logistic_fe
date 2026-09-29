@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import axios from "axios";
 import {
   ArrowLeft,
   Building2,
@@ -53,7 +53,7 @@ export default function VendorDetailPage() {
               Vendor Not Found
             </h2>
             <p className="text-gray-600">
-              The vendor you're looking for doesn't exist.
+              The vendor you&rsquo;re looking for doesn&rsquo;t exist.
             </p>
             <Button onClick={() => router.push("/ff/vendors")} className="mt-4">
               Back to Vendors
@@ -77,11 +77,13 @@ export default function VendorDetailPage() {
         toast.success("Vendor deleted successfully");
         router.push("/ff/vendors");
       },
-      onError: (error: any) => {
-        console.error("Error deleting vendor:", error);
+      onError: (error: Error) => {
+        const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined;
+        console.error("Error deleting vendor:", error, apiMessage);
         toast.error("Failed to delete vendor", {
-          description:
-            error.response?.data?.message || "Please try again later",
+          description: apiMessage || "Please try again later",
         });
       },
     });

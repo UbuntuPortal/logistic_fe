@@ -1,4 +1,6 @@
+import axios from "axios";
 import { authClient } from "../client";
+import type { RequestData } from "@/hooks/useRequests";
 
 export interface RequestActionPayload {
   request: string;
@@ -8,8 +10,12 @@ export interface RequestActionPayload {
 export interface RequestActionResponse {
   success: boolean;
   message?: string;
-  data?: any;
+  data?: unknown;
 }
+
+export type RequestUpdatePayload = Partial<
+  Omit<RequestData, "id" | "status" | "created_at">
+>;
 
 /**
  * Accept or reject a request
@@ -31,14 +37,16 @@ export const updateRequestStatus = async (
       data: response.data,
       message: `Request ${status} successfully`,
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error(`Error ${status} request:`, error);
+
+    const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+      ? error.response?.data?.message
+      : undefined;
 
     return {
       success: false,
-      message:
-        error.response?.data?.message ||
-        `Failed to ${status.replace("ed", "")} request`,
+      message: apiMessage || `Failed to ${status.replace("ed", "")} request`,
     };
   }
 };
@@ -66,7 +74,7 @@ export const rejectRequest = async (
  */
 export const updateRequest = async (
   requestId: string,
-  data: any
+  data: RequestUpdatePayload
 ): Promise<RequestActionResponse> => {
   try {
     const response = await authClient.put(`/requests/${requestId}/`, data);
@@ -76,12 +84,16 @@ export const updateRequest = async (
       data: response.data,
       message: "Request updated successfully",
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error updating request:", error);
+
+    const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+      ? error.response?.data?.message
+      : undefined;
 
     return {
       success: false,
-      message: error.response?.data?.message || "Failed to update request",
+      message: apiMessage || "Failed to update request",
     };
   }
 };

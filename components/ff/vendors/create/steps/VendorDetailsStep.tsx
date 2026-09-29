@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import axios from "axios";
 import { Building2, User, Mail, ListCollapse } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -48,7 +49,7 @@ export default function VendorDetailsStep({
       data.email.trim() !== "" &&
       data.service_ids.length > 0;
     onValidationChange(isValid);
-  }, [data.name, data.email, data.service_ids.length]);
+  }, [data.name, data.email, data.service_ids.length, onValidationChange]);
 
   useEffect(() => {
     validateForm();
@@ -60,7 +61,10 @@ export default function VendorDetailsStep({
     }
   }, [error]);
 
-  const handleChange = (field: keyof VendorDetailsInfo, value: any) => {
+  const handleChange = (
+    field: keyof VendorDetailsInfo,
+    value: VendorDetailsInfo[keyof VendorDetailsInfo]
+  ) => {
     onDataChange({ ...data, [field]: value });
   };
 
@@ -83,14 +87,20 @@ export default function VendorDetailsStep({
       { name: newServiceName },
       {
         onSuccess: newService => {
-          handleChange("service_ids", [newService?.id?.toString()]);
+          handleChange(
+            "service_ids",
+            newService?.id ? [newService.id.toString()] : []
+          );
           setShowAddService(false);
           setNewServiceName("");
           toast.success("Service created successfully.");
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
           console.error("Failed to add service:", error);
-          toast.error(error?.message || "Failed to add service.");
+          const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+            ? error.response?.data?.message
+            : undefined;
+          toast.error(error?.message || apiMessage || "Failed to add service.");
         },
       }
     );

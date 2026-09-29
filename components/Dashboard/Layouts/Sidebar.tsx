@@ -1,17 +1,18 @@
 "use client";
-import type React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Define types for the menu items
 export interface MenuItem {
   name: string;
   icon: React.ComponentType<{ className?: string }>;
-  href: string;
+  href?: string;
   badge?: string | number;
+  children?: MenuItem[];
 }
 
 interface SidebarProps {
@@ -50,7 +51,64 @@ export default function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
 
-  const isActive = (href: string) => pathname === href;
+  const isActive = (href?: string) =>
+    href ? pathname === href || pathname.startsWith(`${href}/`) : false;
+
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    menuItems.forEach(item => {
+      if (item.children?.some(child => isActive(child.href))) {
+        initial[item.name] = true;
+      }
+    });
+    return initial;
+  });
+
+  const toggleGroup = (name: string) =>
+    setOpenGroups(prev => ({ ...prev, [name]: !prev[name] }));
+
+  const NavLink = ({ item }: { item: MenuItem }) => {
+    const itemActive = isActive(item.href);
+    return (
+      <Link
+        href={item.href ?? "#"}
+        onClick={() => {
+          if (window.innerWidth < 768 || isCollapsed) {
+            toggleSidebar();
+          }
+        }}
+        className={cn(
+          "group relative flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
+          itemActive
+            ? "bg-primary/20 text-primary shadow-sm"
+            : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+        )}
+      >
+        {item.icon && (
+          <item.icon
+            className={cn(
+              "mr-5 h-5 w-5 flex-shrink-0 transition-colors",
+              itemActive
+                ? "text-primary"
+                : "text-gray-400 group-hover:text-gray-600"
+            )}
+          />
+        )}
+
+        <span className="truncate">{item.name}</span>
+        {item.badge && (
+          <span className="ml-auto rounded-full bg-blue-100 px-4 py-0.5 text-xs font-medium text-primary">
+            {item.badge}
+          </span>
+        )}
+
+        {/* Active indicator */}
+        {itemActive && (
+          <div className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+        )}
+      </Link>
+    );
+  };
 
   return (
     <>
@@ -112,48 +170,56 @@ export default function Sidebar({
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto p-4">
           <ul className="space-y-2">
-            {menuItems.map(item => {
-              const isItemActive = isActive(item.href);
-              return (
-                <li key={item.name}>
-                  <Link
-                    href={item.href}
-                    onClick={() => {
-                      if (window.innerWidth < 768 || isCollapsed) {
-                        toggleSidebar();
-                      }
-                    }}
+            {menuItems.map(item =>
+              item.children?.length ? (
+                <li key={item.name} className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(item.name)}
+                    aria-expanded={openGroups[item.name] ?? false}
                     className={cn(
-                      "group relative flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
-                      isItemActive
-                        ? "bg-primary/20 text-primary shadow-sm"
+                      "group flex w-full items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                      openGroups[item.name] &&
+                        item.children.some(ch => isActive(ch.href))
+                        ? "text-primary"
                         : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
                     )}
                   >
                     <item.icon
                       className={cn(
                         "mr-5 h-5 w-5 flex-shrink-0 transition-colors",
-                        isItemActive
+                        openGroups[item.name]
                           ? "text-primary"
                           : "text-gray-400 group-hover:text-gray-600"
                       )}
                     />
+                    <span className="flex-1 truncate text-left">
+                      {item.name}
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        "h-4 w-4 transition-transform duration-200",
+                        openGroups[item.name] ? "rotate-180" : ""
+                      )}
+                    />
+                  </button>
 
-                    <span className="truncate">{item.name}</span>
-                    {item.badge && (
-                      <span className="ml-auto rounded-full bg-blue-100 px-4 py-0.5 text-xs font-medium text-primary">
-                        {item.badge}
-                      </span>
-                    )}
-
-                    {/* Active indicator */}
-                    {isItemActive && (
-                      <div className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
-                    )}
-                  </Link>
+                  {openGroups[item.name] && (
+                    <ul className="ml-[22px] space-y-1 border-l border-primary/10 pl-3">
+                      {item.children.map(child => (
+                        <li key={child.name}>
+                          <NavLink item={child} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
-              );
-            })}
+              ) : (
+                <li key={item.name}>
+                  <NavLink item={item} />
+                </li>
+              )
+            )}
           </ul>
         </nav>
 

@@ -13,6 +13,7 @@ import {
   Warehouse,
 } from "lucide-react";
 import { motion, AnimatePresence, easeOut } from "framer-motion";
+import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +22,7 @@ type Service = {
   title: string;
   description: string;
   image: string;
-  icon: any;
+  icon: LucideIcon;
   href: string;
   features: string[];
 };

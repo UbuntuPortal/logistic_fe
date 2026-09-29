@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { X, MapPin } from "lucide-react";
+import { useEffect } from "react";
+import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 
 export type ServiceInfo = {
   requiredServices: string[];
@@ -64,9 +63,12 @@ export default function ServiceInfoStep({
       data.contactPersonEmail.trim() !== "";
 
     onValidationChange?.(isValid);
-  }, [data]);
+  }, [data, onValidationChange]);
 
-  const updateField = (field: keyof ServiceInfo, value: any) => {
+  const updateField = (
+    field: keyof ServiceInfo,
+    value: ServiceInfo[keyof ServiceInfo]
+  ) => {
     const updatedData = {
       ...data,
       [field]: value,

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { useWorkflowData } from "@/hooks/useWorkflowData";
+import type { FinanceStep, LogisticsStep } from "@/lib/api/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -110,10 +111,10 @@ export default function Page() {
         ),
       ]);
 
-      const logSteps = (logisticRes.data as any[])
+      const logSteps = (logisticRes.data as (LogisticsStep & { id: number })[])
         .filter(s => s.workflow === workflow.id)
         .sort((a, b) => a.id - b.id);
-      const finSteps = (financeRes.data as any[])
+      const finSteps = (financeRes.data as (FinanceStep & { id: number })[])
         .filter(s => s.workflow === workflow.id)
         .sort((a, b) => a.id - b.id);
 
@@ -147,7 +148,7 @@ export default function Page() {
         steps: pairedSteps,
         total:
           pairedSteps.reduce(
-            (acc, curr) => acc + (parseFloat(curr.amount) || 0),
+            (acc, curr) => acc + (parseFloat(String(curr.amount)) || 0),
             0
           ) ||
           parseFloat(workflow.anticipated_amount) ||

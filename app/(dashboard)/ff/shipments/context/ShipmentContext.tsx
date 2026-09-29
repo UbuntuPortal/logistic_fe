@@ -132,7 +132,7 @@ export function ShipmentProvider({ children, id }: ShipmentProviderProps) {
     ): Promise<BaseShipment> => {
       const result = await updateShipmentMutation.mutateAsync({
         id: shipmentId,
-        data: data as any, // Type conversion needed
+        data,
       });
       return result as BaseShipment; // Type conversion from API response
     },

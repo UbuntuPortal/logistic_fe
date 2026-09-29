@@ -71,6 +71,32 @@ const config: Config = {
           "4": "hsl(var(--chart-4)",
           "5": "hsl(var(--chart-5))",
         },
+        navy: {
+          DEFAULT: "#1a1a3e",
+          foreground: "#f8fafc",
+        },
+        teal: {
+          DEFAULT: "#0ea5e9",
+          foreground: "#ffffff",
+        },
+        warning: {
+          DEFAULT: "#f59e0b",
+          foreground: "#78350f",
+        },
+        success: {
+          DEFAULT: "#22c55e",
+          foreground: "#ffffff",
+        },
+        surface: "#f6f7fb",
+      },
+      boxShadow: {
+        card: "0 4px 20px rgba(0, 0, 0, 0.06)",
+        elevated: "0 8px 30px rgba(31, 24, 55, 0.15)",
+      },
+      backgroundImage: {
+        "purple-gradient":
+          "linear-gradient(135deg, var(--primary-500), var(--primary-700))",
+        "navy-gradient": "linear-gradient(135deg, #1f1837, #342958)",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -94,10 +120,21 @@ const config: Config = {
             height: "0",
           },
         },
+        "step-in": {
+          from: {
+            opacity: "0",
+            transform: "translateY(4px)",
+          },
+          to: {
+            opacity: "1",
+            transform: "translateY(0)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "step-in": "step-in 0.25s ease-out both",
       },
     },
   },

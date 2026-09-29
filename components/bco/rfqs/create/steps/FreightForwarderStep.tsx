@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -40,6 +41,21 @@ type FreightForwarder = {
   verified?: boolean;
 };
 
+type FreightForwarderApiUser = {
+  id?: string | null;
+  pk?: string | null;
+  user_id?: string | null;
+  username?: string | null;
+  company_name?: string | null;
+  company_website?: string | null;
+  company_logo?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  country?: string | null;
+  email?: string | null;
+  role?: string | null;
+};
+
 interface FreightForwarderStepProps {
   data: FFSelectionInfo;
   onDataChange: (data: FFSelectionInfo) => void;
@@ -70,7 +86,7 @@ export default function FreightForwarderStep({
       },
     }).then(res => res.json());
 
-  const { data: ffListRaw, error: ffError } = useSWR(
+  const { data: ffListRaw, error: ffError } = useSWR<FreightForwarderApiUser[]>(
     `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/freight-forwarders/`,
     fetcher
   );
@@ -136,14 +152,13 @@ export default function FreightForwarderStep({
         freightForwarders: [],
       });
     }
-  }, [session.data?.user?.country]);
+  }, [session.data?.user?.country, data.selectedCountry, onDataChange]);
 
-  const fetchedFFs = useMemo(() => {
-    if (!ffListRaw || !Array.isArray(ffListRaw))
-      return [] as FreightForwarder[];
+  const fetchedFFs = useMemo<FreightForwarder[]>(() => {
+    if (!ffListRaw || !Array.isArray(ffListRaw)) return [];
     return ffListRaw
-      .filter((u: any) => u.role === "freight_forwarder")
-      .map((u: any, idx: number) => ({
+      .filter(u => u.role === "freight_forwarder")
+      .map((u, idx) => ({
         id: u.id || u.pk || u.user_id || `${u.username || "ff"}-${idx}`,
         company_name: u.company_name || u.username || null,
         email: u.email || null,
@@ -171,7 +186,7 @@ export default function FreightForwarderStep({
       const filtered = fetchedFFs.filter(
         ff => ff.country === data.selectedCountry
       );
-      setFreightForwarders(filtered as FreightForwarder[]);
+      setFreightForwarders(filtered);
       // Reset to first page when country changes / list updates
       setCurrentPage(1);
     } catch (error) {
@@ -195,7 +210,7 @@ export default function FreightForwarderStep({
     const isValid =
       data.selectedCountry !== "" && selectedCount >= MIN_SELECTION;
     onValidationChange?.(isValid);
-  }, [data.selectedCountry, data.freightForwarders?.length]);
+  }, [data.selectedCountry, data.freightForwarders, onValidationChange]);
 
   return (
     <div className="space-y-6">
@@ -302,9 +317,11 @@ export default function FreightForwarderStep({
                           <div className="flex items-start gap-3">
                             <div className="relative">
                               {ff.company_logo ? (
-                                <img
+                                <Image
                                   src={ff.company_logo}
                                   alt={ff.company_name || "Company logo"}
+                                  width={48}
+                                  height={48}
                                   className="h-12 w-12 rounded-full object-cover"
                                 />
                               ) : (

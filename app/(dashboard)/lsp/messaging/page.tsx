@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   AlertCircle,
   Bell,
@@ -27,13 +28,56 @@ import {
   X,
 } from "lucide-react";
 
+type Conversation = {
+  id: number;
+  name: string;
+  company: string;
+  avatar: string;
+  lastMessage: string;
+  timestamp: string;
+  unread: number;
+  shipmentId: string;
+  priority: string;
+  status: string;
+  type: string;
+  online: boolean;
+  shipmentType: string;
+};
+
+type MessageAttachment = {
+  name: string;
+  size: string;
+  type: string;
+};
+
+type ChatMessage = {
+  id: number;
+  senderId: number | string;
+  senderName: string;
+  content: string;
+  timestamp: string;
+  type: string;
+  isOwn: boolean;
+  status?: "sent" | "delivered" | "read";
+  attachment?: MessageAttachment;
+};
+
+type MessageStatusProps = {
+  status?: ChatMessage["status"];
+};
+
+type FileMessageProps = {
+  attachment?: MessageAttachment;
+  isOwn: boolean;
+};
+
 // Mock data for conversations
-const conversations = [
+const conversations: Conversation[] = [
   {
     id: 1,
     name: "Lisa Jerardo",
     company: "Global Trade Corp",
-    avatar: "/api/placeholder/40/40",
+    avatar: "/requests-avatars/message-avatar1.png",
     lastMessage: "The shipment has been cleared at customs. ETA tomorrow 2 PM.",
     timestamp: "2 min ago",
     unread: 2,
@@ -48,7 +92,7 @@ const conversations = [
     id: 2,
     name: "Mike Chen",
     company: "FastTrack Logistics",
-    avatar: "/api/placeholder/40/40",
+    avatar: "/requests-avatars/message-avatar2.png",
     lastMessage:
       "Documents are ready for pickup. Please confirm collection time.",
     timestamp: "15 min ago",
@@ -64,7 +108,7 @@ const conversations = [
     id: 3,
     name: "Sarah Wilson",
     company: "Port Authority",
-    avatar: "/api/placeholder/40/40",
+    avatar: "/requests-avatars/message-avatar3.png",
     lastMessage:
       "Container MSCU1234567 has been discharged. Ready for collection.",
     timestamp: "1 hour ago",
@@ -80,7 +124,7 @@ const conversations = [
     id: 4,
     name: "David Rodriguez",
     company: "Customs Clearing",
-    avatar: "/api/placeholder/40/40",
+    avatar: "/requests-avatars/message-avatar4.png",
     lastMessage: "Additional documentation required for clearance process.",
     timestamp: "2 hours ago",
     unread: 0,
@@ -95,7 +139,7 @@ const conversations = [
     id: 5,
     name: "Emma Thompson",
     company: "Express Delivery Co",
-    avatar: "/api/placeholder/40/40",
+    avatar: "/requests-avatars/message-avatar5.png",
     lastMessage:
       "Delivery scheduled for tomorrow morning. Driver will call 30 min before arrival.",
     timestamp: "3 hours ago",
@@ -110,7 +154,7 @@ const conversations = [
 ];
 
 // Mock messages for selected conversation
-const messages = [
+const messages: ChatMessage[] = [
   {
     id: 1,
     senderId: 1,
@@ -215,7 +259,7 @@ const LogisticsMessaging = () => {
     useState(conversations);
   const [filterType, setFilterType] = useState("all");
   const [showShipmentDetails, setShowShipmentDetails] = useState(false);
-  const messagesEndRef = useRef<any>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -312,14 +356,14 @@ const LogisticsMessaging = () => {
     }
   };
 
-  const handleKeyPress = (e: any) => {
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
     }
   };
 
-  const MessageStatus = ({ status }: any) => {
+  const MessageStatus = ({ status }: MessageStatusProps) => {
     switch (status) {
       case "sent":
         return <Check className="h-4 w-4 text-gray-400" />;
@@ -332,7 +376,7 @@ const LogisticsMessaging = () => {
     }
   };
 
-  const FileMessage = ({ attachment, isOwn }: any) => (
+  const FileMessage = ({ attachment, isOwn }: FileMessageProps) => (
     <div
       className={`flex items-center space-x-3 rounded-lg border p-3 ${isOwn ? "border-primary/20 bg-primary/10" : "border-gray-200 bg-gray-50"}`}
     >
@@ -341,9 +385,9 @@ const LogisticsMessaging = () => {
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-white">
-          {attachment.name}
+          {attachment?.name}
         </p>
-        <p className="text-sm text-white">{attachment.size}</p>
+        <p className="text-sm text-white">{attachment?.size}</p>
       </div>
       <div className="flex space-x-2">
         <button className="rounded p-1 hover:bg-gray-200">
@@ -421,9 +465,11 @@ const LogisticsMessaging = () => {
             >
               <div className="flex items-start space-x-3">
                 <div className="relative">
-                  <img
+                  <Image
                     src={conversation.avatar}
                     alt={conversation.name}
+                    width={48}
+                    height={48}
                     className="h-12 w-12 rounded-full object-cover"
                   />
                   {conversation.online && (
@@ -488,9 +534,11 @@ const LogisticsMessaging = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="relative">
-                <img
+                <Image
                   src={selectedConversation.avatar}
                   alt={selectedConversation.name}
+                  width={40}
+                  height={40}
                   className="h-10 w-10 rounded-full object-cover"
                 />
                 {selectedConversation.online && (

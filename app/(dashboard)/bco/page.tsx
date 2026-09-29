@@ -53,21 +53,24 @@ const sampleLocations: OperationLocation[] = [
 export default function DashboardPage() {
   const { data: shipments = [] } = useShipments();
 
-  // Sample data - replace with your actual data
-  const sampleMetrics: DashboardMetrics = {
+  // Derived from the shipment feed wherever the API can support it. The
+  // shipment resource carries no money, so the amount cards stay empty rather
+  // than showing invented figures.
+  const activeCount = shipments.filter(
+    s => s.status === "In Transit" || s.status === "Pending"
+  ).length;
+  const deliveredCount = shipments.filter(s => s.status === "Delivered").length;
+
+  const metrics: DashboardMetrics = {
+    totalShipments: { value: shipments.length },
     totalHubs: {
-      value: 0,
-      trend: { value: "+5% from last month", isPositive: true },
+      value: new Set(shipments.map(s => s.destination_port).filter(Boolean))
+        .size,
     },
-    totalAmount: {
-      value: "$0",
-      subtitle: "vs $200k Goal",
-      trend: { value: "+8.2% from last month", isPositive: true },
-    },
+    totalAmount: { value: "—" },
     totalSent: {
-      value: "$0",
-      subtitle: "$30k Pending",
-      trend: { value: "+15% from last month", isPositive: true },
+      value: "—",
+      subtitle: `${activeCount} active · ${deliveredCount} delivered`,
     },
   };
 
@@ -83,7 +86,7 @@ export default function DashboardPage() {
 
   return (
     <Dashboard
-      metrics={sampleMetrics}
+      metrics={metrics}
       operationLocations={sampleLocations}
       // orderRequests={sampleOrderRequests}
       onViewOrderDetails={handleViewOrderDetails}

@@ -47,6 +47,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import axios from "axios";
 import {
   ShipmentResponse,
   useDeleteShipment,
@@ -161,11 +162,13 @@ export default function ShipmentsListPage() {
       onSuccess: () => {
         toast.success("Shipment deleted successfully");
       },
-      onError: (error: any) => {
+      onError: (error: Error) => {
         console.error("Error deleting shipment:", error);
+        const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined;
         toast.error("Failed to delete shipment", {
-          description:
-            error.response?.data?.message || "Please try again later",
+          description: apiMessage || "Please try again later",
         });
       },
     });

@@ -45,6 +45,21 @@ import { useStepContext } from "@/components/shared/StepContext";
 import StepHeader from "@/components/shared/StepHeader";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import type { CreateRequestPayload } from "@/lib/api/types";
+
+// The form collects these as free-form strings before the backend validates them
+type CreateRequestFormPayload = Omit<
+  CreateRequestPayload,
+  "shipment_type" | "shipment_mode" | "service_type" | "bco_type" | "bco_name"
+> & {
+  selected_country: string;
+  bco_name?: string | null;
+  bco_email?: string | null;
+  shipment_type?: string;
+  shipment_mode?: string;
+  service_type?: string;
+  bco_type?: string;
+};
 
 // Step configuration for headers
 const allSteps = [
@@ -434,7 +449,7 @@ export default function NewRequestPage() {
         return;
       }
 
-      let payload: any = {
+      let payload: CreateRequestFormPayload = {
         freight_forwarders_ids: ffSelection.freightForwarders,
         selected_country: ffSelection.selectedCountry,
       };
@@ -524,7 +539,7 @@ export default function NewRequestPage() {
           bco_email: session.data?.user.email,
         };
 
-        console.log("This is the BCO Name:", payload["name"]);
+        console.log("This is the BCO Name:", payload.bco_name);
       } else {
         toast.error(
           "Invalid submission flow. Please restart the request process."
