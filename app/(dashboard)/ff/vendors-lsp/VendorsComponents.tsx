@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import axios from "axios";
 import { toast } from "sonner";
 import { EditIcon, Loader, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import {
   useDeleteVendor,
   useUpdateVendor,
   useVendors,
+  type CreateVendorPayload,
 } from "@/lib/api";
 
 interface Vendor {
@@ -204,9 +206,12 @@ export const VendorTable = () => {
         setModalOpen(false);
         setVendorToRemove(null);
       },
-      onError: (error: any) => {
+      onError: (error: Error) => {
         console.error("Failed to remove vendor:", error);
-        toast.error(error?.message || "Failed to remove vendor");
+        const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined;
+        toast.error(error?.message || apiMessage || "Failed to remove vendor");
         setModalOpen(false);
         setVendorToRemove(null);
       },
@@ -231,16 +236,24 @@ export const VendorTable = () => {
     if (!vendorToEdit) return;
 
     updateVendorMutation.mutate(
-      { vendorId: vendorToEdit.vendor_id, data: vendorToEdit as any },
+      {
+        vendorId: vendorToEdit.vendor_id,
+        data: vendorToEdit as unknown as Partial<CreateVendorPayload>,
+      },
       {
         onSuccess: () => {
           toast.success("Vendor updated successfully");
           setEditModalOpen(false);
           setVendorToEdit(null);
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
           console.error("Failed to update vendor:", error);
-          toast.error(error?.message || "Failed to update vendor");
+          const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+            ? error.response?.data?.message
+            : undefined;
+          toast.error(
+            error?.message || apiMessage || "Failed to update vendor"
+          );
         },
       }
     );

@@ -97,7 +97,7 @@ const step2Schema = z.object({
         message: "Must be a valid URL with http:// or https://",
       }
     ),
-  company_logo: z.any().optional(),
+  company_logo: z.string().url().optional(),
 });
 
 type Step1FormValues = z.infer<typeof step1Schema>;
@@ -120,7 +120,6 @@ export default function SignupPage() {
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [companyLogoUrl, setCompanyLogoUrl] = useState<string>("");
   const [documentUrl, setDocumentUrl] = useState<string>("");
-  const [isUploading, setIsUploading] = useState(false); // Used in FileUpload component
 
   const step1Form = useForm<Step1FormValues>({
     resolver: zodResolver(step1Schema),
@@ -269,11 +268,11 @@ export default function SignupPage() {
       };
 
       // Create a new object with only defined and non-empty values
-      const cleanData: Partial<typeof completeData> = {};
+      const cleanData: Record<string, unknown> = {};
 
       Object.entries(completeData).forEach(([key, value]) => {
         if (value !== undefined && value !== "") {
-          (cleanData as any)[key] = value;
+          cleanData[key] = value;
         }
       });
 

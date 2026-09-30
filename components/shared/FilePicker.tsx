@@ -5,19 +5,17 @@ import { File, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-interface FileUploadProps {
-  label: string;
+interface FilePickerProps {
   file: File | null;
   onFileChange: (file: File | null) => void;
   className?: string;
 }
 
-export default function FileUpload({
-  label,
+export default function FilePicker({
   file,
   onFileChange,
   className,
-}: FileUploadProps) {
+}: FilePickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSelectClick = () => {

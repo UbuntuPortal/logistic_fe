@@ -27,6 +27,11 @@ interface ShipmentRequest {
   workflow_name: string;
 }
 
+type ErrorLike = { name?: string; message?: string };
+
+const asErrorLike = (error: unknown): ErrorLike =>
+  typeof error === "object" && error !== null ? (error as ErrorLike) : {};
+
 export default function WorkflowUI() {
   const { data: session } = useSession();
   const [loading, setLoading] = useState(true);
@@ -64,9 +69,10 @@ export default function WorkflowUI() {
 
         const data = await res.json();
         setWorkflows(data);
-      } catch (err: any) {
-        if (err.name !== "AbortError") {
-          setError(err.message || "Something went wrong.");
+      } catch (err) {
+        const error = asErrorLike(err);
+        if (error.name !== "AbortError") {
+          setError(error.message || "Something went wrong.");
         }
       } finally {
         setLoading(false);
@@ -103,8 +109,9 @@ export default function WorkflowUI() {
       }
 
       setWorkflows(prev => prev.filter(workflow => workflow.id !== id));
-    } catch (err: any) {
-      setError(err.message || "Something went wrong.");
+    } catch (err) {
+      const error = asErrorLike(err);
+      setError(error.message || "Something went wrong.");
     }
   }
 

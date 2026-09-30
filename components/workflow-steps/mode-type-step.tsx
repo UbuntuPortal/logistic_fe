@@ -6,7 +6,10 @@ import type { WorkflowFormData } from "../../types/workflow";
 
 interface ModeTypeStepProps {
   formData: WorkflowFormData;
-  updateFormData: (field: keyof WorkflowFormData, value: any) => void;
+  updateFormData: (
+    field: keyof WorkflowFormData,
+    value: WorkflowFormData[keyof WorkflowFormData]
+  ) => void;
 }
 
 export function ModeTypeStep({ formData, updateFormData }: ModeTypeStepProps) {

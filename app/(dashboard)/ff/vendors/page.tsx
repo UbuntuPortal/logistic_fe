@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import axios from "axios";
 import { useRouter } from "next/navigation";
 import {
   Edit,
@@ -117,11 +118,13 @@ export default function VendorsListPage() {
       onSuccess: () => {
         toast.success("Vendor deleted successfully");
       },
-      onError: (error: any) => {
-        console.error("Error deleting vendor:", error);
+      onError: (error: Error) => {
+        const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined;
+        console.error("Error deleting vendor:", error, apiMessage);
         toast.error("Failed to delete vendor", {
-          description:
-            error.response?.data?.message || "Please try again later",
+          description: apiMessage || "Please try again later",
         });
       },
     });

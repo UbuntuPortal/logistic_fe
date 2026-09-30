@@ -48,8 +48,8 @@ export default function ComingSoonPage() {
             Coming Soon
           </h1>
           <p className="mx-auto max-w-lg text-xl text-gray-600">
-            We're working hard to bring you something amazing. This page is
-            under construction.
+            We&rsquo;re working hard to bring you something amazing. This page
+            is under construction.
           </p>
           <p className="text-gray-500">
             Stay tuned for updates and be the first to know when we launch!
@@ -85,10 +85,10 @@ export default function ComingSoonPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-center space-x-2 text-green-600">
                 <Bell className="h-5 w-5" />
-                <span className="font-semibold">You're on the list!</span>
+                <span className="font-semibold">You&rsquo;re on the list!</span>
               </div>
               <p className="text-sm text-gray-600">
-                We'll notify you as soon as this feature is available.
+                We&rsquo;ll notify you as soon as this feature is available.
               </p>
             </div>
           )}
