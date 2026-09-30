@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import {
   Dialog,
@@ -110,7 +110,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     }
   }, [workflowId]);
 
-  const fetchLogisticSteps = async () => {
+  const fetchLogisticSteps = useCallback(async () => {
     if (!token) return;
     try {
       console.log(
@@ -147,9 +147,9 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
       setLogisticSteps([]);
       setLoading(false);
     }
-  };
+  }, [token, workflowId]);
 
-  const fetchFinanceSteps = async () => {
+  const fetchFinanceSteps = useCallback(async () => {
     if (!token) return;
     try {
       console.log(
@@ -184,7 +184,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
       setFinanceSteps([]);
       setLoading(false);
     }
-  };
+  }, [token, workflowId]);
 
   useEffect(() => {
     if (!token) return;
@@ -213,7 +213,7 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
     } else {
       fetchFinanceSteps();
     }
-  }, [token, activeTab, workflowId]);
+  }, [token, activeTab, workflowId, fetchLogisticSteps, fetchFinanceSteps]);
 
   const [logisticForm, setLogisticForm] = useState<LogisticForm>({
     name: "",

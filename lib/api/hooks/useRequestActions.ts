@@ -4,6 +4,7 @@ import {
   rejectRequest,
   updateRequest,
   RequestActionResponse,
+  RequestUpdatePayload,
 } from "../services/requests";
 import { toast } from "sonner";
 
@@ -50,7 +51,7 @@ export const useRequestActions = () => {
   const updateMutation = useMutation<
     RequestActionResponse,
     Error,
-    { requestId: string; data: any }
+    { requestId: string; data: RequestUpdatePayload }
   >({
     mutationFn: ({ requestId, data }) => updateRequest(requestId, data),
     onSuccess: data => {

@@ -109,6 +109,15 @@ const DashboardContent = ({
       </div>
 
       <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {metrics.totalShipments && (
+          <MetricCard
+            title="Total Shipments"
+            value={metrics.totalShipments.value}
+            icon={Package}
+            trend={metrics.totalShipments.trend}
+            variant="primary"
+          />
+        )}
         <MetricCard
           title="Total Hubs"
           value={metrics.totalHubs.value}

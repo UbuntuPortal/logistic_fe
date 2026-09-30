@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useStableCallback } from "@/hooks/useStableCallback";
+import axios from "axios";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -19,6 +21,12 @@ import { useCreateVendor } from "@/lib/api";
 
 export default function CreateVendorPage() {
   const router = useRouter();
+  const notifyStepValidation0 = useStableCallback((isValid: boolean) =>
+    setStepValidation(0, isValid)
+  );
+  const notifyStepValidation1 = useStableCallback((isValid: boolean) =>
+    setStepValidation(1, isValid)
+  );
   const { currentStep, setCurrentStep, setStepValidation } = useStepContext();
 
   // Use TanStack Query mutation for creating vendor
@@ -90,11 +98,13 @@ export default function CreateVendorPage() {
         // Redirect to the vendor view page
         router.push(`/ff/vendors/${response.vendor_id}`);
       },
-      onError: (error: any) => {
-        console.error("Error creating vendor:", error);
+      onError: (error: Error) => {
+        const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined;
+        console.error("Error creating vendor:", error, apiMessage);
         toast.error("Failed to create vendor", {
-          description:
-            error.response?.data?.message || "Please try again later",
+          description: apiMessage || "Please try again later",
         });
       },
     });
@@ -107,7 +117,7 @@ export default function CreateVendorPage() {
           <VendorDetailsStep
             data={vendorDetails}
             onDataChange={setVendorDetails}
-            onValidationChange={isValid => setStepValidation(0, isValid)}
+            onValidationChange={notifyStepValidation0}
           />
         );
       case 1:
@@ -115,7 +125,7 @@ export default function CreateVendorPage() {
           <PaymentInfoStep
             data={paymentInfo}
             onDataChange={setPaymentInfo}
-            onValidationChange={isValid => setStepValidation(1, isValid)}
+            onValidationChange={notifyStepValidation1}
           />
         );
       default:

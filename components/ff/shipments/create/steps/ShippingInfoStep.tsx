@@ -28,7 +28,7 @@ export default function ShippingInfoStep({
       data.bl_number.trim() !== "" && data.container_number.trim() !== "";
 
     onValidationChange(isValid);
-  }, [data]);
+  }, [data, onValidationChange]);
 
   const updateField = (field: keyof ShippingInfo, value: string) => {
     onDataChange({ ...data, [field]: value });

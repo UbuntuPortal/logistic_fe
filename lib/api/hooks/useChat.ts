@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { chatService } from "../services/chat";
-import type { StartConversationPayload, ChatMessage } from "../types/chat";
+import type { StartConversationPayload } from "../types/chat";
 
 /**
  * Hook to fetch all conversations
@@ -71,8 +71,7 @@ export const useUploadFile = () => {
         file_type,
         text,
       }),
-    onSuccess: (data, variables) => {
-      // Optionally invalidate to refresh
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
     },
   });

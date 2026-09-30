@@ -342,6 +342,7 @@ const LogisticsMessaging = () => {
     hasStartedConversation,
     isStartingConversation,
     startConversation,
+    setSelectedChatId,
   ]);
 
   // Auto-select first conversation (only if no email param)

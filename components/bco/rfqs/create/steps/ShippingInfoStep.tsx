@@ -43,9 +43,12 @@ export default function ShippingInfoStep({
       data.vessel_name.trim() !== "";
 
     onValidationChange?.(isValid);
-  }, [data]);
+  }, [data, onValidationChange]);
 
-  const updateField = (field: keyof ShippingInfo, value: any) => {
+  const updateField = (
+    field: keyof ShippingInfo,
+    value: ShippingInfo[keyof ShippingInfo]
+  ) => {
     const updatedData = {
       ...data,
       [field]: value,

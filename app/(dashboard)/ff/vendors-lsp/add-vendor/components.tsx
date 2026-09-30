@@ -8,6 +8,7 @@ import {
   Circle,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import axios from "axios";
 import { useSession } from "next-auth/react";
 import { useToast } from "@/hooks/use-toast";
 import { useServices, useCreateService } from "@/lib/api";
@@ -251,12 +252,19 @@ export const AddVendorDetailsForm = ({
                           description: "Service created successfully.",
                         });
                       },
-                      onError: (error: any) => {
+                      onError: (error: Error) => {
                         console.error("Failed to add service:", error);
+                        const apiMessage = axios.isAxiosError<{
+                          message?: string;
+                        }>(error)
+                          ? error.response?.data?.message
+                          : undefined;
                         toast({
                           title: "Error",
                           description:
-                            error?.message || "Failed to add service.",
+                            error?.message ||
+                            apiMessage ||
+                            "Failed to add service.",
                           variant: "destructive",
                         });
                       },

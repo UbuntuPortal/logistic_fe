@@ -23,7 +23,7 @@ export default function UploadDocumentsStep({
   useEffect(() => {
     // This step is always valid as insurance is optional
     onValidationChange(true);
-  }, []);
+  }, [onValidationChange]);
 
   const updateField = (field: keyof UploadDocumentsInfo, value: boolean) => {
     onDataChange({ ...data, [field]: value });

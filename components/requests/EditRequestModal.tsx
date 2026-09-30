@@ -74,6 +74,7 @@ const editRequestSchema = z.object({
 });
 
 type EditRequestForm = z.infer<typeof editRequestSchema>;
+type ServiceType = EditRequestForm["service_type"];
 
 interface EditRequestModalProps {
   request: RequestData | null;
@@ -385,7 +386,7 @@ export function EditRequestModal({
               <Select
                 value={form.watch("service_type") || ""}
                 onValueChange={value =>
-                  form.setValue("service_type", value as any, {
+                  form.setValue("service_type", value as ServiceType, {
                     shouldValidate: true,
                   })
                 }

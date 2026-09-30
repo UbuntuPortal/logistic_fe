@@ -48,7 +48,7 @@ export default function RequestInfoStep({
       data.shipment_mode !== "";
 
     onValidationChange(isValid);
-  }, [data]);
+  }, [data, onValidationChange]);
 
   const updateField = (field: keyof RequestInfo, value: string) => {
     onDataChange({ ...data, [field]: value });
