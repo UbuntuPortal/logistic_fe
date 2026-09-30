@@ -60,7 +60,7 @@ jobs:
 
       - name: Download OWASP Dependency Check
         run: |
-          curl -sL "https://github.com/dependency-check/DependencyCheck/releases/download/v12.1.0/dependency-check-12.1.0-release.zip" --output dependency-check.zip
+          curl -sL "https://github.com/dependency-check/DependencyCheck/releases/download/v12.2.2/dependency-check-12.2.2-release.zip" --output dependency-check.zip
           unzip dependency-check.zip
 
       - name: Run Dependency Check
@@ -75,11 +75,11 @@ jobs:
           path: logistics-fe-dependency-check-report.html
 
       - name: Unit Tests
-        run: npm run test
+        run: pnpm test
         continue-on-error: true
 
       - name: Code Coverage
-        run: npm run coverage
+        run: pnpm test:coverage
         continue-on-error: true
 
       - name: Set up Docker Buildx
