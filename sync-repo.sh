@@ -57,6 +57,19 @@ if [[ "$SKIP_BUILD" -ne 1 ]]; then
 fi
 
 git add .
+
+if git diff --cached --quiet; then
+  echo "No changes to commit. Aborting."
+  exit 1
+fi
+
 git commit -m "$commit_msg"
-git push origin HEAD
-echo "Repository synchronized with commit message: '$commit_msg'"hezekiahs-swe@AlcanceNG:~/projects/ubuntu-africa/B2B_Marketplace$ 
+
+branch=$(git branch --show-current)
+echo "Pushing HEAD to origin/$branch..."
+if ! git push origin "HEAD:refs/heads/$branch"; then
+  echo "Error: push to origin/$branch failed. Commit is saved locally; run 'git push origin $branch' to retry."
+  exit 1
+fi
+
+echo "Repository synchronized with commit message: '$commit_msg'"
