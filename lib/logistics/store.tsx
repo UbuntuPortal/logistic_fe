@@ -8,7 +8,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CARRIERS } from "./data/carriers";
+import {
+  EMPTY_REFERENCE_DATA,
+  type ReferenceCarrier,
+  type ReferenceData,
+} from "./reference";
 import {
   useLogisticsSection,
   type LogisticsSection,
@@ -510,8 +514,11 @@ type StoreCtx = {
   setVessels: React.Dispatch<React.SetStateAction<Vessel[]>>;
   schedules: Schedule[];
   setSchedules: React.Dispatch<React.SetStateAction<Schedule[]>>;
-  carriers: typeof CARRIERS;
-  setCarriers: React.Dispatch<React.SetStateAction<typeof CARRIERS>>;
+  carriers: ReferenceCarrier[];
+  setCarriers: React.Dispatch<React.SetStateAction<ReferenceCarrier[]>>;
+  /** Platform-owned reference lists, hydrated from `/logistics/reference-data`. */
+  reference: ReferenceData;
+  setReference: React.Dispatch<React.SetStateAction<ReferenceData>>;
   rates: Rate[];
   setRates: React.Dispatch<React.SetStateAction<Rate[]>>;
   payments: Payment[];
@@ -546,7 +553,7 @@ type StoreCtx = {
   deleteRate: (id: string) => void;
   approveRate: (id: string) => void;
   updateCarrierSubmission: (ref: string, stage: 0 | 1 | 2) => void;
-  addCarrier: (c: (typeof CARRIERS)[number]) => void;
+  addCarrier: (c: ReferenceCarrier) => void;
 };
 
 const StoreContext = createContext<StoreCtx | null>(null);
@@ -574,7 +581,11 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
     useState<AppNotification[]>(seedNotifications);
   const [vessels, setVessels] = useState<Vessel[]>(seedVessels);
   const [schedules, setSchedules] = useState<Schedule[]>(seedSchedules);
-  const [carriers, setCarriers] = useState(CARRIERS);
+  const [carriers, setCarriers] = useState<ReferenceCarrier[]>(
+    EMPTY_REFERENCE_DATA.carriers
+  );
+  const [reference, setReference] =
+    useState<ReferenceData>(EMPTY_REFERENCE_DATA);
   const [rates, setRates] = useState<Rate[]>(seedRates);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [sample, setSampleState] = useState<SampleKeys>(initialSample);
@@ -625,6 +636,8 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
       setSchedules,
       carriers,
       setCarriers,
+      reference,
+      setReference,
       rates,
       setRates,
       payments,
@@ -771,6 +784,7 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
       vessels,
       schedules,
       carriers,
+      reference,
       rates,
       payments,
       setSample,
