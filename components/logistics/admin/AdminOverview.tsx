@@ -9,12 +9,14 @@ import {
   Bell,
 } from "lucide-react";
 import { useStore } from "@/lib/logistics/store";
+import { useAdminMetrics } from "@/lib/logistics/useLogisticsHydrate";
 import { usd } from "@/lib/logistics/format";
 import { StatusBadge } from "@/components/logistics/common/StatusBadge";
 import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
 
 export default function AdminOverview() {
   const { bookings, carriers, notifications } = useStore();
+  const { data: metrics } = useAdminMetrics();
 
   const monthRevenue = useMemo(
     () =>
@@ -29,9 +31,9 @@ export default function AdminOverview() {
   const pendingMarkup = bookings.filter(
     b => b.status === "PENDING MARKUP"
   ).length;
-  const activeCarriers = carriers.filter(
-    c => c.stage === "Fulfilled" || c.stage === "SBA Signed"
-  ).length;
+  // The platform owns this count; `carriers.length` is only the fallback when
+  // the metrics endpoint is unreachable.
+  const activeCarriers = metrics?.active_carriers ?? carriers.length;
   const adminFeed = notifications
     .filter(n => n.audience === "ubuntu_admin")
     .slice(0, 8);

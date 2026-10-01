@@ -15,6 +15,7 @@ import {
 } from "./adapters";
 import {
   checkout,
+  getAdminMetrics,
   getBooking,
   getDocuments,
   getReferenceData,
@@ -26,6 +27,7 @@ import {
 } from "./services";
 import { referenceFromDto } from "./reference";
 import type {
+  AdminMetrics,
   Invoice,
   PublishedRate,
   ReferenceData as ReferenceDataDto,
@@ -277,3 +279,26 @@ export const useInvoice = (ref: string) =>
       checkout(ref, null).then(({ data, sample }) => (sample ? null : data)),
     [ref]
   );
+
+const EMPTY_ADMIN_METRICS: AdminMetrics = {
+  total_bookings: 0,
+  active_carriers: 0,
+  pending_review: 0,
+  revenue_month: "0",
+};
+
+/**
+ * Platform-reported admin KPIs. Preferred over counts derived locally, which
+ * would otherwise be computed from a client-side carrier list.
+ */
+export const useAdminMetrics = () =>
+  useLogisticsResource<AdminMetrics | null>(
+    () =>
+      getAdminMetrics(EMPTY_ADMIN_METRICS).then(({ data, sample }) =>
+        sample ? null : data
+      ),
+    []
+  );
+
+export type { Booking, Payment, Rate };
+export type { DocumentHub, TrackingView } from "./adapters";
