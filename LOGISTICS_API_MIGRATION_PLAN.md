@@ -1,4 +1,15 @@
-# Ubuntu Logistics API Migration — Status and Remaining Work
+# Ubuntu Logistics API Migration — Status
+
+**All eight items (P0–P7) are resolved.** P0–P4 and P7 are complete. P5 was a
+real regression, but in a duplicate formatter rather than in `usd()`; P6 was a
+generated-file artifact, though chasing it turned up a type check that CI never
+runs (P6b). P0's first cut and the test harness were committed earlier
+(`433f15a`, `0023cfd`) — this pass corrects and completes them, and its own
+deltas are listed per item.
+
+Three things are deliberately left as open questions rather than migration work:
+the schedules fixture, the offline demo mode, and wiring `tsc`/lint into CI.
+They are listed at the end.
 
 Scope: `logistic_fe` (Next.js App Router frontend) against the Ubuntu Logistics
 booking platform at `https://rootapi.ubuntuport.com/api`.
@@ -13,21 +24,52 @@ Authentication is **already complete** and is not part of this migration.
 
 ## How this status was verified
 
-Baseline established by comparing `HEAD` against the working tree in a scratch
-worktree, so "pre-existing" claims are checked rather than assumed:
+**Baseline is `HEAD` = `0e870c4` ("ci: install image deps with pnpm").** An
+earlier draft of this document cited `de0af1c`, which is real but 9 commits
+behind, and it credited work to this pass that was already committed. Corrected
+below.
+
+Two commits before this pass had already landed parts of what follows, so they
+are _not_ this pass's work and are attributed to them:
+
+- `0023cfd` "test: add vitest suite for logistics adapters and formatters" —
+  Vitest, jsdom setup, the `adapters` / `bco-request` / `format` / `utils`
+  suites (52 tests), and the `BookingDto` / `RateDto` type exports.
+- `433f15a` — the first cut of `lib/logistics/reference.ts` (362 lines) and the
+  store wiring for it.
+
+Baseline at `0e870c4` (this pass's parent), measured in a scratch worktree:
+
+- `tsc`: **11 errors** — 5 missing-`*.svg` declarations in
+  `app/(dashboard)/lsp/shipments/page.tsx` (P6), 2 in `AdminOverview.tsx` from
+  `433f15a` replacing `Carrier` with `ReferenceCarrier`, and 4 in `Tracking.tsx`
+  from the `TrackingView` re-export. None are caused by this pass; all 11 are
+  gone by the final commit.
+- `next build`: passes, because it generates `next-env.d.ts` first.
+
+Baseline at `de0af1c`, 9 commits earlier, before either commit above:
+
+- `tsc`: the same 5 SVG errors and no others.
+- Tests: no test runner configured.
+
+Current state, on top of `0e870c4`:
 
 ```
-git worktree add /tmp/fe-head HEAD
-npx tsc --noEmit
-npx vitest run
-npx next lint
+npx tsc --noEmit     # clean, 0 errors (down from 11)
+npx vitest run       # 88 tests, 6 files (up from 52)
+npx next lint        # clean
+npx next build       # compiles, 88/88 pages
 ```
 
-Baseline at `HEAD` (`de0af1c`, "Modularize booking into bco/ff dashboard"):
+Landed as four commits, then this one:
 
-- `tsc`: **5 errors**, all in `app/(dashboard)/lsp/shipments/page.tsx` — missing
-  SVG module declarations. Unrelated to the logistics API.
-- Tests: no test runner configured at `HEAD`.
+| Commit    | Item                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `9d319cb` | P0 — correct and complete reference data                                           |
+| `ff13eb2` | P1 — stop presenting prices the platform never issued                              |
+| `ae0e9a7` | P4 — delete the fabricated local data files                                        |
+| `c0b0bdd` | P3 — admin carrier count from the platform (also clears the `TrackingView` errors) |
+| this one  | P7 — dead seed state, and this document                                            |
 
 ---
 
@@ -96,7 +138,9 @@ enquiries. Read paths degrade; write paths throw.
 ### Read hydration wired into 19 pages
 
 Via
-`useLogisticsHydrate({ bookings | rates | payments | notifications | bookingRef | documentRef })`:
+`useLogisticsHydrate({ bookings | rates | payments | notifications | bookingRef | documentRef })`,
+plus a `reference` option hydrated once per dashboard session at the layout
+level (see P0):
 
 - BCO: `book`, `bookings`, `bookings/[id]`, `documents`, `payments`,
   `payments/[bookingId]`
@@ -131,8 +175,10 @@ ResizeObserver/IntersectionObserver stubs, pointer-capture stubs for Radix), and
 ## Fixed in this pass
 
 The in-flight test-harness work left the tree failing `tsc` with 8 errors. All
-resolved; `tsc` is back to the `HEAD` baseline (5 unrelated SVG errors), 52
-tests pass, `next lint` clean.
+resolved; `tsc` is back to the `HEAD` baseline (5 unrelated SVG errors), 85
+tests pass, `next lint` clean, and `next build` compiles.
+`__tests__/no-invented-pricing.test.ts` adds source-level guards for
+invariant 1.
 
 | File                         | Issue                                                                                                                                                                    | Fix                                                              |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
@@ -154,87 +200,224 @@ failures non-fatal to the local commit.
 
 ## Remaining work
 
-### P0 — Reference data (largest remaining item)
+### P0 — Reference data — **DONE** (first cut in `433f15a`; completed here)
 
-No page hydrates reference data; `getReferenceData` exists in `services.ts` but
-**nothing calls it**. All dropdowns still read hardcoded local files.
+`getReferenceData` is now called. Reference data is hydrated once per dashboard
+session by `components/logistics/LogisticsReferenceHydrator.tsx`, mounted in the
+`bco`, `ff` and `admin` layouts, so all six consumers share one fetch.
 
-Consumers to migrate:
+`lib/logistics/reference.ts` holds the normalized store-facing model. It merges
+the platform's `{ code, name }` payload with the agreed local supplements and
+exposes `referenceFromDto` plus lookup helpers. All six consumers were migrated:
 
-| File                                            | Local source                           | Usage                                         |
-| ----------------------------------------------- | -------------------------------------- | --------------------------------------------- |
-| `components/logistics/rates/RateFinder.tsx`     | `data/ports.ts`, `data/carriers.ts`    | port pickers, region grouping, carrier filter |
-| `components/logistics/admin/AdminRates.tsx`     | `data/ports.ts`, `data/commodities.ts` | port name lookups, port + container dropdowns |
-| `components/logistics/booking/ShippingFlow.tsx` | `mock-data.ts`, `data/ports.ts`        | carriers, region-grouped ports                |
-| `components/logistics/booking/AirlineFlow.tsx`  | `mock-data.ts`                         | airports, airlines                            |
-| `components/logistics/schedules/Schedules.tsx`  | `mock-data.ts`                         | ports, carriers                               |
-| `lib/logistics/store.tsx`                       | `data/carriers.ts`                     | `carriers` state, `addCarrier`                |
+| File                                            | Now reads                                             |
+| ----------------------------------------------- | ----------------------------------------------------- |
+| `components/logistics/rates/RateFinder.tsx`     | `reference` ports + carriers                          |
+| `components/logistics/admin/AdminRates.tsx`     | `reference` ports + container types                   |
+| `components/logistics/booking/ShippingFlow.tsx` | `reference` ports, containers, incoterms, commodities |
+| `components/logistics/booking/AirlineFlow.tsx`  | `reference` airports                                  |
+| `components/logistics/schedules/Schedules.tsx`  | `reference` ports + carriers                          |
+| `lib/logistics/store.tsx`                       | `reference` + `setReference`                          |
+
+`lib/logistics/pdf/vgm.ts` now sources container weights from the module's
+`containerByCode`, with `findContainerType` preferring the hydrated entry.
+
+**Two corrections to the first cut, both real bugs:**
+
+- `flagFromCode` derived a flag from the first two characters of _any_ code.
+  That is only valid for a UN/LOCODE. Applied to an IATA code it rendered Lagos
+  `LOS` as the Laos flag, and to a carrier BIC `MSCU` as Malaysia. Split into
+  `flagFromLocode` (ports, and only for a recognised country prefix),
+  `flagForCountry` (airports, from the platform's `country` field) and
+  `carrierFlag` (a 21-code local overlay).
+- An unrecognised country prefix fell back to the `"Europe"` region, which
+  misfiled Mauritius, Seychelles, Zimbabwe, Congo and others. There is now an
+  `"Other"` bucket and the map covers the port countries it had missed.
 
 **Decided approach: API for identity, local supplements for presentation.**
 `GET /logistics/reference-data` returns ports, airports, carriers,
 `container_types`, `incoterms`, and commodities. It does **not** return:
 
-- port flag emojis
+- flags
 - container tare / max payload weights
+- a port region taxonomy
 
-So a straight swap silently breaks the flag rendering in the port pickers and
-`lib/logistics/pdf/vgm.ts`, which derives VGM weights from `containerByCode`.
-Plan: introduce a normalized store-facing reference model that merges the API
-payload with a small local map of country → flag and the container physical
-constants, expose it through the store plus a `reference` option on
-`useLogisticsHydrate`, then move the six consumers over.
+So a straight swap would have silently broken flag rendering and VGM weights.
 
-### P1 — Fake per-carrier pricing in `ShippingFlow.tsx`
+**Flag derivation is per-entity, and this is a correction worth keeping.** Only
+a UN/LOCODE port code encodes its country, so `flagFromLocode` derives port
+flags from the code — but only when the prefix is a country the app recognises.
+IATA and carrier BIC/SCAC codes carry no country, so deriving from them yields
+confident nonsense (`LOS` is Lagos while `LO` is Laos; `MSCU` begins `MS`).
+Airport flags therefore come from the platform's `country` field via
+`flagForCountry`, and carrier flags from a local `carrierFlag` overlay. Tests
+guard each path.
 
-`ShippingFlow.tsx:415-424` filters mock carriers by lane and pairs each with a
-locally invented `price`/`transit`, then renders "Other carriers (no rate on
-this lane)". This contradicts invariant 1 — the client is presenting prices the
-platform never issued. Should render only the published rates the search
-endpoint returned.
+Residual, carried into P4/P7: the local `data/*.ts` and `mock-data.ts` files are
+still on disk and still feed `ShippingFlow`'s fake carrier pricing (P1).
 
-### P2 — Remove the unsupported rating sort
+### P1 — Fake per-carrier pricing — **DONE**
 
-`RateFinder.tsx` offers `Sort: Rating ↓` and derives `score` by looking up the
-carrier in the local 211-record file (`RateFinder.tsx:104`). The platform's
-`searchRates` supports `price | transit | expiry` only, so rating can never work
-against live data. Removing the option also removes the `score` lookup.
+`ShippingFlow` no longer reads the local carrier list. Step 2 renders the
+published `laneRates` and nothing else, so every price, transit time and
+validity date on screen is a figure the platform issued. A carrier with no
+published rate is simply not offered, and the "Other carriers (no rate on this
+lane)" section — whose only purpose was to attach an invented price — is gone.
+The card no longer shows the fabricated `score` stars, `api` badge or CRM
+`status`; the region filter is gone because a rate carries no region. Selection
+state is now a local `QuotedCarrier` type built from a rate, so the wizard
+cannot hold a price the platform did not issue. `toBooking` no longer falls back
+to a `4000` placeholder or a `"MSCU"` carrier for the PDF generators.
 
-### P3 — `AdminOverview.tsx` active-carrier count
+`AirlineFlow` was the same violation in the air path, and worse: it fabricated a
+`rate * weight` total, a transit time, a `Balance $48,209` wallet, a "Confirm &
+Pay" button that called no API, and an AWB number (`071-24580193`) on a "Booking
+Confirmed" screen. The platform does have a server-priced air endpoint —
+`createAirBooking` posts to `/logistics/bookings/air` and is priced on the
+greater of actual and volumetric weight — but nothing called it and no
+`mode: "Air"` rates are seeded, so how air rates are keyed could not be
+verified.
 
-`AdminOverview.tsx:32` filters the store's `carriers`, which are 211 locally
-invented records, to show an "active carriers" metric. Should come from the
-platform.
+**Decided: air becomes an enquiry flow, not a booking flow.** `AirlineFlow` lost
+its price, transit, total, payment and confirmation steps and now collects the
+cargo, then submits through the real `submitEnquiry` endpoint
+(`POST /logistics/enquiries`). The review screen says plainly that no price is
+shown because air freight is quoted per shipment. The success screen reports an
+enquiry, not a booking, and issues no tracking number. Airport pickers still
+come from the hydrated reference data.
 
-### P4 — Local data files and their fabricated content
+`__tests__/no-invented-pricing.test.ts` guards the invariant at the source
+level: no component may import the local carrier or airline lists, and none may
+multiply a per-unit price by a weight.
 
-`data/carriers.ts` generates 211 `CarrierRecord`s including **fabricated legal
+### P2 — Remove the unsupported rating sort — **DONE**
+
+`RateFinder.tsx` offered `Sort: Rating ↓` and derived `score` by looking up the
+carrier in the local 211-record file. The platform's `searchRates` supports
+`price | transit | expiry` only, so rating could never work against live data.
+The option, the `score` lookup and the star display are gone; the carrier filter
+now lists the platform's carriers from hydrated reference data.
+
+### P3 — `AdminOverview.tsx` active-carrier count — **DONE**
+
+`useAdminMetrics` in `useLogisticsHydrate.ts` reads `active_carriers` from
+`GET /logistics/admin/metrics`, and `AdminOverview.tsx` renders that, falling
+back to the length of the hydrated reference carrier list only if the platform
+metric is absent. The count no longer comes from locally invented records.
+
+### P4 — Local data files and their fabricated content — **DONE**
+
+`data/carriers.ts` generated 211 `CarrierRecord`s including **fabricated legal
 names, partner email addresses (`a.cohen@zim.com`, `ops@msc.com`, …), and base
-prices**, padded programmatically to hit 211. `Schedules.tsx:174` markets
-"across 211 carriers" to match. None of this is platform data. These files
-should be reduced to the presentation supplements agreed in P0 rather than
-retained as carrier records.
+prices**, padded programmatically to hit 211, and `Schedules.tsx` marketed
+"across 211 carriers" to match.
 
-### P5 — Price formatting regression
+Once P0 and P1 landed, nothing imported these files. **Deleted:**
 
-`lib/logistics/format.ts` was changed to `useGrouping: false`, so `usd()` now
-renders `$1234568` instead of `$1,234,568` across the whole app.
-`__tests__/format.test.ts` asserts the ungrouped form
-(`expect(usd(1234567.89)).toBe("$1234568")`), so the test was written to match
-the change rather than the intended display. Recommend restoring grouping and
-correcting the assertion.
+- `lib/logistics/data/carriers.ts` — 211 fabricated records
+- `lib/logistics/data/ports.ts` — superseded by the hydrated port list
+- `lib/logistics/data/commodities.ts` — superseded by the hydrated list
+- `lib/logistics/mock-data.ts` — fabricated carriers, airlines, ports, container
+  types, commodities, incoterms and per-kg air rates
 
-### P6 — Pre-existing SVG type errors (unrelated to logistics API)
+The only export of `mock-data.ts` still in use was `fmt`, a money formatter
+duplicating `usd()` in `format.ts` and disagreeing with it on decimals. The two
+components using it now call `usd`, so the sea rate surfaces and `RateFinder`
+format identically, and the file is gone.
 
-`app/(dashboard)/lsp/shipments/page.tsx` imports six SVG assets with no module
-declaration. Present at `HEAD`. Needs either a `*.svg` declaration or the
-`next/image`-compatible typing.
+The presentation supplements those files used to carry — flag emojis, the port
+region taxonomy, container tare and payload — now live in
+`lib/logistics/reference.ts`, which is where they belong, next to the API merge
+that consumes them. `__tests__/no-invented-pricing.test.ts` asserts the four
+modules stay deleted.
 
-### P7 — Store seed data
+### P5 — Price formatting regression — **NOT IN `usd()`; found in a duplicate**
 
-`store.tsx` still seeds `seedVessels`, `seedSchedules`, and `seedRates`, which
-`useLogisticsHydrate` then overwrites. Harmless but misleading; the booking
-platform has no vessel or schedule endpoints, so decide whether the schedules
-surface is in scope at all before removing the seed.
+`lib/logistics/format.ts` is not the cause. `usd()` has always grouped, and
+`__tests__/format.test.ts` asserts the grouped form, so the report that it was
+switched to `useGrouping: false` is not reproducible against the current code.
+
+The regression is real but lives in the formatter that was about to be deleted:
+`fmt` in `lib/logistics/mock-data.ts`, which the booking flows used for prices.
+It grouped, but had no `maximumFractionDigits: 0`, so the two disagreed on
+decimals for non-integral amounts and only ever looked like a formatting
+problem. Both remaining call sites now call `usd`, so every rate surface formats
+identically and there is one money formatter in the app.
+
+### P6 — Pre-existing SVG type errors (unrelated to logistics API) — **NOT A CODE DEFECT**
+
+`app/(dashboard)/lsp/shipments/page.tsx` imports five SVG assets, and `tsc`
+reports `TS2307` for all five. The cause is `next-env.d.ts`: that file is
+generated and gitignored, and
+`/// <reference types="next/image-types/global" />` in it is what supplies the
+`*.svg` module declarations. Any checkout where it has not been generated yet —
+a fresh clone, a scratch worktree, or a machine where `tsc` runs before any
+`next build` — shows the five errors; running `next build` generates the file
+and they disappear.
+
+No hand-written `*.svg` declaration was added. It would silence the symptom and
+mask the cause, and Next.js rewrites the file anyway.
+
+### P6b — The type check is not running anywhere — **PRE-EXISTING, NOT FIXED HERE**
+
+While chasing P6 the real finding was that
+`.github/workflows/logistics-fe-build-push-image.yaml` never runs `tsc` or
+`next lint`, and both test steps are `continue-on-error: true`:
+
+```yaml
+- name: Unit Tests
+  run: pnpm test
+  continue-on-error: true
+- name: Code Coverage
+  run: pnpm test:coverage
+  continue-on-error: true
+```
+
+So the suite is advisory only: it can be red in CI without failing the build.
+The only gate is `npm run build` inside the Dockerfile, which runs `next build`
+and therefore never sees either class of error.
+
+This is why `HEAD` could sit on **11** type errors — the five SVG ones, two in
+`AdminOverview.tsx` introduced by `433f15a`, and four in `Tracking.tsx` — with a
+green pipeline. `Tracking.tsx` imported the `TrackingView` type from
+`useLogisticsHydrate` while that module only re-exported it further down the
+file; `c0b0bdd` carries the re-export and the four errors with it.
+
+Left as-is: it is a CI change, outside the scope of this migration, and the
+user's call. See the open questions at the end.
+
+### P7 — Store seed data — **DONE, with one deliberate exception**
+
+Investigated rather than assumed. The seeds are not accidental: the store has a
+`sample` flag per domain, documented as "True while the matching domain is
+showing seed data because the platform was unreachable", and `LiveDataBanner`
+renders "Showing sample rates — the booking platform did not respond, so seed
+data is on screen instead" whenever it is set. `RateFinder`, `AdminRates`,
+`AdminMarkup`, `AdminOverview`, `AdminNotifications`, `AdminBookings` and
+`PaymentsList` all render it. So the fallback is a labelled demo mode, not a
+misleading default.
+
+**Deleted as genuinely dead:**
+
+- `seedVessels`, `seedSchedules` — no consumer. `Schedules.tsx` holds its own
+  local `sailings` fixture and carries its own permanent notice, because the
+  platform has no schedules endpoint at all.
+- The `Vessel` and `Schedule` types, referenced nowhere.
+- `vessels` / `setVessels` / `schedules` / `setSchedules` context state.
+- `sample.schedules` — no reader, since `LiveDataBanner` is never called with
+  `domain="schedules"`.
+
+**Kept: `seedRates`, on purpose.** These back the offline demo, and they are the
+one place fabricated _platform-shaped_ records remain, including an invented AI
+"lane median". The risk is real, so it is now constrained rather than removed:
+`seedRates` carries a comment stating the figures are invented and that
+`sample.rates` must stay true while they are on screen, and `sample`'s doc
+comment now says every price-rendering surface has to gate on it.
+
+**Open product question, deliberately not decided here:** whether the schedules
+surface should exist at all, given the platform exposes no sailings endpoint and
+the page can only ever show a local fixture. Removing the page is a product
+call, not a migration step.
 
 ---
 

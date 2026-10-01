@@ -169,34 +169,6 @@ export type AppNotification = {
   createdAt: string;
 };
 
-export type Vessel = {
-  id: string;
-  carrierId: string;
-  name: string;
-  imo: string;
-  type: "Container" | "RoRo" | "Tanker" | "Bulk";
-  teu: number;
-  flag: string;
-  built: number;
-  grt: number;
-  status: "Active" | "Maintenance";
-};
-
-export type Schedule = {
-  id: string;
-  carrierId: string;
-  vesselId: string;
-  vesselName: string;
-  polCode: string;
-  podCode: string;
-  etd: string;
-  eta: string;
-  availableTeu: number;
-  cutoff: string;
-  rate: number;
-  status: "Draft" | "Submitted" | "Approved" | "Published" | "Rejected";
-};
-
 // ===== Seed helpers =====
 const today = () => new Date().toISOString();
 const futureDays = (n: number) =>
@@ -220,128 +192,18 @@ export const mkBooking = (
 
 const seedBookings: Booking[] = [];
 
-const seedVessels: Vessel[] = [
-  {
-    id: "v1",
-    carrierId: "zim",
-    name: "ZIM Sammy Ofer",
-    imo: "9929429",
-    type: "Container",
-    teu: 16000,
-    flag: "Israel",
-    built: 2022,
-    grt: 165000,
-    status: "Active",
-  },
-  {
-    id: "v2",
-    carrierId: "zim",
-    name: "ZIM Tarragona",
-    imo: "9492192",
-    type: "Container",
-    teu: 4253,
-    flag: "Israel",
-    built: 2012,
-    grt: 52000,
-    status: "Active",
-  },
-  {
-    id: "v3",
-    carrierId: "zim",
-    name: "ZIM Kingston",
-    imo: "9501123",
-    type: "Container",
-    teu: 4253,
-    flag: "Liberia",
-    built: 2013,
-    grt: 52000,
-    status: "Active",
-  },
-  {
-    id: "v4",
-    carrierId: "zim",
-    name: "ZIM Atlantic",
-    imo: "9356781",
-    type: "Container",
-    teu: 2700,
-    flag: "Malta",
-    built: 2007,
-    grt: 35000,
-    status: "Active",
-  },
-  {
-    id: "v5",
-    carrierId: "zim",
-    name: "ZIM Savannah",
-    imo: "9356793",
-    type: "Container",
-    teu: 2700,
-    flag: "Malta",
-    built: 2008,
-    grt: 35000,
-    status: "Maintenance",
-  },
-];
-
-const seedSchedules: Schedule[] = [
-  {
-    id: "s1",
-    carrierId: "zim",
-    vesselId: "v1",
-    vesselName: "ZIM Sammy Ofer",
-    polCode: "NGAPP",
-    podCode: "NLRTM",
-    etd: dayOnly(5),
-    eta: dayOnly(39),
-    availableTeu: 1400,
-    cutoff: dayOnly(2),
-    rate: 4253,
-    status: "Published",
-  },
-  {
-    id: "s2",
-    carrierId: "zim",
-    vesselId: "v2",
-    vesselName: "ZIM Tarragona",
-    polCode: "KEMBA",
-    podCode: "DEHAM",
-    etd: dayOnly(10),
-    eta: dayOnly(40),
-    availableTeu: 600,
-    cutoff: dayOnly(7),
-    rate: 4253,
-    status: "Published",
-  },
-  {
-    id: "s3",
-    carrierId: "zim",
-    vesselId: "v3",
-    vesselName: "ZIM Kingston",
-    polCode: "CNSHA",
-    podCode: "NGAPP",
-    etd: dayOnly(14),
-    eta: dayOnly(50),
-    availableTeu: 250,
-    cutoff: dayOnly(11),
-    rate: 4100,
-    status: "Submitted",
-  },
-  {
-    id: "s4",
-    carrierId: "msc",
-    vesselId: "msc-v1",
-    vesselName: "MSC Loreto",
-    polCode: "NLRTM",
-    podCode: "USNYC",
-    etd: dayOnly(3),
-    eta: dayOnly(15),
-    availableTeu: 900,
-    cutoff: dayOnly(1),
-    rate: 3500,
-    status: "Published",
-  },
-];
-
+/**
+ * Sample rates for the offline fallback only.
+ *
+ * These are invented figures — real-looking prices, approved statuses and a
+ * fabricated AI "lane median" — and they must never be mistaken for platform
+ * data. They exist so a demo works when `/logistics/rates/` is unreachable, and
+ * `sample.rates` stays true the whole time they are on screen, which makes every
+ * rates surface render the "Showing sample rates" notice via `LiveDataBanner`.
+ *
+ * Nothing else may read these: any screen showing a price has to use
+ * `useLogisticsHydrate({ rates: true })` so the flag clears.
+ */
 const seedRates: Rate[] = [
   {
     id: "r1",
@@ -510,10 +372,6 @@ type StoreCtx = {
   setBookings: React.Dispatch<React.SetStateAction<Booking[]>>;
   notifications: AppNotification[];
   setNotifications: React.Dispatch<React.SetStateAction<AppNotification[]>>;
-  vessels: Vessel[];
-  setVessels: React.Dispatch<React.SetStateAction<Vessel[]>>;
-  schedules: Schedule[];
-  setSchedules: React.Dispatch<React.SetStateAction<Schedule[]>>;
   carriers: ReferenceCarrier[];
   setCarriers: React.Dispatch<React.SetStateAction<ReferenceCarrier[]>>;
   /** Platform-owned reference lists, hydrated from `/logistics/reference-data`. */
@@ -523,13 +381,13 @@ type StoreCtx = {
   setRates: React.Dispatch<React.SetStateAction<Rate[]>>;
   payments: Payment[];
   setPayments: React.Dispatch<React.SetStateAction<Payment[]>>;
-  /** False while seed data is on screen because the platform was unreachable. */
-  sample: Record<
-    "bookings" | "rates" | "payments" | "notifications" | "schedules",
-    boolean
-  >;
+  /**
+   * True while the matching domain is showing seed data because the platform was
+   * unreachable. Every surface that can render seeded rates must gate on this.
+   */
+  sample: Record<"bookings" | "rates" | "payments" | "notifications", boolean>;
   setSample: (
-    k: "bookings" | "rates" | "payments" | "notifications" | "schedules",
+    k: "bookings" | "rates" | "payments" | "notifications",
     v: boolean
   ) => void;
   addBooking: (b: Booking) => void;
@@ -566,7 +424,6 @@ const initialSample = (): SampleKeys => ({
   rates: true,
   payments: true,
   notifications: true,
-  schedules: true,
 });
 
 export function DataStoreProvider({ children }: { children: ReactNode }) {
@@ -579,8 +436,6 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
   });
   const [notifications, setNotifications] =
     useState<AppNotification[]>(seedNotifications);
-  const [vessels, setVessels] = useState<Vessel[]>(seedVessels);
-  const [schedules, setSchedules] = useState<Schedule[]>(seedSchedules);
   const [carriers, setCarriers] = useState<ReferenceCarrier[]>(
     EMPTY_REFERENCE_DATA.carriers
   );
@@ -630,10 +485,6 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
       setBookings,
       notifications,
       setNotifications,
-      vessels,
-      setVessels,
-      schedules,
-      setSchedules,
       carriers,
       setCarriers,
       reference,
@@ -781,8 +632,6 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
       sample,
       bookings,
       notifications,
-      vessels,
-      schedules,
       carriers,
       reference,
       rates,
