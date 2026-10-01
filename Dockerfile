@@ -44,6 +44,16 @@ COPY . .
 # Build the app (This will generate the .next folder and standalone files)
 RUN npm run build
 
+# Type check here rather than as a CI step: next-env.d.ts is generated and
+# gitignored, and the next/image-types/global reference in it is what supplies
+# the *.svg module declarations. Running tsc before a build reports five phantom
+# TS2307 errors in app/(dashboard)/lsp/shipments/page.tsx, which is why this
+# could not be a standalone step and why it was never checked at all.
+#
+# npm, not pnpm: only the deps stage installs pnpm, and this stage copies just
+# node_modules from it, the same reason the build above uses npm run.
+RUN npm run typecheck
+
 # Stage 3: Serve the built app using a lightweight image
 FROM ${NODE} AS production
 

@@ -2,14 +2,15 @@
 
 **All eight items (P0–P7) are resolved.** P0–P4 and P7 are complete. P5 was a
 real regression, but in a duplicate formatter rather than in `usd()`; P6 was a
-generated-file artifact, though chasing it turned up a type check that CI never
-runs (P6b). P0's first cut and the test harness were committed earlier
-(`433f15a`, `0023cfd`) — this pass corrects and completes them, and its own
-deltas are listed per item.
+generated-file artifact, though chasing it turned up a type check and lint that
+CI never ran, and a test suite whose failures could not fail it (P6b, since
+fixed). P0's first cut and the test harness were committed earlier (`433f15a`,
+`0023cfd`) — this pass corrects and completes them, and its own deltas are
+listed per item.
 
-Three things are deliberately left as open questions rather than migration work:
-the schedules fixture, the offline demo mode, and wiring `tsc`/lint into CI.
-They are listed at the end.
+Two things are deliberately left as open product questions rather than migration
+work: the schedules fixture and the offline demo mode. They are listed at the
+end.
 
 Scope: `logistic_fe` (Next.js App Router frontend) against the Ubuntu Logistics
 booking platform at `https://rootapi.ubuntuport.com/api`.
@@ -358,11 +359,10 @@ and they disappear.
 No hand-written `*.svg` declaration was added. It would silence the symptom and
 mask the cause, and Next.js rewrites the file anyway.
 
-### P6b — The type check is not running anywhere — **PRE-EXISTING, NOT FIXED HERE**
+### P6b — The type check is not running anywhere — **DONE**
 
-While chasing P6 the real finding was that
-`.github/workflows/logistics-fe-build-push-image.yaml` never runs `tsc` or
-`next lint`, and both test steps are `continue-on-error: true`:
+`.github/workflows/logistics-fe-build-push-image.yaml` ran neither `tsc` nor
+`next lint`, and both test steps were `continue-on-error: true`:
 
 ```yaml
 - name: Unit Tests
@@ -373,18 +373,34 @@ While chasing P6 the real finding was that
   continue-on-error: true
 ```
 
-So the suite is advisory only: it can be red in CI without failing the build.
-The only gate is `npm run build` inside the Dockerfile, which runs `next build`
-and therefore never sees either class of error.
+So the suite was advisory: it could be red in CI without failing anything. The
+only real gate was `npm run build` in the Dockerfile, and `next build`
+regenerates `next-env.d.ts` before type checking, so neither the SVG errors nor
+any other type error was reachable from CI. That is how `HEAD` sat on **11**
+type errors — 5 SVG, 2 in `AdminOverview.tsx` from `433f15a`, 4 in
+`Tracking.tsx` — behind a green pipeline.
 
-This is why `HEAD` could sit on **11** type errors — the five SVG ones, two in
-`AdminOverview.tsx` introduced by `433f15a`, and four in `Tracking.tsx` — with a
-green pipeline. `Tracking.tsx` imported the `TrackingView` type from
-`useLogisticsHydrate` while that module only re-exported it further down the
-file; `c0b0bdd` carries the re-export and the four errors with it.
+Three changes:
 
-Left as-is: it is a CI change, outside the scope of this migration, and the
-user's call. See the open questions at the end.
+- `continue-on-error: true` removed from both test steps, so a failing test
+  fails the pipeline.
+- A `Lint` step running `pnpm lint`, added ahead of them.
+- A `typecheck` script (`tsc --noEmit`) in `package.json`, run in the
+  Dockerfile's builder stage as `RUN npm run typecheck`, immediately after
+  `next build`.
+
+The type check had to go in the Dockerfile rather than in a workflow step. As a
+standalone step it fails on a clean runner, because `next-env.d.ts` is generated
+and gitignored, and a missing one produces the five phantom `TS2307` errors —
+verified by deleting the file and re-running. Immediately after `next build` the
+file exists and `tsc` is clean, so the step is meaningful, and the Docker build
+was already the gate, so nothing is compiled twice. It uses `npm run` rather
+than `pnpm`, because only the `deps` stage installs pnpm and the builder stage
+copies just `node_modules` from it.
+
+`Tracking.tsx` had been importing the `TrackingView` type from a module that
+only re-exported it further down the file; that came in with the reference-data
+work rather than being fixed deliberately, and goes with it.
 
 ### P7 — Store seed data — **DONE, with one deliberate exception**
 

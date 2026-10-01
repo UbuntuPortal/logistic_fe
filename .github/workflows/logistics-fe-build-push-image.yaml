@@ -90,13 +90,14 @@ jobs:
           name: owasp-dependency-report
           path: logistics-fe-dependency-check-report.html
 
+      - name: Lint
+        run: pnpm lint
+
       - name: Unit Tests
         run: pnpm test
-        continue-on-error: true
 
       - name: Code Coverage
         run: pnpm test:coverage
-        continue-on-error: true
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -108,6 +109,10 @@ jobs:
           username: ${{ vars.REGISTRY }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
+      # This is also where the type check runs: `npm run typecheck` is a RUN step
+      # in the Dockerfile's builder stage, immediately after next build, because
+      # tsc needs the generated next-env.d.ts to resolve *.svg imports. So a type
+      # error fails this step rather than needing one of its own.
       - name: Build Image
         run: |
           if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "master" ]]; then
