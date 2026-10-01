@@ -17,13 +17,19 @@ import {
   checkout,
   getBooking,
   getDocuments,
+  getReferenceData,
   listBookings,
   listInvoices,
   listNotifications,
   searchRates,
   trackShipment,
 } from "./services";
-import type { Invoice, PublishedRate } from "./api/contracts";
+import { referenceFromDto } from "./reference";
+import type {
+  Invoice,
+  PublishedRate,
+  ReferenceData as ReferenceDataDto,
+} from "./api/contracts";
 import {
   useStore,
   type Booking,
@@ -32,6 +38,16 @@ import {
   type Rate,
 } from "./store";
 
+/** Wire-shaped empty payload, so an unreachable endpoint degrades to nothing. */
+const EMPTY_REFERENCE_DTO: ReferenceDataDto = {
+  ports: [],
+  airports: [],
+  carriers: [],
+  container_types: [],
+  incoterms: [],
+  commodities: [],
+};
+
 export interface HydrateOptions {
   /** Replace the store's bookings with the platform's list. */
   bookings?: boolean;
@@ -39,6 +55,8 @@ export interface HydrateOptions {
   rates?: boolean;
   payments?: boolean;
   notifications?: boolean;
+  /** Load ports, airports, carriers, container types, incoterms, commodities. */
+  reference?: boolean;
   /** Hydrate a single booking by reference instead of the whole list. */
   bookingRef?: string;
   /** Apply the platform's document statuses onto a booking already in the store. */
@@ -58,6 +76,7 @@ export function useLogisticsHydrate(options: HydrateOptions = {}) {
     rates = false,
     payments = false,
     notifications = false,
+    reference = false,
     bookingRef,
     documentRef,
     fallbackRates = [],
@@ -67,13 +86,26 @@ export function useLogisticsHydrate(options: HydrateOptions = {}) {
   // is on the option set rather than a one-shot flag — moving from one booking
   // to another must re-hydrate.
   const lastKey = useRef<string | null>(null);
-  const key = `${bookings}|${rates}|${payments}|${notifications}|${bookingRef ?? ""}|${
-    documentRef ?? ""
-  }`;
+  const key = `${bookings}|${rates}|${payments}|${notifications}|${
+    reference
+  }|${bookingRef ?? ""}|${documentRef ?? ""}`;
   const fallbackKey = fallbackRates.map(r => r.id).join(",");
 
   const run = useCallback(async () => {
     const tasks: Promise<void>[] = [];
+
+    if (reference) {
+      tasks.push(
+        getReferenceData(EMPTY_REFERENCE_DTO).then(({ data, sample }) => {
+          if (sample) return;
+          const merged = referenceFromDto(data);
+          store.setReference(merged);
+          // Kept in step with the legacy `carriers` slice for the admin views
+          // that still read it.
+          store.setCarriers(merged.carriers);
+        })
+      );
+    }
 
     if (bookings) {
       tasks.push(
@@ -245,6 +277,3 @@ export const useInvoice = (ref: string) =>
       checkout(ref, null).then(({ data, sample }) => (sample ? null : data)),
     [ref]
   );
-
-export type { Booking, Payment, Rate };
-export type { DocumentHub, TrackingView } from "./adapters";

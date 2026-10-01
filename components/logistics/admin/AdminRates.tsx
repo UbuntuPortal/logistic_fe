@@ -13,8 +13,7 @@ import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
 import { useStore, type Rate, type RateStatus } from "@/lib/logistics/store";
 import { useLogisticsUser } from "@/lib/logistics/useLogisticsUser";
 import { usd } from "@/lib/logistics/format";
-import { PORTS } from "@/lib/logistics/data/ports";
-import { CONTAINER_TYPES } from "@/lib/logistics/data/commodities";
+import { portByCode } from "@/lib/logistics/reference";
 import {
   approveRate as approveRateApi,
   publishRate as publishRateApi,
@@ -336,6 +335,7 @@ function NewRateDialog({
   onClose: () => void;
   onCreate: (payload: NewRatePayload) => Promise<void>;
 }) {
+  const { reference } = useStore();
   const [pol, setPol] = useState("NGAPP");
   const [pod, setPod] = useState("NLRTM");
   const [carrier, setCarrier] = useState("Maersk");
@@ -354,9 +354,9 @@ function NewRateDialog({
         body: {
           carrier,
           mode: "Sea",
-          pol: PORTS.find(p => p.code === pol)?.name ?? pol,
+          pol: portByCode(reference.ports, pol)?.name ?? pol,
           pol_code: pol,
-          pod: PORTS.find(p => p.code === pod)?.name ?? pod,
+          pod: portByCode(reference.ports, pod)?.name ?? pod,
           pod_code: pod,
           container_type: container,
           base_rate: base,
@@ -364,8 +364,8 @@ function NewRateDialog({
           valid_until: until,
         },
         carrierName: carrier,
-        polName: PORTS.find(p => p.code === pol)?.name ?? pol,
-        podName: PORTS.find(p => p.code === pod)?.name ?? pod,
+        polName: portByCode(reference.ports, pol)?.name ?? pol,
+        podName: portByCode(reference.ports, pod)?.name ?? pod,
       });
       toast.success("Rate submitted for approval");
     } catch (err) {
@@ -400,7 +400,7 @@ function NewRateDialog({
                 onChange={e => setPol(e.target.value)}
                 className="h-10 w-full rounded-xl border border-border bg-card px-3"
               >
-                {PORTS.map(p => (
+                {reference.ports.map(p => (
                   <option key={p.code} value={p.code}>
                     {p.code} — {p.name}
                   </option>
@@ -413,7 +413,7 @@ function NewRateDialog({
                 onChange={e => setPod(e.target.value)}
                 className="h-10 w-full rounded-xl border border-border bg-card px-3"
               >
-                {PORTS.map(p => (
+                {reference.ports.map(p => (
                   <option key={p.code} value={p.code}>
                     {p.code} — {p.name}
                   </option>
@@ -428,7 +428,7 @@ function NewRateDialog({
                 onChange={e => setContainer(e.target.value)}
                 className="h-10 w-full rounded-xl border border-border bg-card px-3"
               >
-                {CONTAINER_TYPES.map((c: { code: string; label: string }) => (
+                {reference.containerTypes.map(c => (
                   <option key={c.code} value={c.code}>
                     {c.label}
                   </option>
