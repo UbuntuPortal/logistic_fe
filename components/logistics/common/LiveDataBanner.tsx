@@ -8,19 +8,13 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/logistics/store";
 
-type SampleDomain =
-  | "bookings"
-  | "rates"
-  | "payments"
-  | "notifications"
-  | "schedules";
+type SampleDomain = "bookings" | "rates" | "payments" | "notifications";
 
 const MESSAGES: Record<SampleDomain, string> = {
   bookings: "bookings",
   rates: "rates",
   payments: "invoices",
   notifications: "notifications",
-  schedules: "sailings",
 };
 
 export function LiveDataBanner({
