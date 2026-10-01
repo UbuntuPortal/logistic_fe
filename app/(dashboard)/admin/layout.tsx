@@ -18,6 +18,7 @@ import {
   LifeBuoy,
 } from "lucide-react";
 import { DataStoreProvider } from "@/lib/logistics/store";
+import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
 
 function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   const { profile: userProfile } = useUserProfileContext();
@@ -86,7 +87,10 @@ export default function AdminLayout({
   return (
     <UserProfileProvider>
       <DataStoreProvider>
-        <LayoutContent>{children}</LayoutContent>
+        <LayoutContent>
+          <LogisticsReferenceHydrator />
+          {children}
+        </LayoutContent>
       </DataStoreProvider>
     </UserProfileProvider>
   );
