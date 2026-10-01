@@ -58,6 +58,22 @@ jobs:
         run: |
           pnpm audit --audit-level=high,critical || true
 
+      - name: Resolve OWASP cache bucket
+        id: owasp-cache
+        run: echo "bucket=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      # DependencyCheck keeps its NVD mirror in ~/.m2/repository. GitHub-hosted
+      # runners are ephemeral, so without this every run re-downloads the whole
+      # NVD feed (tens of minutes). Bucketing by day keeps the DB fresh while
+      # letting repeat runs within a day start from an incremental update.
+      - name: Cache OWASP NVD database
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: owasp-dc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ steps.owasp-cache.outputs.bucket }}
+          restore-keys: |
+            owasp-dc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
       - name: Download OWASP Dependency Check
         run: |
           curl -sL "https://github.com/dependency-check/DependencyCheck/releases/download/v12.2.2/dependency-check-12.2.2-release.zip" --output dependency-check.zip
