@@ -1,0 +1,304 @@
+"use client";
+// Hydrates the shared logistics store from the booking platform, falling back to
+// seed data when the platform is unreachable. Each page opts into the domains it
+// needs so it never waits on an endpoint it does not render.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  bookingsFromDtos,
+  documentHubFromDto,
+  paymentsFromInvoices,
+  rateFromDto,
+  trackingFromDto,
+  type DocumentHub,
+  type TrackingView,
+} from "./adapters";
+import {
+  checkout,
+  getAdminMetrics,
+  getBooking,
+  getDocuments,
+  getReferenceData,
+  listBookings,
+  listInvoices,
+  listNotifications,
+  searchRates,
+  trackShipment,
+} from "./services";
+import { referenceFromDto } from "./reference";
+import type {
+  AdminMetrics,
+  Invoice,
+  PublishedRate,
+  ReferenceData as ReferenceDataDto,
+} from "./api/contracts";
+import {
+  useStore,
+  type Booking,
+  type NotificationKind,
+  type Payment,
+  type Rate,
+} from "./store";
+
+/** Wire-shaped empty payload, so an unreachable endpoint degrades to nothing. */
+const EMPTY_REFERENCE_DTO: ReferenceDataDto = {
+  ports: [],
+  airports: [],
+  carriers: [],
+  container_types: [],
+  incoterms: [],
+  commodities: [],
+};
+
+export interface HydrateOptions {
+  /** Replace the store's bookings with the platform's list. */
+  bookings?: boolean;
+  /** Replace the store's rates with published, customer-visible rates. */
+  rates?: boolean;
+  payments?: boolean;
+  notifications?: boolean;
+  /** Load ports, airports, carriers, container types, incoterms, commodities. */
+  reference?: boolean;
+  /** Hydrate a single booking by reference instead of the whole list. */
+  bookingRef?: string;
+  /** Apply the platform's document statuses onto a booking already in the store. */
+  documentRef?: string;
+  /** Seed data used when the platform has nothing for this lane. */
+  fallbackRates?: PublishedRate[];
+}
+
+/**
+ * Runs the hydration once per option set. Returns a `reload` for manual
+ * refreshes after a mutation.
+ */
+export function useLogisticsHydrate(options: HydrateOptions = {}) {
+  const store = useStore();
+  const {
+    bookings = false,
+    rates = false,
+    payments = false,
+    notifications = false,
+    reference = false,
+    bookingRef,
+    documentRef,
+    fallbackRates = [],
+  } = options;
+
+  // App Router reuses the component instance across route changes, so the guard
+  // is on the option set rather than a one-shot flag — moving from one booking
+  // to another must re-hydrate.
+  const lastKey = useRef<string | null>(null);
+  const key = `${bookings}|${rates}|${payments}|${notifications}|${
+    reference
+  }|${bookingRef ?? ""}|${documentRef ?? ""}`;
+  const fallbackKey = fallbackRates.map(r => r.id).join(",");
+
+  const run = useCallback(async () => {
+    const tasks: Promise<void>[] = [];
+
+    if (reference) {
+      tasks.push(
+        getReferenceData(EMPTY_REFERENCE_DTO).then(({ data, sample }) => {
+          if (sample) return;
+          const merged = referenceFromDto(data);
+          store.setReference(merged);
+          // Kept in step with the legacy `carriers` slice for the admin views
+          // that still read it.
+          store.setCarriers(merged.carriers);
+        })
+      );
+    }
+
+    if (bookings) {
+      tasks.push(
+        listBookings([]).then(({ data, sample }) => {
+          store.setBookings(bookingsFromDtos(data));
+          store.setSample("bookings", sample);
+        })
+      );
+    }
+
+    if (bookingRef) {
+      tasks.push(
+        getBooking(bookingRef, null).then(({ data, sample }) => {
+          if (!data) return;
+          const hydrated = bookingsFromDtos([data])[0];
+          // Merge rather than replace so locally-created bookings survive a
+          // detail-page refresh.
+          store.setBookings(prev => [
+            hydrated,
+            ...prev.filter(b => b.ref !== hydrated.ref),
+          ]);
+          store.setSample("bookings", sample);
+        })
+      );
+    }
+
+    if (rates) {
+      tasks.push(
+        searchRates(fallbackRates).then(({ data, sample }) => {
+          store.setRates(
+            data.map(dto => ({ ...rateFromDto(dto), live: true }))
+          );
+          store.setSample("rates", sample);
+        })
+      );
+    }
+
+    if (payments) {
+      tasks.push(
+        listInvoices([]).then(({ data, sample }) => {
+          store.setPayments(paymentsFromInvoices(data));
+          store.setSample("payments", sample);
+        })
+      );
+    }
+
+    if (notifications) {
+      tasks.push(
+        listNotifications({ unread: 0, results: [] }).then(
+          ({ data, sample }) => {
+            store.setNotifications(
+              data.results.map(n => ({
+                id: n.id,
+                kind: (n.kind || "stage_advanced") as NotificationKind,
+                audience: "cargo_owner" as const,
+                title: n.title,
+                body: n.body,
+                href: n.href ?? undefined,
+                read: n.read,
+                createdAt: n.created_at,
+              }))
+            );
+            store.setSample("notifications", sample);
+          }
+        )
+      );
+    }
+
+    if (documentRef) {
+      tasks.push(
+        getDocuments(documentRef, {
+          booking_ref: documentRef,
+          unlocked: false,
+          sequence: [],
+          documents: [],
+        }).then(({ data, sample }) => {
+          if (sample) return;
+          const hub = documentHubFromDto(data);
+          // Only statuses are merged — the store booking stays the source of
+          // truth for money, routing and stage.
+          store.setBookings(prev =>
+            prev.map(b =>
+              b.ref === documentRef ? { ...b, documents: hub.documents } : b
+            )
+          );
+        })
+      );
+    }
+
+    await Promise.all(tasks);
+    // `store` is a new object every render, so depending on it would loop. The
+    // setters are stable, which is all this effect actually uses.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, fallbackKey]);
+
+  useEffect(() => {
+    if (lastKey.current === key) return;
+    lastKey.current = key;
+    void run();
+  }, [run, key]);
+
+  return { reload: run };
+}
+
+/**
+ * One-off fetch for data the store does not hold: a booking's document hub, its
+ * live tracking timeline, or the invoice behind a payment page.
+ */
+export function useLogisticsResource<T>(
+  loader: () => Promise<T>,
+  deps: unknown[]
+) {
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    loader()
+      .then(value => {
+        if (!alive) return;
+        setData(value);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (!alive) return;
+        setError(err instanceof Error ? err.message : "Could not load");
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+
+  return { data, loading, error };
+}
+
+/** The booking's document hub, with the platform's statuses mapped to DocType. */
+export const useDocuments = (ref: string) =>
+  useLogisticsResource<DocumentHub | null>(
+    () =>
+      getDocuments(ref, {
+        booking_ref: ref,
+        unlocked: false,
+        sequence: [],
+        documents: [],
+      }).then(({ data, sample }) => (sample ? null : documentHubFromDto(data))),
+    [ref]
+  );
+
+/** The customer-facing tracking timeline for a tracking number. */
+export const useTracking = (trackingId: string) =>
+  useLogisticsResource<TrackingView | null>(
+    () =>
+      trackShipment(trackingId, null).then(({ data }) =>
+        data ? trackingFromDto(data) : null
+      ),
+    [trackingId]
+  );
+
+/** The invoice issued for a booking, with the amount due and bank details. */
+export const useInvoice = (ref: string) =>
+  useLogisticsResource<Invoice | null>(
+    () =>
+      checkout(ref, null).then(({ data, sample }) => (sample ? null : data)),
+    [ref]
+  );
+
+const EMPTY_ADMIN_METRICS: AdminMetrics = {
+  total_bookings: 0,
+  active_carriers: 0,
+  pending_review: 0,
+  revenue_month: "0",
+};
+
+/**
+ * Platform-reported admin KPIs. Preferred over counts derived locally, which
+ * would otherwise be computed from a client-side carrier list.
+ */
+export const useAdminMetrics = () =>
+  useLogisticsResource<AdminMetrics | null>(
+    () =>
+      getAdminMetrics(EMPTY_ADMIN_METRICS).then(({ data, sample }) =>
+        sample ? null : data
+      ),
+    []
+  );
+
+export type { Booking, Payment, Rate };
+export type { DocumentHub, TrackingView } from "./adapters";

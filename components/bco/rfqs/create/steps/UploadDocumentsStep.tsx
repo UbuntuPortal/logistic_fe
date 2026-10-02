@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import FileUpload from "@/components/shared/FileUpload";
+import FilePicker from "@/components/shared/FilePicker";
 
 export type SelectedFiles = {
   credentialInvoice: File | null;
@@ -91,8 +91,7 @@ export default function UploadDocumentsStep({
               {section.label}
             </h3>
 
-            <FileUpload
-              label={section.label}
+            <FilePicker
               file={section.file}
               onFileChange={file => handleSingleFileChange(section.key, file)}
             />

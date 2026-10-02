@@ -42,7 +42,7 @@ export interface RequestFormData {
   freight_forwarders_ids: string[];
 }
 
-export interface CreateRequestPayload extends RequestFormData {}
+export type CreateRequestPayload = RequestFormData;
 
 export interface RequestResponse extends RequestFormData {
   id?: string;

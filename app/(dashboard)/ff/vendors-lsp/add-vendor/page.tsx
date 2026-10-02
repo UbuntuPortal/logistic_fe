@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import axios from "axios";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useCreateVendor } from "@/lib/api";
@@ -10,11 +11,29 @@ import {
   AddVendorFinanceForm,
 } from "./components";
 
+interface AddVendorFormData {
+  // Vendor Details (Step 1)
+  name: string;
+  email: string;
+  service_ids: string[];
+
+  // Finance Info (Step 2)
+  payment_timing: "BEFORE" | "AFTER";
+  days_due: string;
+  percentage_due: string;
+  payment_method: "BANK" | "MOBILE_MONEY" | "BOTH";
+  country: string;
+  bank_name: string;
+  account_number: string;
+  mobile_network: string;
+  mobile_code: string;
+}
+
 const AddVendorPage = () => {
   const router = useRouter();
   const createVendorMutation = useCreateVendor();
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<AddVendorFormData>({
     // Vendor Details (Step 1)
     name: "",
     email: "",
@@ -64,15 +83,20 @@ const AddVendorPage = () => {
         formData.days_due === "" ? undefined : parseInt(formData.days_due, 10),
     };
 
-    createVendorMutation.mutate(body as any, {
+    createVendorMutation.mutate(body, {
       onSuccess: () => {
         toast.success("Vendor Added Successfully");
         router.push("/ff/vendors");
       },
-      onError: (error: any) => {
-        console.error("Error adding vendor:", error);
+      onError: (error: Error) => {
+        const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined;
+        console.error("Error adding vendor:", error, apiMessage);
         toast.error(
-          error?.message || "Failed to add vendor. Please try again."
+          error?.message ||
+            apiMessage ||
+            "Failed to add vendor. Please try again."
         );
       },
     });

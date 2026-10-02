@@ -1335,15 +1335,6 @@ type Commodity = {
   description: string;
 };
 
-type FormData = {
-  files: SelectedFiles;
-  requestInfo: RequestInfo;
-  commodities: Commodity[];
-  shippingInfo: ShippingInfo;
-  serviceInfo: ServiceInfo;
-  ffSelection: FFSelectionInfo;
-};
-
 export default function MultiStepDialog() {
   const [currentStep, setCurrentStep] = useState(0);
   const [ffCountry, setFfCountry] = useState<Country[]>([]);
@@ -1561,16 +1552,6 @@ export default function MultiStepDialog() {
 
   const handleSubmit = async () => {
     try {
-      // Collect all form data
-      const formData: FormData = {
-        files: selectedFiles,
-        requestInfo,
-        commodities,
-        shippingInfo,
-        serviceInfo,
-        ffSelection,
-      };
-
       const primaryCommodity = commodities[0] || {
         type: "",
         weight: "0",

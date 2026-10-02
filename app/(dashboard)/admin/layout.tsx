@@ -1,0 +1,97 @@
+"use client";
+import React, { useState } from "react";
+import Header from "@/components/Dashboard/Layouts/Header";
+import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
+import {
+  UserProfileProvider,
+  useUserProfileContext,
+} from "@/contexts/UserProfileProvider";
+import {
+  HomeIcon,
+  ShipWheel,
+  SlidersHorizontalIcon,
+  MessageSquareText,
+  ClipboardList,
+  BadgeDollarSign,
+  PercentSquare,
+  Bell,
+  LifeBuoy,
+} from "lucide-react";
+import { DataStoreProvider } from "@/lib/logistics/store";
+import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
+
+function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { profile: userProfile } = useUserProfileContext();
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  const toggleCollapse = () => setIsCollapsed(!isCollapsed);
+  const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
+
+  const menuItems = [
+    { name: "Overview", icon: HomeIcon, href: "/admin" },
+    {
+      name: "Operations",
+      icon: ShipWheel,
+      children: [
+        { name: "All Bookings", icon: ClipboardList, href: "/admin/bookings" },
+        {
+          name: "Published Rates",
+          icon: BadgeDollarSign,
+          href: "/admin/rates",
+        },
+        { name: "Markup Queue", icon: PercentSquare, href: "/admin/markup" },
+      ],
+    },
+    { name: "Notifications", icon: Bell, href: "/admin/notifications" },
+    { name: "Settings", icon: SlidersHorizontalIcon, href: "/admin/settings" },
+    {
+      name: "Help Center",
+      icon: MessageSquareText,
+      href: "/admin/help-center",
+    },
+    { name: "Support", icon: LifeBuoy, href: "/admin/support" },
+  ];
+
+  return (
+    <main className="min-h-screen bg-gray-100">
+      <div className="flex h-screen">
+        <Sidebar
+          isOpen={isSidebarOpen}
+          toggleSidebar={toggleSidebar}
+          menuItems={menuItems}
+          isCollapsed={isCollapsed}
+          onToggleCollapse={toggleCollapse}
+        />
+        <div className="flex w-full flex-col overflow-hidden">
+          <Header
+            toggleSidebar={toggleSidebar}
+            role={userProfile?.role || "admin"}
+            isCollapsed={isCollapsed}
+            onToggleCollapse={toggleCollapse}
+          />
+          <section className="hide-scrollbar flex-1 overflow-auto">
+            {children}
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <UserProfileProvider>
+      <DataStoreProvider>
+        <LayoutContent>
+          <LogisticsReferenceHydrator />
+          {children}
+        </LayoutContent>
+      </DataStoreProvider>
+    </UserProfileProvider>
+  );
+}

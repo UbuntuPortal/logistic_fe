@@ -63,7 +63,7 @@ export default function CommodityInfoStep({
       );
 
     onValidationChange?.(isValid);
-  }, [data]);
+  }, [data, onValidationChange]);
 
   const openAddDialog = () => {
     setCurrentCommodity({

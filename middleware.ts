@@ -6,6 +6,7 @@ const protectedRoutes = [
   { path: "/bco", roles: ["beneficial_cargo_owner"] },
   { path: "/ff", roles: ["freight_forwarder"] },
   { path: "/lsp", roles: ["logistics_service_provider"] },
+  { path: "/admin", roles: ["admin"] },
 ];
 
 function normalizeRole(role?: string) {
@@ -15,6 +16,8 @@ function normalizeRole(role?: string) {
   if (r === "ff" || r === "freight_forwarder") return "freight_forwarder";
   if (r === "lsp" || r === "logistics_service_provider")
     return "logistics_service_provider";
+  if (r === "admin" || r === "ubuntu_admin" || r === "super_admin")
+    return "admin";
   return r;
 }
 
@@ -54,5 +57,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/bco/:path*", "/ff/:path*", "/lsp/:path*"],
+  matcher: ["/bco/:path*", "/ff/:path*", "/lsp/:path*", "/admin/:path*"],
 };

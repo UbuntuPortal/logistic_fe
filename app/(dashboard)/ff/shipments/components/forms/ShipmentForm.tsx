@@ -155,6 +155,7 @@ export function ShipmentForm({
           <div>
             <Label htmlFor="shipment_type">Shipment Type *</Label>
             <Select
+              value={shipmentType}
               onValueChange={value =>
                 setValue("shipment_type", value as "Import" | "Export")
               }
@@ -177,7 +178,13 @@ export function ShipmentForm({
           <div>
             <Label htmlFor="shipment_mode">Shipment Mode *</Label>
             <Select
-              onValueChange={value => setValue("shipment_mode", value as any)}
+              value={shipmentMode}
+              onValueChange={value =>
+                setValue(
+                  "shipment_mode",
+                  value as ShipmentFormData["shipment_mode"]
+                )
+              }
             >
               <SelectTrigger>
                 <SelectValue placeholder="Select shipment mode" />
@@ -325,7 +332,10 @@ export function ShipmentForm({
             <Label htmlFor="cargo_weight_measurement">Weight Unit</Label>
             <Select
               onValueChange={value =>
-                setValue("cargo_weight_measurement", value as any)
+                setValue(
+                  "cargo_weight_measurement",
+                  value as ShipmentFormData["cargo_weight_measurement"]
+                )
               }
             >
               <SelectTrigger>
@@ -342,7 +352,11 @@ export function ShipmentForm({
 
         <div>
           <Label htmlFor="packaging">Packaging Type</Label>
-          <Select onValueChange={value => setValue("packaging", value as any)}>
+          <Select
+            onValueChange={value =>
+              setValue("packaging", value as ShipmentFormData["packaging"])
+            }
+          >
             <SelectTrigger>
               <SelectValue placeholder="Select packaging type" />
             </SelectTrigger>

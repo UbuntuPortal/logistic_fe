@@ -1,6 +1,8 @@
 "use client";
 import { useState, useRef } from "react";
+import { useStableCallback } from "@/hooks/useStableCallback";
 import { ChevronRight } from "lucide-react";
+import axios from "axios";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -122,6 +124,24 @@ const mapPackaging = (
 
 export default function CreateShipmentPage() {
   const router = useRouter();
+  const notifyStepValidation0 = useStableCallback((isValid: boolean) =>
+    setStepValidation(0, isValid)
+  );
+  const notifyStepValidation1 = useStableCallback((isValid: boolean) =>
+    setStepValidation(1, isValid)
+  );
+  const notifyStepValidation2 = useStableCallback((isValid: boolean) =>
+    setStepValidation(2, isValid)
+  );
+  const notifyStepValidation3 = useStableCallback((isValid: boolean) =>
+    setStepValidation(3, isValid)
+  );
+  const notifyStepValidation4 = useStableCallback((isValid: boolean) =>
+    setStepValidation(4, isValid)
+  );
+  const notifyStepValidation5 = useStableCallback((isValid: boolean) =>
+    setStepValidation(5, isValid)
+  );
   const { currentStep, setCurrentStep, setStepValidation, totalSteps } =
     useStepContext();
 
@@ -328,7 +348,8 @@ export default function CreateShipmentPage() {
       shipper: requestInfo.shipper,
       consignee_number: requestInfo.consignee_number,
       shipment_type: requestInfo.shipment_type as "Import" | "Export",
-      shipment_mode: requestInfo.shipment_mode as any,
+      shipment_mode:
+        requestInfo.shipment_mode as CreateShipmentData["shipment_mode"],
 
       // Commodity Info
       commodity_name: commodityInfo.commodity_name,
@@ -336,7 +357,7 @@ export default function CreateShipmentPage() {
       total_cargo_weight: commodityInfo.total_cargo_weight,
       cargo_quantity: commodityInfo.cargo_quantity,
       cargo_weight_measurement: commodityInfo.cargo_weight_measurement,
-      packaging: commodityInfo.packaging as any,
+      packaging: commodityInfo.packaging as CreateShipmentData["packaging"],
 
       // Shipping Info
       bl_number: shippingInfo.bl_number,
@@ -371,15 +392,13 @@ export default function CreateShipmentPage() {
         // Redirect to the shipment view page
         router.push(`/ff/shipments/${response.id}`);
       },
-      onError: (error: any) => {
-        console.error(
-          "Error creating shipment:",
-          error.message,
-          error.response?.data?.message
-        );
+      onError: (error: Error) => {
+        const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined;
+        console.error("Error creating shipment:", error.message, apiMessage);
         toast.error("Failed to create shipment", {
-          description:
-            error.response?.data?.message || "Please try again later",
+          description: apiMessage || "Please try again later",
         });
       },
     });
@@ -392,7 +411,7 @@ export default function CreateShipmentPage() {
           <UploadDocumentsStep
             data={uploadDocuments}
             onDataChange={setUploadDocuments}
-            onValidationChange={isValid => setStepValidation(0, isValid)}
+            onValidationChange={notifyStepValidation0}
           />
         );
       case 1:
@@ -400,7 +419,7 @@ export default function CreateShipmentPage() {
           <RequestInfoStep
             data={requestInfo}
             onDataChange={setRequestInfo}
-            onValidationChange={isValid => setStepValidation(1, isValid)}
+            onValidationChange={notifyStepValidation1}
           />
         );
       case 2:
@@ -408,7 +427,7 @@ export default function CreateShipmentPage() {
           <CommodityInfoStep
             data={commodityInfo}
             onDataChange={setCommodityInfo}
-            onValidationChange={isValid => setStepValidation(2, isValid)}
+            onValidationChange={notifyStepValidation2}
           />
         );
       case 3:
@@ -416,7 +435,7 @@ export default function CreateShipmentPage() {
           <ShippingInfoStep
             data={shippingInfo}
             onDataChange={setShippingInfo}
-            onValidationChange={isValid => setStepValidation(3, isValid)}
+            onValidationChange={notifyStepValidation3}
           />
         );
       case 4:
@@ -424,7 +443,7 @@ export default function CreateShipmentPage() {
           <ServiceInfoStep
             data={serviceInfo}
             onDataChange={setServiceInfo}
-            onValidationChange={isValid => setStepValidation(4, isValid)}
+            onValidationChange={notifyStepValidation4}
           />
         );
       case 5:
@@ -432,7 +451,7 @@ export default function CreateShipmentPage() {
           <FreightForwarderStep
             data={freightForwarderInfo}
             onDataChange={setFreightForwarderInfo}
-            onValidationChange={isValid => setStepValidation(5, isValid)}
+            onValidationChange={notifyStepValidation5}
           />
         );
       default:

@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useChatStore, type Conversation } from "@/stores/chatStore";
 import { useChatSocket } from "@/hooks/useChatSocket";
 import { useShallow } from "zustand/react/shallow";
@@ -17,12 +17,6 @@ interface Props {
 }
 
 export default function ChatScreen({ token, currentUserId, email }: Props) {
-  // I want to start a chat when there is email
-  useEffect(() => {
-    if (!email) return;
-    handleStartChat(email);
-  }, [email]);
-
   const conversations = useChatStore(
     useShallow(s => Object.values(s.conversations))
   );
@@ -79,30 +73,39 @@ export default function ChatScreen({ token, currentUserId, email }: Props) {
     return c.ff;
   };
 
-  const handleStartChat = async (email: string) => {
-    if (!email) return;
-    try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_AUTH_API_URL}/chat/conversations/start_conversation/`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ email }),
+  const handleStartChat = useCallback(
+    async (email: string) => {
+      if (!email) return;
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_AUTH_API_URL}/chat/conversations/start_conversation/`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ email }),
+          }
+        );
+        const data = await res.json();
+        if (data.chat_id) {
+          useChatStore.getState().hydrateConversations([data]);
+          setSelectedChatId(data.chat_id);
+          setIsCreatingChat(false);
         }
-      );
-      const data = await res.json();
-      if (data.chat_id) {
-        useChatStore.getState().hydrateConversations([data]);
-        setSelectedChatId(data.chat_id);
-        setIsCreatingChat(false);
+      } catch (err) {
+        console.error("Failed to create chat", err);
       }
-    } catch (err) {
-      console.error("Failed to create chat", err);
-    }
-  };
+    },
+    [token]
+  );
+
+  // I want to start a chat when there is email
+  useEffect(() => {
+    if (!email) return;
+    handleStartChat(email);
+  }, [email, handleStartChat]);
 
   const handleCreateChat = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -172,7 +172,7 @@ export type UpdateShipmentRequest = Partial<CreateShipmentRequest>;
 export interface ApiError {
   message: string;
   code?: string;
-  details?: any;
+  details?: unknown;
 }
 
 // Context types

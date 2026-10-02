@@ -4,10 +4,7 @@ import Header from "@/components/Dashboard/Layouts/Header";
 import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 import { usePathname } from "next/navigation";
 import { Toaster } from "@/components/ui/sonner";
-import {
-  UserProfileProvider,
-  useUserProfileContext,
-} from "@/contexts/UserProfileProvider";
+import { UserProfileProvider } from "@/contexts/UserProfileProvider";
 import {
   ChartColumn,
   User,
@@ -21,14 +18,22 @@ import {
   MessageSquareText,
   MessageCircle,
   WalletIcon,
+  PackagePlus,
+  ClipboardList,
+  FileText,
+  Container,
+  BadgeDollarSign,
+  CalendarClock,
+  LifeBuoy,
 } from "lucide-react";
+import { DataStoreProvider } from "@/lib/logistics/store";
+import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
 
 function LayoutContent({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // const { profile: userProfile } = useUserProfileContext();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const toggleCollapse = () => setIsCollapsed(!isCollapsed);
@@ -43,8 +48,30 @@ function LayoutContent({
     { name: "Dashboard", icon: HomeIcon, href: "/ff" },
     { name: "Request", icon: User, href: "/ff/request" },
     { name: "Chartering", icon: ChartBarIncreasing, href: "/ff/chartering" },
-    { name: "Shipments", icon: ShipWheel, href: "/ff/shipments" },
-    { name: "Tracking", icon: Map, href: "/ff/tracking" },
+    {
+      name: "Shipments",
+      icon: ShipWheel,
+      children: [
+        { name: "My Shipments", icon: ShipWheel, href: "/ff/shipments" },
+        { name: "Book Shipment", icon: PackagePlus, href: "/ff/book" },
+        { name: "My Bookings", icon: ClipboardList, href: "/ff/bookings" },
+        { name: "Track Shipment", icon: Map, href: "/ff/track" },
+        { name: "Documents", icon: FileText, href: "/ff/documents" },
+      ],
+    },
+    {
+      name: "Rates & Schedules",
+      icon: Container,
+      children: [
+        { name: "Rate Finder", icon: BadgeDollarSign, href: "/ff/rates" },
+        {
+          name: "Schedule Explorer",
+          icon: CalendarClock,
+          href: "/ff/schedules",
+        },
+      ],
+    },
+    { name: "Payments", icon: WalletIcon, href: "/ff/payments" },
     { name: "Vendors/LSPs", icon: ShoppingCart, href: "/ff/vendors" },
     { name: "Wallet", icon: WalletIcon, href: "/ff/wallet" },
     { name: "Chats", icon: MessageCircle, href: "/ff/chat" },
@@ -52,6 +79,7 @@ function LayoutContent({
     { name: "Analytics", icon: ChartColumn, href: "/ff/analytics" },
     { name: "Settings", icon: SlidersHorizontalIcon, href: "/ff/settings" },
     { name: "Help Center", icon: MessageSquareText, href: "/ff/help-center" },
+    { name: "Support", icon: LifeBuoy, href: "/ff/support" },
   ];
 
   return (
@@ -92,7 +120,12 @@ export default function ProfileLayout({
 }) {
   return (
     <UserProfileProvider>
-      <LayoutContent>{children}</LayoutContent>
+      <DataStoreProvider>
+        <LayoutContent>
+          <LogisticsReferenceHydrator />
+          {children}
+        </LayoutContent>
+      </DataStoreProvider>
     </UserProfileProvider>
   );
 }

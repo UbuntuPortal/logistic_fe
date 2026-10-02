@@ -1,14 +1,43 @@
-export function invoiceHTML(data: any) {
+export interface InvoiceUser {
+  name: string;
+}
+
+export interface InvoiceWorkflow {
+  name: string;
+  description: string;
+  type: string;
+  mode: string;
+  duration: string;
+  anticipatedAmount: string;
+  currency: string;
+  status?: string;
+  createdAt?: Date;
+}
+
+export interface InvoiceStep {
+  name: string;
+  provider: string;
+  duration?: string;
+  category: string;
+  amount: string | number;
+  description?: string;
+}
+
+export interface InvoiceData {
+  invoiceNumber: string;
+  user: InvoiceUser;
+  workflow: InvoiceWorkflow;
+  steps: InvoiceStep[];
+  total: number;
+}
+
+export function invoiceHTML(data: InvoiceData) {
   const { invoiceNumber, user, workflow, steps, total } = data;
   const date = new Date().toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
   });
-
-  // Correct Base64 Logo (from ubuntu logo.png)
-  const logoBase64 =
-    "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 ";
 
   return `
 <!DOCTYPE html>
@@ -321,7 +350,7 @@ export function invoiceHTML(data: any) {
               steps.length > 0
                 ? steps
                     .map(
-                      (step: any) => `
+                      (step: InvoiceStep) => `
               <tr>
                 <td>
                   <span class="step-name">${step.name}</span>
@@ -329,7 +358,7 @@ export function invoiceHTML(data: any) {
                 </td>
                 <td>${step.provider}</td>
                 <td>${step.category}</td>
-                <td style="text-align: right; font-weight: 600;">${parseFloat(step.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td style="text-align: right; font-weight: 600;">${parseFloat(String(step.amount)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
               </tr>
             `
                     )

@@ -59,7 +59,7 @@ export default function CommodityInfoStep({
       data.packaging.trim() !== "";
 
     onValidationChange(isValid);
-  }, [data]);
+  }, [data, onValidationChange]);
 
   const updateField = (field: keyof CommodityInfo, value: string | number) => {
     onDataChange({ ...data, [field]: value });

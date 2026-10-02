@@ -38,6 +38,11 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>;
 
+type ErrorLike = { name?: string; message?: string };
+
+const asErrorLike = (error: unknown): ErrorLike =>
+  typeof error === "object" && error !== null ? (error as ErrorLike) : {};
+
 function SetPasswordContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -84,8 +89,9 @@ function SetPasswordContent() {
           "Failed to set password. Please try again.";
         toast.error(msg);
       }
-    } catch (err: any) {
-      toast.error(err?.message || "An unexpected error occurred.");
+    } catch (err) {
+      const error = asErrorLike(err);
+      toast.error(error.message || "An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }

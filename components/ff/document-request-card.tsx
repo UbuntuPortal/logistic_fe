@@ -51,7 +51,6 @@ export function DocumentRequestCard({
   onApplyWorkflow,
   // onAccept,
   onReject,
-  onMessage,
 }: DocumentRequestCardProps) {
   const router = useRouter();
 

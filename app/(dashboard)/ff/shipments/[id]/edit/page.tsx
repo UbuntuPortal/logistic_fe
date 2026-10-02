@@ -190,10 +190,12 @@ export default function ShipmentEditPage({ params }: ShipmentEditPageProps) {
 
       // Redirect to the shipment view page
       router.push(`/ff/shipments/${response.id}`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error updating shipment:", error);
       toast.error("Failed to update shipment", {
-        description: error.message || "Please try again later",
+        description:
+          (error instanceof Error ? error.message : undefined) ||
+          "Please try again later",
       });
     }
   };

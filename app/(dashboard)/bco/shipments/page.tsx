@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
@@ -13,7 +13,6 @@ import {
   MapPin,
   MoreHorizontal,
   Package,
-  Plus,
   Search,
   Ship,
   Truck,
@@ -47,6 +46,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import axios from "axios";
 import {
   ShipmentResponse,
   useDeleteShipment,
@@ -124,6 +124,14 @@ export default function ShipmentsListPage() {
     error: searchError,
   } = useSearchShipments(trackingIdSearch);
 
+  useEffect(() => {
+    if (searchError) {
+      toast.error("Tracking lookup failed", {
+        description: "Check the tracking number and try again.",
+      });
+    }
+  }, [searchError]);
+
   // When a tracking id is specified prefer backend search results, else use local filters
   const displayedShipments = trackingIdSearch
     ? searchResults
@@ -141,11 +149,13 @@ export default function ShipmentsListPage() {
       onSuccess: () => {
         toast.success("Shipment deleted successfully");
       },
-      onError: (error: any) => {
+      onError: (error: Error) => {
         console.error("Error deleting shipment:", error);
+        const apiMessage = axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined;
         toast.error("Failed to delete shipment", {
-          description:
-            error.response?.data?.message || "Please try again later",
+          description: apiMessage || "Please try again later",
         });
       },
     });
