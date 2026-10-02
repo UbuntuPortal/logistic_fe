@@ -29,14 +29,15 @@ const FABRICATED_MODULES = [
 
 const exists = (path: string) => existsSync(path);
 
-const walk = (dir: string): string[] =>
+const walk = (dir: string, exts = [".tsx", ".ts"]): string[] =>
   readdirSync(dir).flatMap(entry => {
     const full = join(dir, entry);
-    if (statSync(full).isDirectory()) return walk(full);
-    return full.endsWith(".tsx") ? [full] : [];
+    if (statSync(full).isDirectory()) return walk(full, exts);
+    return exts.some(e => full.endsWith(e)) ? [full] : [];
   });
 
-const components = walk(COMPONENT_ROOT);
+const components = walk(COMPONENT_ROOT, [".tsx"]);
+const libFiles = walk(LOGISTICS_LIB, [".ts", ".tsx"]);
 const sourceOf = (file: string) => readFileSync(file, "utf-8");
 
 describe("no invented carrier or airline pricing in the UI", () => {
@@ -52,9 +53,10 @@ describe("no invented carrier or airline pricing in the UI", () => {
   });
 
   it("no component imports a local carrier or airline list", () => {
-    // A `carriers` state or prop name is fine; importing a fabricated *list* is
-    // the tell. The guard is broader than the deleted file names so that
-    // re-adding one under a new name still trips it.
+    // A `carriers` state or prop name is fine; importing a fabricated *list* from
+    // the deleted module paths is the tell. This is deliberately narrow — it
+    // matches those paths, not any file exporting a `carriers` array, so the
+    // existence check above is what stops a re-introduction under a new name.
     const offenders = components.filter(file =>
       /import\s*\{[^}]*\b(?:carriers|airlines)\b[^}]*\}\s*from\s*"@\/lib\/logistics\/(?:mock-data|data\/)/.test(
         sourceOf(file)
@@ -83,5 +85,71 @@ describe("no invented carrier or airline pricing in the UI", () => {
       )
     );
     expect(offenders).toEqual([]);
+  });
+});
+
+// The guards above match syntax, which is easy to satisfy without changing
+// behaviour. The failure that actually shipped is a data-flow one, so these
+// couple the fallback to the flag that is supposed to reveal it.
+
+describe("the offline fallback cannot be presented as platform data", () => {
+  /** Store-backed surfaces that can put a money figure on screen. */
+  const priceSurfaces = components.filter(file => {
+    const src = sourceOf(file);
+    return /\brates\b/.test(src) && /\busd\(|\bbaseRate\b|\bprice\b/.test(src);
+  });
+
+  it("finds the price surfaces it is meant to be checking", () => {
+    expect(priceSurfaces.length).toBeGreaterThan(3);
+  });
+
+  it("every store-backed price surface discloses that it may be a fallback", () => {
+    // `sample.rates` starts true and is only cleared by a successful
+    // `searchRates`, so a surface that says nothing about it can render the
+    // invented seedRates with no indication they are invented. ShippingFlow did
+    // exactly this: no `LiveDataBanner`, no `sample`, four seeded quotes
+    // rendered as approved selections on the lane the wizard defaults to.
+    //
+    // Three disclosure mechanisms count, because they are all honest ones: read
+    // the flag, delegate to `LiveDataBanner` (which reads it), or carry a
+    // permanent inline fixture notice the way the schedules explorer does.
+    // What is rejected is a price surface with none of them.
+    const discloses = /\bsample\b|LiveDataBanner|fixture/i;
+    const offenders = priceSurfaces.filter(
+      file => !discloses.test(sourceOf(file))
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("a surface that can book a rate must actually gate on it", () => {
+    // Stronger than reading `sample`: the booking wizard turns a selected rate
+    // into a real booking, so it must both show the notice and withhold the
+    // selection while the list is the fallback.
+    const bookingWizard = join(COMPONENT_ROOT, "booking", "ShippingFlow.tsx");
+    const src = sourceOf(bookingWizard);
+    expect(src).toMatch(/LiveDataBanner/);
+    expect(src).toMatch(/sample\.rates|ratesAreSample/);
+  });
+
+  it("seeded rate tables stay confined to the store", () => {
+    // `seedRates` is the one invented price list still in the tree, kept for the
+    // rates browser and gated by `sample.rates`. A second one anywhere else in
+    // lib/ would have no such gate by construction.
+    const offenders = libFiles.filter(
+      file =>
+        file !== join(LOGISTICS_LIB, "store.tsx") &&
+        /\b(?:baseRate|price):\s*\d/.test(sourceOf(file))
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("seed rates cannot be reached without the sample flag being set", () => {
+    // The store seeds `rates` and `sample.rates` together. If the seed initialiser
+    // survives, `initialSample()` must claim rates, or the invented figures would
+    // be on screen with `sample.rates === false` and nothing would disclose it.
+    const src = sourceOf(join(LOGISTICS_LIB, "store.tsx"));
+    const seeded = /useState<Rate\[\]>\(\s*seed/.test(src);
+    if (!seeded) return; // No seeded rates: nothing to couple.
+    expect(src).toMatch(/initialSample[\s\S]{0,400}?rates:\s*true/);
   });
 });
