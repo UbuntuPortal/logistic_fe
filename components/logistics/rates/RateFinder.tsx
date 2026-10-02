@@ -7,7 +7,6 @@ import {
   Plane,
   Filter,
   Download,
-  Star,
   Anchor,
   ArrowRight,
   Send,
@@ -23,8 +22,12 @@ import {
 } from "@/lib/logistics/store";
 import { useLogisticsUser } from "@/lib/logistics/useLogisticsUser";
 import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
-import { PORTS, PORT_REGIONS } from "@/lib/logistics/data/ports";
-import { CARRIERS } from "@/lib/logistics/data/carriers";
+import {
+  PORT_REGIONS,
+  portByCode,
+  portsByRegion,
+  type ReferencePort,
+} from "@/lib/logistics/reference";
 import { usd } from "@/lib/logistics/format";
 import { StatusBadge } from "@/components/logistics/common/StatusBadge";
 import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
@@ -36,10 +39,11 @@ import {
 } from "@/lib/logistics/services";
 import { cn } from "@/lib/utils";
 
-type SortBy = "transit" | "price" | "rating";
+/** The platform's search endpoint sorts by price or transit only — never rating. */
+type SortBy = "transit" | "price";
 
 export default function RateFinder() {
-  const { rates, setRates, setSample, addBooking, addNotification } =
+  const { rates, setRates, setSample, addBooking, addNotification, reference } =
     useStore();
   const { user } = useLogisticsUser();
   const base = useLogisticsBasePath();
@@ -97,19 +101,12 @@ export default function RateFinder() {
         (services.length === 0 ||
           services.every(s => r.includedServices.includes(s)))
     );
-    const carriers = CARRIERS;
     return filtered
-      .map(r => ({
-        ...r,
-        score: carriers.find(c => c.id === r.carrierId)?.score ?? 4,
-        booked: false,
-      }))
+      .map(r => ({ ...r, booked: false }))
       .sort((a, b) =>
         sortBy === "price"
           ? a.baseRate - b.baseRate
-          : sortBy === "transit"
-            ? a.transitDays - b.transitDays
-            : b.score - a.score
+          : a.transitDays - b.transitDays
       );
   }, [
     rates,
@@ -281,10 +278,10 @@ export default function RateFinder() {
           </div>
 
           <Group label="Port of Loading">
-            <PortSel value={pol} onChange={setPol} />
+            <PortSel value={pol} onChange={setPol} ports={reference.ports} />
           </Group>
           <Group label="Port of Discharge">
-            <PortSel value={pod} onChange={setPod} />
+            <PortSel value={pod} onChange={setPod} ports={reference.ports} />
           </Group>
           <Group label="Container">
             <select
@@ -337,8 +334,8 @@ export default function RateFinder() {
               className={inp}
             >
               <option value="All">All carriers</option>
-              {CARRIERS.map(c => (
-                <option key={c.id} value={c.id}>
+              {reference.carriers.map(c => (
+                <option key={c.code} value={c.code}>
                   {c.name}
                 </option>
               ))}
@@ -396,7 +393,6 @@ export default function RateFinder() {
             >
               <option value="price">Sort: Price ↑</option>
               <option value="transit">Sort: Transit ↑</option>
-              <option value="rating">Sort: Rating ↓</option>
             </select>
           </div>
 
@@ -408,8 +404,8 @@ export default function RateFinder() {
               onSubmit={msg => {
                 const ref = nextBookingRef();
                 const now = new Date().toISOString();
-                const polPort = PORTS.find(p => p.code === pol)!;
-                const podPort = PORTS.find(p => p.code === pod)!;
+                const polPort = portByCode(reference.ports, pol);
+                const podPort = portByCode(reference.ports, pod);
                 addBooking({
                   ref,
                   mode,
@@ -418,9 +414,9 @@ export default function RateFinder() {
                   carrierName: "TBD — awaiting quote",
                   shipperEmail: user?.email ?? "user@ubuntuport.com",
                   shipperName: user?.company || user?.name || "Ubuntu Africa",
-                  pol: polPort.name,
+                  pol: polPort?.name ?? pol,
                   polCode: pol,
-                  pod: podPort.name,
+                  pod: podPort?.name ?? pod,
                   podCode: pod,
                   containers: 1,
                   baseFreight: 0,
@@ -455,7 +451,9 @@ export default function RateFinder() {
                   kind: "markup_pending",
                   audience: "ubuntu_admin",
                   title: "New RFQ awaiting quote",
-                  body: `${ref} — ${polPort.name} → ${podPort.name}`,
+                  body: `${ref} — ${polPort?.name ?? pol} → ${
+                    podPort?.name ?? pod
+                  }`,
                   href: `${base}/bookings/${ref}`,
                 });
                 toast.success(
@@ -490,14 +488,6 @@ export default function RateFinder() {
                       <Anchor className="h-3 w-3" /> {r.transitDays} days
                     </span>
                     <span>{r.containerType}</span>
-                    <span className="inline-flex items-center gap-0.5">
-                      {Array.from({ length: r.score }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className="h-3 w-3 fill-warning text-warning"
-                        />
-                      ))}
-                    </span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {r.includedServices.map(s => (
@@ -544,9 +534,11 @@ export default function RateFinder() {
 function PortSel({
   value,
   onChange,
+  ports,
 }: {
   value: string;
   onChange: (v: string) => void;
+  ports: ReferencePort[];
 }) {
   return (
     <select
@@ -556,7 +548,7 @@ function PortSel({
     >
       {PORT_REGIONS.map(r => (
         <optgroup key={r} label={r}>
-          {PORTS.filter(p => p.region === r).map(p => (
+          {(portsByRegion(ports).get(r) ?? []).map(p => (
             <option key={p.code} value={p.code}>
               {p.flag} {p.name} ({p.code})
             </option>

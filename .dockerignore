@@ -1,0 +1,26 @@
+# Dependencies are installed inside the image (see Dockerfile `deps` stage).
+# Without this, `COPY . .` overwrites the container's node_modules with the
+# host's pnpm symlink farm, which fails the build with:
+#   cannot replace to directory /var/lib/docker/overlay2/.../merged/...
+node_modules
+
+# Build output and caches
+.next
+out
+build
+coverage
+*.tsbuildinfo
+
+# VCS and CI
+.git
+.github
+
+# Local env files - never bake secrets into an image
+.env
+.env*.local
+
+# Logs and editor noise
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store

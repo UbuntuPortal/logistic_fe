@@ -25,6 +25,7 @@ import {
   LifeBuoy,
 } from "lucide-react";
 import { DataStoreProvider } from "@/lib/logistics/store";
+import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
 
 function LayoutContent({
   children,
@@ -118,7 +119,10 @@ export default function ProfileLayout({
   return (
     <UserProfileProvider>
       <DataStoreProvider>
-        <LayoutContent>{children}</LayoutContent>
+        <LayoutContent>
+          <LogisticsReferenceHydrator />
+          {children}
+        </LayoutContent>
       </DataStoreProvider>
     </UserProfileProvider>
   );
