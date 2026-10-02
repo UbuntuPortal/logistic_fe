@@ -57,12 +57,12 @@ Current state, on top of `0e870c4`:
 
 ```
 npx tsc --noEmit     # clean, 0 errors (down from 11)
-npx vitest run       # 88 tests, 6 files (up from 52)
+npx vitest run       # 93 tests, 6 files (up from 52)
 npx next lint        # clean
 npx next build       # compiles, 88/88 pages
 ```
 
-Landed as four commits, then this one:
+Landed as commits, plus a review pass that corrected two of them:
 
 | Commit    | Item                                                                               |
 | --------- | ---------------------------------------------------------------------------------- |
@@ -70,7 +70,9 @@ Landed as four commits, then this one:
 | `ff13eb2` | P1 — stop presenting prices the platform never issued                              |
 | `ae0e9a7` | P4 — delete the fabricated local data files                                        |
 | `c0b0bdd` | P3 — admin carrier count from the platform (also clears the `TrackingView` errors) |
-| this one  | P7 — dead seed state, and this document                                            |
+| `7397922` | P7 — dead seed state                                                               |
+| `ad8f1c8` | P6b — lint and tests as real gates (its typecheck step is wrong, see P6b)          |
+| review    | The booking wizard's seed-rate exposure, the guard test, and the schedules fixture |
 
 ---
 
@@ -359,10 +361,10 @@ and they disappear.
 No hand-written `*.svg` declaration was added. It would silence the symptom and
 mask the cause, and Next.js rewrites the file anyway.
 
-### P6b — The type check is not running anywhere — **DONE**
+### P6b — Lint and tests could not fail CI — **DONE**
 
-`.github/workflows/logistics-fe-build-push-image.yaml` ran neither `tsc` nor
-`next lint`, and both test steps were `continue-on-error: true`:
+`.github/workflows/logistics-fe-build-push-image.yaml` ran neither `next lint`
+nor anything that gated on the test suite passing:
 
 ```yaml
 - name: Unit Tests
@@ -373,34 +375,37 @@ mask the cause, and Next.js rewrites the file anyway.
   continue-on-error: true
 ```
 
-So the suite was advisory: it could be red in CI without failing anything. The
-only real gate was `npm run build` in the Dockerfile, and `next build`
-regenerates `next-env.d.ts` before type checking, so neither the SVG errors nor
-any other type error was reachable from CI. That is how `HEAD` sat on **11**
-type errors — 5 SVG, 2 in `AdminOverview.tsx` from `433f15a`, 4 in
-`Tracking.tsx` — behind a green pipeline.
+So a red suite could not fail anything, and lint was never run at all.
 
-Three changes:
+- `continue-on-error: true` removed from both test steps.
+- A `Lint` step running `pnpm lint` added ahead of them.
 
-- `continue-on-error: true` removed from both test steps, so a failing test
-  fails the pipeline.
-- A `Lint` step running `pnpm lint`, added ahead of them.
-- A `typecheck` script (`tsc --noEmit`) in `package.json`, run in the
-  Dockerfile's builder stage as `RUN npm run typecheck`, immediately after
-  `next build`.
+**A correction to the earlier version of this section.** It claimed the pipeline
+was green while `HEAD` sat on 11 type errors, and added a
+`RUN npm run typecheck` step to the Dockerfile on the theory that no type error
+was reachable from CI. Both were wrong. `next build` already type-checks —
+`next/dist/build/type-check.js` gates on `config.typescript.ignoreBuildErrors`,
+which `next.config.mjs` does not set — and it regenerates `next-env.d.ts` first,
+so the five SVG errors never appear in the build either. Verified both ways:
+building `0e870c4` fails with
+`Type error: Property 'stage' does not exist on type 'ReferenceCarrier'`, and a
+deliberate type error still fails `next build` with the extra step removed.
 
-The type check had to go in the Dockerfile rather than in a workflow step. As a
-standalone step it fails on a clean runner, because `next-env.d.ts` is generated
-and gitignored, and a missing one produces the five phantom `TS2307` errors —
-verified by deleting the file and re-running. Immediately after `next build` the
-file exists and `tsc` is clean, so the step is meaningful, and the Docker build
-was already the gate, so nothing is compiled twice. It uses `npm run` rather
-than `pnpm`, because only the `deps` stage installs pnpm and the builder stage
-copies just `node_modules` from it.
+So CI was not green, it was failing to build, and the typecheck step was a
+second full `tsc` pass over a tree already type-checked. It has been removed
+rather than kept as defence in depth, because the honest version of this finding
+is that the gate already existed and the build was simply red.
 
-`Tracking.tsx` had been importing the `TrackingView` type from a module that
-only re-exported it further down the file; that came in with the reference-data
-work rather than being fixed deliberately, and goes with it.
+What remains true from the original P6 investigation, and is the reason a
+standalone typecheck step is the wrong shape: `next-env.d.ts` is generated and
+gitignored, so `tsc` run before any build reports five phantom `TS2307` errors
+for the `*.svg` imports in `app/(dashboard)/lsp/shipments/page.tsx`. That is a
+developer-experience problem, not a pipeline one, and it is why P6 is not a code
+defect.
+
+The `Tracking.tsx` errors went with the reference-data work rather than being
+fixed deliberately: `useLogisticsHydrate` was asked for a `TrackingView` type it
+only re-exported further down the file.
 
 ### P7 — Store seed data — **DONE, with one deliberate exception**
 

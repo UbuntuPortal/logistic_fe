@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { ProgressSteps } from "@/components/logistics/common/ProgressSteps";
 import { StatusBadge } from "@/components/logistics/common/StatusBadge";
+import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
 import {
   PORT_REGIONS,
   portByCode,
@@ -404,23 +405,34 @@ function Step2Carrier({
   onClose: () => void;
   setRateId: (id: string | null) => void;
 }) {
-  const { rates } = useStore();
+  const { rates, sample } = useStore();
   const [q, setQ] = useState("");
 
   const polCode = cargo.pol.match(/\(([A-Z]{5})\)$/)?.[1] ?? "";
   const podCode = cargo.pod.match(/\(([A-Z]{5})\)$/)?.[1] ?? "";
 
+  // The offline seed rates are invented figures, and the wizard's defaults are
+  // exactly the seed lane (Apapa → Rotterdam, 40HC), so all four matched the
+  // filter below and rendered as approved, selectable quotes with prices and
+  // expiry dates. A notice alone is not enough here: selecting one fed a
+  // fabricated total into step 3 and then a real booking. So while the rate list
+  // is the fallback, this step offers nothing to select and Continue stays
+  // disabled, because there is no platform-issued price to book against.
+  const ratesAreSample = sample.rates;
+
   const laneRates = useMemo(
     () =>
-      rates.filter(
-        r =>
-          r.status === "approved" &&
-          r.markupApplied &&
-          r.polCode === polCode &&
-          r.podCode === podCode &&
-          r.mode === "Sea"
-      ),
-    [rates, polCode, podCode]
+      ratesAreSample
+        ? []
+        : rates.filter(
+            r =>
+              r.status === "approved" &&
+              r.markupApplied &&
+              r.polCode === polCode &&
+              r.podCode === podCode &&
+              r.mode === "Sea"
+          ),
+    [rates, polCode, podCode, ratesAreSample]
   );
 
   // The selectable list *is* the published rates for this lane. A carrier with
@@ -447,6 +459,7 @@ function Step2Carrier({
 
   return (
     <div className="space-y-4 pb-20">
+      <LiveDataBanner domain="rates" />
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[240px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -459,7 +472,28 @@ function Step2Carrier({
         </div>
       </div>
 
-      {!hasLaneRates && (
+      {ratesAreSample && (
+        <div className="rounded-2xl border-2 border-dashed border-border bg-card p-6 text-center">
+          <div className="mb-2 text-3xl">📡</div>
+          <div className="font-bold text-foreground">
+            Live rates unavailable
+          </div>
+          <p className="mb-4 mt-1 text-sm text-muted-foreground">
+            The booking platform did not respond, so there are no real carrier
+            rates for {polCode || "origin"} → {podCode || "destination"} to
+            quote against. Sample figures exist for the rates browser, but they
+            cannot be booked, so nothing is selectable here. Retry shortly, or
+            send an enquiry and our team will respond within 4 hours.
+          </p>
+          <NoRateEnquiryForm
+            pol={cargo.pol}
+            pod={cargo.pod}
+            onSubmit={onClose}
+          />
+        </div>
+      )}
+
+      {!ratesAreSample && !hasLaneRates && (
         <div className="rounded-2xl border-2 border-dashed border-border bg-card p-6 text-center">
           <div className="mb-2 text-3xl">🔍</div>
           <div className="font-bold text-foreground">

@@ -186,8 +186,10 @@ export default function Schedules() {
       <div className="mb-4 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-primary">
         <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
         <p className="leading-relaxed">
-          Sample sailings — the booking platform does not expose a schedules
-          endpoint yet, so this explorer runs on fixture data.
+          Sample sailings and fixture rates — the booking platform does not
+          expose a schedules endpoint yet, so this explorer runs entirely on
+          local fixture data. The figures are not platform quotes and cannot be
+          booked; the booking wizard only offers rates the platform published.
         </p>
       </div>
 
@@ -263,7 +265,7 @@ export default function Schedules() {
                   "ETA",
                   "Transit",
                   "Space",
-                  "Rate",
+                  "Fixture rate",
                   "",
                 ].map(h => (
                   <th key={h} className="px-4 py-3 text-left">
@@ -308,6 +310,9 @@ export default function Schedules() {
                     </td>
                     <td className="px-4 py-3 font-bold text-primary">
                       {usd(s.rate)}
+                      <span className="ml-1 text-[10px] font-medium text-muted-foreground">
+                        fixture
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <button

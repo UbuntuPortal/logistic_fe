@@ -201,6 +201,14 @@ const seedBookings: Booking[] = [];
  * `sample.rates` stays true the whole time they are on screen, which makes every
  * rates surface render the "Showing sample rates" notice via `LiveDataBanner`.
  *
+ * That notice was not enough on the booking wizard, which renders this very list
+ * on the lane its defaults already name (Apapa → Rotterdam, 40HC). It had no
+ * banner and no `sample` check, so four seeded quotes presented as approved
+ * selections and fed a fabricated total into a real booking. ShippingFlow now
+ * both shows the notice and offers nothing to select while `sample.rates` is
+ * true, and `__tests__/no-invented-pricing.test.ts` fails if a price surface
+ * stops disclosing that it might be this fallback.
+ *
  * Nothing else may read these: any screen showing a price has to use
  * `useLogisticsHydrate({ rates: true })` so the flag clears.
  */
