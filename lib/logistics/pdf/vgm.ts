@@ -1,6 +1,6 @@
 import { basePdf, drawFooter, fieldRows, section, autoTable } from "./pdfBase";
 import type { Booking } from "@/lib/logistics/store";
-import { containerByCode } from "@/lib/logistics/data/commodities";
+import { containerByCode } from "@/lib/logistics/reference";
 import { dt } from "@/lib/logistics/format";
 
 export function generateVGM(

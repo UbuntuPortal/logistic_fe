@@ -20,24 +20,15 @@ import {
   FileDown,
 } from "lucide-react";
 import { ProgressSteps } from "@/components/logistics/common/ProgressSteps";
+import { StatusBadge } from "@/components/logistics/common/StatusBadge";
+import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
 import {
-  StatusBadge,
-  type Tone,
-} from "@/components/logistics/common/StatusBadge";
-import {
-  carriers,
-  containerTypes,
-  commodities,
-  incoterms,
-  fmt,
-  type Carrier,
-} from "@/lib/logistics/mock-data";
-import {
-  PORTS,
   PORT_REGIONS,
+  portByCode,
+  portsByRegion,
   portLabel,
-  findPort,
-} from "@/lib/logistics/data/ports";
+  type ReferencePort,
+} from "@/lib/logistics/reference";
 import {
   Dialog,
   DialogContent,
@@ -55,6 +46,7 @@ import {
   LogisticsApiError,
 } from "@/lib/logistics/services";
 import { generateInvoice } from "@/lib/logistics/pdf/invoice";
+import { usd } from "@/lib/logistics/format";
 import { useStore, nextBookingRef, type Booking } from "@/lib/logistics/store";
 import { bookingFromDto } from "@/lib/logistics/adapters";
 import { useLogisticsUser } from "@/lib/logistics/useLogisticsUser";
@@ -88,21 +80,22 @@ export type CargoDetails = {
 // Build a Booking-like object for PDF generators from local wizard state.
 function toBooking(
   cargo: CargoDetails,
-  carrier: Carrier | null,
+  carrier: QuotedCarrier | null,
+  ports: ReferencePort[],
   ref?: string | null
 ): Booking {
   const polCode = cargo.pol.match(/\(([A-Z]{5})\)$/)?.[1] ?? "NGAPP";
   const podCode = cargo.pod.match(/\(([A-Z]{5})\)$/)?.[1] ?? "NLRTM";
-  const polPort = findPort(polCode);
-  const podPort = findPort(podCode);
-  const price = (carrier?.price ?? 4000) * (cargo.count ?? 1);
+  const polPort = portByCode(ports, polCode);
+  const podPort = portByCode(ports, podCode);
+  const price = (carrier?.price ?? 0) * (cargo.count ?? 1);
   const bookingRef = ref ?? "UPE-2026-DRAFT";
   return {
     ref: bookingRef,
     mode: "Sea",
     type: `FCL ${cargo.container}`,
-    carrierId: carrier?.code ?? "MSCU",
-    carrierName: carrier?.name ?? "MSC",
+    carrierId: carrier?.code ?? "",
+    carrierName: carrier?.name ?? "",
     shipperEmail: "shipper@example.com",
     shipperName: cargo.shipper,
     pol: polPort?.name ?? cargo.pol,
@@ -158,7 +151,7 @@ export function ShippingFlow({ onClose }: { onClose: () => void }) {
     loc: false,
   });
 
-  const [carrier, setCarrier] = useState<Carrier | null>(null);
+  const [carrier, setCarrier] = useState<QuotedCarrier | null>(null);
   // Platform rate id for the chosen carrier/lane. Required to create a real
   // booking — the platform prices from the rate, so the client sends no money.
   const [rateId, setRateId] = useState<string | null>(null);
@@ -257,16 +250,25 @@ function Step1Cargo({
   cargo: CargoDetails;
   setCargo: (c: CargoDetails) => void;
 }) {
+  const { reference } = useStore();
   const set = <K extends keyof CargoDetails>(k: K, v: CargoDetails[K]) =>
     setCargo({ ...cargo, [k]: v });
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="Port of Loading">
-          <PortSelect value={cargo.pol} onChange={v => set("pol", v)} />
+          <PortSelect
+            value={cargo.pol}
+            onChange={v => set("pol", v)}
+            ports={reference.ports}
+          />
         </Field>
         <Field label="Port of Discharge">
-          <PortSelect value={cargo.pod} onChange={v => set("pod", v)} />
+          <PortSelect
+            value={cargo.pod}
+            onChange={v => set("pod", v)}
+            ports={reference.ports}
+          />
         </Field>
         <Field label="Departure Date">
           <input
@@ -280,7 +282,7 @@ function Step1Cargo({
           <Select
             value={cargo.container}
             onChange={v => set("container", v)}
-            options={containerTypes}
+            options={reference.containerTypes.map(c => c.code)}
           />
         </Field>
         <Field label="# Containers">
@@ -296,7 +298,7 @@ function Step1Cargo({
           <Select
             value={cargo.commodity}
             onChange={v => set("commodity", v)}
-            options={commodities}
+            options={reference.commodities.map(c => c.name)}
           />
         </Field>
         <Field label="Weight (kg)">
@@ -338,7 +340,7 @@ function Step1Cargo({
         </Field>
         <Field label="Incoterms">
           <div className="flex flex-wrap gap-1.5">
-            {incoterms.map(t => (
+            {reference.incoterms.map(t => (
               <button
                 key={t}
                 onClick={() => set("incoterms", t)}
@@ -371,6 +373,24 @@ function Step1Cargo({
   );
 }
 
+/**
+ * The wizard's carrier selection.
+ *
+ * Every field is copied from a published rate, so nothing here is invented:
+ * `code`/`name` are the platform's carrier identity and `price`/`transit` are
+ * the figures the platform issued for this lane. There is deliberately no
+ * `score`, `status`, `region` or `api` field — those only ever came from the
+ * local carrier file, and rendering them next to a real price would imply
+ * platform data that does not exist.
+ */
+type QuotedCarrier = {
+  code: string;
+  name: string;
+  price: number;
+  transit: number;
+  rateId: string;
+};
+
 /* ---------- Step 2 ---------- */
 function Step2Carrier({
   carrier,
@@ -379,148 +399,67 @@ function Step2Carrier({
   onClose,
   setRateId,
 }: {
-  carrier: Carrier | null;
-  setCarrier: (c: Carrier) => void;
+  carrier: QuotedCarrier | null;
+  setCarrier: (c: QuotedCarrier) => void;
   cargo: CargoDetails;
   onClose: () => void;
   setRateId: (id: string | null) => void;
 }) {
-  const { rates } = useStore();
+  const { rates, sample } = useStore();
   const [q, setQ] = useState("");
-  const [region, setRegion] = useState<string>("All");
 
   const polCode = cargo.pol.match(/\(([A-Z]{5})\)$/)?.[1] ?? "";
   const podCode = cargo.pod.match(/\(([A-Z]{5})\)$/)?.[1] ?? "";
 
+  // The offline seed rates are invented figures, and the wizard's defaults are
+  // exactly the seed lane (Apapa → Rotterdam, 40HC), so all four matched the
+  // filter below and rendered as approved, selectable quotes with prices and
+  // expiry dates. A notice alone is not enough here: selecting one fed a
+  // fabricated total into step 3 and then a real booking. So while the rate list
+  // is the fallback, this step offers nothing to select and Continue stays
+  // disabled, because there is no platform-issued price to book against.
+  const ratesAreSample = sample.rates;
+
   const laneRates = useMemo(
     () =>
-      rates.filter(
-        r =>
-          r.status === "approved" &&
-          r.markupApplied &&
-          r.polCode === polCode &&
-          r.podCode === podCode &&
-          r.mode === "Sea"
-      ),
-    [rates, polCode, podCode]
+      ratesAreSample
+        ? []
+        : rates.filter(
+            r =>
+              r.status === "approved" &&
+              r.markupApplied &&
+              r.polCode === polCode &&
+              r.podCode === podCode &&
+              r.mode === "Sea"
+          ),
+    [rates, polCode, podCode, ratesAreSample]
   );
 
-  // Match rate.carrierName ↔ carrier.name (case-insensitive) since store rates and
-  // mock carrier codes use different identifier schemes.
-  const rateForCarrier = (name: string) =>
-    laneRates.find(r => r.carrierName.toLowerCase() === name.toLowerCase());
-
-  const filteredCarriers = useMemo(
+  // The selectable list *is* the published rates for this lane. A carrier with
+  // no published rate is not offered, because there is no platform-issued
+  // figure to show or book against — previously such carriers were listed with
+  // a locally invented price, which is the thing this step must never do.
+  const quotes = useMemo<QuotedCarrier[]>(
     () =>
-      carriers.filter(
-        c =>
-          (region === "All" || c.region === region) &&
-          c.name.toLowerCase().includes(q.toLowerCase())
-      ),
-    [q, region]
+      laneRates
+        .filter(r =>
+          r.carrierName.toLowerCase().includes(q.trim().toLowerCase())
+        )
+        .map(r => ({
+          code: r.carrierId,
+          name: r.carrierName,
+          price: r.baseRate,
+          transit: r.transitDays,
+          rateId: r.id,
+        })),
+    [laneRates, q]
   );
 
-  const carriersWithRate = filteredCarriers.filter(c => rateForCarrier(c.name));
-  const carriersWithoutRate = filteredCarriers
-    .filter(c => !rateForCarrier(c.name))
-    .slice(0, 3);
   const hasLaneRates = laneRates.length > 0;
-
-  const regions = [
-    "All",
-    "Global",
-    "Asia-Pacific",
-    "Europe",
-    "Americas",
-    "Africa",
-  ];
-
-  const toneFor = (s: Carrier["status"]): Tone =>
-    s === "Live"
-      ? "green"
-      : s === "Fulfilled"
-        ? "teal"
-        : s === "SBA Signed"
-          ? "purple"
-          : s === "Contacted"
-            ? "amber"
-            : "slate";
-
-  const renderCard = (c: Carrier, opts: { disabled?: boolean } = {}) => {
-    const rate = rateForCarrier(c.name);
-    const selected = carrier?.code === c.code;
-    const price = rate?.baseRate ?? c.price;
-    const transit = rate?.transitDays ?? c.transit;
-    return (
-      <button
-        key={c.code}
-        disabled={opts.disabled}
-        onClick={() => {
-          if (opts.disabled) return;
-          setCarrier({ ...c, price, transit });
-          setRateId(rate?.id ?? null);
-        }}
-        className={cn(
-          "group flex flex-col rounded-2xl border-2 bg-card p-4 text-left transition",
-          selected
-            ? "border-primary bg-primary/5 shadow-elevated"
-            : "border-border hover:border-primary/40",
-          opts.disabled && "cursor-not-allowed opacity-50 hover:border-border"
-        )}
-      >
-        <div className="flex items-center gap-3">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-navy text-sm font-black text-white">
-            {c.code.slice(0, 3)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <div className="truncate text-base font-bold text-foreground">
-                {c.name}
-              </div>
-              {rate ? (
-                <StatusBadge tone="green">Rate Available</StatusBadge>
-              ) : (
-                <StatusBadge tone="slate">No rate on this lane</StatusBadge>
-              )}
-              {c.api && <StatusBadge tone="green">API</StatusBadge>}
-            </div>
-            <div className="mt-1 flex items-center gap-1">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <span
-                  key={i}
-                  className={cn(
-                    "h-1.5 w-4 rounded-full",
-                    i < c.score ? "bg-primary" : "bg-border"
-                  )}
-                />
-              ))}
-              <span className="ml-2 text-[11px] text-muted-foreground">
-                {c.score}.0
-              </span>
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-2xl font-black text-primary">{fmt(price)}</div>
-            <div className="text-[11px] text-muted-foreground">/ container</div>
-          </div>
-        </div>
-        <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Anchor className="h-3 w-3" />
-            {transit}d transit
-          </div>
-          {rate ? (
-            <StatusBadge tone="teal">Valid until {rate.validUntil}</StatusBadge>
-          ) : (
-            <StatusBadge tone={toneFor(c.status)}>{c.status}</StatusBadge>
-          )}
-        </div>
-      </button>
-    );
-  };
 
   return (
     <div className="space-y-4 pb-20">
+      <LiveDataBanner domain="rates" />
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[240px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -531,25 +470,30 @@ function Step2Carrier({
             className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
           />
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {regions.map(r => (
-            <button
-              key={r}
-              onClick={() => setRegion(r)}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-xs font-semibold transition",
-                region === r
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-muted-foreground hover:border-primary/40"
-              )}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {!hasLaneRates && (
+      {ratesAreSample && (
+        <div className="rounded-2xl border-2 border-dashed border-border bg-card p-6 text-center">
+          <div className="mb-2 text-3xl">📡</div>
+          <div className="font-bold text-foreground">
+            Live rates unavailable
+          </div>
+          <p className="mb-4 mt-1 text-sm text-muted-foreground">
+            The booking platform did not respond, so there are no real carrier
+            rates for {polCode || "origin"} → {podCode || "destination"} to
+            quote against. Sample figures exist for the rates browser, but they
+            cannot be booked, so nothing is selectable here. Retry shortly, or
+            send an enquiry and our team will respond within 4 hours.
+          </p>
+          <NoRateEnquiryForm
+            pol={cargo.pol}
+            pod={cargo.pod}
+            onSubmit={onClose}
+          />
+        </div>
+      )}
+
+      {!ratesAreSample && !hasLaneRates && (
         <div className="rounded-2xl border-2 border-dashed border-border bg-card p-6 text-center">
           <div className="mb-2 text-3xl">🔍</div>
           <div className="font-bold text-foreground">
@@ -567,20 +511,76 @@ function Step2Carrier({
         </div>
       )}
 
-      {hasLaneRates && (
-        <div className="grid gap-3 md:grid-cols-2">
-          {carriersWithRate.map(c => renderCard(c))}
+      {hasLaneRates && quotes.length === 0 && (
+        <div className="rounded-2xl border-2 border-dashed border-border bg-card p-6 text-center">
+          <div className="font-bold text-foreground">No carrier matches</div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {laneRates.length} published rate
+            {laneRates.length === 1 ? "" : "s"} on this lane, none matching
+            &ldquo;{q}&rdquo;.
+          </p>
         </div>
       )}
 
-      {carriersWithoutRate.length > 0 && (
-        <div className="space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Other carriers (no rate on this lane)
-          </div>
-          <div className="grid gap-3 md:grid-cols-2">
-            {carriersWithoutRate.map(c => renderCard(c, { disabled: true }))}
-          </div>
+      {quotes.length > 0 && (
+        <div className="grid gap-3 md:grid-cols-2">
+          {quotes.map(c => {
+            const rate = laneRates.find(r => r.id === c.rateId);
+            const selected = carrier?.rateId === c.rateId;
+            return (
+              <button
+                key={c.rateId}
+                onClick={() => {
+                  setCarrier(c);
+                  setRateId(c.rateId);
+                }}
+                className={cn(
+                  "group flex flex-col rounded-2xl border-2 bg-card p-4 text-left transition",
+                  selected
+                    ? "border-primary bg-primary/5 shadow-elevated"
+                    : "border-border hover:border-primary/40"
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-navy text-sm font-black text-white">
+                    {c.code.slice(0, 3)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <div className="truncate text-base font-bold text-foreground">
+                        {c.name}
+                      </div>
+                      <StatusBadge tone="green">Rate Available</StatusBadge>
+                    </div>
+                    {rate && (
+                      <div className="mt-0.5 text-[11px] text-muted-foreground">
+                        {rate.containerType} · {rate.mode}
+                      </div>
+                    )}
+                  </div>
+                  <div className="text-right">
+                    <div className="text-2xl font-black text-primary">
+                      {usd(c.price)}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      / container
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Anchor className="h-3 w-3" />
+                    {c.transit}d transit
+                  </div>
+                  {rate && (
+                    <StatusBadge tone="teal">
+                      Valid until {rate.validUntil}
+                    </StatusBadge>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -591,7 +591,7 @@ function Step2Carrier({
             <div>
               <div className="text-xs text-white/60">Selected carrier</div>
               <div className="text-sm font-bold">
-                {carrier.name} · {fmt(carrier.price)}
+                {carrier.name} · {usd(carrier.price)}
               </div>
             </div>
           </div>
@@ -694,13 +694,13 @@ function Step3Verify({
   onBooked,
 }: {
   cargo: CargoDetails;
-  carrier: Carrier;
+  carrier: QuotedCarrier;
   rateId: string | null;
   onProceed: () => void;
   onClose: () => void;
   onBooked?: (ref: string) => void;
 }) {
-  const { addBooking, addNotification } = useStore();
+  const { addBooking, addNotification, reference } = useStore();
   const { user } = useLogisticsUser();
   const router = useRouter();
   const basePath = useLogisticsBasePath();
@@ -735,8 +735,8 @@ function Step3Verify({
     const ref = nextBookingRef();
     const polCode = cargo.pol.match(/\(([A-Z]{5})\)$/)?.[1] ?? "NGAPP";
     const podCode = cargo.pod.match(/\(([A-Z]{5})\)$/)?.[1] ?? "NLRTM";
-    const polPort = findPort(polCode);
-    const podPort = findPort(podCode);
+    const polPort = portByCode(reference.ports, polCode);
+    const podPort = portByCode(reference.ports, podCode);
     return {
       ref,
       mode: "Sea",
@@ -848,7 +848,7 @@ function Step3Verify({
       kind: "markup_pending",
       audience: "ubuntu_admin",
       title: "New instant booking",
-      body: `${b.ref} — ${b.shipperName} awaiting payment · ${fmt(total)}`,
+      body: `${b.ref} — ${b.shipperName} awaiting payment · ${usd(total)}`,
       href: "/admin/bookings",
     });
     toast.success("Booking created — proceed to payment");
@@ -995,19 +995,19 @@ function Step3Verify({
           <Row k="Transit" v={`${carrier.transit} days`} />
         </div>
         <div className="mt-4 space-y-1 border-t border-border pt-3 text-sm">
-          <Row k="Base Freight" v={fmt(base)} />
-          <Row k="THC Origin" v={fmt(thcOrigin)} />
-          <Row k="THC Destination" v={fmt(thcDest)} />
-          <Row k="B/L Fee" v={fmt(blFee)} />
-          <Row k="ISPS" v={fmt(isps)} />
-          <Row k="BAF" v={fmt(baf)} />
-          <Row k="CAF" v={fmt(caf)} />
+          <Row k="Base Freight" v={usd(base)} />
+          <Row k="THC Origin" v={usd(thcOrigin)} />
+          <Row k="THC Destination" v={usd(thcDest)} />
+          <Row k="B/L Fee" v={usd(blFee)} />
+          <Row k="ISPS" v={usd(isps)} />
+          <Row k="BAF" v={usd(baf)} />
+          <Row k="CAF" v={usd(caf)} />
         </div>
         <div className="mt-3 flex items-end justify-between border-t border-border pt-3">
           <span className="text-xs uppercase tracking-wider text-muted-foreground">
             Total
           </span>
-          <span className="text-3xl font-black text-primary">{fmt(total)}</span>
+          <span className="text-3xl font-black text-primary">{usd(total)}</span>
         </div>
         <p className="mt-2 text-[10px] italic text-muted-foreground">
           * Final total may vary slightly based on admin review.
@@ -1064,7 +1064,7 @@ function Step4Documents({
   bookingRef,
 }: {
   cargo: CargoDetails;
-  carrier: Carrier;
+  carrier: QuotedCarrier;
   bookingRef?: string | null;
 }) {
   const { bookings } = useStore();
@@ -1247,9 +1247,10 @@ function VGMCard({
   done: boolean;
   setDone: (v: boolean) => void;
   cargo: CargoDetails;
-  carrier: Carrier | null;
+  carrier: QuotedCarrier | null;
   bookingRef?: string | null;
 }) {
+  const { reference } = useStore();
   const [cw, setCw] = useState(cargo.weight);
   const [dw, setDw] = useState(80);
   const [tw, setTw] = useState(3800);
@@ -1269,7 +1270,9 @@ function VGMCard({
           </div>
           <button
             onClick={() => {
-              generateVGM(toBooking(cargo, carrier, bookingRef));
+              generateVGM(
+                toBooking(cargo, carrier, reference.ports, bookingRef)
+              );
               toast.success("VGM certificate downloaded");
             }}
             className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted"
@@ -1382,9 +1385,10 @@ function SICard({
   done: boolean;
   setDone: (v: boolean) => void;
   cargo: CargoDetails;
-  carrier: Carrier;
+  carrier: QuotedCarrier;
   bookingRef?: string | null;
 }) {
+  const { reference } = useStore();
   return (
     <DocCard
       icon="📋"
@@ -1400,7 +1404,9 @@ function SICard({
           </div>
           <button
             onClick={() => {
-              generateSI(toBooking(cargo, carrier, bookingRef));
+              generateSI(
+                toBooking(cargo, carrier, reference.ports, bookingRef)
+              );
               toast.success("SI downloaded");
             }}
             className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted"
@@ -1505,9 +1511,10 @@ function HBLCard({
   done: boolean;
   setDone: (v: boolean) => void;
   cargo: CargoDetails;
-  carrier: Carrier;
+  carrier: QuotedCarrier;
   bookingRef?: string | null;
 }) {
+  const { reference } = useStore();
   return (
     <DocCard
       icon="📄"
@@ -1536,7 +1543,7 @@ function HBLCard({
             <KV k="Containers" v={`${cargo.count} × ${cargo.container}`} />
             <KV k="Gross Weight" v={`${cargo.weight.toLocaleString()} kg`} />
             <KV k="Volume" v={`${cargo.volume} CBM`} />
-            <KV k="Freight" v={fmt(carrier.price * cargo.count)} />
+            <KV k="Freight" v={usd(carrier.price * cargo.count)} />
           </div>
         </div>
         {done ? (
@@ -1548,7 +1555,9 @@ function HBLCard({
             </div>
             <button
               onClick={() => {
-                generateHBL(toBooking(cargo, carrier, bookingRef));
+                generateHBL(
+                  toBooking(cargo, carrier, reference.ports, bookingRef)
+                );
                 toast.success("HBL downloaded");
               }}
               className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted"
@@ -1584,9 +1593,10 @@ function EIRCard({
   done: boolean;
   setDone: (v: boolean) => void;
   cargo: CargoDetails;
-  carrier: Carrier | null;
+  carrier: QuotedCarrier | null;
   bookingRef?: string | null;
 }) {
+  const { reference } = useStore();
   const [success, setSuccess] = useState(false);
   return (
     <DocCard
@@ -1621,7 +1631,9 @@ function EIRCard({
         {done ? (
           <button
             onClick={() => {
-              generateEIR(toBooking(cargo, carrier, bookingRef));
+              generateEIR(
+                toBooking(cargo, carrier, reference.ports, bookingRef)
+              );
               toast.success("EIR downloaded");
             }}
             className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted"
@@ -1669,7 +1681,7 @@ function Step5Journey({
   carrier,
 }: {
   cargo: CargoDetails;
-  carrier: Carrier;
+  carrier: QuotedCarrier;
 }) {
   return (
     <div className="space-y-5">
@@ -1688,7 +1700,7 @@ function JourneyDetails({
   carrier,
 }: {
   cargo: CargoDetails;
-  carrier: Carrier;
+  carrier: QuotedCarrier;
 }) {
   const trackId = "UPE-2026-0419-HL";
   const stages = [
@@ -1844,9 +1856,11 @@ function KV({ k, v }: { k: string; v: string }) {
 function PortSelect({
   value,
   onChange,
+  ports,
 }: {
   value: string;
   onChange: (v: string) => void;
+  ports: ReferencePort[];
 }) {
   return (
     <select
@@ -1856,7 +1870,7 @@ function PortSelect({
     >
       {PORT_REGIONS.map(region => (
         <optgroup key={region} label={region}>
-          {PORTS.filter(p => p.region === region).map(p => {
+          {(portsByRegion(ports).get(region) ?? []).map(p => {
             const label = portLabel(p);
             return (
               <option key={p.code} value={label}>

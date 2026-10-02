@@ -2,7 +2,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ArrowRight, Info } from "lucide-react";
-import { ports, carriers, fmt } from "@/lib/logistics/mock-data";
+import { usd } from "@/lib/logistics/format";
+import { useStore } from "@/lib/logistics/store";
 import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
 import { cn } from "@/lib/utils";
 
@@ -126,6 +127,7 @@ const spaceTone: Record<Space, { dot: string; cls: string }> = {
 };
 
 export default function Schedules() {
+  const { reference } = useStore();
   const [pol, setPol] = useState("All");
   const [pod, setPod] = useState("All");
   const [date, setDate] = useState("");
@@ -147,16 +149,20 @@ export default function Schedules() {
   const polOptions = [
     "All",
     ...Array.from(new Set(sailings.map(s => s.pol))),
-    ...ports.filter(p => !sailings.find(s => s.pol === p)),
+    ...reference.ports
+      .map(p => p.name)
+      .filter(p => !sailings.find(s => s.pol === p)),
   ];
   const podOptions = [
     "All",
     ...Array.from(new Set(sailings.map(s => s.pod))),
-    ...ports.filter(p => !sailings.find(s => s.pod === p)),
+    ...reference.ports
+      .map(p => p.name)
+      .filter(p => !sailings.find(s => s.pod === p)),
   ];
   const carrierNames = [
     "All",
-    ...Array.from(new Set(carriers.map(c => c.name))),
+    ...Array.from(new Set(reference.carriers.map(c => c.name))),
   ];
 
   const goBook = () => router.push(`${base}/book`);
@@ -171,7 +177,7 @@ export default function Schedules() {
           Schedule Explorer
         </h1>
         <p className="text-sm text-muted-foreground">
-          Find vessel &amp; flight schedules across 211 carriers
+          Find vessel &amp; flight schedules
         </p>
       </div>
 
@@ -180,8 +186,10 @@ export default function Schedules() {
       <div className="mb-4 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-primary">
         <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
         <p className="leading-relaxed">
-          Sample sailings — the booking platform does not expose a schedules
-          endpoint yet, so this explorer runs on fixture data.
+          Sample sailings and fixture rates — the booking platform does not
+          expose a schedules endpoint yet, so this explorer runs entirely on
+          local fixture data. The figures are not platform quotes and cannot be
+          booked; the booking wizard only offers rates the platform published.
         </p>
       </div>
 
@@ -257,7 +265,7 @@ export default function Schedules() {
                   "ETA",
                   "Transit",
                   "Space",
-                  "Rate",
+                  "Fixture rate",
                   "",
                 ].map(h => (
                   <th key={h} className="px-4 py-3 text-left">
@@ -301,7 +309,10 @@ export default function Schedules() {
                       </span>
                     </td>
                     <td className="px-4 py-3 font-bold text-primary">
-                      {fmt(s.rate)}
+                      {usd(s.rate)}
+                      <span className="ml-1 text-[10px] font-medium text-muted-foreground">
+                        fixture
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <button
