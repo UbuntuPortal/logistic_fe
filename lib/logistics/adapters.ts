@@ -6,13 +6,15 @@
 // parsed to a number exactly once, here. Same for counts and weights.
 
 import type {
-  Booking as BookingDto,
   BookingDocumentHub,
   Invoice,
   PublishedRate,
-  Rate as RateDto,
   Tracking,
 } from "./api/contracts";
+import type { Booking as BookingDto, Rate as RateDto } from "./api/contracts";
+
+/** The platform's wire shapes, under the names the adapters and tests use. */
+export type { BookingDto, RateDto };
 import type {
   Booking,
   BookingStatus,
@@ -40,8 +42,8 @@ export const num = (
 };
 
 /** The store's ISO-8601 date convention: empty string when the platform sends null. */
-export const isoDate = (value: string | null | undefined): string =>
-  value ?? "";
+export const isoDate = (value: string | Date | null | undefined): string =>
+  value instanceof Date ? value.toISOString() : (value ?? "");
 
 export const DOC_TYPES: DocType[] = [
   "VGM",
@@ -166,6 +168,10 @@ export const rateFromDto = (
     status,
     submittedBy: options.adminView ? "platform" : "",
     markupApplied: Boolean(full.markup_applied) || !options.adminView,
+    markupPct:
+      full.markup_pct === null || full.markup_pct === undefined
+        ? 0
+        : num(full.markup_pct),
     createdAt: new Date().toISOString(),
     netRate: options.adminView ? money(full.base_rate) : undefined,
     sellRate: money(full.sell_rate ?? full.price),

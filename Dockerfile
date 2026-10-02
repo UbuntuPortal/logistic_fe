@@ -8,19 +8,31 @@ RUN apk add --no-cache libc6-compat
 # Set the working directory inside the container
 WORKDIR /app
 
-# Copy package.json and package-lock.json (or yarn.lock)
-COPY package*.json ./
-
-# Install dependencies
+# Toolchain first, so this layer caches independently of source changes.
+# The global npm pinning predates the pnpm migration and is left intact: the
+# image is vulnerability-scanned by Trivy, and the base image's bundled npm
+# deps are part of that surface.
 RUN npm install -g npm@10.9.0 && \
     npm uninstall -g cross-spawn@7.0.3 && \
     npm cache clean --force && \
     find /usr/local/lib/node_modules -name "cross-spawn" -type d -exec rm -rf {} + && \
     npm install -g cross-spawn@7.0.5 --force && \
-    npm config set save-exact=true && \
-    npm config set legacy-peer-deps=true && \
-    npm install sharp && \
-    npm install
+    npm config set save-exact=true
+
+# Install pnpm, matching the version pinned in CI
+RUN npm install -g pnpm@11.5.0
+
+# Copy package.json and the pnpm lockfiles
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# Reproducible install from the committed lockfile. pnpm-workspace.yaml must be
+# present: it declares allowBuilds for core-js and unrs-resolver, and pnpm fails
+# the install with ERR_PNPM_IGNORED_BUILDS without it.
+#
+# sharp is not a declared dependency but is required by Next.js for image
+# optimization in the standalone server, so it is installed here as before.
+RUN pnpm install --frozen-lockfile && \
+    pnpm add sharp
 
 FROM ${NODE} AS builder
 WORKDIR /app
@@ -30,6 +42,11 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # Build the app (This will generate the .next folder and standalone files)
+#
+# This is also the type check: next build runs tsc over the project and fails on
+# any type error unless typescript.ignoreBuildErrors is set, which next.config.mjs
+# does not set. So no separate typecheck step belongs here — adding one compiles
+# the same tree twice.
 RUN npm run build
 
 # Stage 3: Serve the built app using a lightweight image
