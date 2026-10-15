@@ -16,16 +16,24 @@ import type {
   AdminMetrics,
   AirBookingCreate,
   AppNotificationDto,
+  AuditLog,
   Booking,
   BookingCreate,
   BookingDocument,
   BookingDocumentHub,
+  Carrier,
+  CarrierRateCreate,
   Invoice,
+  MarkupPolicy,
+  MarkupPolicyCreate,
   NotificationFeed,
   PublishedRate,
   Rate,
+  RateCounts,
   RateCreate,
   ReferenceData,
+  Schedule,
+  SubmissionRoute,
   TradeDocumentUpload,
   Tracking,
 } from "./api/contracts";
@@ -102,6 +110,66 @@ export const rejectRate = (id: string, reason?: string): Promise<Rate> =>
     body: reason ? { reason } : undefined,
   });
 
+/**
+ * Row counts for the review-queue tabs, scoped server-side to the caller.
+ * Read path, degrades to empty counts.
+ */
+export const getRateCounts = (
+  fallback: RateCounts,
+  params: { status?: string; carrier?: string; mode?: "Sea" | "Air" } = {}
+): Promise<RemoteResult<RateCounts>> =>
+  fetchRemote(`/logistics/rates/counts/${qs(params)}`, fallback);
+
+/**
+ * Accept the policy-suggested markup across many already-approved rates at once.
+ * Admin only.
+ */
+export const applySuggestedMarkup = (
+  ids?: string[]
+): Promise<{ updated: number }> =>
+  fetchMutation(
+    "/logistics/rates/apply-suggested-markup/",
+    "Could not apply the suggested markup",
+    ids && ids.length ? { method: "POST", body: { ids } } : { method: "POST" }
+  );
+
+/** Withdraw a live price without destroying the rate. Admin only. */
+export const unpublishRate = (id: string): Promise<Rate> =>
+  fetchMutation(
+    `/logistics/rates/${id}/unpublish/`,
+    "Could not unpublish the rate"
+  );
+
+/**
+ * Door 2 — pull a lane's rates from the Carrier Hub. Admin only. Largely a stub:
+ * it works only where carrier credentials are configured in the environment
+ * (guide Part 5).
+ */
+export const syncRatesFromHub = (payload: {
+  carrier?: string;
+  pol_code?: string;
+  pod_code?: string;
+}): Promise<{
+  created: number;
+  skipped_published: number;
+  no_carrier: string[];
+}> =>
+  fetchMutation(
+    "/logistics/rates/sync-from-hub/",
+    "Could not sync rates from the Carrier Hub",
+    { method: "POST", body: payload }
+  );
+
+/**
+ * A carrier offers a new price on a lane. The request carries no `carrier` field
+ * — the platform takes it from the token (guide step 23).
+ */
+export const submitCarrierRate = (payload: CarrierRateCreate): Promise<Rate> =>
+  fetchMutation("/logistics/rates/", "Could not submit the rate", {
+    method: "POST",
+    body: payload,
+  });
+
 // ---- Bookings --------------------------------------------------------------
 
 export const listBookings = (
@@ -164,6 +232,27 @@ export const rejectBooking = (ref: string, reason?: string): Promise<Booking> =>
     }
   );
 
+/** Admin. Which channel a booking would go out over: `api`, `inttra` or `manual`. */
+export const getSubmissionRoute = (
+  ref: string,
+  fallback: SubmissionRoute
+): Promise<RemoteResult<SubmissionRoute>> =>
+  fetchRemote(
+    `/logistics/bookings/${encodeURIComponent(ref)}/submission-route/`,
+    fallback
+  );
+
+/** Admin. Record that a booking was handed to the carrier. */
+export const recordCarrierSubmission = (
+  ref: string,
+  payload: { route?: "api" | "inttra" | "manual"; note?: string } = {}
+): Promise<Booking> =>
+  fetchMutation(
+    `/logistics/bookings/${encodeURIComponent(ref)}/carrier-submission/`,
+    "Could not record the carrier submission",
+    { method: "POST", body: payload }
+  );
+
 // ---- Payments & invoices ---------------------------------------------------
 
 /** Issues the invoice and returns the amount due plus bank details. */
@@ -218,6 +307,27 @@ export const issueDocument = (
     `/logistics/bookings/${encodeURIComponent(ref)}/documents/${type}/`,
     `Could not issue the ${type.toUpperCase()}`,
     fields ? { method: "POST", body: { fields } } : { method: "POST" }
+  );
+
+/** Admin only. Release a locked document so it can be re-issued. */
+export const releaseDocument = (
+  ref: string,
+  type: string
+): Promise<BookingDocument> =>
+  fetchMutation(
+    `/logistics/bookings/${encodeURIComponent(ref)}/documents/${type}/release/`,
+    `Could not release the ${type.toUpperCase()}`
+  );
+
+/**
+ * Carrier/admin. Supply the carrier's Master Bill of Lading number, which HBL
+ * issuance requires.
+ */
+export const supplyMbl = (ref: string, mblNumber: string): Promise<Booking> =>
+  fetchMutation(
+    `/logistics/bookings/${encodeURIComponent(ref)}/mbl/`,
+    "Could not record the MBL number",
+    { method: "POST", body: { mbl_number: mblNumber } }
   );
 
 /**
@@ -285,6 +395,88 @@ export const markAllNotificationsRead = (): Promise<{ marked_read: number }> =>
     "Could not mark notifications read"
   );
 
+// ---- Admin & carrier workspace ---------------------------------------------
+
+/**
+ * The carrier list. A carrier sees its own record only; an admin sees all.
+ * Read path, degrades to an empty list.
+ */
+export const listCarriers = (
+  fallback: Carrier[],
+  params: { stage?: string; q?: string } = {}
+): Promise<RemoteResult<Carrier[]>> =>
+  fetchRemote(`/logistics/carriers/${qs(params)}`, fallback);
+
+/**
+ * Admin only. Move a carrier one step along onboarding. Forward-only — the
+ * platform refuses a skip.
+ */
+export const advanceCarrierStage = (
+  id: string,
+  stage?: string
+): Promise<Carrier> =>
+  fetchMutation(
+    `/logistics/carriers/${encodeURIComponent(id)}/advance-stage/`,
+    "Could not advance the carrier stage",
+    stage ? { method: "POST", body: { stage } } : { method: "POST" }
+  );
+
+/**
+ * Mint an API key for a carrier integration. Largely a stub — the key is
+ * generated and thrown away, nothing persists it (guide step 25).
+ */
+export const carrierIntegration = (): Promise<{ key: string }> =>
+  fetchMutation(
+    "/logistics/carriers/integration",
+    "Could not mint a carrier integration key"
+  );
+
+/** Sailing schedules. Non-admins see published rows only. */
+export const listSchedules = (
+  fallback: Schedule[],
+  params: { carrier?: string; pol_code?: string; pod_code?: string } = {}
+): Promise<RemoteResult<Schedule[]>> =>
+  fetchRemote(`/logistics/schedules/${qs(params)}`, fallback);
+
+/** Admin only. Every state change with actor, action and before/after. */
+export const listAuditLogs = (
+  fallback: AuditLog[],
+  params: { action?: string; actor?: string; target?: string; q?: string } = {}
+): Promise<RemoteResult<AuditLog[]>> =>
+  fetchRemote(`/logistics/audit-logs/${qs(params)}`, fallback);
+
+/** The markup rule engine. Admin only. */
+export const listMarkupPolicies = (
+  fallback: MarkupPolicy[],
+  params: { carrier?: string; active?: boolean } = {}
+): Promise<RemoteResult<MarkupPolicy[]>> =>
+  fetchRemote(`/logistics/markup-policies/${qs(params)}`, fallback);
+
+export const createMarkupPolicy = (
+  payload: MarkupPolicyCreate
+): Promise<MarkupPolicy> =>
+  fetchMutation("/logistics/markup-policies/", "Could not create the policy", {
+    method: "POST",
+    body: payload,
+  });
+
+export const updateMarkupPolicy = (
+  id: string,
+  payload: Partial<MarkupPolicyCreate>
+): Promise<MarkupPolicy> =>
+  fetchMutation(
+    `/logistics/markup-policies/${encodeURIComponent(id)}/`,
+    "Could not update the policy",
+    { method: "PATCH", body: payload }
+  );
+
+export const deleteMarkupPolicy = (id: string): Promise<void> =>
+  fetchMutation(
+    `/logistics/markup-policies/${encodeURIComponent(id)}/`,
+    "Could not delete the policy",
+    { method: "DELETE" }
+  );
+
 // ---- Reference & admin -----------------------------------------------------
 
 export const getReferenceData = (
@@ -313,15 +505,23 @@ export type {
   AdminMetrics,
   AirBookingCreate,
   AppNotificationDto,
+  AuditLog,
   Booking,
   BookingCreate,
   BookingDocument,
   BookingDocumentHub,
+  Carrier,
+  CarrierRateCreate,
   Invoice,
+  MarkupPolicy,
+  MarkupPolicyCreate,
   NotificationFeed,
   PublishedRate,
   Rate,
+  RateCounts,
   RateCreate,
   ReferenceData,
+  Schedule,
+  SubmissionRoute,
   Tracking,
 };
