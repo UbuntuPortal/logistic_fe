@@ -9,13 +9,15 @@ import {
 import {
   HomeIcon,
   ShipWheel,
-  SlidersHorizontalIcon,
-  MessageSquareText,
   ClipboardList,
   BadgeDollarSign,
   PercentSquare,
   Bell,
   LifeBuoy,
+  Building2,
+  CalendarDays,
+  ScrollText,
+  Percent,
 } from "lucide-react";
 import { DataStoreProvider } from "@/lib/logistics/store";
 import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
@@ -43,13 +45,15 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
         { name: "Markup Queue", icon: PercentSquare, href: "/admin/markup" },
       ],
     },
-    { name: "Notifications", icon: Bell, href: "/admin/notifications" },
-    { name: "Settings", icon: SlidersHorizontalIcon, href: "/admin/settings" },
+    { name: "Carriers", icon: Building2, href: "/admin/carriers" },
+    { name: "Schedules", icon: CalendarDays, href: "/admin/schedules" },
     {
-      name: "Help Center",
-      icon: MessageSquareText,
-      href: "/admin/help-center",
+      name: "Markup Policies",
+      icon: Percent,
+      href: "/admin/markup-policies",
     },
+    { name: "Audit Logs", icon: ScrollText, href: "/admin/audit-logs" },
+    { name: "Notifications", icon: Bell, href: "/admin/notifications" },
     { name: "Support", icon: LifeBuoy, href: "/admin/support" },
   ];
 
