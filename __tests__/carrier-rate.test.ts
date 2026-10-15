@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 
 import {
   carrierRateFromDto,
@@ -214,5 +216,64 @@ describe("auditLogsFromDtos", () => {
     ]);
     expect(logs[0].action).toBe("rate.publish");
     expect(logs[0].after).toEqual({ published: true });
+  });
+});
+
+// The runtime adapters strip the margin, but a carrier component could still
+// reach for it by name — reading `rate.markupPct` off a value whose type no
+// longer promises it, or importing a wire field. This is the source-level guard
+// the same way `no-invented-pricing.test.ts` guards pricing: the type is not
+// enough, because `markupPct?` is optional and reads as `undefined` rather than
+// failing to compile.
+
+const CARRIER_COMPONENT_ROOT = join(
+  process.cwd(),
+  "components",
+  "logistics",
+  "carrier"
+);
+
+const walkTsx = (dir: string): string[] =>
+  readdirSync(dir).flatMap(entry => {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) return walkTsx(full);
+    return full.endsWith(".tsx") ? [full] : [];
+  });
+
+/**
+ * Match against code only. The prose in these components names the fields it is
+ * deliberately not using ("strips `sellRate` / `markupPct`"), and a guard that
+ * cannot tell a warning from a violation would force those warnings out.
+ */
+const codeOf = (file: string) =>
+  readFileSync(file, "utf-8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "");
+
+describe("carrier UI never renders the margin", () => {
+  const files = walkTsx(CARRIER_COMPONENT_ROOT);
+
+  it("finds the carrier components it is meant to be checking", () => {
+    expect(files.length).toBeGreaterThan(3);
+  });
+
+  it("no carrier component references a margin field", () => {
+    // `markupPct` / `sellRate` are the model names; the snake_case forms are the
+    // wire names a component could import from contracts by mistake.
+    const offenders = files.filter(file =>
+      /\b(?:markupPct|sellRate|markup_pct|sell_rate|markupAmount|markup_amount)\b/.test(
+        codeOf(file)
+      )
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("no carrier component renders a booking total (the customer's price)", () => {
+    // `booking.total` is what the customer pays and therefore encodes the
+    // margin. A carrier sees routes and cargo, never this figure.
+    const offenders = files.filter(file =>
+      /\b(?:b|booking)\.total\b/.test(codeOf(file))
+    );
+    expect(offenders).toEqual([]);
   });
 });

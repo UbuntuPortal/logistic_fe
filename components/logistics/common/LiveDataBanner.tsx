@@ -6,15 +6,17 @@
 import { Info, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { useStore } from "@/lib/logistics/store";
-
-type SampleDomain = "bookings" | "rates" | "payments" | "notifications";
+import { useStore, type SampleDomain } from "@/lib/logistics/store";
 
 const MESSAGES: Record<SampleDomain, string> = {
   bookings: "bookings",
   rates: "rates",
   payments: "invoices",
   notifications: "notifications",
+  schedules: "schedules",
+  carriers: "carriers",
+  policies: "markup policies",
+  audit: "audit logs",
 };
 
 export function LiveDataBanner({
