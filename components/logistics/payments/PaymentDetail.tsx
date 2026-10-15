@@ -17,9 +17,12 @@ import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
 import { usd2 } from "@/lib/logistics/format";
 import { generateInvoice } from "@/lib/logistics/pdf/invoice";
 import { SUPPORT } from "@/lib/logistics/constants";
-import { money } from "@/lib/logistics/adapters";
-import { payBooking, LogisticsApiError } from "@/lib/logistics/services";
-import { useInvoice } from "@/lib/logistics/useLogisticsHydrate";
+import {
+  payBooking,
+  invoicePdfUrl,
+  LogisticsApiError,
+} from "@/lib/logistics/services";
+import { useCheckout } from "@/lib/logistics/useLogisticsHydrate";
 
 export default function PaymentPage({ bookingId }: { bookingId: string }) {
   const { bookings, addNotification, markPaid, advanceStage } = useStore();
@@ -31,9 +34,9 @@ export default function PaymentPage({ bookingId }: { bookingId: string }) {
     "summary"
   );
   const [invoiceRef, setInvoiceRef] = useState("");
-  // The platform issues the invoice for a live booking, and its amount and bank
-  // details supersede the local surcharge table.
-  const { data: invoice } = useInvoice(bookingId);
+  // The platform issues the invoice for a live booking; its amount due, invoice
+  // number and bank details supersede the local surcharge table.
+  const { data: checkout } = useCheckout(bookingId);
 
   if (!booking) {
     return (
@@ -46,7 +49,10 @@ export default function PaymentPage({ bookingId }: { bookingId: string }) {
     );
   }
 
-  const surcharges = {
+  // A local fixture, shown only for records with no platform counterpart. A
+  // live booking's money comes from checkout, or the hydrated booking, and is
+  // never mixed with these invented surcharge lines.
+  const localSurcharges = {
     thcOrigin: 150,
     thcDest: 125,
     bl: 75,
@@ -54,26 +60,38 @@ export default function PaymentPage({ bookingId }: { bookingId: string }) {
     baf: 85,
     caf: 45,
   };
-  const sub = Object.values(surcharges).reduce((s, v) => s + v, 0);
-  // The invoice is the amount actually due; the local breakdown is only used
-  // when the platform has not issued one.
+  const localSub = Object.values(localSurcharges).reduce((s, v) => s + v, 0);
   const localTotal =
     booking.baseFreight +
-    sub +
+    localSub +
     Math.round((booking.baseFreight * booking.markupPct) / 100);
-  const total = invoice ? money(invoice.amount) : localTotal;
+
+  // The amount actually due: the platform's invoice when it answered, else the
+  // hydrated booking's own total (a live booking), else the local fixture.
+  const total =
+    checkout?.amountDue ?? (booking.live ? booking.total : localTotal);
+  // Split the authoritative total into freight and surcharges so the two lines
+  // always add up to it. Only used for live bookings.
+  const liveFees = checkout ? checkout.surcharges : booking.surcharges;
+  const liveFreight = Math.max(0, total - liveFees);
+  const bank = checkout?.bank ?? {
+    bank: "Ubuntu Trust Bank",
+    account: "2026-4471-882",
+    swift: "UBNTNGLA",
+    reference: booking.ref,
+  };
 
   const pay = async () => {
     setStage("processing");
-    let ref =
-      invoice?.ref ?? `INV-${booking.ref.replace(/\D/g, "").padStart(8, "0")}`;
+    const ref =
+      checkout?.invoiceRef ??
+      `INV-${booking.ref.replace(/\D/g, "").padStart(8, "0")}`;
 
     if (booking.live) {
       // The platform records the payment and confirms the booking server-side.
       // It is idempotent, so a double-click cannot charge twice.
       try {
         const res = await payBooking(booking.ref, "wallet");
-        ref = invoice?.ref ?? ref;
         markPaid(booking.ref);
         setInvoiceRef(ref);
         setStage("success");
@@ -144,23 +162,49 @@ export default function PaymentPage({ bookingId }: { bookingId: string }) {
               </div>
 
               <div className="mt-5 space-y-2 text-sm">
-                <Row
-                  k="All-inclusive ocean freight"
-                  v={usd2(
-                    booking.baseFreight +
-                      Math.round(
-                        (booking.baseFreight * booking.markupPct) / 100
-                      )
-                  )}
-                />
-                <Row
-                  k="Terminal handling (origin & destination)"
-                  v={usd2(surcharges.thcOrigin + surcharges.thcDest)}
-                />
-                <Row k="Documentation (B/L)" v={usd2(surcharges.bl)} />
-                <Row k="ISPS security surcharge" v={usd2(surcharges.isps)} />
-                <Row k="Bunker adjustment (BAF)" v={usd2(surcharges.baf)} />
-                <Row k="Currency adjustment (CAF)" v={usd2(surcharges.caf)} />
+                {booking.live ? (
+                  <>
+                    <Row
+                      k="All-inclusive ocean freight"
+                      v={usd2(liveFreight)}
+                    />
+                    <Row
+                      k="Surcharges (THC, B/L, ISPS, BAF, CAF)"
+                      v={usd2(liveFees)}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Row
+                      k="All-inclusive ocean freight"
+                      v={usd2(
+                        booking.baseFreight +
+                          Math.round(
+                            (booking.baseFreight * booking.markupPct) / 100
+                          )
+                      )}
+                    />
+                    <Row
+                      k="Terminal handling (origin & destination)"
+                      v={usd2(
+                        localSurcharges.thcOrigin + localSurcharges.thcDest
+                      )}
+                    />
+                    <Row k="Documentation (B/L)" v={usd2(localSurcharges.bl)} />
+                    <Row
+                      k="ISPS security surcharge"
+                      v={usd2(localSurcharges.isps)}
+                    />
+                    <Row
+                      k="Bunker adjustment (BAF)"
+                      v={usd2(localSurcharges.baf)}
+                    />
+                    <Row
+                      k="Currency adjustment (CAF)"
+                      v={usd2(localSurcharges.caf)}
+                    />
+                  </>
+                )}
                 <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-base font-black text-foreground">
                   <span>Total due</span>
                   <span>{usd2(total)}</span>
@@ -195,10 +239,10 @@ export default function PaymentPage({ bookingId }: { bookingId: string }) {
                 <Building className="h-4 w-4 text-primary" /> Bank transfer
               </div>
               <div className="mt-3 space-y-1.5 text-xs">
-                <BankRow k="Bank" v="Ubuntu Trust Bank" />
-                <BankRow k="Account" v="2026-4471-882" />
-                <BankRow k="SWIFT" v="UBNTNGLA" />
-                <BankRow k="Reference" v={booking.ref} />
+                <BankRow k="Bank" v={bank.bank} />
+                <BankRow k="Account" v={bank.account} />
+                <BankRow k="SWIFT" v={bank.swift} />
+                <BankRow k="Reference" v={bank.reference} />
               </div>
             </div>
 
@@ -235,7 +279,13 @@ export default function PaymentPage({ bookingId }: { bookingId: string }) {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
               onClick={() => {
-                generateInvoice(booking);
+                // Live invoices are rendered by the platform's finance team; a
+                // locally-drawn PDF would carry the wrong number and layout.
+                if (booking.live) {
+                  window.open(invoicePdfUrl(invoiceRef), "_blank", "noopener");
+                } else {
+                  generateInvoice(booking);
+                }
                 toast.success("Invoice downloaded");
               }}
               className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold hover:border-primary"

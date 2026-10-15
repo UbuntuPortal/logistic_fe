@@ -18,6 +18,7 @@ import type {
   AppNotificationDto,
   AuditLog,
   Booking,
+  BookingCheckout,
   BookingCreate,
   BookingDocument,
   BookingDocumentHub,
@@ -258,8 +259,8 @@ export const recordCarrierSubmission = (
 /** Issues the invoice and returns the amount due plus bank details. */
 export const checkout = (
   ref: string,
-  fallback: Invoice | null
-): Promise<RemoteResult<Invoice | null>> =>
+  fallback: BookingCheckout | null
+): Promise<RemoteResult<BookingCheckout | null>> =>
   fetchRemote(
     `/logistics/bookings/${encodeURIComponent(ref)}/checkout`,
     fallback
@@ -507,6 +508,7 @@ export type {
   AppNotificationDto,
   AuditLog,
   Booking,
+  BookingCheckout,
   BookingCreate,
   BookingDocument,
   BookingDocumentHub,

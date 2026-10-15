@@ -160,6 +160,37 @@ export interface Invoice {
   pdf_url: string | null;
 }
 
+/**
+ * `GET /logistics/bookings/{ref}/checkout` — the customer's real invoice for one
+ * booking. This is a *different* shape from the invoice list: the reference is
+ * `invoice_ref` (not `ref`), the amount is `amount_due` (not `amount`) and the
+ * status is `invoice_status` (not `status`). The guide calls those three out as
+ * traps (step 12); reading `amount` here silently yields `$0.00`.
+ *
+ * The call creates the invoice on first use, so the number is stable and finance
+ * owns it — never invent one in the browser.
+ */
+export interface BookingCheckout {
+  booking_ref: string;
+  invoice_ref: string;
+  currency: string;
+  base_freight: string;
+  surcharges: string;
+  markup_pct: string;
+  markup_amount: string;
+  total: string;
+  amount_due: string;
+  payment_status: "unpaid" | "paid";
+  invoice_status: "pending" | "paid";
+  split?: { ubuntu_earns: string; carrier_receives: string };
+  bank_transfer?: {
+    bank: string;
+    account: string;
+    swift: string;
+    reference: string;
+  };
+}
+
 export interface BookingDocumentHub {
   booking_ref: string;
   unlocked: boolean;
