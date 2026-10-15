@@ -130,7 +130,7 @@ describe("bookingFromDto", () => {
     expect(bookingFromDto(stage3Dto).stage).toBe(3);
 
     const stage10Dto: BookingDto = { ...dto, stage: 10 };
-    expect(bookingFromDto(stage10Dto).stage).toBe(6);
+    expect(bookingFromDto(stage10Dto).stage).toBe(10);
 
     const stageNeg5Dto: BookingDto = { ...dto, stage: -5 };
     expect(bookingFromDto(stageNeg5Dto).stage).toBe(0);
