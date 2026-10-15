@@ -104,6 +104,9 @@ function LoginContent() {
       beneficial_cargo_owner: "/bco",
       logistics_service_provider: "/lsp",
       freight_forwarder: "/ff",
+      carrier: "/carrier",
+      admin: "/admin",
+      ubuntu_admin: "/admin",
     };
 
     const redirectPath = roleRedirectMap[role];
