@@ -236,16 +236,16 @@ Carrier UI rules (from guide step 22/23/24/25):
 
 Add to `app/(dashboard)/admin/*` + `components/logistics/admin/*`.
 
-| Page                  | Route                    | Component                   | Endpoints / actions                                                                                         |
-| --------------------- | ------------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Carriers              | `/admin/carriers`        | `admin/AdminCarriers`       | `GET /logistics/carriers/`; `POST …/{id}/advance-stage/` (forward-only). No create-CRM form (no endpoint).  |
-| Schedules             | `/admin/schedules`       | `admin/AdminSchedules`      | `GET /logistics/schedules/`; schedule submit/publish is admin-only over HTTP — wire only what is confirmed. |
-| Markup policies       | `/admin/markup-policies` | `admin/AdminMarkupPolicies` | CRUD `/logistics/markup-policies/`. **Leave commodity blank** (inert, per §1.3).                            |
-| Audit logs            | `/admin/audit-logs`      | `admin/AdminAuditLogs`      | `GET /logistics/audit-logs/`                                                                                |
-| Sync from hub         | on `/admin/rates`        | action in `AdminRates`      | `POST /logistics/rates/sync-from-hub/` — label as stub until Hub credentials exist                          |
-| Bulk suggested markup | on `/admin/markup`       | action in `AdminMarkup`     | `POST /logistics/rates/apply-suggested-markup/`                                                             |
-| Support               | `/admin/support`         | reuse `support/SupportPage` | static/known content                                                                                        |
-| Users                 | `/admin/users`           | `admin/AdminUsers`          | **No backend** — see §9                                                                                     |
+| Page                  | Route                    | Component                   | Endpoints / actions                                                                                                                                        |
+| --------------------- | ------------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Carriers              | `/admin/carriers`        | `admin/AdminCarriers`       | `GET /logistics/carriers/`; `POST …/{id}/advance-stage/` (forward-only). No create-CRM form (no endpoint).                                                 |
+| Schedules             | `/admin/schedules`       | `admin/AdminSchedules`      | `GET /logistics/schedules/` — **read-only**: the platform exposes a schedule detail route but no admin publish/approve/submit action (`…/publish/` → 404). |
+| Markup policies       | `/admin/markup-policies` | `admin/AdminMarkupPolicies` | CRUD `/logistics/markup-policies/`. **Leave commodity blank** (inert, per §1.3).                                                                           |
+| Audit logs            | `/admin/audit-logs`      | `admin/AdminAuditLogs`      | `GET /logistics/audit-logs/`                                                                                                                               |
+| Sync from hub         | on `/admin/rates`        | action in `AdminRates`      | `POST /logistics/rates/sync-from-hub/` — label as stub until Hub credentials exist                                                                         |
+| Bulk suggested markup | on `/admin/markup`       | action in `AdminMarkup`     | `POST /logistics/rates/apply-suggested-markup/`                                                                                                            |
+| Support               | `/admin/support`         | reuse `support/SupportPage` | static/known content                                                                                                                                       |
+| Users                 | `/admin/users`           | `admin/AdminUsers`          | **No backend** — see §9                                                                                                                                    |
 
 Rate pipeline (the critical path): `AdminRates` must hydrate via
 **`listRates`**, not `searchRates`, so `pending`/`approved`/`rejected`/expired
@@ -259,6 +259,12 @@ supply MBL, record carrier submission, view submission route. Use
 `issueDocument` (exists), `releaseDocument`, `supplyMbl`,
 `recordCarrierSubmission`, `getSubmissionRoute` (all added in Phase 0). **Do not
 expose `advance-stage`** to any operability screen (operator-only escape hatch).
+
+> Fixed in this pass: hydration never set `live: true` on a booking (the rates
+> branches did), so every `booking.live` gate — real payment, platform document
+> fetch, and the new admin actions — was dead. The bookings list and detail
+> branches now tag `live: true`, and the carrier/admin accept/reject merge paths
+> preserve it. `seedBookings` is empty, so there is no sample record to confuse.
 
 ---
 
@@ -314,10 +320,11 @@ it in a working state).
 
 ## 11. Verification checklist
 
-- [ ] `npx tsc --noEmit` clean
-- [ ] `pnpm test` green (existing 93 tests + new)
-- [ ] `pnpm lint` clean
-- [ ] `npx next build` compiles
+- [x] `npx tsc --noEmit` clean
+- [x] `npx vitest run` green (117 tests — 93 baseline + carrier/admin coverage)
+- [x] `npx next lint` clean
+- [x] `npx next build` compiles (all `/carrier/*` and new `/admin/*` routes
+      emitted)
 - [ ] Carrier login lands on `/carrier`; `/carrier/*` is role-gated
 - [ ] `GET /logistics/rates/` returns only the carrier's own rates; **no
       `sell_rate` / `markup_pct` in the UI or store**
@@ -327,7 +334,7 @@ it in a working state).
 - [ ] Admin rate queue shows `pending` with net rate; approve → markup → publish
       succeeds; publish is refused without markup
 - [ ] Carrier/admin pages show `LiveDataBanner` when `sample` is set
-- [ ] No new local fixture for prices, carriers, vessels, or schedules
+- [x] No new local fixture for prices, carriers, vessels, or schedules
 
 ## 12. Open items to confirm against a live API before coding the dependent UI
 
@@ -356,6 +363,10 @@ it in a working state).
 | `rates/{id}/unpublish/`         | 403        | Exists.                                                                                                        |
 | `carriers/integration`          | 403        | Route exists (still a stub — key not persisted).                                                               |
 | `carriers/{id}/advance-stage/`  | 403        | Exists.                                                                                                        |
+| `schedules/{id}/`               | 403        | Detail route exists.                                                                                           |
+| `schedules/{id}/publish/`       | **404**    | **Does not exist.** No admin publish/approve/submit action for schedules — Admin schedules is **read-only**.   |
+| `schedules/{id}/approve/`       | **404**    | Does not exist.                                                                                                |
+| `schedules/{id}/submit/`        | **404**    | Does not exist.                                                                                                |
 
 Still to confirm with a real carrier token (cannot be probed anonymously):
 
