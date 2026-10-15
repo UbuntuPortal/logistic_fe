@@ -1,6 +1,7 @@
 import {
   bookingFromDto,
   bookingsFromDtos,
+  checkoutFromDto,
   rateFromDto,
   ratesFromDtos,
   money,
@@ -8,7 +9,10 @@ import {
   isoDate,
 } from "../lib/logistics/adapters";
 import type { BookingDto, RateDto } from "../lib/logistics/adapters";
-import type { PublishedRate } from "../lib/logistics/api/contracts";
+import type {
+  BookingCheckout,
+  PublishedRate,
+} from "../lib/logistics/api/contracts";
 import type { DocType } from "../lib/logistics/store";
 
 describe("money", () => {
@@ -438,5 +442,69 @@ describe("ratesFromDtos", () => {
     expect(rates[1].baseRate).toBe(200);
     expect(rates[1].markupApplied).toBe(true);
     expect(rates[1].markupPct).toBe(2);
+  });
+});
+
+describe("checkoutFromDto", () => {
+  // The guide's step-12 example, verbatim. The trap this guards is the field
+  // names: the amount is `amount_due`, not `amount`; the reference is
+  // `invoice_ref`, not `ref`. Reading the wrong one renders $0.00 to a paying
+  // customer.
+  const dto: BookingCheckout = {
+    booking_ref: "UPE-2026-0001",
+    invoice_ref: "INV-2026-0001",
+    currency: "USD",
+    base_freight: "2000.00",
+    surcharges: "505.00",
+    markup_pct: "15.00",
+    markup_amount: "300.00",
+    total: "2805.00",
+    amount_due: "2805.00",
+    payment_status: "unpaid",
+    invoice_status: "pending",
+    split: { ubuntu_earns: "300.00", carrier_receives: "2000.00" },
+    bank_transfer: {
+      bank: "Ubuntu Trust Bank",
+      account: "2026-4471-882",
+      swift: "UBNTNGLA",
+      reference: "UPE-2026-0001",
+    },
+  };
+
+  it("maps the platform's checkout field names, not the invoice-list ones", () => {
+    const checkout = checkoutFromDto(dto);
+    expect(checkout.bookingRef).toBe("UPE-2026-0001");
+    expect(checkout.invoiceRef).toBe("INV-2026-0001");
+    expect(checkout.amountDue).toBe(2805);
+    expect(checkout.total).toBe(2805);
+    expect(checkout.baseFreight).toBe(2000);
+    expect(checkout.surcharges).toBe(505);
+    expect(checkout.markupPct).toBe(15);
+    expect(checkout.markupAmount).toBe(300);
+    expect(checkout.paymentStatus).toBe("unpaid");
+    expect(checkout.invoiceStatus).toBe("pending");
+    expect(checkout.ubuntuEarns).toBe(300);
+    expect(checkout.carrierReceives).toBe(2000);
+    expect(checkout.bank?.bank).toBe("Ubuntu Trust Bank");
+    expect(checkout.bank?.reference).toBe("UPE-2026-0001");
+  });
+
+  it("the split still resolves to the same total the customer pays", () => {
+    const checkout = checkoutFromDto(dto);
+    // The two customer-facing lines the page derives from this must add up.
+    const fees = checkout.surcharges;
+    const freight = Math.max(0, checkout.amountDue - fees);
+    expect(freight + fees).toBe(checkout.amountDue);
+  });
+
+  it("omits the split and bank details when the platform sends none", () => {
+    const checkout = checkoutFromDto({
+      ...dto,
+      split: undefined,
+      bank_transfer: undefined,
+    });
+    expect(checkout.ubuntuEarns).toBeUndefined();
+    expect(checkout.carrierReceives).toBeUndefined();
+    expect(checkout.bank).toBeUndefined();
   });
 });

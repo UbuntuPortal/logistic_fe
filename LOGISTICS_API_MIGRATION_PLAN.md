@@ -151,8 +151,8 @@ level (see P0):
 - Admin: `rates`, `markup`, `page` (overview), `bookings`, `bookings/[ref]`,
   `notifications`
 
-One-off resource hooks: `useDocuments`, `useTracking`, `useInvoice`, consumed by
-`components/logistics/tracking/Tracking.tsx` and
+One-off resource hooks: `useDocuments`, `useTracking`, `useCheckout`, consumed
+by `components/logistics/tracking/Tracking.tsx` and
 `components/logistics/payments/PaymentDetail.tsx`.
 
 ### Write paths wired in 8 components

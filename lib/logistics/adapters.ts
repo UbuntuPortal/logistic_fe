@@ -6,6 +6,7 @@
 // parsed to a number exactly once, here. Same for counts and weights.
 
 import type {
+  BookingCheckout,
   BookingDocumentHub,
   Invoice,
   PublishedRate,
@@ -255,6 +256,53 @@ export const paymentsFromInvoices = (invoices: Invoice[]): Payment[] =>
     paidAt: inv.paid_at ?? undefined,
     pdfUrl: inv.pdf_url ?? undefined,
   }));
+
+/**
+ * `GET /logistics/bookings/{ref}/checkout` in the store's camelCase shape.
+ *
+ * The payment page renders money straight from this — the platform's numbers,
+ * never a local surcharge table — so the field mapping lives in one place and is
+ * unit-tested against the guide's example payload.
+ */
+export interface CheckoutView {
+  bookingRef: string;
+  invoiceRef: string;
+  currency: string;
+  baseFreight: number;
+  surcharges: number;
+  markupPct: number;
+  markupAmount: number;
+  total: number;
+  amountDue: number;
+  paymentStatus: "paid" | "unpaid";
+  invoiceStatus: "pending" | "paid";
+  ubuntuEarns?: number;
+  carrierReceives?: number;
+  bank?: { bank: string; account: string; swift: string; reference: string };
+}
+
+export const checkoutFromDto = (dto: BookingCheckout): CheckoutView => ({
+  bookingRef: dto.booking_ref,
+  invoiceRef: dto.invoice_ref,
+  currency: dto.currency ?? "USD",
+  baseFreight: money(dto.base_freight),
+  surcharges: money(dto.surcharges),
+  markupPct: num(dto.markup_pct, 0),
+  markupAmount: money(dto.markup_amount),
+  total: money(dto.total),
+  amountDue: money(dto.amount_due),
+  paymentStatus: dto.payment_status === "paid" ? "paid" : "unpaid",
+  invoiceStatus: dto.invoice_status === "paid" ? "paid" : "pending",
+  ubuntuEarns:
+    dto.split?.ubuntu_earns === undefined
+      ? undefined
+      : money(dto.split.ubuntu_earns),
+  carrierReceives:
+    dto.split?.carrier_receives === undefined
+      ? undefined
+      : money(dto.split.carrier_receives),
+  bank: dto.bank_transfer,
+});
 
 // ---- Documents -------------------------------------------------------------
 

@@ -9,12 +9,14 @@ import {
   bookingsFromDtos,
   carrierRatesFromDtos,
   carriersFromDtos,
+  checkoutFromDto,
   documentHubFromDto,
   markupPoliciesFromDtos,
   paymentsFromInvoices,
   rateFromDto,
   schedulesFromDtos,
   trackingFromDto,
+  type CheckoutView,
   type DocumentHub,
   type TrackingView,
 } from "./adapters";
@@ -38,7 +40,6 @@ import {
 import { referenceFromDto } from "./reference";
 import type {
   AdminMetrics,
-  Invoice,
   PublishedRate,
   ReferenceData as ReferenceDataDto,
 } from "./api/contracts";
@@ -377,11 +378,18 @@ export const useTracking = (trackingId: string) =>
     [trackingId]
   );
 
-/** The invoice issued for a booking, with the amount due and bank details. */
-export const useInvoice = (ref: string) =>
-  useLogisticsResource<Invoice | null>(
+/**
+ * The real invoice for a booking: `GET /logistics/bookings/{ref}/checkout`.
+ * Returns the amount due, the finance-owned invoice number and the bank
+ * details. The endpoint creates the invoice on first call, so the number is
+ * stable — the page must never build one locally.
+ */
+export const useCheckout = (ref: string) =>
+  useLogisticsResource<CheckoutView | null>(
     () =>
-      checkout(ref, null).then(({ data, sample }) => (sample ? null : data)),
+      checkout(ref, null).then(({ data, sample }) =>
+        sample || !data ? null : checkoutFromDto(data)
+      ),
     [ref]
   );
 
@@ -414,4 +422,4 @@ export type {
   Rate,
   Schedule,
 };
-export type { DocumentHub, TrackingView } from "./adapters";
+export type { CheckoutView, DocumentHub, TrackingView } from "./adapters";
