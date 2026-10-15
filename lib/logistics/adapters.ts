@@ -76,7 +76,7 @@ const STAGE_LABELS: string[] = [
 ];
 
 const clampStage = (stage: number): Stage =>
-  Math.max(0, Math.min(6, Math.round(stage))) as Stage;
+  Math.max(0, Math.min(10, Math.round(stage))) as Stage;
 
 /**
  * The carrier-submission counter is 0–2 (pending, submitted, accepted). A

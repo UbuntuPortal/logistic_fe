@@ -176,7 +176,8 @@ export default function BookingDetail({ id }: { id: string }) {
               Shipment status
             </div>
             <div className="mt-0.5 text-lg font-black text-foreground">
-              Stage {booking.stage + 1} of 7 · {STAGE_LABELS[booking.stage]}
+              Stage {booking.stage + 1} of {STAGE_LABELS.length} ·{" "}
+              {STAGE_LABELS[booking.stage]}
             </div>
           </div>
           {!isAdmin && (

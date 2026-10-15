@@ -35,14 +35,18 @@ export type BookingStatus =
 // 7-stage shipment tracker
 export const STAGE_LABELS = [
   "Booking Submitted",
-  "Admin Approved",
+  "Rate Under Review",
+  "Quote Pending",
+  "Awaiting Payment",
   "Payment Received",
-  "Carrier Submitted",
   "Carrier Accepted",
   "In Transit",
+  "Arrived at Port",
+  "Documents Pending",
   "Delivered",
+  "Cancelled",
 ] as const;
-export type Stage = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type Stage = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export type StageEvent = { stage: Stage; note: string; at: string; by: string };
 
@@ -679,13 +683,17 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
             if (b.ref !== ref) return b;
             const now = new Date().toISOString();
             const statusMap: Record<Stage, BookingStatus> = {
-              0: "PENDING MARKUP",
-              1: "CONFIRMED",
-              2: "CONFIRMED",
-              3: "CONFIRMED",
-              4: "LOADED",
-              5: "IN TRANSIT",
-              6: "DELIVERED",
+              0: "PENDING RATE",
+              1: "PENDING MARKUP",
+              2: "PENDING QUOTATION",
+              3: "AWAITING PAYMENT",
+              4: "CONFIRMED",
+              5: "LOADED",
+              6: "IN TRANSIT",
+              7: "AT PORT",
+              8: "PENDING DOCS",
+              9: "DELIVERED",
+              10: "CANCELLED",
             };
             if (stage === 3) {
               addNotif({
