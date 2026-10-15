@@ -123,20 +123,102 @@ export type Rate = {
   transitDays: number;
   includedServices: string[];
   status: RateStatus;
+  /**
+   * The platform's status overlaid with the expiry date. Use this, not `status`,
+   * to render: `status` is the stored column and never says `expired`, while a
+   * `pending` rate stays `pending` on its expiry date.
+   */
+  effectiveStatus?: string;
   submittedBy: string; // email
   markupApplied: boolean;
-  /** Markup percentage the platform settled on (admin/carrier view only). */
+  /**
+   * Markup percentage the platform settled on. Admin view only — a carrier view
+   * strips this before the rate reaches the store (see `carrierRateFromDto`).
+   */
   markupPct?: number;
-  /** Absolute markup amount the platform settled on (admin/carrier view only). */
+  /** Absolute markup amount the platform settled on. Admin view only. */
   markupAmount?: number;
   createdAt: string;
   aiFlag?: { severity: "ok" | "warn" | "risk"; reason: string };
-  /** Admin/carrier view only — the platform's net rate behind the gross price. */
+  /** Admin view only — the platform's net rate behind the gross price. */
   netRate?: number;
-  /** The gross price a customer pays. */
+  /**
+   * The gross price a customer pays. Present for the customer and admin views;
+   * stripped for a carrier, because it encodes Ubuntu's margin.
+   */
   sellRate?: number;
+  /**
+   * True when the rate is approved, marked up, published and unexpired — i.e. a
+   * customer could book it right now. This is the flag the carrier portal
+   * renders.
+   */
+  isBookable?: boolean;
   daysUntilExpiry?: number;
   published?: boolean;
+  live?: boolean;
+};
+
+// ===== Schedule =====
+/** A sailing schedule row. `GET /logistics/schedules/`. */
+export type Schedule = {
+  id: string;
+  carrierId: string;
+  carrierName: string;
+  vesselId: string;
+  vesselName: string;
+  route: string;
+  pol: string;
+  polCode: string;
+  pod: string;
+  podCode: string;
+  departureDate: string;
+  arrivalDate: string;
+  transitDays: number;
+  status: string;
+  published: boolean;
+  live?: boolean;
+};
+
+// ===== Admin carrier =====
+/** A carrier record for the admin onboarding list. `GET /logistics/carriers/`. */
+export type AdminCarrier = {
+  id: string;
+  code: string;
+  name: string;
+  stage: string;
+  legalName?: string;
+  hq?: string;
+  region?: string;
+  scac?: string;
+  email?: string;
+  apiConnected?: boolean;
+  live?: boolean;
+};
+
+// ===== Markup policy =====
+export type MarkupPolicy = {
+  id: string;
+  carrier?: string;
+  carrierName?: string;
+  polCode?: string;
+  podCode?: string;
+  /** Inert on the current backend — leave blank, a rule with one never fires. */
+  commodity?: string;
+  pct: number;
+  priority?: number;
+  active?: boolean;
+  live?: boolean;
+};
+
+// ===== Audit log =====
+export type AuditLog = {
+  id: string;
+  actor: string;
+  action: string;
+  target?: string;
+  before?: unknown;
+  after?: unknown;
+  createdAt: string;
   live?: boolean;
 };
 
@@ -389,15 +471,24 @@ type StoreCtx = {
   setRates: React.Dispatch<React.SetStateAction<Rate[]>>;
   payments: Payment[];
   setPayments: React.Dispatch<React.SetStateAction<Payment[]>>;
+  /** Sailing schedules. Vessels are derived from these, never invented. */
+  schedules: Schedule[];
+  setSchedules: React.Dispatch<React.SetStateAction<Schedule[]>>;
+  /** Carrier records for the admin onboarding list. */
+  adminCarriers: AdminCarrier[];
+  setAdminCarriers: React.Dispatch<React.SetStateAction<AdminCarrier[]>>;
+  /** Markup rule engine. Admin only. */
+  markupPolicies: MarkupPolicy[];
+  setMarkupPolicies: React.Dispatch<React.SetStateAction<MarkupPolicy[]>>;
+  /** Audit trail. Admin only. */
+  auditLogs: AuditLog[];
+  setAuditLogs: React.Dispatch<React.SetStateAction<AuditLog[]>>;
   /**
    * True while the matching domain is showing seed data because the platform was
    * unreachable. Every surface that can render seeded rates must gate on this.
    */
-  sample: Record<"bookings" | "rates" | "payments" | "notifications", boolean>;
-  setSample: (
-    k: "bookings" | "rates" | "payments" | "notifications",
-    v: boolean
-  ) => void;
+  sample: Record<SampleDomain, boolean>;
+  setSample: (k: SampleDomain, v: boolean) => void;
   addBooking: (b: Booking) => void;
   addNotification: (
     n: Omit<AppNotification, "id" | "read" | "createdAt"> & {
@@ -425,6 +516,17 @@ type StoreCtx = {
 const StoreContext = createContext<StoreCtx | null>(null);
 let nextBookingSeq = 424;
 
+/** Domains that can fall back to seed data and must disclose it when they do. */
+export type SampleDomain =
+  | "bookings"
+  | "rates"
+  | "payments"
+  | "notifications"
+  | "schedules"
+  | "carriers"
+  | "policies"
+  | "audit";
+
 type SampleKeys = StoreCtx["sample"];
 
 const initialSample = (): SampleKeys => ({
@@ -432,6 +534,10 @@ const initialSample = (): SampleKeys => ({
   rates: true,
   payments: true,
   notifications: true,
+  schedules: true,
+  carriers: true,
+  policies: true,
+  audit: true,
 });
 
 export function DataStoreProvider({ children }: { children: ReactNode }) {
@@ -451,6 +557,10 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
     useState<ReferenceData>(EMPTY_REFERENCE_DATA);
   const [rates, setRates] = useState<Rate[]>(seedRates);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [adminCarriers, setAdminCarriers] = useState<AdminCarrier[]>([]);
+  const [markupPolicies, setMarkupPolicies] = useState<MarkupPolicy[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [sample, setSampleState] = useState<SampleKeys>(initialSample);
 
   // Seed data is only ever shown as a fallback, so the store key is re-read
@@ -501,6 +611,14 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
       setRates,
       payments,
       setPayments,
+      schedules,
+      setSchedules,
+      adminCarriers,
+      setAdminCarriers,
+      markupPolicies,
+      setMarkupPolicies,
+      auditLogs,
+      setAuditLogs,
       addBooking: b => setBookings(prev => [b, ...prev]),
       addNotification: addNotif,
       markRead: id =>
@@ -644,6 +762,10 @@ export function DataStoreProvider({ children }: { children: ReactNode }) {
       reference,
       rates,
       payments,
+      schedules,
+      adminCarriers,
+      markupPolicies,
+      auditLogs,
       setSample,
     ]
   );
