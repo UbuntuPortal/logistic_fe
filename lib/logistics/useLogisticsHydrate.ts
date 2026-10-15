@@ -154,7 +154,9 @@ export function useLogisticsHydrate(options: HydrateOptions = {}) {
     if (bookings) {
       tasks.push(
         listBookings([]).then(({ data, sample }) => {
-          store.setBookings(bookingsFromDtos(data));
+          store.setBookings(
+            bookingsFromDtos(data).map(b => ({ ...b, live: true }))
+          );
           store.setSample("bookings", sample);
         })
       );
@@ -164,7 +166,7 @@ export function useLogisticsHydrate(options: HydrateOptions = {}) {
       tasks.push(
         getBooking(bookingRef, null).then(({ data, sample }) => {
           if (!data) return;
-          const hydrated = bookingsFromDtos([data])[0];
+          const hydrated = { ...bookingsFromDtos([data])[0], live: true };
           // Merge rather than replace so locally-created bookings survive a
           // detail-page refresh.
           store.setBookings(prev => [
