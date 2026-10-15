@@ -127,6 +127,14 @@ export interface Booking {
   etd: string | null;
   eta: string | null;
   created_at: string;
+  /**
+   * How far the booking has been handed to the carrier: 0 pending, 1 submitted,
+   * 2 accepted. Returned by accept/reject and the booking detail; absent from
+   * the list serialization on some rows, so optional.
+   */
+  carrier_submission_stage?: number | null;
+  /** The carrier's Master Bill of Lading number, once supplied. */
+  mbl_number?: string | null;
 }
 
 export interface AirBookingCreate {

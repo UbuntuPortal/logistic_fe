@@ -54,7 +54,7 @@ export default function CarrierBookings() {
   const [reason, setReason] = useState("");
 
   const merge = (dto: Parameters<typeof bookingsFromDtos>[0][number]) => {
-    const updated = bookingsFromDtos([dto])[0];
+    const updated = { ...bookingsFromDtos([dto])[0], live: true };
     setBookings(prev => prev.map(b => (b.ref === updated.ref ? updated : b)));
   };
 

@@ -78,6 +78,8 @@ export type Booking = {
   hsCode?: string;
   trackingId?: string;
   carrierSubmissionStage?: 0 | 1 | 2;
+  /** The carrier's Master Bill of Lading number, once supplied. */
+  mblNumber?: string;
   quotationType?: "instant" | "quotation";
   /** True when this booking was hydrated from the booking platform. */
   live?: boolean;

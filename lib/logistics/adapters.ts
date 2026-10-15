@@ -77,6 +77,16 @@ const STAGE_LABELS: string[] = [
 const clampStage = (stage: number): Stage =>
   Math.max(0, Math.min(6, Math.round(stage))) as Stage;
 
+/**
+ * The carrier-submission counter is 0–2 (pending, submitted, accepted). A
+ * booking that has not reached this channel at all reports nothing, which the
+ * store reads as "pending".
+ */
+const clampCarrierStage = (stage: number | null | undefined): 0 | 1 | 2 =>
+  (stage === null || stage === undefined
+    ? 0
+    : Math.max(0, Math.min(2, Math.round(stage)))) as 0 | 1 | 2;
+
 // ---- Bookings --------------------------------------------------------------
 
 /**
@@ -136,6 +146,8 @@ export const bookingFromDto = (dto: BookingDto): Booking => {
     documents,
     trackingId: dto.tracking_id ?? undefined,
     commodity: dto.commodity ?? undefined,
+    carrierSubmissionStage: clampCarrierStage(dto.carrier_submission_stage),
+    mblNumber: dto.mbl_number ?? undefined,
   };
 
   return booking;
