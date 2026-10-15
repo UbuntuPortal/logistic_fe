@@ -1,16 +1,17 @@
 "use client";
 import { usePathname } from "next/navigation";
 
-export type LogisticsSection = "/bco" | "/ff" | "/admin";
+export type LogisticsSection = "/bco" | "/ff" | "/admin" | "/carrier";
 
 /**
  * The ported logistics modules are shared by every dashboard, so any internal
  * navigation has to be scoped to the section the user is currently in.
- * Returns "/bco", "/ff" or "/admin".
+ * Returns "/bco", "/ff", "/admin" or "/carrier".
  */
 export function useLogisticsBasePath(): LogisticsSection {
   const pathname = usePathname() ?? "";
   if (pathname.startsWith("/admin")) return "/admin";
+  if (pathname.startsWith("/carrier")) return "/carrier";
   if (pathname.startsWith("/ff")) return "/ff";
   return "/bco";
 }
@@ -30,7 +31,8 @@ export function useLogisticsHref(): (
   return href => {
     if (!href) return base;
     if (!href.startsWith("/")) return href;
-    if (href === "/" || /^\/(bco|ff|admin)(\/|$)/.test(href)) return href;
+    if (href === "/" || /^\/(bco|ff|admin|carrier)(\/|$)/.test(href))
+      return href;
     return `${base}${href}`;
   };
 }

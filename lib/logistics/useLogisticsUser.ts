@@ -47,12 +47,20 @@ export function useLogisticsUser(): {
   const sessionUser = session?.user;
   const hasIdentity = Boolean(sessionUser || profile);
 
-  const rawRole =
-    profile?.role ??
-    sessionUser?.role ??
-    (pathname?.startsWith("/bco")
-      ? "beneficial_cargo_owner"
-      : "freight_forwarder");
+  // Path-derived fallback role, used only when neither the session nor the
+  // profile carries one. Keep it in step with the sections in
+  // `useLogisticsBasePath` so a carrier does not render as a forwarder.
+  const pathRole = pathname?.startsWith("/bco")
+    ? "beneficial_cargo_owner"
+    : pathname?.startsWith("/carrier")
+      ? "carrier"
+      : pathname?.startsWith("/admin")
+        ? "admin"
+        : pathname?.startsWith("/lsp")
+          ? "logistics_service_provider"
+          : "freight_forwarder";
+
+  const rawRole = profile?.role ?? sessionUser?.role ?? pathRole;
   const role = ROLE_MAP[String(rawRole ?? "").toLowerCase()] ?? "cargo_owner";
 
   const email =
