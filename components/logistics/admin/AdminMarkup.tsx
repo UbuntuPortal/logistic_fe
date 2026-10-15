@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Wand2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,11 @@ import { StatusBadge } from "@/components/logistics/common/StatusBadge";
 import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
 import { useStore, type Rate } from "@/lib/logistics/store";
 import { usd } from "@/lib/logistics/format";
-import { applyRateMarkup, LogisticsApiError } from "@/lib/logistics/services";
+import {
+  applyRateMarkup,
+  applySuggestedMarkup,
+  LogisticsApiError,
+} from "@/lib/logistics/services";
 
 /**
  * The platform applies markup to a *rate*, not to a booking: an approved rate
@@ -19,7 +24,7 @@ import { applyRateMarkup, LogisticsApiError } from "@/lib/logistics/services";
  * the rate they were created against. This screen is therefore the queue of
  * approved rates that still need a markup decision.
  */
-export default function AdminMarkup() {
+export default function AdminMarkup({ onRefresh }: { onRefresh?: () => void }) {
   const { rates, updateRate } = useStore();
 
   const pending = useMemo(
@@ -32,6 +37,7 @@ export default function AdminMarkup() {
   const rate = rates.find(r => r.id === active);
   const [pct, setPct] = useState(5);
   const [saving, setSaving] = useState(false);
+  const [bulking, setBulking] = useState(false);
 
   const net = rate?.netRate ?? rate?.baseRate ?? 0;
   const earn = Math.round((net * pct) / 100);
@@ -40,6 +46,29 @@ export default function AdminMarkup() {
   const open = (id: string) => {
     setActive(id);
     setPct(5);
+  };
+
+  // Let the platform's rule engine decide the percentage for the whole queue,
+  // then re-pull the rates so every row reflects the server's numbers.
+  const applyAll = async () => {
+    setBulking(true);
+    try {
+      const result = await applySuggestedMarkup();
+      toast.success(
+        `Applied the suggested markup to ${result.updated} rate${
+          result.updated === 1 ? "" : "s"
+        }`
+      );
+      onRefresh?.();
+    } catch (err) {
+      toast.error(
+        err instanceof LogisticsApiError
+          ? err.message
+          : "Could not apply the suggested markup"
+      );
+    } finally {
+      setBulking(false);
+    }
   };
 
   const release = async () => {
@@ -75,16 +104,31 @@ export default function AdminMarkup() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 lg:px-8">
-      <div>
-        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Admin / Markup
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Admin / Markup
+          </div>
+          <h1 className="mt-1 text-2xl font-black text-foreground">
+            Markup Engine
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Apply markup to approved rates before they are published to
+            customers.
+          </p>
         </div>
-        <h1 className="mt-1 text-2xl font-black text-foreground">
-          Markup Engine
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Apply markup to approved rates before they are published to customers.
-        </p>
+        {pending.length > 0 && (
+          <button
+            onClick={applyAll}
+            disabled={bulking}
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-purple-gradient px-4 text-sm font-bold text-white shadow-elevated disabled:opacity-60"
+          >
+            <Wand2 className="h-4 w-4" />
+            {bulking
+              ? "Applying…"
+              : `Apply suggested to all (${pending.length})`}
+          </button>
+        )}
       </div>
 
       <LiveDataBanner domain="rates" />
@@ -247,7 +291,9 @@ function Row({
           <div className="font-mono text-xs font-bold text-primary">
             {rate.id}
           </div>
-          <StatusBadge tone={tone}>{rate.status}</StatusBadge>
+          <StatusBadge tone={tone}>
+            {rate.effectiveStatus ?? rate.status}
+          </StatusBadge>
         </div>
         <div className="mt-1 font-bold text-foreground">
           {rate.carrierName} · {rate.pol} → {rate.pod}
