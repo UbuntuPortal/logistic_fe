@@ -13,8 +13,6 @@ import {
   CalendarClock,
   Container,
   PlugZap,
-  SlidersHorizontalIcon,
-  MessageSquareText,
   LifeBuoy,
 } from "lucide-react";
 import { DataStoreProvider } from "@/lib/logistics/store";
@@ -37,16 +35,6 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
     { name: "Schedules", icon: CalendarClock, href: "/carrier/schedules" },
     { name: "Vessels", icon: Container, href: "/carrier/vessels" },
     { name: "Integration", icon: PlugZap, href: "/carrier/integration" },
-    {
-      name: "Settings",
-      icon: SlidersHorizontalIcon,
-      href: "/carrier/settings",
-    },
-    {
-      name: "Help Center",
-      icon: MessageSquareText,
-      href: "/carrier/help-center",
-    },
     { name: "Support", icon: LifeBuoy, href: "/carrier/support" },
   ];
 
