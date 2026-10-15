@@ -52,8 +52,10 @@ export default function DocumentsPage() {
   const [uploading, setUploading] = useState<string | null>(null);
 
   const rows = useMemo(() => {
+    // The platform scopes bookings to the caller, so hydrated rows carry no
+    // shipper email. Only locally-created bookings are filtered by owner.
     const mine = user?.email
-      ? bookings.filter(b => b.shipperEmail === user.email)
+      ? bookings.filter(b => !b.shipperEmail || b.shipperEmail === user.email)
       : bookings;
     return mine.flatMap(b =>
       (Object.keys(b.documents) as DocType[])

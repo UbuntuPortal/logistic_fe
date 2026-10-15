@@ -5,11 +5,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  auditLogsFromDtos,
   bookingsFromDtos,
+  carrierRatesFromDtos,
+  carriersFromDtos,
+  checkoutFromDto,
   documentHubFromDto,
+  markupPoliciesFromDtos,
   paymentsFromInvoices,
   rateFromDto,
+  schedulesFromDtos,
   trackingFromDto,
+  type CheckoutView,
   type DocumentHub,
   type TrackingView,
 } from "./adapters";
@@ -19,25 +26,33 @@ import {
   getBooking,
   getDocuments,
   getReferenceData,
+  listAuditLogs,
   listBookings,
+  listCarriers,
   listInvoices,
+  listMarkupPolicies,
   listNotifications,
+  listRates,
+  listSchedules,
   searchRates,
   trackShipment,
 } from "./services";
 import { referenceFromDto } from "./reference";
 import type {
   AdminMetrics,
-  Invoice,
   PublishedRate,
   ReferenceData as ReferenceDataDto,
 } from "./api/contracts";
 import {
   useStore,
+  type AdminCarrier,
+  type AuditLog,
   type Booking,
+  type MarkupPolicy,
   type NotificationKind,
   type Payment,
   type Rate,
+  type Schedule,
 } from "./store";
 
 /** Wire-shaped empty payload, so an unreachable endpoint degrades to nothing. */
@@ -55,8 +70,28 @@ export interface HydrateOptions {
   bookings?: boolean;
   /** Replace the store's rates with published, customer-visible rates. */
   rates?: boolean;
+  /**
+   * Replace the store's rates with the platform's full list, including pending
+   * and rejected rows, with the net rate and markup visible. Admin review
+   * queues must use this, not `rates` — `searchRates` only returns published,
+   * gross-priced rows, so a pending rate can never surface through it.
+   */
+  adminRates?: boolean;
+  /**
+   * Replace the store's rates with the caller's own carrier rates, with the
+   * margin stripped by `carrierRatesFromDtos` before they reach the store.
+   */
+  carrierRates?: boolean;
   payments?: boolean;
   notifications?: boolean;
+  /** Sailing schedules. Vessels are derived from these, never invented. */
+  schedules?: boolean;
+  /** Carrier records for the admin onboarding list. */
+  adminCarriers?: boolean;
+  /** Markup rule engine. Admin only. */
+  markupPolicies?: boolean;
+  /** Audit trail. Admin only. */
+  auditLogs?: boolean;
   /** Load ports, airports, carriers, container types, incoterms, commodities. */
   reference?: boolean;
   /** Hydrate a single booking by reference instead of the whole list. */
@@ -76,8 +111,14 @@ export function useLogisticsHydrate(options: HydrateOptions = {}) {
   const {
     bookings = false,
     rates = false,
+    adminRates = false,
+    carrierRates = false,
     payments = false,
     notifications = false,
+    schedules = false,
+    adminCarriers = false,
+    markupPolicies = false,
+    auditLogs = false,
     reference = false,
     bookingRef,
     documentRef,
@@ -88,7 +129,9 @@ export function useLogisticsHydrate(options: HydrateOptions = {}) {
   // is on the option set rather than a one-shot flag — moving from one booking
   // to another must re-hydrate.
   const lastKey = useRef<string | null>(null);
-  const key = `${bookings}|${rates}|${payments}|${notifications}|${
+  const key = `${bookings}|${rates}|${adminRates}|${carrierRates}|${payments}|${
+    notifications
+  }|${schedules}|${adminCarriers}|${markupPolicies}|${auditLogs}|${
     reference
   }|${bookingRef ?? ""}|${documentRef ?? ""}`;
   const fallbackKey = fallbackRates.map(r => r.id).join(",");
@@ -112,7 +155,9 @@ export function useLogisticsHydrate(options: HydrateOptions = {}) {
     if (bookings) {
       tasks.push(
         listBookings([]).then(({ data, sample }) => {
-          store.setBookings(bookingsFromDtos(data));
+          store.setBookings(
+            bookingsFromDtos(data).map(b => ({ ...b, live: true }))
+          );
           store.setSample("bookings", sample);
         })
       );
@@ -122,7 +167,7 @@ export function useLogisticsHydrate(options: HydrateOptions = {}) {
       tasks.push(
         getBooking(bookingRef, null).then(({ data, sample }) => {
           if (!data) return;
-          const hydrated = bookingsFromDtos([data])[0];
+          const hydrated = { ...bookingsFromDtos([data])[0], live: true };
           // Merge rather than replace so locally-created bookings survive a
           // detail-page refresh.
           store.setBookings(prev => [
@@ -141,6 +186,67 @@ export function useLogisticsHydrate(options: HydrateOptions = {}) {
             data.map(dto => ({ ...rateFromDto(dto), live: true }))
           );
           store.setSample("rates", sample);
+        })
+      );
+    }
+
+    if (adminRates) {
+      tasks.push(
+        listRates([], {}).then(({ data, sample }) => {
+          store.setRates(
+            data.map(dto => ({
+              ...rateFromDto(dto, { adminView: true }),
+              live: true,
+            }))
+          );
+          store.setSample("rates", sample);
+        })
+      );
+    }
+
+    if (carrierRates) {
+      tasks.push(
+        listRates([], {}).then(({ data, sample }) => {
+          store.setRates(
+            carrierRatesFromDtos(data).map(r => ({ ...r, live: true }))
+          );
+          store.setSample("rates", sample);
+        })
+      );
+    }
+
+    if (schedules) {
+      tasks.push(
+        listSchedules([]).then(({ data, sample }) => {
+          store.setSchedules(schedulesFromDtos(data));
+          store.setSample("schedules", sample);
+        })
+      );
+    }
+
+    if (adminCarriers) {
+      tasks.push(
+        listCarriers([]).then(({ data, sample }) => {
+          store.setAdminCarriers(carriersFromDtos(data));
+          store.setSample("carriers", sample);
+        })
+      );
+    }
+
+    if (markupPolicies) {
+      tasks.push(
+        listMarkupPolicies([]).then(({ data, sample }) => {
+          store.setMarkupPolicies(markupPoliciesFromDtos(data));
+          store.setSample("policies", sample);
+        })
+      );
+    }
+
+    if (auditLogs) {
+      tasks.push(
+        listAuditLogs([]).then(({ data, sample }) => {
+          store.setAuditLogs(auditLogsFromDtos(data));
+          store.setSample("audit", sample);
         })
       );
     }
@@ -272,11 +378,18 @@ export const useTracking = (trackingId: string) =>
     [trackingId]
   );
 
-/** The invoice issued for a booking, with the amount due and bank details. */
-export const useInvoice = (ref: string) =>
-  useLogisticsResource<Invoice | null>(
+/**
+ * The real invoice for a booking: `GET /logistics/bookings/{ref}/checkout`.
+ * Returns the amount due, the finance-owned invoice number and the bank
+ * details. The endpoint creates the invoice on first call, so the number is
+ * stable — the page must never build one locally.
+ */
+export const useCheckout = (ref: string) =>
+  useLogisticsResource<CheckoutView | null>(
     () =>
-      checkout(ref, null).then(({ data, sample }) => (sample ? null : data)),
+      checkout(ref, null).then(({ data, sample }) =>
+        sample || !data ? null : checkoutFromDto(data)
+      ),
     [ref]
   );
 
@@ -300,5 +413,13 @@ export const useAdminMetrics = () =>
     []
   );
 
-export type { Booking, Payment, Rate };
-export type { DocumentHub, TrackingView } from "./adapters";
+export type {
+  AdminCarrier,
+  AuditLog,
+  Booking,
+  MarkupPolicy,
+  Payment,
+  Rate,
+  Schedule,
+};
+export type { CheckoutView, DocumentHub, TrackingView } from "./adapters";

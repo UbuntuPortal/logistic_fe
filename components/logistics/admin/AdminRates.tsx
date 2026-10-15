@@ -1,14 +1,17 @@
 "use client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { StatusBadge } from "@/components/logistics/common/StatusBadge";
+import {
+  StatusBadge,
+  type Tone,
+} from "@/components/logistics/common/StatusBadge";
 import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
 import { useStore, type Rate, type RateStatus } from "@/lib/logistics/store";
 import { useLogisticsUser } from "@/lib/logistics/useLogisticsUser";
@@ -19,13 +22,12 @@ import {
   publishRate as publishRateApi,
   rejectRate as rejectRateApi,
   submitRate as submitRateApi,
+  unpublishRate as unpublishRateApi,
+  syncRatesFromHub,
   LogisticsApiError,
 } from "@/lib/logistics/services";
 
-const STATUS_TONE: Record<
-  RateStatus,
-  "teal" | "green" | "amber" | "purple" | "red" | "slate"
-> = {
+const STATUS_TONE: Record<string, Tone> = {
   draft: "slate",
   pending: "amber",
   approved: "purple",
@@ -42,10 +44,17 @@ export default function AdminRates() {
   const [tab, setTab] = useState<Filter>("all");
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
   const [showNew, setShowNew] = useState(false);
 
+  // `effective_status` overlays the expiry date on the stored status, and a
+  // rate that has aged out only says `expired` here. Render and filter on this;
+  // gate the writes below on the stored `status`, which is what the platform
+  // checks.
+  const statusOf = (r: Rate) => r.effectiveStatus ?? r.status;
+
   const filtered = rates
-    .filter(r => (tab === "all" ? true : r.status === tab))
+    .filter(r => (tab === "all" ? true : statusOf(r) === tab))
     .filter(r =>
       !q
         ? true
@@ -79,6 +88,28 @@ export default function AdminRates() {
     }
   };
 
+  // Door 2: pull rates from a carrier's own API. A stub until carrier
+  // credentials are configured, so the summary is reported verbatim.
+  const sync = async () => {
+    setSyncing(true);
+    try {
+      const result = await syncRatesFromHub({});
+      const noCarrier = result.no_carrier?.length ?? 0;
+      toast.success(
+        `Hub sync — ${result.created} created, ${result.skipped_published} published skipped` +
+          (noCarrier ? `, ${noCarrier} without credentials` : "")
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof LogisticsApiError
+          ? err.message
+          : "Could not sync from the Hub"
+      );
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -98,6 +129,14 @@ export default function AdminRates() {
             className="h-10 w-64 rounded-xl border border-border bg-card px-3 text-sm"
           />
           <button
+            onClick={sync}
+            disabled={syncing}
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:border-primary disabled:opacity-60"
+          >
+            <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
+            Sync from Hub
+          </button>
+          <button
             onClick={() => setShowNew(true)}
             className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-purple-gradient px-4 text-sm font-bold text-white shadow-elevated"
           >
@@ -113,7 +152,7 @@ export default function AdminRates() {
           const count =
             f === "all"
               ? rates.length
-              : rates.filter(r => r.status === f).length;
+              : rates.filter(r => statusOf(r) === f).length;
           return (
             <button
               key={f}
@@ -185,13 +224,13 @@ export default function AdminRates() {
                     {usd(r.sellRate ?? net + (r.markupAmount ?? 0))}
                   </td>
                   <td className="px-5 py-3">
-                    <StatusBadge tone={STATUS_TONE[r.status]}>
-                      {r.status}
+                    <StatusBadge tone={STATUS_TONE[statusOf(r)] ?? "slate"}>
+                      {statusOf(r)}
                     </StatusBadge>
                   </td>
                   <td className="px-5 py-3 text-right">
                     <div className="flex justify-end gap-1.5">
-                      {r.status === "pending" && (
+                      {statusOf(r) === "pending" && (
                         <Action
                           disabled={busy === r.id}
                           onClick={() =>
@@ -203,19 +242,39 @@ export default function AdminRates() {
                           Approve
                         </Action>
                       )}
-                      {r.status === "approved" && r.markupApplied && (
+                      {r.status === "approved" &&
+                        r.markupApplied &&
+                        !r.published &&
+                        statusOf(r) !== "expired" && (
+                          <Action
+                            disabled={busy === r.id}
+                            onClick={() =>
+                              act(r, "Published", () => publishRateApi(r.id), {
+                                published: true,
+                              })
+                            }
+                          >
+                            Publish
+                          </Action>
+                        )}
+                      {r.published && (
                         <Action
                           disabled={busy === r.id}
+                          tone="danger"
                           onClick={() =>
-                            act(r, "Published", () => publishRateApi(r.id), {
-                              published: true,
-                            })
+                            act(
+                              r,
+                              "Unpublished",
+                              () => unpublishRateApi(r.id),
+                              { published: false }
+                            )
                           }
                         >
-                          Publish
+                          Unpublish
                         </Action>
                       )}
-                      {(r.status === "pending" || r.status === "approved") && (
+                      {(statusOf(r) === "pending" ||
+                        statusOf(r) === "approved") && (
                         <Action
                           disabled={busy === r.id}
                           tone="danger"

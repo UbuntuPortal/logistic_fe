@@ -6,22 +6,33 @@
 // parsed to a number exactly once, here. Same for counts and weights.
 
 import type {
+  BookingCheckout,
   BookingDocumentHub,
   Invoice,
   PublishedRate,
   Tracking,
 } from "./api/contracts";
 import type { Booking as BookingDto, Rate as RateDto } from "./api/contracts";
+import type {
+  AuditLog as AuditLogDto,
+  Carrier as CarrierDto,
+  MarkupPolicy as MarkupPolicyDto,
+  Schedule as ScheduleDto,
+} from "./api/contracts";
 
 /** The platform's wire shapes, under the names the adapters and tests use. */
 export type { BookingDto, RateDto };
 import type {
+  AdminCarrier,
+  AuditLog,
   Booking,
   BookingStatus,
   DocType,
+  MarkupPolicy,
   Payment,
   Rate,
   RateStatus,
+  Schedule,
   Stage,
 } from "./store";
 
@@ -65,7 +76,17 @@ const STAGE_LABELS: string[] = [
 ];
 
 const clampStage = (stage: number): Stage =>
-  Math.max(0, Math.min(6, Math.round(stage))) as Stage;
+  Math.max(0, Math.min(10, Math.round(stage))) as Stage;
+
+/**
+ * The carrier-submission counter is 0–2 (pending, submitted, accepted). A
+ * booking that has not reached this channel at all reports nothing, which the
+ * store reads as "pending".
+ */
+const clampCarrierStage = (stage: number | null | undefined): 0 | 1 | 2 =>
+  (stage === null || stage === undefined
+    ? 0
+    : Math.max(0, Math.min(2, Math.round(stage)))) as 0 | 1 | 2;
 
 // ---- Bookings --------------------------------------------------------------
 
@@ -126,6 +147,8 @@ export const bookingFromDto = (dto: BookingDto): Booking => {
     documents,
     trackingId: dto.tracking_id ?? undefined,
     commodity: dto.commodity ?? undefined,
+    carrierSubmissionStage: clampCarrierStage(dto.carrier_submission_stage),
+    mblNumber: dto.mbl_number ?? undefined,
   };
 
   return booking;
@@ -141,10 +164,13 @@ const baseRateFromDto = (dto: RateDto | PublishedRate): number =>
 
 export const rateFromDto = (
   dto: RateDto | PublishedRate,
-  options: { adminView?: boolean } = {}
+  options: { adminView?: boolean; carrierView?: boolean } = {}
 ): Rate => {
   const full = dto as RateDto;
   const status = (full.status ?? "approved") as RateStatus;
+  // A carrier view is still a "net rate visible" view — but only its own, and
+  // never Ubuntu's margin.
+  const netRateVisible = options.adminView || options.carrierView;
 
   return {
     id: dto.id,
@@ -157,8 +183,8 @@ export const rateFromDto = (
     carrierName: dto.carrier_name ?? "",
     containerType: dto.container_type ?? "",
     // Customers only ever see the gross price, so that is what we store as the
-    // base rate. Admin views additionally surface the net rate in aiFlag-style
-    // metadata via `netRate`.
+    // base rate. Admin and carrier views surface the net rate in metadata via
+    // `netRate`.
     baseRate: baseRateFromDto(dto),
     currency: "USD",
     validFrom: isoDate(dto.valid_from),
@@ -166,15 +192,23 @@ export const rateFromDto = (
     transitDays: num(dto.transit_days, 0),
     includedServices: [],
     status,
+    effectiveStatus: full.effective_status,
     submittedBy: options.adminView ? "platform" : "",
-    markupApplied: Boolean(full.markup_applied) || !options.adminView,
-    markupPct:
-      full.markup_pct === null || full.markup_pct === undefined
+    markupApplied: Boolean(full.markup_applied) || !netRateVisible,
+    // Ubuntu's margin. A carrier view must not carry it, so this is omitted
+    // rather than zeroed — zero would render as "0% markup", which is a lie.
+    markupPct: options.carrierView
+      ? undefined
+      : full.markup_pct === null || full.markup_pct === undefined
         ? 0
         : num(full.markup_pct),
     createdAt: new Date().toISOString(),
-    netRate: options.adminView ? money(full.base_rate) : undefined,
-    sellRate: money(full.sell_rate ?? full.price),
+    netRate: netRateVisible ? money(full.base_rate) : undefined,
+    // The gross price encodes the margin, so a carrier view drops it too.
+    sellRate: options.carrierView
+      ? undefined
+      : money(full.sell_rate ?? full.price),
+    isBookable: Boolean(full.is_bookable),
     daysUntilExpiry: num(dto.days_until_expiry, 0),
     published: Boolean(full.published),
   };
@@ -182,6 +216,25 @@ export const rateFromDto = (
 
 export const ratesFromDtos = (dtos: RateDto[], adminView = false): Rate[] =>
   dtos.map(d => rateFromDto(d, { adminView }));
+
+/**
+ * A carrier's own rate, with Ubuntu's margin removed.
+ *
+ * `GET /logistics/rates/` returns the carrier's *own* net `base_rate` — which is
+ * correct and is what they see — but it also returns `sell_rate` and
+ * `markup_pct`, which are Ubuntu's margin and none of a carrier's business
+ * (guide step 22). This is the single place that keeps them out of the store and
+ * off the screen; `__tests__/carrier-rate.test.ts` fails if they reappear.
+ *
+ * Defence in depth: the server scopes the list to the carrier, and middleware
+ * gates the route. This adapter is what stops a mis-scoped token from rendering
+ * the margin.
+ */
+export const carrierRateFromDto = (dto: RateDto): Rate =>
+  rateFromDto(dto, { carrierView: true });
+
+export const carrierRatesFromDtos = (dtos: RateDto[]): Rate[] =>
+  dtos.map(carrierRateFromDto);
 
 // ---- Payments --------------------------------------------------------------
 
@@ -203,6 +256,53 @@ export const paymentsFromInvoices = (invoices: Invoice[]): Payment[] =>
     paidAt: inv.paid_at ?? undefined,
     pdfUrl: inv.pdf_url ?? undefined,
   }));
+
+/**
+ * `GET /logistics/bookings/{ref}/checkout` in the store's camelCase shape.
+ *
+ * The payment page renders money straight from this — the platform's numbers,
+ * never a local surcharge table — so the field mapping lives in one place and is
+ * unit-tested against the guide's example payload.
+ */
+export interface CheckoutView {
+  bookingRef: string;
+  invoiceRef: string;
+  currency: string;
+  baseFreight: number;
+  surcharges: number;
+  markupPct: number;
+  markupAmount: number;
+  total: number;
+  amountDue: number;
+  paymentStatus: "paid" | "unpaid";
+  invoiceStatus: "pending" | "paid";
+  ubuntuEarns?: number;
+  carrierReceives?: number;
+  bank?: { bank: string; account: string; swift: string; reference: string };
+}
+
+export const checkoutFromDto = (dto: BookingCheckout): CheckoutView => ({
+  bookingRef: dto.booking_ref,
+  invoiceRef: dto.invoice_ref,
+  currency: dto.currency ?? "USD",
+  baseFreight: money(dto.base_freight),
+  surcharges: money(dto.surcharges),
+  markupPct: num(dto.markup_pct, 0),
+  markupAmount: money(dto.markup_amount),
+  total: money(dto.total),
+  amountDue: money(dto.amount_due),
+  paymentStatus: dto.payment_status === "paid" ? "paid" : "unpaid",
+  invoiceStatus: dto.invoice_status === "paid" ? "paid" : "pending",
+  ubuntuEarns:
+    dto.split?.ubuntu_earns === undefined
+      ? undefined
+      : money(dto.split.ubuntu_earns),
+  carrierReceives:
+    dto.split?.carrier_receives === undefined
+      ? undefined
+      : money(dto.split.carrier_receives),
+  bank: dto.bank_transfer,
+});
 
 // ---- Documents -------------------------------------------------------------
 
@@ -269,3 +369,105 @@ export const trackingFromDto = (dto: Tracking): TrackingView => ({
     location: e.location,
   })),
 });
+
+// ---- Schedules -------------------------------------------------------------
+
+export const scheduleFromDto = (dto: ScheduleDto): Schedule => ({
+  id: dto.id,
+  carrierId: dto.carrier,
+  carrierName: dto.carrier_name,
+  vesselId: dto.vessel,
+  vesselName: dto.vessel_name,
+  route: dto.route,
+  pol: dto.pol,
+  polCode: dto.pol_code,
+  pod: dto.pod,
+  podCode: dto.pod_code,
+  departureDate: isoDate(dto.departure_date),
+  arrivalDate: isoDate(dto.arrival_date),
+  transitDays: num(dto.transit_days, 0),
+  status: dto.status,
+  published: Boolean(dto.published),
+});
+
+export const schedulesFromDtos = (dtos: ScheduleDto[]): Schedule[] =>
+  dtos.map(scheduleFromDto);
+
+/**
+ * Vessels are not their own resource — the platform has no `/logistics/vessels/`.
+ * A vessel is a field on a schedule row, so any "my vessels" list is a
+ * de-duplicated view of the schedules. Never invent a vessel.
+ */
+export const vesselsFromSchedules = (
+  schedules: Schedule[]
+): { id: string; name: string; route: string; departures: number }[] => {
+  const byId = new Map<
+    string,
+    { id: string; name: string; route: string; departures: number }
+  >();
+  for (const s of schedules) {
+    if (!s.vesselName) continue;
+    const key = s.vesselId || s.vesselName;
+    const existing = byId.get(key);
+    if (existing) existing.departures += 1;
+    else
+      byId.set(key, {
+        id: key,
+        name: s.vesselName,
+        route: s.route,
+        departures: 1,
+      });
+  }
+  return [...byId.values()];
+};
+
+// ---- Carriers --------------------------------------------------------------
+
+export const carrierFromDto = (dto: CarrierDto): AdminCarrier => ({
+  id: dto.id,
+  code: dto.code ?? dto.id,
+  name: dto.name,
+  stage: dto.stage,
+  legalName: dto.legal_name ?? undefined,
+  hq: dto.hq ?? undefined,
+  region: dto.region ?? undefined,
+  scac: dto.scac ?? undefined,
+  email: dto.email ?? undefined,
+  apiConnected: Boolean(dto.api_connected),
+});
+
+export const carriersFromDtos = (dtos: CarrierDto[]): AdminCarrier[] =>
+  dtos.map(carrierFromDto);
+
+// ---- Markup policies -------------------------------------------------------
+
+export const markupPolicyFromDto = (dto: MarkupPolicyDto): MarkupPolicy => ({
+  id: dto.id,
+  carrier: dto.carrier ?? undefined,
+  carrierName: dto.carrier_name ?? undefined,
+  polCode: dto.pol_code ?? undefined,
+  podCode: dto.pod_code ?? undefined,
+  commodity: dto.commodity ?? undefined,
+  pct: num(dto.pct, 0),
+  priority: dto.priority,
+  active: dto.active,
+});
+
+export const markupPoliciesFromDtos = (
+  dtos: MarkupPolicyDto[]
+): MarkupPolicy[] => dtos.map(markupPolicyFromDto);
+
+// ---- Audit logs ------------------------------------------------------------
+
+export const auditLogFromDto = (dto: AuditLogDto): AuditLog => ({
+  id: dto.id,
+  actor: dto.actor,
+  action: dto.action,
+  target: dto.target ?? undefined,
+  before: dto.before,
+  after: dto.after,
+  createdAt: isoDate(dto.created_at),
+});
+
+export const auditLogsFromDtos = (dtos: AuditLogDto[]): AuditLog[] =>
+  dtos.map(auditLogFromDto);

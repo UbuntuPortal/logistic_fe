@@ -40,8 +40,12 @@ export default function BookingsList() {
   const [filter, setFilter] = useState<Filter>("All");
 
   const list = useMemo(() => {
+    // The platform scopes `GET /logistics/bookings/` to the caller, so hydrated
+    // rows carry no shipper email here. Only locally-created bookings (which do
+    // carry the owner's email) are filtered, so a shared browser cannot leak a
+    // previous user's saved rows.
     const mine = user?.email
-      ? bookings.filter(b => b.shipperEmail === user.email)
+      ? bookings.filter(b => !b.shipperEmail || b.shipperEmail === user.email)
       : bookings;
     if (filter === "All") return mine;
     if (filter === "Sea") return mine.filter(b => b.mode === "Sea");
