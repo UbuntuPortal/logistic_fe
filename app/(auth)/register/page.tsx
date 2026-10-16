@@ -65,6 +65,7 @@ const step1Schema = z.object({
       "logistics_service_provider",
       "freight_forwarder",
       "beneficial_cargo_owner",
+      "carrier",
     ],
     {
       required_error: "Please select a role",
@@ -187,14 +188,24 @@ export default function SignupPage() {
         phone: formattedPhoneNumber,
       };
 
+      // Carriers register through a dedicated endpoint. Per the booking guide
+      // (Step 4), `role` must not be sent — the server forces it to `carrier`
+      // and ignores anything we send, so we strip it to avoid a silent no-op.
+      const isCarrier = data.role === "carrier";
+      const { role: _role, ...signUpDataWithoutRole } = finalSignUpData;
+
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/registration/`,
+        `${process.env.NEXT_PUBLIC_AUTH_API_URL}${
+          isCarrier ? "/auth/carrier-registration/" : "/auth/registration/"
+        }`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(finalSignUpData),
+          body: JSON.stringify(
+            isCarrier ? signUpDataWithoutRole : finalSignUpData
+          ),
         }
       );
 
@@ -222,7 +233,9 @@ export default function SignupPage() {
       }
 
       toast.success(
-        "Signup successful! Please check your email for verification."
+        isCarrier
+          ? "Carrier registered! Check your email to verify, then an admin will activate your account."
+          : "Signup successful! Please check your email for verification."
       );
       router.push("/verify-account");
     } catch (error) {
@@ -585,6 +598,7 @@ export default function SignupPage() {
                           <SelectItem value="logistics_service_provider">
                             Logistics Service Provider
                           </SelectItem>
+                          <SelectItem value="carrier">Carrier</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
