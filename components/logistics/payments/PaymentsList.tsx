@@ -47,7 +47,11 @@ export default function PaymentsList() {
     const invoicedRefs = new Set(fromInvoices.map(r => r.booking.ref));
     const fromBookings: Row[] = bookings
       .filter(b => !invoicedRefs.has(b.ref))
-      .filter(b => !user?.email || b.shipperEmail === user.email)
+      // Hydrated bookings carry no shipper email (the platform scopes the list
+      // to the caller); only locally-created rows are filtered by owner.
+      .filter(
+        b => !b.shipperEmail || !user?.email || b.shipperEmail === user.email
+      )
       .map(b => {
         const isPaid = b.paymentStatus === "paid";
         return {

@@ -151,8 +151,8 @@ level (see P0):
 - Admin: `rates`, `markup`, `page` (overview), `bookings`, `bookings/[ref]`,
   `notifications`
 
-One-off resource hooks: `useDocuments`, `useTracking`, `useInvoice`, consumed by
-`components/logistics/tracking/Tracking.tsx` and
+One-off resource hooks: `useDocuments`, `useTracking`, `useCheckout`, consumed
+by `components/logistics/tracking/Tracking.tsx` and
 `components/logistics/payments/PaymentDetail.tsx`.
 
 ### Write paths wired in 8 components
@@ -421,12 +421,21 @@ misleading default.
 **Deleted as genuinely dead:**
 
 - `seedVessels`, `seedSchedules` — no consumer. `Schedules.tsx` holds its own
-  local `sailings` fixture and carries its own permanent notice, because the
-  platform has no schedules endpoint at all.
+  local `sailings` fixture and carries its own permanent notice.
 - The `Vessel` and `Schedule` types, referenced nowhere.
 - `vessels` / `setVessels` / `schedules` / `setSchedules` context state.
 - `sample.schedules` — no reader, since `LiveDataBanner` is never called with
   `domain="schedules"`.
+
+> **Correction (carrier/admin integration pass).** The claim above that "the
+> platform has no schedules endpoint at all" was wrong. An unauthenticated probe
+> on 2026-10-15 returns `403` (route exists) for `GET /logistics/schedules/`.
+> Schedules are now hydrated from the platform and rendered on the carrier and
+> admin sides, and `sample.schedules` and the `Schedule` type were reinstated.
+> Vessels remain derived from schedule rows — the platform has no `/vessels/`
+> route (`404`). Still outstanding: the shared customer `Schedules.tsx`
+> continues to use its local `sailings` fixture and its "no sailings endpoint"
+> notice, both now stale and wireable in a follow-up.
 
 **Kept: `seedRates`, on purpose.** These back the offline demo, and they are the
 one place fabricated _platform-shaped_ records remain, including an invented AI
@@ -435,10 +444,11 @@ one place fabricated _platform-shaped_ records remain, including an invented AI
 `sample.rates` must stay true while they are on screen, and `sample`'s doc
 comment now says every price-rendering surface has to gate on it.
 
-**Open product question, deliberately not decided here:** whether the schedules
-surface should exist at all, given the platform exposes no sailings endpoint and
-the page can only ever show a local fixture. Removing the page is a product
-call, not a migration step.
+**Open product question, deliberately not decided here:** whether the shared
+customer `Schedules.tsx` surface should be switched to the (now confirmed)
+`GET /logistics/schedules/` endpoint, or removed. The underlying premise of the
+question — "the platform exposes no sailings endpoint" — is no longer true; what
+remains is the wiring work, tracked as a follow-up rather than a migration step.
 
 ---
 
@@ -450,8 +460,11 @@ call, not a migration step.
   `country` are populated — is unconfirmed. P0 should be validated against a
   real response before the six consumers are switched over.
 - **Carrier/LSP surfaces are not wired.** `useLogisticsBasePath` covers `bco`,
-  `ff`, and `admin` only. If carrier-side rate submission is in scope, it needs
-  its own work; the existing `lsp/shipments` page is not API-backed.
+  `ff`, `admin`, and now `carrier` (added in the carrier/admin integration
+  pass). The carrier surfaces — dashboard, rates, bookings, schedules, vessels,
+  integration — are API-backed; the `Integration` page is an honest "coming
+  soon" stub and carrier key minting is not live. The `lsp/shipments` page is
+  still not API-backed.
 - **Stage model mismatch.** `store.tsx` models 7 stages (`STAGE_LABELS`) and
   `clampStage` caps at 6, while the guide describes a longer platform stage
   list. Booking stages rendered by the ported UI may under-report progress.

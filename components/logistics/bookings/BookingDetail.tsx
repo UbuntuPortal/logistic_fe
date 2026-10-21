@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
 import { toast } from "sonner";
 import {
   Download,
@@ -13,16 +12,12 @@ import {
   ClipboardList,
   type LucideIcon,
 } from "lucide-react";
-import {
-  useStore,
-  STAGE_LABELS,
-  type Stage,
-  type DocType,
-} from "@/lib/logistics/store";
+import { useStore, STAGE_LABELS, type DocType } from "@/lib/logistics/store";
 import { useLogisticsUser } from "@/lib/logistics/useLogisticsUser";
 import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
 import { StageBar } from "@/components/logistics/common/StageBar";
 import { StatusBadge } from "@/components/logistics/common/StatusBadge";
+import AdminBookingActions from "@/components/logistics/bookings/AdminBookingActions";
 import { usd, dt, dtTime } from "@/lib/logistics/format";
 import { generateVGM } from "@/lib/logistics/pdf/vgm";
 import { generateSI } from "@/lib/logistics/pdf/si";
@@ -30,7 +25,12 @@ import { generateHBL } from "@/lib/logistics/pdf/hbl";
 import { generateEIR } from "@/lib/logistics/pdf/eir";
 import { generateAWB } from "@/lib/logistics/pdf/awb";
 import { generateInvoice } from "@/lib/logistics/pdf/invoice";
-import { fetchDocumentPdf, LogisticsApiError } from "@/lib/logistics/services";
+import {
+  fetchDocumentPdf,
+  releaseDocument,
+  issueDocument,
+  LogisticsApiError,
+} from "@/lib/logistics/services";
 import { cn } from "@/lib/utils";
 
 const DOC_META: Record<
@@ -70,22 +70,12 @@ const DOC_META: Record<
 };
 
 export default function BookingDetail({ id }: { id: string }) {
-  const {
-    bookings,
-    advanceStage,
-    updateDocStatus,
-    addNotification,
-    updateCarrierSubmission,
-  } = useStore();
+  const { bookings, updateDocStatus } = useStore();
   const { user } = useLogisticsUser();
   const base = useLogisticsBasePath();
   const booking = bookings.find(b => b.ref === id);
 
   const isAdmin = user?.role === "ubuntu_admin";
-  const [newStage, setNewStage] = useState<Stage>(
-    (booking?.stage ?? 0) as Stage
-  );
-  const [note, setNote] = useState("");
 
   if (!booking) {
     return (
@@ -108,28 +98,6 @@ export default function BookingDetail({ id }: { id: string }) {
     booking.mode === "Sea"
       ? ["VGM", "SI", "HBL", "EIR", "Invoice"]
       : ["AWB", "Invoice"];
-
-  const advance = () => {
-    if (newStage === booking.stage) {
-      toast.info("Stage unchanged");
-      return;
-    }
-    advanceStage(
-      booking.ref,
-      newStage,
-      note || `Advanced to "${STAGE_LABELS[newStage]}"`
-    );
-    addNotification({
-      kind: "stage_advanced",
-      audience: "cargo_owner",
-      audienceTarget: booking.shipperEmail,
-      title: `Shipment update: ${STAGE_LABELS[newStage]}`,
-      body: `${booking.ref} — ${note || STAGE_LABELS[newStage]}`,
-      href: `${base}/bookings/${booking.ref}`,
-    });
-    toast.success(`Stage advanced to ${STAGE_LABELS[newStage]}`);
-    setNote("");
-  };
 
   const downloadDoc = async (doc: DocType) => {
     // Live bookings have their documents issued by the platform; the local
@@ -208,7 +176,8 @@ export default function BookingDetail({ id }: { id: string }) {
               Shipment status
             </div>
             <div className="mt-0.5 text-lg font-black text-foreground">
-              Stage {booking.stage + 1} of 7 · {STAGE_LABELS[booking.stage]}
+              Stage {booking.stage + 1} of {STAGE_LABELS.length} ·{" "}
+              {STAGE_LABELS[booking.stage]}
             </div>
           </div>
           {!isAdmin && (
@@ -219,58 +188,7 @@ export default function BookingDetail({ id }: { id: string }) {
         </div>
         <StageBar stage={booking.stage} />
 
-        {isAdmin && (
-          <div className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-4">
-            <div className="text-xs font-bold uppercase tracking-wider text-primary">
-              Admin controls
-            </div>
-            <div className="mt-3 grid gap-3 md:grid-cols-[1fr_2fr_auto]">
-              <select
-                value={newStage}
-                onChange={e => setNewStage(Number(e.target.value) as Stage)}
-                className="h-10 rounded-xl border border-border bg-card px-3 text-sm"
-              >
-                {STAGE_LABELS.map((l, i) => (
-                  <option key={l} value={i}>
-                    {i + 1}. {l}
-                  </option>
-                ))}
-              </select>
-              <input
-                value={note}
-                onChange={e => setNote(e.target.value)}
-                placeholder="Optional note (e.g. carrier booking #, vessel name)"
-                className="h-10 rounded-xl border border-border bg-card px-3 text-sm"
-              />
-              <button
-                onClick={advance}
-                className="h-10 rounded-xl bg-purple-gradient px-5 text-sm font-bold text-white shadow-elevated"
-              >
-                Update status
-              </button>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Carrier submission:
-              </span>
-              <select
-                value={booking.carrierSubmissionStage ?? 0}
-                onChange={e => {
-                  updateCarrierSubmission(
-                    booking.ref,
-                    Number(e.target.value) as 0 | 1 | 2
-                  );
-                  toast.success("Carrier submission updated");
-                }}
-                className="h-8 rounded-lg border border-border bg-card px-2 text-xs"
-              >
-                <option value={0}>0 · Pending</option>
-                <option value={1}>1 · Submitted to Carrier</option>
-                <option value={2}>2 · Accepted</option>
-              </select>
-            </div>
-          </div>
-        )}
+        {isAdmin && <AdminBookingActions booking={booking} />}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
@@ -475,13 +393,56 @@ export default function BookingDetail({ id }: { id: string }) {
                   </button>
                   {isAdmin && locked && (
                     <button
-                      onClick={() => {
-                        updateDocStatus(booking.ref, doc, "complete");
-                        toast.success(`${doc} released`);
+                      onClick={async () => {
+                        try {
+                          // Live documents are released on the platform, which
+                          // records it in the audit trail; the local status is
+                          // only ever a mirror for sample data.
+                          if (booking.live) {
+                            await releaseDocument(
+                              booking.ref,
+                              doc.toLowerCase()
+                            );
+                          }
+                          updateDocStatus(booking.ref, doc, "complete");
+                          toast.success(`${doc} released`);
+                        } catch (err) {
+                          toast.error(
+                            err instanceof LogisticsApiError
+                              ? err.message
+                              : `Could not release the ${doc}`
+                          );
+                        }
                       }}
                       className="rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold hover:bg-muted"
                     >
                       Release
+                    </button>
+                  )}
+                  {isAdmin && status !== "complete" && (
+                    <button
+                      onClick={async () => {
+                        try {
+                          // The platform issues the document and stamps it with
+                          // an audit entry. Fields the document needs (e.g. the
+                          // MBL behind an HBL) must be supplied first; a refusal
+                          // is surfaced verbatim rather than masked.
+                          if (booking.live) {
+                            await issueDocument(booking.ref, doc.toLowerCase());
+                          }
+                          updateDocStatus(booking.ref, doc, "pending");
+                          toast.success(`${doc} issued`);
+                        } catch (err) {
+                          toast.error(
+                            err instanceof LogisticsApiError
+                              ? err.message
+                              : `Could not issue the ${doc}`
+                          );
+                        }
+                      }}
+                      className="rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold hover:bg-muted"
+                    >
+                      Issue
                     </button>
                   )}
                 </div>
