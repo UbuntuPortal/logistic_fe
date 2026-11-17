@@ -135,6 +135,14 @@ export interface Booking {
   carrier_submission_stage?: number | null;
   /** The carrier's Master Bill of Lading number, once supplied. */
   mbl_number?: string | null;
+  /** Recorded by `POST …/reject/` (guide step 24). */
+  cancellation_reason?: string | null;
+  /**
+   * UNVERIFIED — the guide does not name a shipper field on the booking
+   * serializer. Rendered when present; the UI shows "—" otherwise rather than
+   * inventing one.
+   */
+  shipper_name?: string | null;
 }
 
 export interface AirBookingCreate {

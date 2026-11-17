@@ -1,9 +1,11 @@
 "use client";
-import CarrierVessels from "@/components/logistics/carrier/CarrierVessels";
-import { useLogisticsHydrate } from "@/lib/logistics/useLogisticsHydrate";
+import { ComingSoon } from "@/components/logistics/carrier/CarrierStates";
 
+// FE-10: the platform has no vessels endpoint. Not linked from the menu.
 export default function Page() {
-  // Vessels are derived from schedules, so this hydrates the same domain.
-  useLogisticsHydrate({ schedules: true });
-  return <CarrierVessels />;
+  return (
+    <ComingSoon section="Vessels" title="Fleet">
+      Vessel management is not available in the carrier workspace yet.
+    </ComingSoon>
+  );
 }

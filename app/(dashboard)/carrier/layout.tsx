@@ -10,13 +10,16 @@ import {
   HomeIcon,
   ShipWheel,
   BadgeDollarSign,
-  CalendarClock,
-  Container,
-  PlugZap,
+  Bell,
   LifeBuoy,
 } from "lucide-react";
+// The store is kept only for reference data (ports, container types) used by
+// the rate form. Carrier rates, bookings and notifications are server state —
+// see `lib/logistics/carrier/queries.ts`.
 import { DataStoreProvider } from "@/lib/logistics/store";
 import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
+import { CarrierAccountGate } from "@/components/logistics/carrier/CarrierAccountGate";
+import { CarrierNotificationBell } from "@/components/logistics/carrier/CarrierNotifications";
 
 function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   const { profile: userProfile } = useUserProfileContext();
@@ -27,14 +30,14 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
 
   // Deliberately no markup or margin surface: a carrier sees its own rates and
-  // bookings, never Ubuntu's pricing behind them.
+  // bookings, never Ubuntu's pricing behind them. Schedules, vessels and API
+  // integration have no carrier-facing endpoint (FE-10), so they are not in
+  // the menu; their routes render "Coming soon".
   const menuItems = [
     { name: "Dashboard", icon: HomeIcon, href: "/carrier" },
     { name: "My Rates", icon: BadgeDollarSign, href: "/carrier/rates" },
     { name: "Bookings", icon: ShipWheel, href: "/carrier/bookings" },
-    { name: "Schedules", icon: CalendarClock, href: "/carrier/schedules" },
-    { name: "Vessels", icon: Container, href: "/carrier/vessels" },
-    { name: "Integration", icon: PlugZap, href: "/carrier/integration" },
+    { name: "Notifications", icon: Bell, href: "/carrier/notifications" },
     { name: "Support", icon: LifeBuoy, href: "/carrier/support" },
   ];
 
@@ -54,6 +57,7 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
             role={userProfile?.role || "carrier"}
             isCollapsed={isCollapsed}
             onToggleCollapse={toggleCollapse}
+            notificationSlot={<CarrierNotificationBell />}
           />
           <section className="hide-scrollbar flex-1 overflow-auto">
             {children}
@@ -72,10 +76,12 @@ export default function CarrierLayout({
   return (
     <UserProfileProvider>
       <DataStoreProvider>
-        <LayoutContent>
-          <LogisticsReferenceHydrator />
-          {children}
-        </LayoutContent>
+        <CarrierAccountGate>
+          <LayoutContent>
+            <LogisticsReferenceHydrator />
+            {children}
+          </LayoutContent>
+        </CarrierAccountGate>
       </DataStoreProvider>
     </UserProfileProvider>
   );
