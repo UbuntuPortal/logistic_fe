@@ -7,15 +7,18 @@
 // - `renderCarrier` mounts a component inside a fresh QueryClient (no retries,
 //   no cache sharing between tests) and the logistics store (reference data).
 
-import type { ReactElement, ReactNode } from "react";
+import { useEffect, type ReactElement, type ReactNode } from "react";
 import { render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { vi } from "vitest";
-import { DataStoreProvider } from "@/lib/logistics/store";
+import { DataStoreProvider, useStore } from "@/lib/logistics/store";
+import type { ReferencePort } from "@/lib/logistics/reference";
 import type {
   AppNotificationDto,
   Booking as BookingDto,
   Rate as RateDto,
+  Schedule as ScheduleDto,
+  Vessel as VesselDto,
 } from "@/lib/logistics/api/contracts";
 
 export const CARRIER_ID = "carrier-msc";
@@ -114,6 +117,32 @@ export function renderCarrier(ui: ReactElement, client = makeQueryClient()) {
   return { client, ...render(ui, { wrapper: Wrapper }) };
 }
 
+/** Load platform ports into the store, as LogisticsReferenceHydrator would. */
+export function SeedPorts({ ports }: { ports: ReferencePort[] }) {
+  const { setReference } = useStore();
+  useEffect(() => {
+    setReference(r => ({ ...r, ports }));
+  }, [ports, setReference]);
+  return null;
+}
+
+export const PORTS: ReferencePort[] = [
+  {
+    code: "NGLOS",
+    name: "Lagos",
+    country: "NG",
+    flag: "",
+    region: "West Africa",
+  },
+  {
+    code: "NLRTM",
+    name: "Rotterdam",
+    country: "NL",
+    flag: "",
+    region: "Other",
+  },
+];
+
 // ---- fixtures --------------------------------------------------------------
 
 /** A carrier rate row as the API returns it, margin fields included. */
@@ -186,5 +215,41 @@ export const notificationDto = (
   href: "/carrier/bookings",
   read: false,
   created_at: "2026-11-16T10:00:00Z",
+  ...over,
+});
+
+export const vesselDto = (over: Partial<VesselDto> = {}): VesselDto => ({
+  id: "V-1",
+  name: "Ubuntu Mariner",
+  imo: "1234567",
+  vessel_type: "Container",
+  teu_capacity: 4000,
+  gross_tonnage: 50000,
+  flag_state: "Liberia",
+  year_built: 2020,
+  is_active: true,
+  ...over,
+});
+
+export const scheduleDto = (over: Partial<ScheduleDto> = {}): ScheduleDto => ({
+  id: "S-1",
+  carrier: CARRIER_ID,
+  carrier_name: "MSC",
+  vessel: "V-1",
+  vessel_name: "Ubuntu Mariner",
+  route: "NGLOS-NLRTM",
+  pol: "Lagos",
+  pol_code: "NGLOS",
+  pod: "Rotterdam",
+  pod_code: "NLRTM",
+  departure_date: "2027-01-10",
+  arrival_date: "2027-02-05",
+  transit_days: 26,
+  status: "submitted",
+  published: false,
+  available_teu: 120,
+  cutoff_date: "2027-01-05",
+  rate: "1500.00",
+  rejection_reason: null,
   ...over,
 });

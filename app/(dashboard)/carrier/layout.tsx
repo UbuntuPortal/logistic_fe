@@ -12,9 +12,12 @@ import {
   BadgeDollarSign,
   Bell,
   LifeBuoy,
+  Ship,
+  CalendarClock,
 } from "lucide-react";
 // The store is kept only for reference data (ports, container types) used by
-// the rate form. Carrier rates, bookings and notifications are server state —
+// the rate and schedule forms. Carrier rates, bookings, vessels, schedules and
+// notifications are server state —
 // see `lib/logistics/carrier/queries.ts`.
 import { DataStoreProvider } from "@/lib/logistics/store";
 import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
@@ -30,13 +33,15 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
 
   // Deliberately no markup or margin surface: a carrier sees its own rates and
-  // bookings, never Ubuntu's pricing behind them. Schedules, vessels and API
-  // integration have no carrier-facing endpoint (FE-10), so they are not in
-  // the menu; their routes render "Coming soon".
+  // bookings, never Ubuntu's pricing behind them. API integration has no
+  // carrier-facing endpoint (FE-10), so it is not in the menu and its route
+  // renders "Coming soon".
   const menuItems = [
     { name: "Dashboard", icon: HomeIcon, href: "/carrier" },
     { name: "My Rates", icon: BadgeDollarSign, href: "/carrier/rates" },
     { name: "Bookings", icon: ShipWheel, href: "/carrier/bookings" },
+    { name: "Schedules", icon: CalendarClock, href: "/carrier/schedules" },
+    { name: "Vessels", icon: Ship, href: "/carrier/vessels" },
     { name: "Notifications", icon: Bell, href: "/carrier/notifications" },
     { name: "Support", icon: LifeBuoy, href: "/carrier/support" },
   ];

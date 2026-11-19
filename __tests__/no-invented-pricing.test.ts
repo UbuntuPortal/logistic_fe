@@ -179,26 +179,35 @@ describe("the carrier workspace reads server state only (FE-02)", () => {
     expect(queries).toMatch(/carrierRatesFromDtos\(/);
   });
 
-  it("no carrier screen reads rates, bookings or notifications from the store", () => {
+  it("no carrier screen reads rates, bookings, schedules or notifications from the store", () => {
     const storeRead =
-      /const\s*\{[^}]*\b(rates|bookings|notifications|addRate|setBookings|addNotification)\b[^}]*\}\s*=\s*useStore\(\)/;
+      /const\s*\{[^}]*\b(rates|bookings|notifications|schedules|addRate|setBookings|setSchedules|addNotification)\b[^}]*\}\s*=\s*useStore\(\)/;
     const offenders = carrierComponents.filter(file =>
       storeRead.test(sourceOf(file))
     );
     expect(offenders).toEqual([]);
   });
 
-  it("unsupported carrier screens are not simulated (FE-10)", () => {
-    for (const gone of [
-      "CarrierSchedules.tsx",
-      "CarrierVessels.tsx",
-      "CarrierIntegration.tsx",
-    ]) {
-      expect(exists(join(carrierDir, gone))).toBe(false);
-    }
+  it("integration stays unsimulated (FE-10)", () => {
+    expect(exists(join(carrierDir, "CarrierIntegration.tsx"))).toBe(false);
     for (const file of carrierComponents) {
-      expect(sourceOf(file)).not.toMatch(
-        /carrierIntegration\(|listSchedules\(/
+      expect(sourceOf(file)).not.toMatch(/carrierIntegration\(/);
+    }
+  });
+
+  it("vessels and schedules come from their own endpoints, never derived or seeded", () => {
+    // Before the vessels endpoint existed a "fleet" was guessed from schedule
+    // rows. That helper is gone, and the screens read through the query layer.
+    expect(sourceOf(join(LOGISTICS_LIB, "adapters.ts"))).not.toMatch(
+      /vesselsFromSchedules/
+    );
+    expect(queries).toMatch(/"\/logistics\/vessels\/"/);
+    expect(queries).toMatch(/"\/logistics\/schedules\/"/);
+    for (const name of ["CarrierVessels.tsx", "CarrierSchedules.tsx"]) {
+      const src = sourceOf(join(carrierDir, name));
+      expect(src).toMatch(/@\/lib\/logistics\/carrier\/queries/);
+      expect(src).not.toMatch(
+        /\blistSchedules\(|\bfetchRemote\b|Date\.now\(\)/
       );
     }
   });

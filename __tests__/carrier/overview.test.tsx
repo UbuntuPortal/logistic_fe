@@ -64,7 +64,7 @@ describe("carrier dashboard", () => {
     expect(statValue("Awaiting your response")).toBe("1");
   });
 
-  it("shows no vessel, schedule or document figures (no source exists)", async () => {
+  it("links to schedules and vessels, never to the unbuilt integration screen", async () => {
     mockApi({
       "GET /logistics/rates/": { body: [] },
       "GET /logistics/bookings/": { body: [] },
@@ -72,11 +72,17 @@ describe("carrier dashboard", () => {
     });
     const { container } = renderCarrier(<CarrierOverview />);
     await screen.findByText(/no bookings have been routed/i);
-    expect(container.textContent).not.toMatch(/vessel|schedule|document/i);
     expect(
       container.querySelector('a[href="/carrier/integration"]')
     ).toBeNull();
-    expect(container.querySelector('a[href="/carrier/schedules"]')).toBeNull();
+    expect(
+      container.querySelector('a[href="/carrier/schedules"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('a[href="/carrier/vessels"]')
+    ).not.toBeNull();
+    // Links only: no document figures and no invented fleet counts.
+    expect(container.textContent).not.toMatch(/document/i);
   });
 
   it("calls only the supported endpoints", async () => {

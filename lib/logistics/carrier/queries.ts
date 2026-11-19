@@ -8,9 +8,9 @@
 //  2. The server owns state. Writes return the server's record and invalidate
 //     the lists, so nothing is persisted locally that the API did not accept.
 //
-// Scoping is server-side: `GET /logistics/rates/` and `GET /logistics/bookings/`
-// answer a carrier with its own rows only. Nothing here filters by email or
-// company name.
+// Scoping is server-side: rates, bookings, vessels and schedules all answer a
+// carrier with its own rows only. Nothing here filters by email or company
+// name, and no write sends a user-typed company as identity.
 
 import {
   useMutation,
@@ -28,9 +28,20 @@ import type {
   NotificationFeed,
   Rate as RateDto,
   RateCreate,
+  Schedule as ScheduleDto,
+  ScheduleCreate,
+  Vessel,
+  VesselWrite,
 } from "../api/contracts";
 
-export type { BookingDto, Carrier, NotificationFeed, AppNotificationDto };
+export type {
+  BookingDto,
+  Carrier,
+  NotificationFeed,
+  AppNotificationDto,
+  ScheduleDto,
+  Vessel,
+};
 
 /** Modest polling: there is no push contract, so never promise realtime. */
 export const NOTIFICATION_POLL_MS = 60_000;
@@ -42,6 +53,8 @@ export const carrierKeys = {
   bookings: ["carrier", "bookings"] as const,
   profile: ["carrier", "profile"] as const,
   notifications: ["carrier", "notifications"] as const,
+  vessels: ["carrier", "vessels"] as const,
+  schedules: ["carrier", "schedules"] as const,
 };
 
 /** Do not retry a 4xx; the answer will not change. Retry a network blip once. */
@@ -178,6 +191,45 @@ export function useCarrierNotifications() {
   });
 }
 
+export function useCarrierVessels() {
+  const { carrierId } = useCarrierSession();
+  return useQuery({
+    queryKey: carrierKeys.vessels,
+    enabled: !!carrierId,
+    retry,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await fetchStrict<Vessel[] | { results?: Vessel[] }>(
+          "/logistics/vessels/",
+          "Could not load your vessels",
+          { signal }
+        )
+      ),
+  });
+}
+
+/** Status, rejection reason and all — rendered as the server sends them. */
+export function useCarrierSchedules() {
+  const { carrierId } = useCarrierSession();
+  return useQuery({
+    queryKey: carrierKeys.schedules,
+    enabled: !!carrierId,
+    retry,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await fetchStrict<ScheduleDto[] | { results?: ScheduleDto[] }>(
+          "/logistics/schedules/",
+          "Could not load your schedules",
+          { signal }
+        )
+      ),
+  });
+}
+
 // ---- Writes ----------------------------------------------------------------
 
 /** The form's fields. `carrier` is added from the session, not the form. */
@@ -207,6 +259,71 @@ export function useSubmitRate() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: carrierKeys.ratesAll });
       // The backend emits the real "rate submitted" notification.
+      void qc.invalidateQueries({ queryKey: carrierKeys.notifications });
+    },
+  });
+}
+
+// Vessels and schedules: nothing is written to the cache before the server
+// answers. After a change the lists refetch, so any id or status shown is the
+// one the server returned. Schedules are refreshed too because they display the
+// vessel's name.
+
+function refreshFleet(qc: QueryClient) {
+  void qc.invalidateQueries({ queryKey: carrierKeys.vessels });
+  void qc.invalidateQueries({ queryKey: carrierKeys.schedules });
+}
+
+export function useCreateVessel() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: VesselWrite) =>
+      fetchMutation<Vessel>("/logistics/vessels/", "Could not add the vessel", {
+        method: "POST",
+        body,
+      }),
+    onSuccess: () => refreshFleet(qc),
+  });
+}
+
+export function useUpdateVessel() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: VesselWrite }) =>
+      fetchMutation<Vessel>(
+        `/logistics/vessels/${encodeURIComponent(id)}/`,
+        "Could not update the vessel",
+        { method: "PATCH", body }
+      ),
+    onSuccess: () => refreshFleet(qc),
+  });
+}
+
+/** Deactivates; the server keeps the row for historical schedules. */
+export function useDeactivateVessel() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      fetchMutation<void>(
+        `/logistics/vessels/${encodeURIComponent(id)}/`,
+        "Could not deactivate the vessel",
+        { method: "DELETE" }
+      ),
+    onSuccess: () => refreshFleet(qc),
+  });
+}
+
+export function useSubmitSchedule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ScheduleCreate) =>
+      fetchMutation<ScheduleDto>(
+        "/logistics/schedules/",
+        "Could not submit the schedule",
+        { method: "POST", body }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: carrierKeys.schedules });
       void qc.invalidateQueries({ queryKey: carrierKeys.notifications });
     },
   });

@@ -6,6 +6,7 @@ import {
   CalendarClock,
   ClipboardList,
   Inbox,
+  Ship,
 } from "lucide-react";
 import { StatusBadge } from "@/components/logistics/common/StatusBadge";
 import { dt } from "@/lib/logistics/format";
@@ -19,8 +20,9 @@ import { EmptyState, ErrorState, LoadingState } from "./CarrierStates";
 
 // Carrier landing page (FE-03). There is no carrier metrics endpoint, so every
 // figure is a count over `GET /logistics/rates/` and `GET /logistics/bookings/`,
-// both scoped server-side to this carrier. No vessel, schedule or document
-// counts are shown: the platform has no carrier-facing source for them.
+// both scoped server-side to this carrier. Vessels and schedules are reached
+// through quick links rather than extra figures, so the landing page makes no
+// more requests than it needs.
 
 export default function CarrierOverview() {
   const rates = useCarrierRates();
@@ -160,13 +162,19 @@ export default function CarrierOverview() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Quick href="/carrier/rates" title="My Rates" icon={BadgeDollarSign} />
         <Quick
           href="/carrier/bookings"
           title="Bookings Received"
           icon={ClipboardList}
         />
+        <Quick
+          href="/carrier/schedules"
+          title="My Schedules"
+          icon={CalendarClock}
+        />
+        <Quick href="/carrier/vessels" title="My Vessels" icon={Ship} />
       </div>
     </div>
   );

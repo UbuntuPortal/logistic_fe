@@ -393,34 +393,6 @@ export const scheduleFromDto = (dto: ScheduleDto): Schedule => ({
 export const schedulesFromDtos = (dtos: ScheduleDto[]): Schedule[] =>
   dtos.map(scheduleFromDto);
 
-/**
- * Vessels are not their own resource — the platform has no `/logistics/vessels/`.
- * A vessel is a field on a schedule row, so any "my vessels" list is a
- * de-duplicated view of the schedules. Never invent a vessel.
- */
-export const vesselsFromSchedules = (
-  schedules: Schedule[]
-): { id: string; name: string; route: string; departures: number }[] => {
-  const byId = new Map<
-    string,
-    { id: string; name: string; route: string; departures: number }
-  >();
-  for (const s of schedules) {
-    if (!s.vesselName) continue;
-    const key = s.vesselId || s.vesselName;
-    const existing = byId.get(key);
-    if (existing) existing.departures += 1;
-    else
-      byId.set(key, {
-        id: key,
-        name: s.vesselName,
-        route: s.route,
-        departures: 1,
-      });
-  }
-  return [...byId.values()];
-};
-
 // ---- Carriers --------------------------------------------------------------
 
 export const carrierFromDto = (dto: CarrierDto): AdminCarrier => ({
