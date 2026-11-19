@@ -28,6 +28,7 @@ import {
   CalendarDays,
   ScrollText,
   Percent,
+  Ship,
 } from "lucide-react";
 import { DataStoreProvider } from "@/lib/logistics/store";
 import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
@@ -57,6 +58,7 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
     },
     { name: "Carriers", icon: Building2, href: "/admin/carriers" },
     { name: "Schedules", icon: CalendarDays, href: "/admin/schedules" },
+    { name: "Vessels", icon: Ship, href: "/admin/vessels" },
     {
       name: "Markup Policies",
       icon: Percent,

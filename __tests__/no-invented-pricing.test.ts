@@ -278,3 +278,45 @@ describe("the admin rate workflow reads server state only (ADM-01…06)", () => 
     }
   });
 });
+
+describe("carrier registry, schedules and vessels read server state only (ADM-07…09)", () => {
+  const adminDir = join(COMPONENT_ROOT, "admin");
+  const carriers = sourceOf(join(adminDir, "AdminCarriers.tsx"));
+  const schedules = sourceOf(join(adminDir, "AdminSchedules.tsx"));
+  const vessels = sourceOf(
+    join(COMPONENT_ROOT, "carrier", "CarrierVessels.tsx")
+  );
+
+  it("no registry or schedule screen reads or writes the store's copies", () => {
+    for (const src of [carriers, schedules, vessels]) {
+      expect(src).not.toMatch(
+        /\b(adminCarriers|setAdminCarriers|setSchedules|addCarrier)\b/
+      );
+      expect(src).not.toMatch(
+        /const\s*\{[^}]*\bschedules\b[^}]*\}\s*=\s*useStore\(\)/
+      );
+    }
+  });
+
+  it("no fake invitation: there is no invitation API", () => {
+    expect(carriers).not.toMatch(/invitation sent|onClick=\{\(\) => invite/i);
+  });
+
+  it("no VGM cutoff is sent: the Schedule API has no such field", () => {
+    expect(schedules).not.toMatch(/cutoffVgm|vgm_cutoff|cutoff_vgm/i);
+  });
+
+  it("schedules link real vessel records, never typed names or generated ids", () => {
+    expect(schedules).toMatch(/useAdminVessels/);
+    expect(schedules).not.toMatch(/Date\.now\(\)|vesselName:/);
+  });
+
+  it("the carrier, schedule and vessel admin routes do not hydrate the store", () => {
+    for (const r of ["carriers", "schedules", "vessels"]) {
+      const page = sourceOf(
+        join(process.cwd(), "app", "(dashboard)", "admin", r, "page.tsx")
+      );
+      expect(page, r).not.toMatch(/useLogisticsHydrate/);
+    }
+  });
+});

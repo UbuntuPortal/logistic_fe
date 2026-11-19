@@ -24,8 +24,14 @@ import { fetchMutation, fetchStrict, LogisticsApiError } from "../api/client";
 import type {
   AdminMetrics,
   Carrier,
+  CarrierWrite,
   MarkupPolicy as MarkupPolicyDto,
   Rate as RateDto,
+  Schedule as ScheduleDto,
+  ScheduleCreate,
+  ScheduleDecision,
+  Vessel,
+  VesselWrite,
   RateCounts,
   RateCreate,
 } from "../api/contracts";
@@ -33,7 +39,12 @@ import type {
 export type {
   AdminMetrics,
   Carrier,
+  CarrierWrite,
   MarkupPolicyDto,
+  ScheduleDto,
+  ScheduleDecision,
+  Vessel,
+  VesselWrite,
   RateCounts,
   RateCreate,
   RateDto,
@@ -48,6 +59,9 @@ export const adminKeys = {
   rateCounts: ["admin", "rates", "counts"] as const,
   carriers: ["admin", "carriers"] as const,
   policies: ["admin", "markup-policies"] as const,
+  carrierList: (f: CarrierFilters) => ["admin", "carriers", "list", f] as const,
+  schedules: ["admin", "schedules"] as const,
+  vessels: ["admin", "vessels"] as const,
 };
 
 /** Never retry a 4xx; retry a network or 5xx failure once. */
@@ -471,6 +485,272 @@ export function useDeleteMarkupPolicy() {
         "Could not delete the rule",
         { method: "DELETE" }
       ),
+    onSuccess: refresh,
+  });
+}
+
+// ---- ADM-07 carrier registry ----------------------------------------------
+
+export const CARRIER_STAGES = [
+  "prospect",
+  "contacted",
+  "sba_signed",
+  "tech_setup",
+  "fulfilled",
+  "live",
+] as const;
+
+export type CarrierFilters = { q?: string; stage?: string };
+
+/** Searched and filtered on the server (`?q=`, `?stage=`). */
+export function useAdminCarrierList(filters: CarrierFilters = {}) {
+  const { isAdmin } = useAdminSession();
+  return useQuery({
+    queryKey: adminKeys.carrierList(filters),
+    enabled: isAdmin,
+    retry,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    placeholderData: keepPreviousData,
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await fetchStrict<Carrier[] | { results?: Carrier[] }>(
+          `/logistics/carriers/${qs(filters)}`,
+          "Could not load carriers",
+          { signal }
+        )
+      ),
+  });
+}
+
+/** After a registry write: every carrier list and the dashboard count. */
+function useRefreshCarriers() {
+  const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: adminKeys.carriers });
+    void qc.invalidateQueries({ queryKey: adminKeys.metrics });
+  };
+}
+
+const carrierPath = (id: string) =>
+  `/logistics/carriers/${encodeURIComponent(id)}/`;
+
+export function useSaveCarrier() {
+  const refresh = useRefreshCarriers();
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: string; body: CarrierWrite }) =>
+      id
+        ? fetchMutation<Carrier>(
+            carrierPath(id),
+            "Could not update the carrier",
+            {
+              method: "PATCH",
+              body,
+            }
+          )
+        : fetchMutation<Carrier>(
+            "/logistics/carriers/",
+            "Could not add the carrier",
+            {
+              method: "POST",
+              body,
+            }
+          ),
+    onSuccess: refresh,
+  });
+}
+
+/** Soft deactivation; the record and its history stay. */
+export function useDeactivateCarrier() {
+  const refresh = useRefreshCarriers();
+  return useMutation({
+    mutationFn: (id: string) =>
+      fetchMutation<void>(carrierPath(id), "Could not deactivate the carrier", {
+        method: "DELETE",
+      }),
+    onSuccess: refresh,
+  });
+}
+
+/** One step forward; the server refuses a skip and returns the new record. */
+export function useAdvanceCarrierStage() {
+  const refresh = useRefreshCarriers();
+  return useMutation({
+    mutationFn: (id: string) =>
+      fetchMutation<Carrier>(
+        `${carrierPath(id)}advance-stage/`,
+        "Could not advance the carrier stage"
+      ),
+    onSuccess: refresh,
+  });
+}
+
+/** Carrier form → body: trimmed, blanks dropped on create, null on edit. */
+export function carrierBody(
+  form: Record<keyof CarrierWrite, string>,
+  editing: boolean
+): CarrierWrite {
+  const body: Record<string, string | null> = {};
+  for (const [k, raw] of Object.entries(form)) {
+    const v = raw.trim();
+    const value = k === "scac" || k === "code" ? v.toUpperCase() : v;
+    if (value) body[k] = value;
+    else if (editing && k !== "name") body[k] = null;
+  }
+  return body as CarrierWrite;
+}
+
+// ---- ADM-08 schedule decisions ---------------------------------------------
+
+export function useAdminSchedules() {
+  const { isAdmin } = useAdminSession();
+  return useQuery({
+    queryKey: adminKeys.schedules,
+    enabled: isAdmin,
+    retry,
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await fetchStrict<ScheduleDto[] | { results?: ScheduleDto[] }>(
+          "/logistics/schedules/",
+          "Could not load schedules",
+          { signal }
+        )
+      ),
+  });
+}
+
+/** See ScheduleDecision in contracts.ts: the body shape is unverified. */
+export const scheduleDecisionBody = (
+  status: ScheduleDecision,
+  reason?: string
+) => ({
+  status,
+  ...(status === "rejected" && reason?.trim() ? { reason: reason.trim() } : {}),
+});
+
+/** Decisions the guide allows from each (lowercase) status. */
+export function scheduleDecisions(status: string): ScheduleDecision[] {
+  switch (String(status).toLowerCase()) {
+    case "submitted":
+      return ["approved", "rejected"];
+    case "approved":
+      return ["published", "rejected"];
+    default:
+      return [];
+  }
+}
+
+function useRefreshSchedules() {
+  const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: adminKeys.schedules });
+    void qc.invalidateQueries({ queryKey: ["notifications"] });
+  };
+}
+
+export function useScheduleDecision() {
+  const refresh = useRefreshSchedules();
+  return useMutation({
+    mutationFn: ({
+      id,
+      status,
+      reason,
+    }: {
+      id: string;
+      status: ScheduleDecision;
+      reason?: string;
+    }) =>
+      fetchMutation<ScheduleDto>(
+        `/logistics/schedules/${encodeURIComponent(id)}/decision/`,
+        "Could not record the decision",
+        { method: "POST", body: scheduleDecisionBody(status, reason) }
+      ),
+    onSuccess: refresh,
+  });
+}
+
+/**
+ * An admin-entered sailing. The server saves admin-created schedules as
+ * `approved`; the carrier is sent alongside the vessel it owns.
+ */
+export function useCreateAdminSchedule() {
+  const refresh = useRefreshSchedules();
+  return useMutation({
+    mutationFn: (body: ScheduleCreate & { carrier?: string }) =>
+      fetchMutation<ScheduleDto>(
+        "/logistics/schedules/",
+        "Could not create the schedule",
+        { method: "POST", body }
+      ),
+    onSuccess: refresh,
+  });
+}
+
+// ---- ADM-09 vessel records -------------------------------------------------
+
+export function useAdminVessels() {
+  const { isAdmin } = useAdminSession();
+  return useQuery({
+    queryKey: adminKeys.vessels,
+    enabled: isAdmin,
+    retry,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await fetchStrict<Vessel[] | { results?: Vessel[] }>(
+          "/logistics/vessels/",
+          "Could not load vessels",
+          { signal }
+        )
+      ),
+  });
+}
+
+function useRefreshVessels() {
+  const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: adminKeys.vessels });
+    void qc.invalidateQueries({ queryKey: adminKeys.schedules });
+  };
+}
+
+const vesselPath = (id: string) =>
+  `/logistics/vessels/${encodeURIComponent(id)}/`;
+
+export function useAdminCreateVessel() {
+  const refresh = useRefreshVessels();
+  return useMutation({
+    mutationFn: (body: VesselWrite) =>
+      fetchMutation<Vessel>("/logistics/vessels/", "Could not add the vessel", {
+        method: "POST",
+        body,
+      }),
+    onSuccess: refresh,
+  });
+}
+
+export function useAdminUpdateVessel() {
+  const refresh = useRefreshVessels();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: VesselWrite }) =>
+      fetchMutation<Vessel>(vesselPath(id), "Could not update the vessel", {
+        method: "PATCH",
+        body,
+      }),
+    onSuccess: refresh,
+  });
+}
+
+export function useAdminDeactivateVessel() {
+  const refresh = useRefreshVessels();
+  return useMutation({
+    mutationFn: (id: string) =>
+      fetchMutation<void>(vesselPath(id), "Could not deactivate the vessel", {
+        method: "DELETE",
+      }),
     onSuccess: refresh,
   });
 }
