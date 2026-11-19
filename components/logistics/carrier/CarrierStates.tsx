@@ -28,10 +28,13 @@ export function ErrorState({
   error,
   onRetry,
   retrying,
+  describe = describeError,
 }: {
   error: unknown;
   onRetry?: () => void;
   retrying?: boolean;
+  /** Message for the error; admin screens pass their own wording. */
+  describe?: (err: unknown) => string;
 }) {
   const forbidden = isForbidden(error);
   const Icon = forbidden ? Lock : AlertTriangle;
@@ -51,7 +54,7 @@ export function ErrorState({
       </div>
       <div className="max-w-md text-sm text-foreground">
         {forbidden ? <strong>Access denied. </strong> : null}
-        {describeError(error)}
+        {describe(error)}
       </div>
       {onRetry && !forbidden && (
         <button

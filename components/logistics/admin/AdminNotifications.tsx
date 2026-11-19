@@ -1,10 +1,30 @@
 "use client";
-import Link from "next/link";
-import { formatDistanceToNowStrict } from "date-fns";
-import { useStore, type NotificationKind } from "@/lib/logistics/store";
-import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
+import { toast } from "sonner";
+import {
+  useMarkAllNotificationsRead,
+  useNotificationFeed,
+} from "@/lib/logistics/notifications";
+import {
+  describeAdminError,
+  useAdminSession,
+} from "@/lib/logistics/admin/queries";
+import {
+  notificationAgo,
+  useOpenNotification,
+} from "@/components/logistics/common/NotificationBell";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/logistics/carrier/CarrierStates";
 
-const ICON: Record<NotificationKind, string> = {
+// Admin inbox (ADM-02): `GET /logistics/notifications/` with the server's
+// unread count. Opening an item marks it read on the server and follows its
+// in-app link to the related queue; "Mark all read" calls read-all. The list
+// and badge change only after the server confirms. There is no push endpoint;
+// the feed refreshes on focus (and the header bell polls modestly).
+
+const ICON: Record<string, string> = {
   markup_pending: "🔴",
   carrier_registered: "🟡",
   booking_confirmed: "🟢",
@@ -22,8 +42,12 @@ const ICON: Record<NotificationKind, string> = {
 };
 
 export default function AdminNotifications() {
-  const { notifications, markAllRead, markRead } = useStore();
-  const adminN = notifications.filter(n => n.audience === "ubuntu_admin");
+  const { isAdmin } = useAdminSession();
+  const feed = useNotificationFeed(isAdmin, { poll: false });
+  const markAll = useMarkAllNotificationsRead();
+  const open = useOpenNotification();
+  const items = feed.data?.results ?? [];
+  const unread = feed.data?.unread ?? 0;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 lg:px-8">
@@ -35,48 +59,66 @@ export default function AdminNotifications() {
           <h1 className="mt-1 text-2xl font-black text-foreground">
             Notification Center
           </h1>
+          {feed.isSuccess && (
+            <p className="text-sm text-muted-foreground">{unread} unread</p>
+          )}
         </div>
         <button
-          onClick={() => markAllRead("ubuntu_admin")}
-          className="rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold hover:bg-muted"
+          onClick={() =>
+            markAll.mutate(undefined, {
+              onError: err => toast.error(describeAdminError(err)),
+            })
+          }
+          disabled={unread === 0 || markAll.isPending}
+          className="rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold hover:bg-muted disabled:opacity-50"
         >
-          Mark all read
+          {markAll.isPending ? "Marking…" : "Mark all read"}
         </button>
       </div>
 
-      <LiveDataBanner domain="notifications" />
-
       <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-        {adminN.map(n => (
-          <Link
-            key={n.id}
-            href={n.href ?? "/admin"}
-            onClick={() => markRead(n.id)}
-            className={`flex items-start gap-3 px-5 py-4 hover:bg-surface ${
-              !n.read ? "bg-primary/[0.03]" : ""
-            }`}
-          >
-            <div className="text-lg">{ICON[n.kind]}</div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <div className="font-bold text-foreground">{n.title}</div>
-                {!n.read && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                )}
+        {feed.isLoading ? (
+          <LoadingState label="Loading notifications…" />
+        ) : feed.isError ? (
+          <ErrorState
+            describe={describeAdminError}
+            error={feed.error}
+            onRetry={() => feed.refetch()}
+            retrying={feed.isFetching}
+          />
+        ) : items.length === 0 ? (
+          <EmptyState>No notifications yet.</EmptyState>
+        ) : (
+          items.map(n => (
+            <button
+              key={n.id}
+              onClick={() => open(n)}
+              className={`flex w-full items-start gap-3 px-5 py-4 text-left hover:bg-surface ${
+                !n.read ? "bg-primary/[0.03]" : ""
+              }`}
+            >
+              <div className="text-lg" aria-hidden>
+                {ICON[n.kind] ?? "🔔"}
               </div>
-              <div className="truncate text-xs text-muted-foreground">
-                {n.body}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <div className="font-bold text-foreground">{n.title}</div>
+                  {!n.read && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-primary"
+                      aria-label="unread"
+                    />
+                  )}
+                </div>
+                <div className="truncate text-xs text-muted-foreground">
+                  {n.body}
+                </div>
+                <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                  {notificationAgo(n.created_at)}
+                </div>
               </div>
-              <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-                {formatDistanceToNowStrict(new Date(n.createdAt))} ago
-              </div>
-            </div>
-          </Link>
-        ))}
-        {adminN.length === 0 && (
-          <div className="p-6 text-center text-sm text-muted-foreground">
-            No notifications yet.
-          </div>
+            </button>
+          ))
         )}
       </div>
     </div>

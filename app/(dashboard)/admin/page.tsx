@@ -1,8 +1,8 @@
 "use client";
 import AdminOverview from "@/components/logistics/admin/AdminOverview";
-import { useLogisticsHydrate } from "@/lib/logistics/useLogisticsHydrate";
 
+// Server state via lib/logistics/admin/queries.ts — no store hydration and no
+// seed-data fallback (admin FE guide, global done criteria).
 export default function Page() {
-  useLogisticsHydrate({ bookings: true, rates: true, notifications: true });
   return <AdminOverview />;
 }

@@ -1,6 +1,16 @@
 "use client";
 import React, { useState } from "react";
 import Header from "@/components/Dashboard/Layouts/Header";
+import { NotificationBell } from "@/components/logistics/common/NotificationBell";
+import { useAdminSession } from "@/lib/logistics/admin/queries";
+
+/** The real unread count (ADM-02) in place of the header's placeholder bell. */
+function AdminNotificationBell() {
+  const { isAdmin } = useAdminSession();
+  return (
+    <NotificationBell enabled={isAdmin} inboxHref="/admin/notifications" />
+  );
+}
 import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 import {
   UserProfileProvider,
@@ -73,6 +83,7 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
             role={userProfile?.role || "admin"}
             isCollapsed={isCollapsed}
             onToggleCollapse={toggleCollapse}
+            notificationSlot={<AdminNotificationBell />}
           />
           <section className="hide-scrollbar flex-1 overflow-auto">
             {children}
