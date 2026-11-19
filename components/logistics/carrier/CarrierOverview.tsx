@@ -1,182 +1,242 @@
 "use client";
 import Link from "next/link";
 import {
-  ShipWheel,
+  AlertCircle,
   BadgeDollarSign,
-  CalendarClock,
+  CalendarRange,
+  CheckCircle2,
   ClipboardList,
-  Inbox,
+  Clock,
+  PenLine,
   Ship,
 } from "lucide-react";
 import { StatusBadge } from "@/components/logistics/common/StatusBadge";
-import { dt } from "@/lib/logistics/format";
 import {
-  canCarrierAct,
   useCarrierBookings,
   useCarrierProfile,
-  useCarrierRates,
+  useCarrierSchedules,
+  useCarrierVessels,
+  type BookingDto,
+  type Carrier,
+  type ScheduleDto,
 } from "@/lib/logistics/carrier/queries";
-import { EmptyState, ErrorState, LoadingState } from "./CarrierStates";
 
-// Carrier landing page (FE-03). There is no carrier metrics endpoint, so every
-// figure is a count over `GET /logistics/rates/` and `GET /logistics/bookings/`,
-// both scoped server-side to this carrier. Vessels and schedules are reached
-// through quick links rather than extra figures, so the landing page makes no
-// more requests than it needs.
+// Carrier landing page, laid out like the original carrier portal design:
+// welcome header with a connection badge, an integration-status banner, four
+// figures and four quick links.
+//
+// Every figure is a count over a list the server already scoped to this
+// carrier (vessels, schedules, bookings); the header and banner come from the
+// carrier's own record. Nothing is hard-coded: the original design always said
+// "Fully integrated", which is only true for an API-connected, live carrier.
+
+const ACTIVE_SCHEDULE = new Set(["approved", "published"]);
+const OPEN_DOCUMENT = new Set(["missing", "pending"]);
+
+/** Approved or published sailings: the routes the carrier is actually running. */
+export const activeRoutes = (schedules: ScheduleDto[]) =>
+  schedules.filter(s => ACTIVE_SCHEDULE.has(String(s.status).toLowerCase()))
+    .length;
+
+/** Bookings created in the current calendar month (and year). */
+export const bookingsThisMonth = (bookings: BookingDto[], now = new Date()) =>
+  bookings.filter(b => {
+    const d = new Date(b.created_at);
+    return (
+      !isNaN(d.getTime()) &&
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth()
+    );
+  }).length;
+
+/** Documents the server marks missing or pending, across all bookings. */
+export const pendingDocuments = (bookings: BookingDto[]) =>
+  bookings.reduce(
+    (n, b) =>
+      n +
+      Object.values(b.documents ?? {}).filter(d =>
+        OPEN_DOCUMENT.has(String(d).toLowerCase())
+      ).length,
+    0
+  );
+
+const STAGE_LABEL: Record<string, string> = {
+  prospect: "Prospect",
+  contacted: "Contacted",
+  sba_signed: "Agreement signed",
+  tech_setup: "Technical setup",
+  fulfilled: "Setup complete",
+  live: "Live",
+};
 
 export default function CarrierOverview() {
-  const rates = useCarrierRates();
-  const bookings = useCarrierBookings();
   const profile = useCarrierProfile();
+  const vessels = useCarrierVessels();
+  const schedules = useCarrierSchedules();
+  const bookings = useCarrierBookings();
 
-  const rateRows = rates.data ?? [];
-  const bookingRows = bookings.data ?? [];
-
-  const status = (s?: string, f?: string) => s ?? f;
-  const publishedRates = rateRows.filter(
-    r => r.isBookable === true || r.published === true
-  ).length;
-  const pendingRates = rateRows.filter(
-    r => status(r.effectiveStatus, r.status) === "pending"
-  ).length;
-  const awaiting = bookingRows.filter(canCarrierAct).length;
-
-  const recentBookings = [...bookingRows]
-    .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))
-    .slice(0, 5);
-  const recentRates = [...rateRows]
-    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
-    .slice(0, 5);
+  const carrier = profile.data ?? null;
+  const subtitle = [carrier?.legal_name, carrier?.hq]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 lg:px-8">
-      <div>
-        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Carrier Portal
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Carrier Portal
+          </div>
+          <h1 className="mt-1 text-2xl font-black text-foreground">
+            {carrier?.name
+              ? `Welcome, ${carrier.name} Integration Team`
+              : "Welcome"}
+          </h1>
+          {subtitle && (
+            <p className="text-sm text-muted-foreground">{subtitle}</p>
+          )}
         </div>
-        <h1 className="mt-1 text-2xl font-black text-foreground">
-          {profile.data?.name
-            ? `${profile.data.name} · Operations`
-            : "Carrier Operations"}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Your rates and bookings on Ubuntu Africa.
-        </p>
+        <ConnectionBadge carrier={carrier} loading={profile.isLoading} />
       </div>
+
+      <IntegrationBanner
+        carrier={carrier}
+        loading={profile.isLoading}
+        failed={profile.isError}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
+          icon={Ship}
+          label="Active Vessels"
+          query={vessels}
+          value={(vessels.data ?? []).filter(v => v.is_active).length}
+        />
+        <Stat
+          icon={CalendarRange}
+          label="Active Routes"
+          query={schedules}
+          value={activeRoutes(schedules.data ?? [])}
+        />
+        <Stat
+          icon={ClipboardList}
+          label="Bookings This Month"
+          query={bookings}
+          value={bookingsThisMonth(bookings.data ?? [])}
+        />
+        <Stat
+          icon={AlertCircle}
+          label="Pending Documents"
+          query={bookings}
+          value={pendingDocuments(bookings.data ?? [])}
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Quick href="/carrier/vessels" title="My Vessels" icon={Ship} />
+        <Quick
+          href="/carrier/schedules"
+          title="My Schedules"
+          icon={CalendarRange}
+        />
+        {/* The original's "API Integration" link: that screen is not built
+            (FE-10), so its slot goes to rate submission. */}
+        <Quick
+          href="/carrier/rates"
+          title="Submit Rates"
           icon={BadgeDollarSign}
-          label="Published rates"
-          query={rates}
-          value={publishedRates}
         />
-        <Stat
-          icon={CalendarClock}
-          label="Rates in review"
-          query={rates}
-          value={pendingRates}
-        />
-        <Stat
-          icon={ShipWheel}
-          label="Bookings received"
-          query={bookings}
-          value={bookingRows.length}
-        />
-        <Stat
-          icon={Inbox}
-          label="Awaiting your response"
-          query={bookings}
-          value={awaiting}
-        />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Recent bookings" href="/carrier/bookings">
-          {bookings.isLoading ? (
-            <LoadingState />
-          ) : bookings.isError ? (
-            <ErrorState
-              error={bookings.error}
-              onRetry={() => bookings.refetch()}
-              retrying={bookings.isFetching}
-            />
-          ) : recentBookings.length === 0 ? (
-            <EmptyState>No bookings have been routed to you yet.</EmptyState>
-          ) : (
-            <ul>
-              {recentBookings.map(b => (
-                <li
-                  key={b.ref}
-                  className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-sm first:border-t-0"
-                >
-                  <div>
-                    <div className="font-mono text-xs font-bold text-primary">
-                      {b.ref}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {b.pol_code ?? b.pol} → {b.pod_code ?? b.pod} ·{" "}
-                      {dt(b.created_at)}
-                    </div>
-                  </div>
-                  <StatusBadge tone="slate">{b.status}</StatusBadge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-
-        <Panel title="Recent rate submissions" href="/carrier/rates">
-          {rates.isLoading ? (
-            <LoadingState />
-          ) : rates.isError ? (
-            <ErrorState
-              error={rates.error}
-              onRetry={() => rates.refetch()}
-              retrying={rates.isFetching}
-            />
-          ) : recentRates.length === 0 ? (
-            <EmptyState>You haven&apos;t submitted any rates yet.</EmptyState>
-          ) : (
-            <ul>
-              {recentRates.map(r => (
-                <li
-                  key={r.id}
-                  className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-sm first:border-t-0"
-                >
-                  <div>
-                    <div className="font-semibold text-foreground">
-                      {r.polCode} → {r.podCode}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {r.containerType || "—"} · valid to {dt(r.validUntil)}
-                    </div>
-                  </div>
-                  <StatusBadge tone="slate">
-                    {status(r.effectiveStatus, r.status)}
-                  </StatusBadge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Quick href="/carrier/rates" title="My Rates" icon={BadgeDollarSign} />
         <Quick
           href="/carrier/bookings"
           title="Bookings Received"
           icon={ClipboardList}
         />
-        <Quick
-          href="/carrier/schedules"
-          title="My Schedules"
-          icon={CalendarClock}
-        />
-        <Quick href="/carrier/vessels" title="My Vessels" icon={Ship} />
       </div>
     </div>
+  );
+}
+
+function ConnectionBadge({
+  carrier,
+  loading,
+}: {
+  carrier: Carrier | null;
+  loading: boolean;
+}) {
+  if (loading || !carrier) return null;
+  return carrier.api_connected === true ? (
+    <StatusBadge tone="green">
+      <CheckCircle2 className="h-3 w-3" /> API Connected
+    </StatusBadge>
+  ) : (
+    <StatusBadge tone="slate">
+      <PenLine className="h-3 w-3" /> Manual rate submission
+    </StatusBadge>
+  );
+}
+
+function IntegrationBanner({
+  carrier,
+  loading,
+  failed,
+}: {
+  carrier: Carrier | null;
+  loading: boolean;
+  failed: boolean;
+}) {
+  let title: string;
+  let body: string;
+  let done = false;
+
+  if (loading) {
+    title = "…";
+    body = "Checking your integration status.";
+  } else if (failed || !carrier) {
+    title = "Status unavailable";
+    body =
+      "We couldn't load your carrier record. Your figures below are unaffected.";
+  } else if (carrier.stage === "live" && carrier.api_connected === true) {
+    done = true;
+    title = "Fully integrated · Live on Ubuntu Africa";
+    body =
+      "Your rates come through your API connection; schedules and bookings are managed here.";
+  } else if (carrier.stage === "live") {
+    done = true;
+    title = "Live on Ubuntu Africa";
+    body =
+      "You submit rates and schedules from this portal; Ubuntu Africa reviews each one before customers can book it.";
+  } else {
+    title = `Onboarding · ${STAGE_LABEL[carrier.stage] ?? carrier.stage}`;
+    body =
+      "Ubuntu Africa operations is completing your setup. You can prepare your vessels, schedules and rates in the meantime.";
+  }
+
+  return (
+    <section
+      aria-label="Integration status"
+      className="rounded-3xl bg-navy-gradient p-8 text-white shadow-elevated"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
+            Integration status
+          </div>
+          <div className="mt-2 text-3xl font-black">{title}</div>
+          <p className="mt-2 max-w-xl text-white/70">{body}</p>
+        </div>
+        <div
+          className={`grid h-20 w-20 place-items-center rounded-2xl ${
+            done ? "bg-success/20 text-success" : "bg-white/10 text-white/70"
+          }`}
+        >
+          {done ? (
+            <CheckCircle2 className="h-10 w-10" />
+          ) : (
+            <Clock className="h-10 w-10" />
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -186,7 +246,7 @@ function Stat({
   value,
   query,
 }: {
-  icon: typeof ShipWheel;
+  icon: typeof Ship;
   label: string;
   value: number;
   query: { isLoading: boolean; isError: boolean };
@@ -196,10 +256,12 @@ function Stat({
       <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
         <Icon className="h-5 w-5" />
       </div>
-      {/* A failed or pending load shows "—", never a misleading 0. */}
+      {/* A failed or pending load shows "—" / "…", never a misleading 0. */}
       <div className="mt-3 text-3xl font-black text-foreground">
         {query.isLoading ? (
-          <span className="text-muted-foreground">…</span>
+          <span className="text-muted-foreground" role="status">
+            …
+          </span>
         ) : query.isError ? (
           <span className="text-muted-foreground" title="Could not load">
             —
@@ -213,28 +275,6 @@ function Stat({
   );
 }
 
-function Panel({
-  title,
-  href,
-  children,
-}: {
-  title: string;
-  href: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-      <div className="flex items-center justify-between border-b border-border px-5 py-3">
-        <h2 className="text-sm font-bold text-foreground">{title}</h2>
-        <Link href={href} className="text-xs font-semibold text-primary">
-          View all
-        </Link>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 function Quick({
   href,
   title,
@@ -242,7 +282,7 @@ function Quick({
 }: {
   href: string;
   title: string;
-  icon: typeof ShipWheel;
+  icon: typeof Ship;
 }) {
   return (
     <Link

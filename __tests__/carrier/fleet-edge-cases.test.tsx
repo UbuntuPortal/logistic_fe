@@ -441,10 +441,11 @@ describe("navigation", () => {
     "utf-8"
   );
 
-  it("the carrier menu links Schedules and Vessels, and still not Integration", () => {
-    expect(layout).toMatch(/href:\s*"\/carrier\/schedules"/);
-    expect(layout).toMatch(/href:\s*"\/carrier\/vessels"/);
-    expect(layout).not.toMatch(/href:\s*"\/carrier\/integration"/);
+  it("the carrier layout builds its menu from carrierMenuItems with the awaiting count", () => {
+    // The labels, order and badge rules are tested in menu.test.tsx.
+    expect(layout).toMatch(/carrierMenuItems\(/);
+    expect(layout).toMatch(/canCarrierAct/);
+    expect(layout).not.toMatch(/\/carrier\/integration/);
   });
 
   it("the vessel and schedule routes render the real screens, not 'Coming soon'", () => {

@@ -6,15 +6,6 @@ import {
   UserProfileProvider,
   useUserProfileContext,
 } from "@/contexts/UserProfileProvider";
-import {
-  HomeIcon,
-  ShipWheel,
-  BadgeDollarSign,
-  Bell,
-  LifeBuoy,
-  Ship,
-  CalendarClock,
-} from "lucide-react";
 // The store is kept only for reference data (ports, container types) used by
 // the rate and schedule forms. Carrier rates, bookings, vessels, schedules and
 // notifications are server state —
@@ -23,6 +14,11 @@ import { DataStoreProvider } from "@/lib/logistics/store";
 import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
 import { CarrierAccountGate } from "@/components/logistics/carrier/CarrierAccountGate";
 import { CarrierNotificationBell } from "@/components/logistics/carrier/CarrierNotifications";
+import { carrierMenuItems } from "@/components/logistics/carrier/carrierMenu";
+import {
+  canCarrierAct,
+  useCarrierBookings,
+} from "@/lib/logistics/carrier/queries";
 
 function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   const { profile: userProfile } = useUserProfileContext();
@@ -32,19 +28,11 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   const toggleCollapse = () => setIsCollapsed(!isCollapsed);
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
 
-  // Deliberately no markup or margin surface: a carrier sees its own rates and
-  // bookings, never Ubuntu's pricing behind them. API integration has no
-  // carrier-facing endpoint (FE-10), so it is not in the menu and its route
-  // renders "Coming soon".
-  const menuItems = [
-    { name: "Dashboard", icon: HomeIcon, href: "/carrier" },
-    { name: "My Rates", icon: BadgeDollarSign, href: "/carrier/rates" },
-    { name: "Bookings", icon: ShipWheel, href: "/carrier/bookings" },
-    { name: "Schedules", icon: CalendarClock, href: "/carrier/schedules" },
-    { name: "Vessels", icon: Ship, href: "/carrier/vessels" },
-    { name: "Notifications", icon: Bell, href: "/carrier/notifications" },
-    { name: "Support", icon: LifeBuoy, href: "/carrier/support" },
-  ];
+  // Shares the bookings query (and its cache) with the dashboard and inbox.
+  const bookings = useCarrierBookings();
+  const menuItems = carrierMenuItems(
+    (bookings.data ?? []).filter(canCarrierAct).length
+  );
 
   return (
     <main className="min-h-screen bg-gray-100">
