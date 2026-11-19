@@ -148,16 +148,66 @@ describe("session persistence and expiry", () => {
     expect(s.error).toBeUndefined();
   });
 
-  it("surfaces a failed renewal on the session so the client signs out", async () => {
+  it("an expired access token ends the session without calling a refresh URL", async () => {
     const { token } = await signInAs({ carrier_id: "carrier-msc" });
-    mockApi({}); // the refresh call gets an unmocked 599
+    const api = mockApi({});
     const expired = await jwt({
       token: { ...token, accessTokenExpires: Date.now() - 1000 },
     });
-    expect(expired.error).toBe("RefreshAccessTokenError");
+    // The auth service registers no token-refresh endpoint (ADM-00).
+    expect(api.calls).toHaveLength(0);
+    expect(expired.error).toBe("AccessTokenExpired");
 
     const s = await session({ session: { user: {} }, token: expired });
-    expect(s.error).toBe("RefreshAccessTokenError");
+    expect(s.error).toBe("AccessTokenExpired");
+  });
+
+  it("an expired session stays expired on later reads, until a fresh login", async () => {
+    const { token } = await signInAs({ carrier_id: "carrier-msc" });
+    const expired = await jwt({
+      token: { ...token, accessTokenExpires: Date.now() - 1000 },
+    });
+    // Even with a (bogus) future expiry, the error sticks.
+    const again = await jwt({
+      token: { ...expired, accessTokenExpires: Date.now() + 60_000 },
+    });
+    expect(again.error).toBe("AccessTokenExpired");
+  });
+
+  it("takes the expiry from the access token's own exp claim", async () => {
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    const access = `h.${btoa(JSON.stringify({ exp, role: "admin" }))}.s`;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ ...loginBody({ role: "admin" }), access }),
+            { status: 200 }
+          )
+      )
+    );
+    const u = await authorize({ email: "a@ubuntu.test", password: "pw" });
+    expect(u.accessTokenExpires).toBe(exp * 1000);
+  });
+
+  it("sign-out revokes the refresh token with POST /auth/logout/", async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 205 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await captured.config.events.signOut({
+      token: {
+        refreshToken: "REFRESH",
+        accessToken: "ACCESS",
+        accessTokenExpires: Date.now() + 60_000,
+      },
+    });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toBe("https://authapi.example.test/auth/logout/");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toEqual({ refresh: "REFRESH" });
   });
 
   it("a fresh login clears a previous renewal error", async () => {
@@ -175,7 +225,7 @@ describe("session persistence and expiry", () => {
     );
     const u = await authorize({ email: "ops@msc.test", password: "pw" });
     const token = await jwt({
-      token: { error: "RefreshAccessTokenError" },
+      token: { error: "AccessTokenExpired" },
       user: u,
     });
     expect(token.error).toBeUndefined();

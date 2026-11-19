@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
+import { HOME_FOR_ROLE, safeCallbackUrl } from "@/lib/auth/session";
 import Link from "next/link";
 import { Eye, EyeOff, Loader } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -9,7 +10,7 @@ import * as z from "zod";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { signIn, useSession } from "next-auth/react";
+import { signIn, signOut, useSession } from "next-auth/react";
 import {
   Card,
   CardContent,
@@ -67,9 +68,9 @@ function LoginContent() {
         toast.error("Invalid email or password. Please try again.");
       } else {
         toast.success("Login successful");
-        const callbackUrl = searchParams?.get("callbackUrl");
+        const callbackUrl = safeCallbackUrl(searchParams?.get("callbackUrl"));
         if (callbackUrl) {
-          router.push(decodeURIComponent(callbackUrl));
+          router.push(callbackUrl);
         }
       }
     } catch (error: unknown) {
@@ -83,6 +84,14 @@ function LoginContent() {
   useEffect(() => {
     if (status !== "authenticated") return;
 
+    // An expired session (no refresh endpoint) still reads as "authenticated".
+    // Clear it — revoking the refresh token — and stay on the form; redirecting
+    // would bounce straight back here through the middleware.
+    if (session?.error) {
+      void signOut({ redirect: false });
+      return;
+    }
+
     const role = session?.user?.role;
     if (!role) return;
 
@@ -93,21 +102,17 @@ function LoginContent() {
     }
 
     // 2. Redirect to callback URL if present
-    const callbackUrl = searchParams.get("callbackUrl");
+    // Only same-app paths: a crafted ?callbackUrl= must not send a freshly
+    // signed-in user to another site.
+    const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
     if (callbackUrl) {
-      router.replace(decodeURIComponent(callbackUrl));
+      router.replace(callbackUrl);
       return;
     }
 
     // 3. Role-based redirects
-    const roleRedirectMap: Record<string, string> = {
-      beneficial_cargo_owner: "/bco",
-      logistics_service_provider: "/lsp",
-      freight_forwarder: "/ff",
-      carrier: "/carrier",
-      admin: "/admin",
-      ubuntu_admin: "/admin",
-    };
+    // Backend roles only; "ubuntu_admin" is a UI label, never an API role.
+    const roleRedirectMap = HOME_FOR_ROLE;
 
     const redirectPath = roleRedirectMap[role];
     if (redirectPath) {

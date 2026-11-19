@@ -56,10 +56,12 @@ describe("dashboard layout (original design)", () => {
   it("renders header, banner, four figures and four quick links in order", async () => {
     api();
     const { container } = renderCarrier(<CarrierOverview />);
+    // First render of the file is the slowest; wait on text, then check role.
+    await screen.findByText("Welcome, MSC Integration Team", undefined, {
+      timeout: 5000,
+    });
     expect(
-      await screen.findByRole("heading", {
-        name: "Welcome, MSC Integration Team",
-      })
+      screen.getByRole("heading", { name: "Welcome, MSC Integration Team" })
     ).toBeInTheDocument();
     expect(
       screen.getByText(
