@@ -29,6 +29,8 @@ interface HeaderProps {
   onSearch?: (query: string) => void;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  /** Replaces the default bell, e.g. with an API-backed one. */
+  notificationSlot?: React.ReactNode;
 }
 
 function Header({
@@ -38,6 +40,7 @@ function Header({
   onSearch,
   isCollapsed = false,
   onToggleCollapse,
+  notificationSlot,
 }: HeaderProps) {
   // Safely get the profile
   let profile = null;
@@ -195,7 +198,9 @@ function Header({
           )}
 
           {/* Notifications - Real-time for FFs */}
-          {isFreightForwarder ? (
+          {notificationSlot ? (
+            notificationSlot
+          ) : isFreightForwarder ? (
             <NotificationDropdown />
           ) : (
             <button className="relative inline-flex items-center justify-center rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500">

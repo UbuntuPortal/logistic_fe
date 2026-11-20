@@ -432,7 +432,10 @@ export const carrierIntegration = (): Promise<{ key: string }> =>
     "Could not mint a carrier integration key"
   );
 
-/** Sailing schedules. Non-admins see published rows only. */
+/**
+ * Sailing schedules. A carrier sees its own rows in every status; other
+ * non-admin roles see published rows only.
+ */
 export const listSchedules = (
   fallback: Schedule[],
   params: { carrier?: string; pol_code?: string; pod_code?: string } = {}

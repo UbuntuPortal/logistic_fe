@@ -14,6 +14,7 @@ interface CustomUser {
   company_logo?: string;
   accessTokenExpires: number;
   bulkRegistration: boolean;
+  carrierId: string | null;
 }
 
 async function fetchWithTimeout(
@@ -120,8 +121,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           );
           const data: any = await response.json().catch(() => null);
 
-          console.log("data", data);
-
           if (!response.ok) {
             throw new Error(
               (data && (data.message as string)) || "Invalid login credentials"
@@ -139,6 +138,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             company_logo: data.user.company_logo,
             accessTokenExpires: Date.now() + 60 * 60 * 1000, // 1 hour
             bulkRegistration: data.user.bulk_registered,
+            // Assigned by platform operations; never derived from a company name.
+            carrierId: data.user.carrier_id ?? null,
           };
           // wsrdyth
           return user;
@@ -182,6 +183,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           company_logo: user.company_logo ?? token.company_logo,
           error: undefined, // Clear any previous errors
           bulkRegistration: user.bulkRegistration ?? token.bulkRegistration,
+          carrierId: user.carrierId ?? null,
         };
 
         return newToken;
@@ -229,9 +231,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           company_logo: token.company_logo as string,
           accessTokenExpires: token.accessTokenExpires as number,
           bulkRegistration: token.bulkRegistration as boolean,
+          carrierId: (token.carrierId as string | null | undefined) ?? null,
         };
-      } else {
       }
+      // Surface a failed renewal so the client can sign out instead of sending
+      // an expired token and rendering 401s as empty data.
+      session.error = token.error as string | undefined;
 
       return session;
     },

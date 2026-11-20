@@ -93,10 +93,20 @@ describe("no invented carrier or airline pricing in the UI", () => {
 // couple the fallback to the flag that is supposed to reveal it.
 
 describe("the offline fallback cannot be presented as platform data", () => {
-  /** Store-backed surfaces that can put a money figure on screen. */
+  /**
+   * Store-backed surfaces that can put a money figure on screen. Surfaces that
+   * read through the carrier query layer are excluded: that layer uses
+   * `fetchStrict`, which throws instead of serving seed data, so there is no
+   * fallback to disclose (guarded below).
+   */
+  const QUERY_BACKED = /@\/lib\/logistics\/carrier\/queries/;
   const priceSurfaces = components.filter(file => {
     const src = sourceOf(file);
-    return /\brates\b/.test(src) && /\busd\(|\bbaseRate\b|\bprice\b/.test(src);
+    return (
+      !QUERY_BACKED.test(src) &&
+      /\brates\b/.test(src) &&
+      /\busd\(|\bbaseRate\b|\bprice\b/.test(src)
+    );
   });
 
   it("finds the price surfaces it is meant to be checking", () => {
@@ -151,5 +161,54 @@ describe("the offline fallback cannot be presented as platform data", () => {
     const seeded = /useState<Rate\[\]>\(\s*seed/.test(src);
     if (!seeded) return; // No seeded rates: nothing to couple.
     expect(src).toMatch(/initialSample[\s\S]{0,400}?rates:\s*true/);
+  });
+});
+
+describe("the carrier workspace reads server state only (FE-02)", () => {
+  const queries = sourceOf(join(LOGISTICS_LIB, "carrier", "queries.ts"));
+  const carrierDir = join(COMPONENT_ROOT, "carrier");
+  const carrierComponents = walk(carrierDir, [".tsx"]);
+
+  it("the carrier query layer never degrades to seed data", () => {
+    // `fetchRemote` swaps a failure for fallback data; carrier reads must throw.
+    expect(queries).not.toMatch(/\bfetchRemote\b/);
+    expect(queries).toMatch(/\bfetchStrict\b/);
+  });
+
+  it("carrier rates are stripped of margin on the way in", () => {
+    expect(queries).toMatch(/carrierRatesFromDtos\(/);
+  });
+
+  it("no carrier screen reads rates, bookings, schedules or notifications from the store", () => {
+    const storeRead =
+      /const\s*\{[^}]*\b(rates|bookings|notifications|schedules|addRate|setBookings|setSchedules|addNotification)\b[^}]*\}\s*=\s*useStore\(\)/;
+    const offenders = carrierComponents.filter(file =>
+      storeRead.test(sourceOf(file))
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("integration stays unsimulated (FE-10)", () => {
+    expect(exists(join(carrierDir, "CarrierIntegration.tsx"))).toBe(false);
+    for (const file of carrierComponents) {
+      expect(sourceOf(file)).not.toMatch(/carrierIntegration\(/);
+    }
+  });
+
+  it("vessels and schedules come from their own endpoints, never derived or seeded", () => {
+    // Before the vessels endpoint existed a "fleet" was guessed from schedule
+    // rows. That helper is gone, and the screens read through the query layer.
+    expect(sourceOf(join(LOGISTICS_LIB, "adapters.ts"))).not.toMatch(
+      /vesselsFromSchedules/
+    );
+    expect(queries).toMatch(/"\/logistics\/vessels\/"/);
+    expect(queries).toMatch(/"\/logistics\/schedules\/"/);
+    for (const name of ["CarrierVessels.tsx", "CarrierSchedules.tsx"]) {
+      const src = sourceOf(join(carrierDir, name));
+      expect(src).toMatch(/@\/lib\/logistics\/carrier\/queries/);
+      expect(src).not.toMatch(
+        /\blistSchedules\(|\bfetchRemote\b|Date\.now\(\)/
+      );
+    }
   });
 });

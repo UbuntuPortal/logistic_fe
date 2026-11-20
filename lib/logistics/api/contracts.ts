@@ -135,6 +135,14 @@ export interface Booking {
   carrier_submission_stage?: number | null;
   /** The carrier's Master Bill of Lading number, once supplied. */
   mbl_number?: string | null;
+  /** Recorded by `POST …/reject/` (guide step 24). */
+  cancellation_reason?: string | null;
+  /**
+   * UNVERIFIED — the guide does not name a shipper field on the booking
+   * serializer. Rendered when present; the UI shows "—" otherwise rather than
+   * inventing one.
+   */
+  shipper_name?: string | null;
 }
 
 export interface AirBookingCreate {
@@ -272,7 +280,15 @@ export interface RateCounts {
   published?: number;
 }
 
-/** A sailing schedule row. `GET /logistics/schedules/` (guide step 25). */
+/**
+ * A sailing schedule row. `GET /logistics/schedules/`.
+ *
+ * A carrier receives its own schedules in every status (submitted, approved,
+ * published, rejected); every other non-admin role receives published rows
+ * only. Capacity, cutoff, rate and rejection fields arrived with the carrier
+ * schedules/vessels addendum and need the matching backend migration, so they
+ * are optional here.
+ */
 export interface Schedule {
   id: string;
   carrier: string;
@@ -289,7 +305,53 @@ export interface Schedule {
   transit_days: number;
   status: string;
   published: boolean;
+  available_teu?: number | null;
+  cutoff_date?: string | null;
+  /** The carrier's own rate for the sailing, as a decimal string. */
+  rate?: string | null;
+  rejection_reason?: string | null;
 }
+
+/**
+ * `POST /logistics/schedules/` — a carrier submits a sailing for admin review.
+ * No `carrier` field: the server takes it from the token and checks that
+ * `vessel` belongs to that carrier. It derives `route` and `transit_days`
+ * when they are omitted. The response comes back with status `submitted`.
+ */
+export interface ScheduleCreate {
+  vessel: string;
+  pol: string;
+  pol_code: string;
+  pod: string;
+  pod_code: string;
+  departure_date: string;
+  arrival_date: string;
+  route?: string;
+  transit_days?: number;
+  available_teu?: number;
+  cutoff_date?: string;
+  rate?: string;
+}
+
+/**
+ * A carrier's vessel. `GET /logistics/vessels/` answers with the caller's own
+ * fleet. `DELETE /logistics/vessels/{id}/` deactivates (`is_active: false`);
+ * the row stays so historical schedules keep their reference.
+ */
+export interface Vessel {
+  id: string;
+  name: string;
+  imo?: string | null;
+  vessel_type?: string | null;
+  teu_capacity?: number | null;
+  gross_tonnage?: number | null;
+  flag_state?: string | null;
+  year_built?: number | null;
+  is_active: boolean;
+}
+
+/** `POST /logistics/vessels/` (all but `name` optional) and `PATCH .../{id}/`. */
+export type VesselWrite = Partial<Omit<Vessel, "id" | "is_active">>;
 
 /**
  * A carrier record — used by the admin carrier list and the admin onboarding

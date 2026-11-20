@@ -7,7 +7,6 @@ import {
   carrierRatesFromDtos,
   rateFromDto,
   schedulesFromDtos,
-  vesselsFromSchedules,
   carriersFromDtos,
   markupPoliciesFromDtos,
   auditLogsFromDtos,
@@ -114,7 +113,7 @@ describe("carrierRatesFromDtos", () => {
 });
 
 describe("schedulesFromDtos", () => {
-  it("maps a schedule row and derives vessels from it", () => {
+  it("maps a schedule row", () => {
     const schedules = schedulesFromDtos([
       {
         id: "s1",
@@ -155,16 +154,7 @@ describe("schedulesFromDtos", () => {
     expect(schedules[0].vesselName).toBe("MV Atlantic Pearl");
     expect(schedules[0].departureDate).toBe("2026-10-01");
 
-    // The platform has no vessels endpoint (probe: 404), so vessels are a
-    // de-duplicated view of the schedules and nothing else.
-    const vessels = vesselsFromSchedules(schedules);
-    expect(vessels).toHaveLength(1);
-    expect(vessels[0].name).toBe("MV Atlantic Pearl");
-    expect(vessels[0].departures).toBe(2);
-  });
-
-  it("never invents a vessel when schedules are empty", () => {
-    expect(vesselsFromSchedules([])).toEqual([]);
+    expect(schedules).toHaveLength(2);
   });
 });
 
