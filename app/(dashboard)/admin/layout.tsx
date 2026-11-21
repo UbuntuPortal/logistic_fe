@@ -1,6 +1,16 @@
 "use client";
 import React, { useState } from "react";
 import Header from "@/components/Dashboard/Layouts/Header";
+import { NotificationBell } from "@/components/logistics/common/NotificationBell";
+import { useAdminSession } from "@/lib/logistics/admin/queries";
+
+/** The real unread count (ADM-02) in place of the header's placeholder bell. */
+function AdminNotificationBell() {
+  const { isAdmin } = useAdminSession();
+  return (
+    <NotificationBell enabled={isAdmin} inboxHref="/admin/notifications" />
+  );
+}
 import Sidebar from "@/components/Dashboard/Layouts/Sidebar";
 import {
   UserProfileProvider,
@@ -18,6 +28,7 @@ import {
   CalendarDays,
   ScrollText,
   Percent,
+  Ship,
 } from "lucide-react";
 import { DataStoreProvider } from "@/lib/logistics/store";
 import LogisticsReferenceHydrator from "@/components/logistics/LogisticsReferenceHydrator";
@@ -47,6 +58,7 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
     },
     { name: "Carriers", icon: Building2, href: "/admin/carriers" },
     { name: "Schedules", icon: CalendarDays, href: "/admin/schedules" },
+    { name: "Vessels", icon: Ship, href: "/admin/vessels" },
     {
       name: "Markup Policies",
       icon: Percent,
@@ -73,6 +85,7 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
             role={userProfile?.role || "admin"}
             isCollapsed={isCollapsed}
             onToggleCollapse={toggleCollapse}
+            notificationSlot={<AdminNotificationBell />}
           />
           <section className="hide-scrollbar flex-1 overflow-auto">
             {children}

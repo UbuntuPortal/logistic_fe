@@ -192,6 +192,7 @@ export default function SignupPage() {
       // (Step 4), `role` must not be sent — the server forces it to `carrier`
       // and ignores anything we send, so we strip it to avoid a silent no-op.
       const isCarrier = data.role === "carrier";
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { role: _role, ...signUpDataWithoutRole } = finalSignUpData;
 
       const response = await fetch(

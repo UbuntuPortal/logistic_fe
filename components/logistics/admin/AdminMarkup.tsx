@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Wand2 } from "lucide-react";
 import {
@@ -9,98 +9,61 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/logistics/common/StatusBadge";
-import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
-import { useStore, type Rate } from "@/lib/logistics/store";
 import { usd } from "@/lib/logistics/format";
 import {
-  applyRateMarkup,
-  applySuggestedMarkup,
-  LogisticsApiError,
-} from "@/lib/logistics/services";
+  describeAdminError,
+  MARKUP_CAP_PCT,
+  rateActions,
+  useAdminRate,
+  useAdminRates,
+  useApplyMarkup,
+  useApplySuggestedMarkup,
+  usePublishRate,
+  type RateDto,
+} from "@/lib/logistics/admin/queries";
+import { money } from "./AdminOverview";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/logistics/carrier/CarrierStates";
 
 /**
- * The platform applies markup to a *rate*, not to a booking: an approved rate
- * is marked up and then published, and bookings inherit the gross price from
- * the rate they were created against. This screen is therefore the queue of
- * approved rates that still need a markup decision.
+ * Markup → publish (ADM-05). The platform marks up a *rate*: an approved rate
+ * is marked up, then published; bookings inherit the price of the rate they
+ * were made against.
+ *
+ * - The queue is the server's approved rates without markup.
+ * - "Apply" sends the chosen percentage (capped at 25% — the server enforces
+ *   the same cap); "Use platform suggestion" sends `{}` so the server applies
+ *   its saved suggestion. The bulk button sends the queued rate ids.
+ * - The figures in the dialog are a preview until the server answers; after
+ *   that, only the server's markup and sell price are shown.
+ * - Publishing is a separate, explicit step. Nothing is live until the
+ *   publish call succeeds.
  */
-export default function AdminMarkup({ onRefresh }: { onRefresh?: () => void }) {
-  const { rates, updateRate } = useStore();
-
-  const pending = useMemo(
-    () => rates.filter(r => r.status === "approved" && !r.markupApplied),
-    [rates]
-  );
-  const released = useMemo(() => rates.filter(r => r.markupApplied), [rates]);
-
+export default function AdminMarkup() {
+  const approved = useAdminRates({ status: "approved" });
+  const bulk = useApplySuggestedMarkup();
   const [active, setActive] = useState<string | null>(null);
-  const rate = rates.find(r => r.id === active);
-  const [pct, setPct] = useState(5);
-  const [saving, setSaving] = useState(false);
-  const [bulking, setBulking] = useState(false);
 
-  const net = rate?.netRate ?? rate?.baseRate ?? 0;
-  const earn = Math.round((net * pct) / 100);
-  const clientTotal = net + earn;
+  const rows = approved.data ?? [];
+  const pending = rows.filter(r => !r.markup_applied && !r.published);
+  const released = rows.filter(r => r.markup_applied);
 
-  const open = (id: string) => {
-    setActive(id);
-    setPct(5);
-  };
-
-  // Let the platform's rule engine decide the percentage for the whole queue,
-  // then re-pull the rates so every row reflects the server's numbers.
-  const applyAll = async () => {
-    setBulking(true);
-    try {
-      const result = await applySuggestedMarkup();
-      toast.success(
-        `Applied the suggested markup to ${result.updated} rate${
-          result.updated === 1 ? "" : "s"
-        }`
-      );
-      onRefresh?.();
-    } catch (err) {
-      toast.error(
-        err instanceof LogisticsApiError
-          ? err.message
-          : "Could not apply the suggested markup"
-      );
-    } finally {
-      setBulking(false);
-    }
-  };
-
-  const release = async () => {
-    if (!rate) return;
-    setSaving(true);
-    try {
-      // The platform owns the markup maths, so its response is the source of
-      // truth and the store is updated from it.
-      const updated = rate.live
-        ? await applyRateMarkup(rate.id, pct.toFixed(2))
-        : null;
-
-      const markupPct = updated ? Number(updated.markup_pct ?? pct) : pct;
-      const markupAmount = updated
-        ? Number(updated.markup_amount ?? earn)
-        : earn;
-
-      updateRate(rate.id, { markupApplied: true, markupAmount, markupPct });
-      toast.success(
-        `Markup applied — ${rate.id} now sells at ${usd(clientTotalFor(net, markupAmount))}`
-      );
-      setActive(null);
-    } catch (err) {
-      toast.error(
-        err instanceof LogisticsApiError
-          ? err.message
-          : "Could not apply the markup"
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+  const applyAll = () =>
+    bulk.mutate(
+      pending.map(r => r.id),
+      {
+        onSuccess: res =>
+          toast.success(
+            `Applied the suggested markup to ${res?.updated ?? 0} rate${
+              res?.updated === 1 ? "" : "s"
+            }`
+          ),
+        onError: err => toast.error(describeAdminError(err)),
+      }
+    );
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 lg:px-8">
@@ -113,112 +76,266 @@ export default function AdminMarkup({ onRefresh }: { onRefresh?: () => void }) {
             Markup Engine
           </h1>
           <p className="text-sm text-muted-foreground">
-            Apply markup to approved rates before they are published to
-            customers.
+            Apply markup to approved rates, then publish them to customers.
           </p>
         </div>
         {pending.length > 0 && (
           <button
             onClick={applyAll}
-            disabled={bulking}
+            disabled={bulk.isPending}
             className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-purple-gradient px-4 text-sm font-bold text-white shadow-elevated disabled:opacity-60"
           >
             <Wand2 className="h-4 w-4" />
-            {bulking
+            {bulk.isPending
               ? "Applying…"
               : `Apply suggested to all (${pending.length})`}
           </button>
         )}
       </div>
 
-      <LiveDataBanner domain="rates" />
-
-      <Section
-        title="Awaiting markup"
-        empty="No approved rates are waiting on a decision"
-      >
-        {pending.map(r => (
-          <Row
-            key={r.id}
-            rate={r}
-            onClick={() => open(r.id)}
-            cta="Apply markup"
-            tone="amber"
+      {approved.isLoading ? (
+        <LoadingState label="Loading approved rates…" />
+      ) : approved.isError ? (
+        <div className="rounded-2xl border border-border bg-card shadow-card">
+          <ErrorState
+            describe={describeAdminError}
+            error={approved.error}
+            onRetry={() => approved.refetch()}
+            retrying={approved.isFetching}
           />
-        ))}
-      </Section>
-
-      <Section title="Rates with markup" empty="No markups applied yet">
-        {released.map(r => (
-          <Row key={r.id} rate={r} cta="Released" tone="green" />
-        ))}
-      </Section>
-
-      <Dialog open={Boolean(active)} onOpenChange={o => !o && setActive(null)}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Apply markup</DialogTitle>
-          </DialogHeader>
-          {rate && (
-            <div className="space-y-4 text-sm">
-              <div className="rounded-xl border border-border bg-surface p-4">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                  {rate.carrierName} · {rate.pol} → {rate.pod}
-                </div>
-                <div className="mt-1 font-bold text-foreground">
-                  {rate.mode === "Sea" ? rate.containerType : "Air"} ·{" "}
-                  {rate.transitDays}d transit
-                </div>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  Net rate {usd(net)} · valid until {rate.validUntil}
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  <span>Markup %</span>
-                  <span className="text-foreground">{pct}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={40}
-                  value={pct}
-                  onChange={e => setPct(Number(e.target.value))}
-                  className="mt-2 w-full accent-[#6B21A8]"
+        </div>
+      ) : (
+        <>
+          <Section title="Awaiting markup">
+            {pending.length === 0 ? (
+              <EmptyState>
+                No approved rates are waiting on a decision.
+              </EmptyState>
+            ) : (
+              pending.map(r => (
+                <Row
+                  key={r.id}
+                  rate={r}
+                  onClick={() => setActive(r.id)}
+                  cta="Apply markup"
+                  tone="amber"
                 />
-                <p className="mt-1 text-[10px] text-muted-foreground">
-                  Leave at the suggested value to let the platform&apos;s engine
-                  decide.
-                </p>
-              </div>
+              ))
+            )}
+          </Section>
 
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <Stat
-                  label="Client sees"
-                  value={usd(clientTotal)}
-                  tone="primary"
+          <Section title="Rates with markup">
+            {released.length === 0 ? (
+              <EmptyState>No markups applied yet.</EmptyState>
+            ) : (
+              released.map(r => (
+                <Row
+                  key={r.id}
+                  rate={r}
+                  onClick={
+                    rateActions(r).publish ? () => setActive(r.id) : undefined
+                  }
+                  cta={r.published ? "Live" : "Publish"}
+                  tone={r.published ? "green" : "amber"}
                 />
-                <Stat label="Ubuntu earns" value={usd(earn)} tone="success" />
-                <Stat label="Carrier receives" value={usd(net)} tone="teal" />
-              </div>
+              ))
+            )}
+          </Section>
+        </>
+      )}
 
-              <button
-                onClick={release}
-                disabled={saving}
-                className="w-full rounded-xl bg-purple-gradient py-3 text-sm font-bold text-white shadow-elevated disabled:opacity-60"
-              >
-                {saving ? "Applying…" : "Apply Markup"}
-              </button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {active && <MarkupDialog id={active} onClose={() => setActive(null)} />}
     </div>
   );
 }
 
-const clientTotalFor = (net: number, markup: number) => net + markup;
+function MarkupDialog({ id, onClose }: { id: string; onClose: () => void }) {
+  const detail = useAdminRate(id);
+  const markup = useApplyMarkup();
+  const publish = usePublishRate();
+  const [pct, setPct] = useState(10);
+  const [error, setError] = useState<string | null>(null);
+  // The server's answer to the markup call, shown in place of the preview.
+  const [applied, setApplied] = useState<RateDto | null>(null);
+
+  const rate = applied ?? detail.data ?? null;
+  const net = Number(rate?.base_rate);
+  const previewEarn = Number.isFinite(net) ? (net * pct) / 100 : NaN;
+  const busy = markup.isPending || publish.isPending;
+  const marked = !!rate?.markup_applied;
+
+  const doMarkup = (value?: number) => {
+    setError(null);
+    markup.mutate(
+      { id, pct: value },
+      {
+        onSuccess: r => {
+          setApplied(r);
+          toast.success(`Markup applied to ${id}`);
+        },
+        onError: err => setError(describeAdminError(err)),
+      }
+    );
+  };
+
+  const doPublish = () => {
+    setError(null);
+    publish.mutate(id, {
+      onSuccess: () => {
+        toast.success(`${id} is live for customers`);
+        onClose();
+      },
+      onError: err => setError(describeAdminError(err)),
+    });
+  };
+
+  return (
+    <Dialog open onOpenChange={o => !o && !busy && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>
+            {marked ? `Publish ${id}` : `Apply markup · ${id}`}
+          </DialogTitle>
+        </DialogHeader>
+        {detail.isLoading ? (
+          <LoadingState />
+        ) : detail.isError && !applied ? (
+          <ErrorState
+            describe={describeAdminError}
+            error={detail.error}
+            onRetry={() => detail.refetch()}
+          />
+        ) : rate ? (
+          <div className="space-y-4 text-sm">
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                {rate.carrier_name} · {rate.pol} → {rate.pod}
+              </div>
+              <div className="mt-1 font-bold text-foreground">
+                {rate.mode === "Air" ? "Air" : rate.container_type} ·{" "}
+                {rate.transit_days}d transit
+              </div>
+              <div className="mt-2 text-xs text-muted-foreground">
+                Carrier net {money(rate.base_rate)} · valid {rate.valid_from} →{" "}
+                {rate.valid_until}
+              </div>
+            </div>
+
+            {marked ? (
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <Stat
+                  label="Markup"
+                  value={`${Number(rate.markup_pct)}%`}
+                  tone="primary"
+                />
+                <Stat
+                  label="Ubuntu earns"
+                  value={money(rate.markup_amount)}
+                  tone="success"
+                />
+                <Stat
+                  label="Client sees"
+                  value={money(rate.sell_rate)}
+                  tone="teal"
+                />
+              </div>
+            ) : (
+              <>
+                <div>
+                  <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <label htmlFor="markup-pct">Markup %</label>
+                    <span className="text-foreground">{pct}%</span>
+                  </div>
+                  <input
+                    id="markup-pct"
+                    type="range"
+                    min={0}
+                    max={MARKUP_CAP_PCT}
+                    step={0.5}
+                    value={pct}
+                    onChange={e => setPct(Number(e.target.value))}
+                    className="mt-2 w-full accent-[#6B21A8]"
+                  />
+                  <p className="mt-1 text-[10px] text-muted-foreground">
+                    The platform caps markup at {MARKUP_CAP_PCT}%.
+                  </p>
+                </div>
+                <div>
+                  <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Preview — the server sets the final figures
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <Stat
+                      label="Client sees"
+                      value={
+                        Number.isFinite(previewEarn)
+                          ? usd(net + previewEarn)
+                          : "—"
+                      }
+                      tone="primary"
+                    />
+                    <Stat
+                      label="Ubuntu earns"
+                      value={
+                        Number.isFinite(previewEarn) ? usd(previewEarn) : "—"
+                      }
+                      tone="success"
+                    />
+                    <Stat
+                      label="Carrier receives"
+                      value={money(rate.base_rate)}
+                      tone="teal"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive"
+              >
+                {error}
+              </p>
+            )}
+
+            {marked ? (
+              rate.published ? (
+                <StatusBadge tone="teal">Live for customers</StatusBadge>
+              ) : (
+                <button
+                  onClick={doPublish}
+                  disabled={busy}
+                  className="w-full rounded-xl bg-purple-gradient py-3 text-sm font-bold text-white shadow-elevated disabled:opacity-60"
+                >
+                  {publish.isPending ? "Publishing…" : "Publish to customers"}
+                </button>
+              )
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => doMarkup(undefined)}
+                  disabled={busy}
+                  className="rounded-xl border border-border bg-card py-3 text-sm font-bold hover:bg-muted disabled:opacity-60"
+                >
+                  Use platform suggestion
+                </button>
+                <button
+                  onClick={() => doMarkup(pct)}
+                  disabled={busy}
+                  className="rounded-xl bg-purple-gradient py-3 text-sm font-bold text-white shadow-elevated disabled:opacity-60"
+                >
+                  {markup.isPending ? "Applying…" : `Apply ${pct}%`}
+                </button>
+              </div>
+            )}
+          </div>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 function Stat({
   label,
@@ -247,27 +364,16 @@ function Stat({
 function Section({
   title,
   children,
-  empty,
 }: {
   title: string;
   children: React.ReactNode;
-  empty: string;
 }) {
-  const arr = Array.isArray(children) ? children : [children];
   return (
     <div>
       <div className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
         {title}
       </div>
-      <div className="space-y-2">
-        {arr.length ? (
-          children
-        ) : (
-          <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
-            {empty}
-          </div>
-        )}
-      </div>
+      <div className="space-y-2">{children}</div>
     </div>
   );
 }
@@ -278,12 +384,11 @@ function Row({
   cta,
   tone,
 }: {
-  rate: Rate;
+  rate: RateDto;
   onClick?: () => void;
   cta: string;
   tone: "amber" | "green";
 }) {
-  const net = rate.netRate ?? rate.baseRate;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-card">
       <div className="min-w-0">
@@ -292,21 +397,26 @@ function Row({
             {rate.id}
           </div>
           <StatusBadge tone={tone}>
-            {rate.effectiveStatus ?? rate.status}
+            {rate.published ? "live" : (rate.effective_status ?? rate.status)}
           </StatusBadge>
         </div>
         <div className="mt-1 font-bold text-foreground">
-          {rate.carrierName} · {rate.pol} → {rate.pod}
+          {rate.carrier_name} · {rate.pol} → {rate.pod}
         </div>
         <div className="text-xs text-muted-foreground">
-          {rate.containerType} · net {usd(net)}
-          {rate.markupPct ? ` · markup ${rate.markupPct}%` : ""}
-          {rate.sellRate ? ` · sell ${usd(rate.sellRate)}` : ""}
+          {rate.container_type} · net {money(rate.base_rate)}
+          {rate.markup_applied && rate.markup_pct
+            ? ` · markup ${Number(rate.markup_pct)}%`
+            : ""}
+          {rate.markup_applied && rate.sell_rate
+            ? ` · sell ${money(rate.sell_rate)}`
+            : ""}
         </div>
       </div>
       {onClick ? (
         <button
           onClick={onClick}
+          aria-label={`${cta} ${rate.id}`}
           className="rounded-xl bg-purple-gradient px-4 py-2 text-xs font-bold text-white shadow-elevated"
         >
           {cta}

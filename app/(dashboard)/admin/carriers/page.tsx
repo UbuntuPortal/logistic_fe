@@ -1,8 +1,8 @@
 "use client";
 import AdminCarriers from "@/components/logistics/admin/AdminCarriers";
-import { useLogisticsHydrate } from "@/lib/logistics/useLogisticsHydrate";
 
+// Server state via lib/logistics/admin/queries.ts — no store hydration and no
+// seed-data fallback (admin FE guide, global done criteria).
 export default function Page() {
-  useLogisticsHydrate({ adminCarriers: true });
   return <AdminCarriers />;
 }

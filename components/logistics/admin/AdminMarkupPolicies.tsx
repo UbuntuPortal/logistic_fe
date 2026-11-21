@@ -12,18 +12,30 @@ import {
   StatusBadge,
   type Tone,
 } from "@/components/logistics/common/StatusBadge";
-import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
 import { useStore, type MarkupPolicy } from "@/lib/logistics/store";
-import { markupPolicyFromDto } from "@/lib/logistics/adapters";
+import { markupPoliciesFromDtos } from "@/lib/logistics/adapters";
+import { LogisticsApiError } from "@/lib/logistics/api/client";
 import {
-  createMarkupPolicy,
-  updateMarkupPolicy,
-  deleteMarkupPolicy,
-  type MarkupPolicyCreate,
-  LogisticsApiError,
-} from "@/lib/logistics/services";
+  describeAdminError,
+  MARKUP_CAP_PCT,
+  useAdminCarriers,
+  useDeleteMarkupPolicy,
+  useMarkupPolicies,
+  useSaveMarkupPolicy,
+  type Carrier,
+  type MarkupPolicyDraft,
+} from "@/lib/logistics/admin/queries";
+import {
+  ErrorState,
+  LoadingState,
+} from "@/components/logistics/carrier/CarrierStates";
 
-// The markup rule engine — `CRUD /logistics/markup-policies/`. The platform owns
+// The markup rule engine (ADM-06) — `CRUD /logistics/markup-policies/`. The
+// list is the server's (no seed fallback) and refetches after every write.
+// Policies only generate suggestions: an admin still applies markup and
+// publishes each rate.
+//
+// Originally: `CRUD /logistics/markup-policies/`. The platform owns
 // the actual maths (and caps a suggestion at 25%); this screen only maintains
 // the rules. A blank scope field matches anything, and the most specific rule
 // wins, so a row with everything blank is a catch-all.
@@ -31,15 +43,7 @@ import {
 // `commodity` is deliberately not offered: the current backend's `Rate` has no
 // commodity field, so a rule carrying one can never fire (see the plan, §1.3).
 
-type Draft = {
-  id?: string;
-  carrier: string;
-  pol_code: string;
-  pod_code: string;
-  pct: string;
-  priority: string;
-  active: boolean;
-};
+type Draft = MarkupPolicyDraft;
 
 const EMPTY: Draft = {
   carrier: "",
@@ -51,64 +55,27 @@ const EMPTY: Draft = {
 };
 
 export default function AdminMarkupPolicies() {
-  const { markupPolicies, setMarkupPolicies, reference } = useStore();
+  const { reference } = useStore();
+  const policies = useMarkupPolicies();
+  const carriers = useAdminCarriers();
+  const saveMutation = useSaveMarkupPolicy();
+  const deleteMutation = useDeleteMarkupPolicy();
   const [editing, setEditing] = useState<Draft | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<MarkupPolicy | null>(null);
 
   const sorted = useMemo(
     () =>
-      [...markupPolicies].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0)),
-    [markupPolicies]
+      markupPoliciesFromDtos(policies.data ?? []).sort(
+        (a, b) => (b.priority ?? 0) - (a.priority ?? 0)
+      ),
+    [policies.data]
   );
 
+  // Resolves on success; rejects so the dialog stays open with the error.
   const save = async (draft: Draft) => {
-    const payload: MarkupPolicyCreate = {
-      pct: draft.pct,
-      active: draft.active,
-      priority: Number(draft.priority) || 0,
-      ...(draft.carrier ? { carrier: draft.carrier } : {}),
-      ...(draft.pol_code ? { pol_code: draft.pol_code } : {}),
-      ...(draft.pod_code ? { pod_code: draft.pod_code } : {}),
-    };
-    try {
-      if (draft.id) {
-        const dto = await updateMarkupPolicy(draft.id, payload);
-        const updated = markupPolicyFromDto(dto);
-        setMarkupPolicies(prev =>
-          prev.map(p => (p.id === updated.id ? { ...updated, live: true } : p))
-        );
-        toast.success("Policy updated");
-      } else {
-        const dto = await createMarkupPolicy(payload);
-        const created = markupPolicyFromDto(dto);
-        setMarkupPolicies(prev => [...prev, { ...created, live: true }]);
-        toast.success("Policy created");
-      }
-      setEditing(null);
-    } catch (err) {
-      toast.error(
-        err instanceof LogisticsApiError
-          ? err.message
-          : "Could not save the policy"
-      );
-    }
-  };
-
-  const remove = async (policy: MarkupPolicy) => {
-    setBusy(policy.id);
-    try {
-      await deleteMarkupPolicy(policy.id);
-      setMarkupPolicies(prev => prev.filter(p => p.id !== policy.id));
-      toast.success("Policy deleted");
-    } catch (err) {
-      toast.error(
-        err instanceof LogisticsApiError
-          ? err.message
-          : "Could not delete the policy"
-      );
-    } finally {
-      setBusy(null);
-    }
+    await saveMutation.mutateAsync(draft);
+    toast.success(draft.id ? "Rule updated" : "Rule created");
+    setEditing(null);
   };
 
   return (
@@ -134,90 +101,156 @@ export default function AdminMarkupPolicies() {
         </button>
       </div>
 
-      <LiveDataBanner domain="policies" />
-
       <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
-        <table className="w-full text-sm">
-          <thead className="bg-surface text-xs uppercase tracking-wider text-muted-foreground">
-            <tr>
-              <th className="px-5 py-3 text-left">Scope</th>
-              <th className="px-5 py-3 text-left">Lane</th>
-              <th className="px-5 py-3 text-right">Markup</th>
-              <th className="px-5 py-3 text-right">Priority</th>
-              <th className="px-5 py-3 text-left">Status</th>
-              <th className="px-5 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map(p => (
-              <tr
-                key={p.id}
-                className="border-t border-border hover:bg-surface"
-              >
-                <td className="px-5 py-3 font-bold text-foreground">
-                  {p.carrierName ?? p.carrier ?? "Any carrier"}
-                </td>
-                <td className="px-5 py-3 text-muted-foreground">
-                  {p.polCode || p.podCode
-                    ? `${p.polCode ?? "any"} → ${p.podCode ?? "any"}`
-                    : "Any lane"}
-                </td>
-                <td className="px-5 py-3 text-right font-bold text-primary">
-                  {p.pct}%
-                </td>
-                <td className="px-5 py-3 text-right text-muted-foreground">
-                  {p.priority ?? 0}
-                </td>
-                <td className="px-5 py-3">
-                  <StatusBadge tone={(p.active ? "green" : "slate") as Tone}>
-                    {p.active ? "active" : "inactive"}
-                  </StatusBadge>
-                </td>
-                <td className="px-5 py-3 text-right">
-                  <div className="flex justify-end gap-1.5">
-                    <button
-                      onClick={() =>
-                        setEditing({
-                          id: p.id,
-                          carrier: p.carrier ?? "",
-                          pol_code: p.polCode ?? "",
-                          pod_code: p.podCode ?? "",
-                          pct: String(p.pct),
-                          priority: String(p.priority ?? 0),
-                          active: p.active ?? true,
-                        })
-                      }
-                      className="rounded-lg bg-primary/10 p-1.5 text-primary transition hover:bg-primary/20"
-                      aria-label="Edit"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      disabled={busy === p.id}
-                      onClick={() => remove(p)}
-                      className="text-red rounded-lg bg-red-50 p-1.5 transition hover:bg-red-100 disabled:opacity-50"
-                      aria-label="Delete"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {sorted.length === 0 && (
+        {policies.isLoading ? (
+          <LoadingState label="Loading markup rules…" />
+        ) : policies.isError ? (
+          <ErrorState
+            describe={describeAdminError}
+            error={policies.error}
+            onRetry={() => policies.refetch()}
+            retrying={policies.isFetching}
+          />
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="bg-surface text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
-                <td
-                  colSpan={6}
-                  className="px-5 py-12 text-center text-sm text-muted-foreground"
-                >
-                  <Percent className="mx-auto mb-2 h-6 w-6 opacity-40" />
-                  No markup rules yet. Add a catch-all or a lane-specific rule.
-                </td>
+                <th className="px-5 py-3 text-left">Scope</th>
+                <th className="px-5 py-3 text-left">Lane</th>
+                <th className="px-5 py-3 text-right">Markup</th>
+                <th className="px-5 py-3 text-right">Priority</th>
+                <th className="px-5 py-3 text-left">Status</th>
+                <th className="px-5 py-3 text-right">Actions</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sorted.map(p => (
+                <tr
+                  key={p.id}
+                  className="border-t border-border hover:bg-surface"
+                >
+                  <td className="px-5 py-3 font-bold text-foreground">
+                    {p.carrierName ?? p.carrier ?? "Any carrier"}
+                  </td>
+                  <td className="px-5 py-3 text-muted-foreground">
+                    {p.polCode || p.podCode
+                      ? `${p.polCode ?? "any"} → ${p.podCode ?? "any"}`
+                      : "Any lane"}
+                  </td>
+                  <td className="px-5 py-3 text-right font-bold text-primary">
+                    {p.pct}%
+                  </td>
+                  <td className="px-5 py-3 text-right text-muted-foreground">
+                    {p.priority ?? 0}
+                  </td>
+                  <td className="px-5 py-3">
+                    <StatusBadge tone={(p.active ? "green" : "slate") as Tone}>
+                      {p.active ? "active" : "inactive"}
+                    </StatusBadge>
+                  </td>
+                  <td className="px-5 py-3 text-right">
+                    <div className="flex justify-end gap-1.5">
+                      <button
+                        onClick={() =>
+                          setEditing({
+                            id: p.id,
+                            carrier: p.carrier ?? "",
+                            pol_code: p.polCode ?? "",
+                            pod_code: p.podCode ?? "",
+                            pct: String(p.pct),
+                            priority: String(p.priority ?? 0),
+                            active: p.active ?? true,
+                          })
+                        }
+                        className="rounded-lg bg-primary/10 p-1.5 text-primary transition hover:bg-primary/20"
+                        aria-label="Edit"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          deleteMutation.reset();
+                          setDeleting(p);
+                        }}
+                        className="text-red rounded-lg bg-red-50 p-1.5 transition hover:bg-red-100 disabled:opacity-50"
+                        aria-label="Delete"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {sorted.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-5 py-12 text-center text-sm text-muted-foreground"
+                  >
+                    <Percent className="mx-auto mb-2 h-6 w-6 opacity-40" />
+                    No markup rules yet. Add a catch-all or a lane-specific
+                    rule.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
       </div>
+
+      {deleting && (
+        <Dialog
+          open
+          onOpenChange={o =>
+            !o && !deleteMutation.isPending && setDeleting(null)
+          }
+        >
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Delete this markup rule?</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 text-sm">
+              <p className="text-muted-foreground">
+                {deleting.carrierName ?? deleting.carrier ?? "Any carrier"} ·{" "}
+                {deleting.polCode ?? "any"} → {deleting.podCode ?? "any"} ·{" "}
+                {deleting.pct}%. Future suggestions stop using it; markup
+                already applied to rates is unchanged.
+              </p>
+              {deleteMutation.isError && (
+                <p
+                  role="alert"
+                  className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                >
+                  {describeAdminError(deleteMutation.error)}
+                </p>
+              )}
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={() => setDeleting(null)}
+                  disabled={deleteMutation.isPending}
+                  className="rounded-xl border border-border px-4 py-2 text-sm font-bold hover:bg-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() =>
+                    deleteMutation.mutate(deleting.id, {
+                      onSuccess: () => {
+                        toast.success("Rule deleted");
+                        setDeleting(null);
+                      },
+                    })
+                  }
+                  disabled={deleteMutation.isPending}
+                  className="rounded-xl bg-destructive px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
+                >
+                  {deleteMutation.isPending ? "Deleting…" : "Delete rule"}
+                </button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
       {editing && (
         // Keyed by identity so opening a different rule mounts a fresh form
@@ -226,6 +259,7 @@ export default function AdminMarkupPolicies() {
           key={editing.id ?? "new"}
           draft={editing}
           ports={reference.ports.map(p => ({ code: p.code, name: p.name }))}
+          carriers={carriers.data ?? []}
           onClose={() => setEditing(null)}
           onSave={save}
         />
@@ -239,19 +273,33 @@ function PolicyDialog({
   ports,
   onClose,
   onSave,
+  carriers,
 }: {
   draft: Draft;
   ports: { code: string; name: string }[];
+  carriers: Carrier[];
   onClose: () => void;
   onSave: (draft: Draft) => Promise<void>;
 }) {
   const [saving, setSaving] = useState(false);
   const [local, setLocal] = useState<Draft>(draft);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
 
   const submit = async () => {
     setSaving(true);
+    setFieldErrors({});
+    setFormError(null);
     try {
       await onSave(local);
+    } catch (err) {
+      // The form stays open with the server's reasons (ADM-06, guide §02).
+      const fields: Record<string, string> = {};
+      if (err instanceof LogisticsApiError)
+        for (const [k, v] of Object.entries(err.fields))
+          fields[k] = v.join(" ");
+      setFieldErrors(fields);
+      setFormError(Object.keys(fields).length ? null : describeAdminError(err));
     } finally {
       setSaving(false);
     }
@@ -261,7 +309,7 @@ function PolicyDialog({
     "h-10 w-full rounded-xl border border-border bg-card px-3 text-sm";
 
   return (
-    <Dialog open onOpenChange={o => !o && onClose()}>
+    <Dialog open onOpenChange={o => !o && !saving && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
@@ -273,16 +321,26 @@ function PolicyDialog({
             Blank fields match anything. The most specific rule wins; leave the
             lane empty for a catch-all.
           </p>
-          <Field label="Carrier">
-            <input
+          <Field label="Carrier" error={fieldErrors.carrier}>
+            <select
+              aria-label="Carrier"
               value={local.carrier}
               onChange={e => setLocal({ ...local, carrier: e.target.value })}
-              placeholder="Any carrier"
               className={input}
-            />
+            >
+              <option value="">Any carrier</option>
+              {local.carrier && !carriers.some(c => c.id === local.carrier) && (
+                <option value={local.carrier}>{local.carrier}</option>
+              )}
+              {carriers.map(c => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="POL">
+            <Field label="POL" error={fieldErrors.pol_code}>
               <select
                 value={local.pol_code}
                 onChange={e => setLocal({ ...local, pol_code: e.target.value })}
@@ -296,7 +354,7 @@ function PolicyDialog({
                 ))}
               </select>
             </Field>
-            <Field label="POD">
+            <Field label="POD" error={fieldErrors.pod_code}>
               <select
                 value={local.pod_code}
                 onChange={e => setLocal({ ...local, pod_code: e.target.value })}
@@ -312,7 +370,10 @@ function PolicyDialog({
             </Field>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Markup %">
+            <Field
+              label={`Markup % (max ${MARKUP_CAP_PCT})`}
+              error={fieldErrors.pct}
+            >
               <input
                 value={local.pct}
                 onChange={e => setLocal({ ...local, pct: e.target.value })}
@@ -320,7 +381,7 @@ function PolicyDialog({
                 className={input}
               />
             </Field>
-            <Field label="Priority">
+            <Field label="Priority" error={fieldErrors.priority}>
               <input
                 value={local.priority}
                 onChange={e => setLocal({ ...local, priority: e.target.value })}
@@ -338,6 +399,14 @@ function PolicyDialog({
             />
             Active
           </label>
+          {formError && (
+            <p
+              role="alert"
+              className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            >
+              {formError}
+            </p>
+          )}
           <button
             onClick={submit}
             disabled={saving || !local.pct}
@@ -353,9 +422,11 @@ function PolicyDialog({
 
 function Field({
   label,
+  error,
   children,
 }: {
   label: string;
+  error?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -364,6 +435,11 @@ function Field({
         {label}
       </span>
       {children}
+      {error && (
+        <span role="alert" className="mt-1 block text-xs text-destructive">
+          {error}
+        </span>
+      )}
     </label>
   );
 }

@@ -19,6 +19,14 @@ import {
   type Vessel,
 } from "@/lib/logistics/carrier/queries";
 import {
+  describeAdminError,
+  useAdminCarriers,
+  useAdminCreateVessel,
+  useAdminDeactivateVessel,
+  useAdminUpdateVessel,
+  useAdminVessels,
+} from "@/lib/logistics/admin/queries";
+import {
   EMPTY_VESSEL_FORM,
   VESSEL_FIELD_OF,
   vesselCreateBody,
@@ -39,8 +47,38 @@ const VESSEL_TYPES = ["Container", "RoRo", "Tanker", "Bulk"];
 const fmt = (n: number | null | undefined) =>
   n === null || n === undefined ? "—" : n.toLocaleString();
 
-export default function CarrierVessels() {
-  const query = useCarrierVessels();
+/**
+ * The same screen serves the carrier (its own fleet) and the admin (every
+ * carrier's vessels, ADM-09). Each mode brings its own query hooks; the mode
+ * never changes for a mounted screen, so hook order is stable.
+ */
+export type VesselMode = "carrier" | "admin";
+
+const SOURCES = {
+  carrier: {
+    list: useCarrierVessels,
+    create: useCreateVessel,
+    update: useUpdateVessel,
+    deactivate: useDeactivateVessel,
+    describe: describeError,
+  },
+  admin: {
+    list: useAdminVessels,
+    create: useAdminCreateVessel,
+    update: useAdminUpdateVessel,
+    deactivate: useAdminDeactivateVessel,
+    describe: describeAdminError,
+  },
+} as const;
+
+export default function CarrierVessels({
+  mode = "carrier",
+}: {
+  mode?: VesselMode;
+}) {
+  const src = SOURCES[mode];
+  const admin = mode === "admin";
+  const query = src.list();
   const [editing, setEditing] = useState<Vessel | "new" | null>(null);
   const [deactivating, setDeactivating] = useState<Vessel | null>(null);
 
@@ -54,13 +92,15 @@ export default function CarrierVessels() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Carrier / Vessels
+            {admin ? "Admin" : "Carrier"} / Vessels
           </div>
           <h1 className="mt-1 text-2xl font-black text-foreground">
-            My Vessels
+            {admin ? "Vessels" : "My Vessels"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Active vessels can be chosen when you submit a sailing schedule.
+            {admin
+              ? "Every carrier's vessel records. Only active vessels can carry new schedules."
+              : "Active vessels can be chosen when you submit a sailing schedule."}
           </p>
         </div>
         <button
@@ -73,17 +113,21 @@ export default function CarrierVessels() {
 
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
         {query.isLoading ? (
-          <LoadingState label="Loading your vessels…" />
+          <LoadingState
+            label={admin ? "Loading vessels…" : "Loading your vessels…"}
+          />
         ) : query.isError ? (
           <ErrorState
+            describe={src.describe}
             error={query.error}
             onRetry={() => query.refetch()}
             retrying={query.isFetching}
           />
         ) : vessels.length === 0 ? (
           <EmptyState>
-            You haven&apos;t added any vessels yet. Add one to start submitting
-            sailing schedules.
+            {admin
+              ? "No vessel records yet."
+              : "You haven't added any vessels yet. Add one to start submitting sailing schedules."}
           </EmptyState>
         ) : (
           <div className="overflow-x-auto">
@@ -91,6 +135,7 @@ export default function CarrierVessels() {
               <thead className="bg-surface text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 text-left">Vessel</th>
+                  {admin && <th className="px-5 py-3 text-left">Carrier</th>}
                   <th className="px-5 py-3 text-left">IMO</th>
                   <th className="px-5 py-3 text-left">Type</th>
                   <th className="px-5 py-3 text-right">TEU</th>
@@ -115,6 +160,11 @@ export default function CarrierVessels() {
                       <Ship className="mr-1 inline h-3.5 w-3.5 text-teal" />{" "}
                       {v.name}
                     </td>
+                    {admin && (
+                      <td className="px-5 py-3 text-muted-foreground">
+                        {v.carrier_name || v.carrier || "—"}
+                      </td>
+                    )}
                     <td className="px-5 py-3 font-mono text-xs">
                       {v.imo || "—"}
                     </td>
@@ -168,12 +218,14 @@ export default function CarrierVessels() {
 
       {editing && (
         <VesselDialog
+          mode={mode}
           vessel={editing === "new" ? null : editing}
           onClose={() => setEditing(null)}
         />
       )}
       {deactivating && (
         <DeactivateDialog
+          mode={mode}
           vessel={deactivating}
           onClose={() => setDeactivating(null)}
         />
@@ -185,7 +237,7 @@ export default function CarrierVessels() {
 type FieldErrors = Partial<Record<keyof VesselForm, string>>;
 
 /** Split a server error into per-field messages and a form-level message. */
-function splitErrors(err: unknown) {
+function splitErrors(err: unknown, describe: (e: unknown) => string) {
   const fields: FieldErrors = {};
   const unplaced: string[] = [];
   if (err instanceof LogisticsApiError) {
@@ -199,19 +251,26 @@ function splitErrors(err: unknown) {
     ? unplaced.join(" ")
     : Object.keys(fields).length
       ? null
-      : describeError(err);
+      : describe(err);
   return { fields, form };
 }
 
 function VesselDialog({
+  mode,
   vessel,
   onClose,
 }: {
+  mode: VesselMode;
   vessel: Vessel | null;
   onClose: () => void;
 }) {
-  const create = useCreateVessel();
-  const update = useUpdateVessel();
+  const src = SOURCES[mode];
+  const create = src.create();
+  const update = src.update();
+  // Admin only: whose vessel a new record is (by registry id). A carrier's
+  // own vessels are scoped by the server from its token.
+  const [carrier, setCarrier] = useState("");
+  const needsCarrier = mode === "admin" && !vessel;
   const [form, setForm] = useState<VesselForm>(() =>
     vessel ? vesselToForm(vessel) : EMPTY_VESSEL_FORM
   );
@@ -228,7 +287,7 @@ function VesselDialog({
       setForm(f => ({ ...f, [key]: e.target.value }));
 
   const onError = (err: unknown) => {
-    const { fields, form } = splitErrors(err);
+    const { fields, form } = splitErrors(err, src.describe);
     setFieldErrors(fields);
     setFormError(form);
   };
@@ -249,7 +308,10 @@ function VesselDialog({
         }
       );
     } else {
-      create.mutate(vesselCreateBody(form), {
+      const body = needsCarrier
+        ? { ...vesselCreateBody(form), carrier }
+        : vesselCreateBody(form);
+      create.mutate(body, {
         onSuccess: saved => {
           toast.success(`Vessel ${saved?.name ?? form.name} added`);
           onClose();
@@ -274,6 +336,11 @@ function VesselDialog({
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+          {needsCarrier && (
+            <div className="sm:col-span-2">
+              <AdminCarrierPicker value={carrier} onChange={setCarrier} />
+            </div>
+          )}
           <Field label="Vessel Name" error={fieldErrors.name}>
             <input
               className={inp}
@@ -341,7 +408,12 @@ function VesselDialog({
           <div className="mt-2 flex justify-end sm:col-span-2">
             <button
               type="submit"
-              disabled={saving || !form.name.trim() || unchanged}
+              disabled={
+                saving ||
+                !form.name.trim() ||
+                unchanged ||
+                (needsCarrier && !carrier)
+              }
               className="rounded-xl bg-purple-gradient px-5 py-2 text-sm font-bold text-white shadow-elevated disabled:opacity-60"
             >
               {saving ? "Saving…" : vessel ? "Save changes" : "Add Vessel"}
@@ -354,13 +426,16 @@ function VesselDialog({
 }
 
 function DeactivateDialog({
+  mode,
   vessel,
   onClose,
 }: {
+  mode: VesselMode;
   vessel: Vessel;
   onClose: () => void;
 }) {
-  const deactivate = useDeactivateVessel();
+  const src = SOURCES[mode];
+  const deactivate = src.deactivate();
   const [error, setError] = useState<string | null>(null);
 
   const confirm = () => {
@@ -370,7 +445,7 @@ function DeactivateDialog({
         toast.success(`${vessel.name} deactivated`);
         onClose();
       },
-      onError: err => setError(describeError(err)),
+      onError: err => setError(src.describe(err)),
     });
   };
 
@@ -439,5 +514,41 @@ function Field({
         </span>
       )}
     </label>
+  );
+}
+
+/** The registry's carriers, chosen by id (admin vessel creation). */
+function AdminCarrierPicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const carriers = useAdminCarriers();
+  return (
+    <Field label="Carrier">
+      <select
+        className={inp}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        disabled={carriers.isLoading}
+        required
+      >
+        <option value="">
+          {carriers.isLoading ? "Loading carriers…" : "Select…"}
+        </option>
+        {(carriers.data ?? []).map(c => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+      {carriers.isError && (
+        <span role="alert" className="mt-1 block text-xs text-destructive">
+          {describeAdminError(carriers.error)}
+        </span>
+      )}
+    </Field>
   );
 }
