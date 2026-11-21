@@ -391,3 +391,19 @@ describe("admin audit trail and invoices read server state only", () => {
     }
   });
 });
+
+describe("admin screens with no platform API stay honest (phase 5)", () => {
+  const page = (r: string) =>
+    sourceOf(join(process.cwd(), "app", "(dashboard)", "admin", r, "page.tsx"));
+
+  it("users and support are 'coming soon', with no seeded people or fake invites", () => {
+    for (const r of ["users", "support"]) {
+      const src = page(r);
+      expect(src, r).toMatch(/ComingSoon/);
+      expect(src, r).not.toMatch(
+        /useState|Date\.now\(\)|invit(e|ation) sent|@company\.com/i
+      );
+      expect(src, r).not.toMatch(/fetch|useMutation|services/);
+    }
+  });
+});

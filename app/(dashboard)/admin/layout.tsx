@@ -24,6 +24,7 @@ import {
   PercentSquare,
   Bell,
   LifeBuoy,
+  Users,
   Building2,
   CalendarDays,
   ScrollText,
@@ -68,6 +69,7 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
     },
     { name: "Audit Logs", icon: ScrollText, href: "/admin/audit-logs" },
     { name: "Notifications", icon: Bell, href: "/admin/notifications" },
+    { name: "Users", icon: Users, href: "/admin/users" },
     { name: "Support", icon: LifeBuoy, href: "/admin/support" },
   ];
 
