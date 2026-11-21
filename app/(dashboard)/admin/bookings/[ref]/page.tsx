@@ -1,8 +1,8 @@
 "use client";
-import BookingDetail from "@/components/logistics/bookings/BookingDetail";
-import { useLogisticsHydrate } from "@/lib/logistics/useLogisticsHydrate";
+import AdminBookingDetail from "@/components/logistics/admin/AdminBookingDetail";
 
+// Server-backed (ADM-10 … ADM-13): the booking, its documents and the
+// submission route are each loaded from the platform; no store hydration.
 export default function Page({ params }: { params: { ref: string } }) {
-  useLogisticsHydrate({ bookingRef: params.ref, documentRef: params.ref });
-  return <BookingDetail id={params.ref} />;
+  return <AdminBookingDetail bookingRef={params.ref} />;
 }

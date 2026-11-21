@@ -36,41 +36,40 @@ Admin data layer: `lib/logistics/admin/queries.ts`. Shared notification feed:
 | 0     | Support form honest (no fake ticket); admin support inbox "coming soon"                      | ✅ `d266b4b`                 |
 | 1     | ADM-00 sign-in/session: server logout, password reset, expiry, admin role, open-redirect fix | ✅ `d266b4b`                 |
 | 2     | ADM-01…06: metrics, notifications, rates, markup → publish, policies, Hub sync               | ✅ `e6a53d2`                 |
-| 3     | ADM-07…09: carrier registry, schedule decisions, admin vessels                               | ✅ committed (see `git log`) |
-| 4     | ADM-10, 12: booking search/filters, admin accept/reject, bookings off seed data              | ⏳ next                      |
+| 3     | ADM-07…09: carrier registry, schedule decisions, admin vessels                               | ✅ `7b044b0`                 |
+| 4     | ADM-10…13: booking search/filters, accept/reject/cancel, carrier submission, documents       | ✅ committed (see `git log`) |
 | 5     | User admin, carrier invites, support inbox                                                   | ⛔ blocked on backend        |
 | opt.  | Audit log screen, invoice view/download                                                      | optional                     |
 
-## Phase 4 — Booking oversight (next)
+## Phase 4 — Booking oversight (done)
 
-Screens: `components/logistics/admin/AdminBookings.tsx`,
-`components/logistics/bookings/BookingDetail.tsx`,
-`components/logistics/bookings/AdminBookingActions.tsx`; routes
-`app/(dashboard)/admin/bookings/page.tsx` and `.../bookings/[ref]/page.tsx`
-(both still call `useLogisticsHydrate`).
+Data layer: `lib/logistics/admin/bookings.ts`. Screens:
+`components/logistics/admin/AdminBookings.tsx` (list) and
+`components/logistics/admin/AdminBookingDetail.tsx` (detail). Both routes under
+`app/(dashboard)/admin/bookings/` no longer hydrate the store.
 
-1. **ADM-10 list/detail:** add `useAdminBookings({ q, status, mode })` and
-   `useAdminBooking(ref)` to the admin query layer (`GET /logistics/bookings/`
-   with server `q`/`status`/`mode`; `GET /logistics/bookings/{ref}/`). Render
-   server carrier, shipper, route, amounts, payment status, documents and
-   lifecycle state. Don't recalculate totals or statuses. Remove the hydrate
-   calls from both routes.
-2. **ADM-12 named actions:** add admin **Accept** (optional tracking number) and
-   **Reject** (optional reason) via `POST /bookings/{ref}/accept/` and
-   `/reject/`. They're missing today; `acceptBooking`/`rejectBooking` exist in
-   `services.ts`. Keep **Cancel** (`/cancel/`, optional reason). Use
-   `/advance-stage/` only for the explicit stage lifecycle, never to imitate
-   accept, payment or cancel.
-3. **ADM-11 carrier submission** (already wired): move it onto the query layer.
-   Show the route (API / INTTRA / manual) and outcome fields (`success`,
-   `route`, carrier reference, `needs_setup`, `error`). Never auto-retry, and
-   keep failures visible.
-4. **ADM-13 documents** (already wired): check that the payment lock and
-   document sequence come from the API, release only via `/release/`, and that
-   the PDF download uses `/documents/{type}/pdf/`.
-5. **Tests:** server filters, each named action (success, refusal, row unchanged
-   on failure), payment-gated submission, and a guard test so admin booking
-   routes don't hydrate the store.
+- **ADM-10:** `useAdminBookings({ q, status, mode })` sends the filters to
+  `GET /logistics/bookings/` (search is debounced 300 ms); nothing is filtered
+  or totalled in the browser. The status filter is the guide's full list of 11.
+  `useAdminBooking(ref)` renders the server's amounts, including
+  `markup_amount`, `ubuntu_earns` and `carrier_receives`, plus `stage_history`.
+- **ADM-12:** Accept (optional tracking number), Reject and Cancel (optional
+  reason) through the named endpoints. A refusal keeps the dialog and the typed
+  text and leaves the booking unchanged. There is no stage control and no call
+  to the operator-only advance-stage endpoint.
+- **ADM-11:** Send to carrier is offered only when the server says the booking
+  is paid and the carrier hasn't accepted. It shows the submission route, never
+  retries, and keeps the outcome (success, carrier reference, `needs_setup`,
+  error) on screen until the next attempt.
+- **ADM-13:** the document list and payment lock come from the documents hub.
+  Locked documents offer Release (`/release/`), missing ones offer Issue, and
+  only issued ones offer Download through the PDF proxy. Order refusals are
+  shown verbatim.
+- The shared `BookingDetail` (BCO/FF) lost its unreachable admin branch and
+  `AdminBookingActions.tsx` was deleted.
+- Tests: `__tests__/admin/booking-rules.test.ts`, `bookings.test.tsx`,
+  `booking-detail.test.tsx`, plus guard tests in `no-invented-pricing.test.ts`.
+  Each was checked by breaking the code on purpose.
 
 ## Phase 5 — Blocked until the backend provides it
 
@@ -87,16 +86,17 @@ Screens: `components/logistics/admin/AdminBookings.tsx`,
 
 ## Open contract items (confirm with the backend owner)
 
-| Item                        | What the FE assumes                                                         | Where to change                                            |
-| --------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Schedule decision body      | `{ status: "approved"\|"rejected"\|"published", reason? }`                  | `scheduleDecisionBody` in `lib/logistics/admin/queries.ts` |
-| Password reset confirm body | `{ uid, token, new_password, confirm_password }`                            | `RESET_CONFIRM_FIELDS` in `lib/auth/passwordReset.ts`      |
-| Reset email link            | `/reset-password?uid=…&token=…` (also `uidb64`)                             | `app/(auth)/reset-password/page.tsx`                       |
-| Admin metrics fields        | only `total_bookings`, `active_carriers`, `pending_review`, `revenue_month` | `AdminOverview.tsx`, `AdminMetrics` in contracts           |
-| Rate "published" filter     | Published tab = `?status=approved` filtered on `published`                  | `AdminRates.tsx`                                           |
-| Carrier soft-delete flag    | `is_active` (absent = active)                                               | `Carrier` in contracts, `AdminCarriers.tsx`                |
-| Admin schedule create       | sends `carrier` with the vessel id                                          | `useCreateAdminSchedule`                                   |
-| Token refresh               | none; expiry ends the session                                               | `lib/auth/session.ts`                                      |
+| Item                        | What the FE assumes                                                                                                              | Where to change                                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Schedule decision body      | `{ status: "approved"\|"rejected"\|"published", reason? }`                                                                       | `scheduleDecisionBody` in `lib/logistics/admin/queries.ts` |
+| Password reset confirm body | `{ uid, token, new_password, confirm_password }`                                                                                 | `RESET_CONFIRM_FIELDS` in `lib/auth/passwordReset.ts`      |
+| Reset email link            | `/reset-password?uid=…&token=…` (also `uidb64`)                                                                                  | `app/(auth)/reset-password/page.tsx`                       |
+| Admin metrics fields        | only `total_bookings`, `active_carriers`, `pending_review`, `revenue_month`                                                      | `AdminOverview.tsx`, `AdminMetrics` in contracts           |
+| Rate "published" filter     | Published tab = `?status=approved` filtered on `published`                                                                       | `AdminRates.tsx`                                           |
+| Carrier soft-delete flag    | `is_active` (absent = active)                                                                                                    | `Carrier` in contracts, `AdminCarriers.tsx`                |
+| Admin schedule create       | sends `carrier` with the vessel id                                                                                               | `useCreateAdminSchedule`                                   |
+| Carrier submission outcome  | optional `success`, `route`, `carrier_reference`/`carrier_ref`, `needs_setup`, `error`; a plain booking reply counts as recorded | `submissionOutcome` in `lib/logistics/admin/bookings.ts`   |
+| Token refresh               | none; expiry ends the session                                                                                                    | `lib/auth/session.ts`                                      |
 
 ## Backend findings (as of 2026-11-19)
 

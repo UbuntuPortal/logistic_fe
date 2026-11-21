@@ -17,7 +17,6 @@ import { useLogisticsUser } from "@/lib/logistics/useLogisticsUser";
 import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
 import { StageBar } from "@/components/logistics/common/StageBar";
 import { StatusBadge } from "@/components/logistics/common/StatusBadge";
-import AdminBookingActions from "@/components/logistics/bookings/AdminBookingActions";
 import { usd, dt, dtTime } from "@/lib/logistics/format";
 import { generateVGM } from "@/lib/logistics/pdf/vgm";
 import { generateSI } from "@/lib/logistics/pdf/si";
@@ -187,8 +186,6 @@ export default function BookingDetail({ id }: { id: string }) {
           )}
         </div>
         <StageBar stage={booking.stage} />
-
-        {isAdmin && <AdminBookingActions booking={booking} />}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">

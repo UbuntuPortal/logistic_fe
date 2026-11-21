@@ -99,7 +99,7 @@ describe("the offline fallback cannot be presented as platform data", () => {
    * `fetchStrict`, which throws instead of serving seed data, so there is no
    * fallback to disclose (guarded below).
    */
-  const QUERY_BACKED = /@\/lib\/logistics\/(carrier|admin)\/queries/;
+  const QUERY_BACKED = /@\/lib\/logistics\/(carrier|admin)\/(queries|bookings)/;
   const priceSurfaces = components.filter(file => {
     const src = sourceOf(file);
     return (
@@ -317,6 +317,48 @@ describe("carrier registry, schedules and vessels read server state only (ADM-07
         join(process.cwd(), "app", "(dashboard)", "admin", r, "page.tsx")
       );
       expect(page, r).not.toMatch(/useLogisticsHydrate/);
+    }
+  });
+});
+
+describe("admin booking oversight reads server state only (ADM-10…13)", () => {
+  const adminDir = join(COMPONENT_ROOT, "admin");
+  const layer = sourceOf(join(LOGISTICS_LIB, "admin", "bookings.ts"));
+  const list = sourceOf(join(adminDir, "AdminBookings.tsx"));
+  const detail = sourceOf(join(adminDir, "AdminBookingDetail.tsx"));
+
+  it("the booking layer never degrades to seed data", () => {
+    expect(layer).not.toMatch(/\bfetchRemote\b/);
+    expect(layer).toMatch(/\bfetchStrict\b/);
+  });
+
+  it("no admin booking screen reads the store or draws PDFs locally", () => {
+    for (const src of [list, detail]) {
+      expect(src).not.toMatch(/\buseStore\b|updateDocStatus|setBookings/);
+      expect(src).not.toMatch(/lib\/logistics\/pdf\//);
+    }
+  });
+
+  it("filters on the server, not in the browser", () => {
+    expect(list).toMatch(/useAdminBookings\(\{ q, status, mode \}\)/);
+    expect(list).not.toMatch(/\.filter\(/);
+  });
+
+  it("never recomputes markup or totals", () => {
+    expect(detail).not.toMatch(/markup_pct\)?\s*\/\s*100|\* *Number\(/);
+  });
+
+  it("no screen calls the operator-only advance-stage endpoint", () => {
+    for (const src of [layer, list, detail])
+      expect(src).not.toMatch(/advance-stage/);
+  });
+
+  it("the admin booking routes do not hydrate the store", () => {
+    for (const r of [["bookings"], ["bookings", "[ref]"]]) {
+      const page = sourceOf(
+        join(process.cwd(), "app", "(dashboard)", "admin", ...r, "page.tsx")
+      );
+      expect(page, r.join("/")).not.toMatch(/useLogisticsHydrate/);
     }
   });
 });
