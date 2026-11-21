@@ -28,10 +28,13 @@ export function ErrorState({
   error,
   onRetry,
   retrying,
+  describe = describeError,
 }: {
   error: unknown;
   onRetry?: () => void;
   retrying?: boolean;
+  /** Message for the error; admin screens pass their own wording. */
+  describe?: (err: unknown) => string;
 }) {
   const forbidden = isForbidden(error);
   const Icon = forbidden ? Lock : AlertTriangle;
@@ -51,7 +54,7 @@ export function ErrorState({
       </div>
       <div className="max-w-md text-sm text-foreground">
         {forbidden ? <strong>Access denied. </strong> : null}
-        {describeError(error)}
+        {describe(error)}
       </div>
       {onRetry && !forbidden && (
         <button
@@ -82,10 +85,13 @@ export function EmptyState({ children }: { children: ReactNode }) {
  * vessels and API integration. Nothing simulated sits behind it.
  */
 export function ComingSoon({
+  area = "Carrier",
   section,
   title,
   children,
 }: {
+  /** Breadcrumb prefix: "Carrier" or "Admin". */
+  area?: string;
   section: string;
   title: string;
   children: ReactNode;
@@ -94,7 +100,7 @@ export function ComingSoon({
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 lg:px-8">
       <div>
         <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Carrier / {section}
+          {area} / {section}
         </div>
         <h1 className="mt-1 text-2xl font-black text-foreground">{title}</h1>
       </div>

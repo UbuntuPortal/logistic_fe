@@ -2,6 +2,11 @@
 import NextAuth, { Session } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import type { JWT } from "next-auth/jwt";
+import {
+  accessTokenExpiry,
+  revokeRefreshToken,
+  SESSION_EXPIRED,
+} from "@/lib/auth/session";
 
 interface CustomUser {
   id: string;
@@ -28,52 +33,6 @@ async function fetchWithTimeout(
     return await fetch(url, { ...options, signal: controller.signal });
   } finally {
     clearTimeout(id);
-  }
-}
-
-// Helper to refresh token
-async function refreshAccessToken(token: JWT): Promise<JWT> {
-  try {
-    const response = await fetchWithTimeout(
-      `${process.env.NEXT_PUBLIC_AUTH_API_URL}/auth/refresh/`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          refresh: token.refreshToken,
-        }),
-      },
-      10000
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.message || `HTTP ${response.status}: Failed to refresh token`
-      );
-    }
-
-    const data = await response.json();
-
-    const newRefreshToken =
-      (data && (data.refresh as string)) || (token.refreshToken as string);
-    const expiresInSeconds =
-      data?.expires_in ?? data?.access_expires_in ?? 3600;
-
-    return {
-      ...token,
-      accessToken: data.access as string,
-      refreshToken: newRefreshToken,
-      accessTokenExpires: Date.now() + expiresInSeconds * 1000,
-    };
-  } catch {
-    return {
-      ...token,
-      error: "RefreshAccessTokenError",
-    };
   }
 }
 
@@ -136,7 +95,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             accessToken: data.access,
             refreshToken: data.refresh,
             company_logo: data.user.company_logo,
-            accessTokenExpires: Date.now() + 60 * 60 * 1000, // 1 hour
+            // From the token's own `exp` (60 minutes on this platform).
+            accessTokenExpires: accessTokenExpiry(data.access),
             bulkRegistration: data.user.bulk_registered,
             // Assigned by platform operations; never derived from a company name.
             carrierId: data.user.carrier_id ?? null,
@@ -189,27 +149,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         return newToken;
       }
 
-      // If there was a previous refresh error, don't attempt to refresh again
-      if (token.error === "RefreshAccessTokenError") {
-        return token;
+      // Already expired (or otherwise failed): stay that way until a fresh
+      // login. There is no refresh endpoint, so nothing is retried.
+      if (token.error) return token;
+
+      // The auth service has no token-refresh URL (admin FE guide, ADM-00), so
+      // an expired access token ends the session; the client then signs out
+      // and returns the user to sign-in. See lib/auth/session.ts.
+      if (Date.now() >= Number(token.accessTokenExpires ?? 0)) {
+        return { ...token, error: SESSION_EXPIRED };
       }
 
-      // If token hasn't expired, return it as-is
-      if (Date.now() < (token.accessTokenExpires as number)) {
-        return token;
-      }
-
-      // Only attempt refresh if we have a refresh token
-      if (!token.refreshToken) {
-        return {
-          ...token,
-          error: "NoRefreshToken",
-        };
-      }
-
-      // Token has expired, attempt to refresh it
-
-      return await refreshAccessToken(token);
+      return token;
     },
 
     async session({
@@ -239,6 +190,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session.error = token.error as string | undefined;
 
       return session;
+    },
+  },
+  events: {
+    // Every sign-out path (menu, 401, expiry, unlinked carrier) goes through
+    // NextAuth's signOut, so the refresh token is revoked here, server-side,
+    // without ever exposing it to the browser.
+    async signOut(message) {
+      const token = "token" in message ? message.token : null;
+      await revokeRefreshToken(token);
     },
   },
   session: {

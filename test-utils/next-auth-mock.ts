@@ -44,3 +44,4 @@ export const useSession = vi.fn(() => ({
 }));
 export const SessionProvider = ({ children }: { children: unknown }) =>
   children;
+export const signIn = vi.fn(async () => ({ error: null, ok: true }));

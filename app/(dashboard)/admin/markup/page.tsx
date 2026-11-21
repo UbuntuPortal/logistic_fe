@@ -1,8 +1,8 @@
 "use client";
 import AdminMarkup from "@/components/logistics/admin/AdminMarkup";
-import { useLogisticsHydrate } from "@/lib/logistics/useLogisticsHydrate";
 
+// Server state via lib/logistics/admin/queries.ts — no store hydration and no
+// seed-data fallback (admin FE guide, global done criteria).
 export default function Page() {
-  const { reload } = useLogisticsHydrate({ adminRates: true });
-  return <AdminMarkup onRefresh={reload} />;
+  return <AdminMarkup />;
 }

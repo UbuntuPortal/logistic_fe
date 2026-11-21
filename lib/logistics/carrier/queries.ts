@@ -20,6 +20,7 @@ import {
 } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { carrierRatesFromDtos } from "../adapters";
+import { notificationKeys, useNotificationFeed } from "../notifications";
 import { fetchMutation, fetchStrict, LogisticsApiError } from "../api/client";
 import type {
   AppNotificationDto,
@@ -43,8 +44,12 @@ export type {
   Vessel,
 };
 
-/** Modest polling: there is no push contract, so never promise realtime. */
-export const NOTIFICATION_POLL_MS = 60_000;
+// Notifications are shared with the admin workspace; see ../notifications.ts.
+export {
+  NOTIFICATION_POLL_MS,
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+} from "../notifications";
 
 export const carrierKeys = {
   all: ["carrier"] as const,
@@ -52,7 +57,8 @@ export const carrierKeys = {
   ratesAll: ["carrier", "rates"] as const,
   bookings: ["carrier", "bookings"] as const,
   profile: ["carrier", "profile"] as const,
-  notifications: ["carrier", "notifications"] as const,
+  /** The shared feed key: one cache for the bell, inbox and invalidations. */
+  notifications: notificationKeys.feed,
   vessels: ["carrier", "vessels"] as const,
   schedules: ["carrier", "schedules"] as const,
 };
@@ -175,20 +181,7 @@ export function useManualRateCapability() {
 
 export function useCarrierNotifications() {
   const { carrierId } = useCarrierSession();
-  return useQuery({
-    queryKey: carrierKeys.notifications,
-    enabled: !!carrierId,
-    retry,
-    refetchInterval: NOTIFICATION_POLL_MS,
-    refetchOnWindowFocus: true,
-    staleTime: 15_000,
-    queryFn: ({ signal }) =>
-      fetchStrict<NotificationFeed>(
-        "/logistics/notifications/",
-        "Could not load notifications",
-        { signal }
-      ),
-  });
+  return useNotificationFeed(!!carrierId);
 }
 
 export function useCarrierVessels() {
@@ -370,46 +363,6 @@ export function useRejectBooking() {
         { method: "POST", body: { reason } }
       ),
     onSuccess: updated => applyBooking(qc, updated),
-  });
-}
-
-export function useMarkNotificationRead() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) =>
-      fetchMutation<AppNotificationDto>(
-        `/logistics/notifications/${encodeURIComponent(id)}/read/`,
-        "Could not mark the notification read"
-      ),
-    onSuccess: updated => {
-      // Reflect the server's answer immediately, then reconcile the count.
-      qc.setQueryData<NotificationFeed>(carrierKeys.notifications, prev => {
-        if (!prev) return prev;
-        const wasUnread = prev.results.some(
-          n => n.id === updated?.id && !n.read
-        );
-        return {
-          unread: Math.max(0, prev.unread - (wasUnread ? 1 : 0)),
-          results: prev.results.map(n =>
-            n.id === updated?.id ? { ...n, ...updated, read: true } : n
-          ),
-        };
-      });
-      void qc.invalidateQueries({ queryKey: carrierKeys.notifications });
-    },
-  });
-}
-
-export function useMarkAllNotificationsRead() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: () =>
-      fetchMutation<{ marked_read: number }>(
-        "/logistics/notifications/read-all/",
-        "Could not mark notifications read"
-      ),
-    onSuccess: () =>
-      qc.invalidateQueries({ queryKey: carrierKeys.notifications }),
   });
 }
 

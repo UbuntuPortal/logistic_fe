@@ -348,10 +348,26 @@ export interface Vessel {
   flag_state?: string | null;
   year_built?: number | null;
   is_active: boolean;
+  /** Present on the admin view (all carriers' vessels). */
+  carrier?: string | null;
+  carrier_name?: string | null;
 }
 
 /** `POST /logistics/vessels/` (all but `name` optional) and `PATCH .../{id}/`. */
-export type VesselWrite = Partial<Omit<Vessel, "id" | "is_active">>;
+export type VesselWrite = Partial<
+  Omit<Vessel, "id" | "is_active" | "carrier_name">
+>;
+
+/**
+ * `POST /logistics/schedules/{id}/decision/` (admin, ADM-08).
+ *
+ * OPEN CONTRACT ITEM: the route exists on the platform but the guide does not
+ * give the body. It says decisions use the lowercase API statuses
+ * (submitted → approved → published, or rejected with an optional reason), so
+ * the target status is sent as `status` with an optional `reason`. Built in
+ * one place (scheduleDecisionBody) so a correction is one edit.
+ */
+export type ScheduleDecision = "approved" | "rejected" | "published";
 
 /**
  * A carrier record — used by the admin carrier list and the admin onboarding
@@ -383,7 +399,21 @@ export interface Carrier {
   email?: string | null;
   /** True when rates are pulled from the carrier's own API (guide §1.3, Door 2). */
   api_connected?: boolean;
+  /**
+   * `DELETE /logistics/carriers/{id}/` is a soft deactivation (ADM-07). The
+   * flag's name is not in the guide; `is_active` is assumed and an absent
+   * flag is treated as active.
+   */
+  is_active?: boolean;
 }
+
+/** `POST /logistics/carriers/` and `PATCH .../{id}/` (admin, ADM-07). */
+export type CarrierWrite = Partial<
+  Pick<
+    Carrier,
+    "name" | "code" | "legal_name" | "hq" | "region" | "scac" | "email"
+  >
+>;
 
 /**
  * A markup rule. `CRUD /logistics/markup-policies/` (guide §1.3). Blank scope

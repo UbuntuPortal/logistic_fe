@@ -1,8 +1,7 @@
 "use client";
 import AdminBookings from "@/components/logistics/admin/AdminBookings";
-import { useLogisticsHydrate } from "@/lib/logistics/useLogisticsHydrate";
 
+// Server-backed (ADM-10): the screen loads its own rows; no store hydration.
 export default function Page() {
-  useLogisticsHydrate({ bookings: true });
   return <AdminBookings />;
 }

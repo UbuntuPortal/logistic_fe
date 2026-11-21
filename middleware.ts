@@ -17,8 +17,10 @@ function normalizeRole(role?: string) {
   if (r === "ff" || r === "freight_forwarder") return "freight_forwarder";
   if (r === "lsp" || r === "logistics_service_provider")
     return "logistics_service_provider";
-  if (r === "admin" || r === "ubuntu_admin" || r === "super_admin")
-    return "admin";
+  // Only the backend role "admin" is an admin (admin FE guide, ADM-00).
+  // "ubuntu_admin" is the original design's UI label and is never a backend
+  // role; anything else stays as-is and fails the /admin role check.
+  if (r === "admin") return "admin";
   if (r === "carrier" || r === "carrier_admin" || r === "carrier_user")
     return "carrier";
   return r;
@@ -33,8 +35,8 @@ export async function middleware(request: NextRequest) {
   );
 
   if (route) {
-    // If no session, redirect to login
-    if (!session) {
+    // If no session, or it has expired (no refresh endpoint), sign in again
+    if (!session || (session as { error?: string }).error) {
       console.log(
         `[Middleware] No session for ${currentPath}, redirecting to /login`
       );

@@ -13,6 +13,10 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { toast } from "sonner";
+import {
+  AuthRequestError,
+  requestPasswordReset,
+} from "@/lib/auth/passwordReset";
 
 type ForgotPasswordValues = {
   email: string;
@@ -23,22 +27,24 @@ export const ForgotPasswordForm: React.FC = () => {
 
   async function onSubmit(values: ForgotPasswordValues) {
     try {
-      await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/forgot-password`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
-        }
-      );
-
+      // POST /auth/password-reset/ on the Auth service (ADM-00).
+      await requestPasswordReset(values.email);
+      // Neutral wording: never reveal whether the address has an account.
       toast.success(
         "If an account exists, you'll receive reset instructions by email."
       );
       form.reset();
     } catch (err) {
-      console.error("Error:", err);
-      toast.error("Unable to send reset email. Please try again later.");
+      // A failure is reported as a failure — never as "email sent".
+      if (err instanceof AuthRequestError && err.fields.email) {
+        form.setError("email", { message: err.fields.email });
+      } else {
+        toast.error(
+          err instanceof AuthRequestError
+            ? err.message
+            : "Unable to send reset email. Please try again later."
+        );
+      }
     }
   }
 
@@ -60,8 +66,12 @@ export const ForgotPasswordForm: React.FC = () => {
         />
 
         <div className="flex w-full">
-          <Button type="submit" className="w-full bg-primary">
-            Send reset link
+          <Button
+            type="submit"
+            className="w-full bg-primary"
+            disabled={form.formState.isSubmitting}
+          >
+            {form.formState.isSubmitting ? "Sending…" : "Send reset link"}
           </Button>
         </div>
       </form>

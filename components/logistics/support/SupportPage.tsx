@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { toast } from "sonner";
 import {
   LifeBuoy,
   MessageSquare,
@@ -39,6 +38,17 @@ const FAQS: { q: string; a: string }[] = [
     a: "Use the Book Shipment flow and submit a cargo enquiry. Our team will respond within 4 business hours.",
   },
 ];
+
+/**
+ * There is no support-ticket API (admin FE guide, "User administration: do not
+ * fake it"). The form therefore never claims a ticket was created: it opens the
+ * user's email client with the message prefilled, addressed to the real
+ * support mailbox, and says so up front.
+ */
+export const supportMailto = (subject: string, body: string) =>
+  `mailto:${SUPPORT.email}?subject=${encodeURIComponent(
+    subject
+  )}&body=${encodeURIComponent(body)}`;
 
 export default function SupportPage() {
   const [msg, setMsg] = useState({ subject: "", body: "" });
@@ -98,13 +108,15 @@ export default function SupportPage() {
         <div className="flex items-center gap-2 text-base font-bold text-foreground">
           <LifeBuoy className="h-4 w-4 text-primary" /> Send a message
         </div>
+        <p className="mt-2 rounded-lg bg-surface px-3 py-2 text-xs text-muted-foreground">
+          In-app support tickets aren&apos;t available yet. Write your message
+          here and we&apos;ll open it in your email app, addressed to{" "}
+          {SUPPORT.email}.
+        </p>
         <form
           onSubmit={e => {
             e.preventDefault();
-            toast.success(
-              "Support ticket submitted — we’ll respond within 4 hours"
-            );
-            setMsg({ subject: "", body: "" });
+            window.location.href = supportMailto(msg.subject, msg.body);
           }}
           className="mt-4 space-y-3"
         >
@@ -112,6 +124,7 @@ export default function SupportPage() {
             value={msg.subject}
             onChange={e => setMsg({ ...msg, subject: e.target.value })}
             placeholder="Subject"
+            aria-label="Subject"
             className="h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm outline-none focus:border-primary"
             required
           />
@@ -119,12 +132,13 @@ export default function SupportPage() {
             value={msg.body}
             onChange={e => setMsg({ ...msg, body: e.target.value })}
             placeholder="How can we help?"
+            aria-label="Message"
             rows={6}
             className="w-full rounded-xl border border-border bg-surface p-4 text-sm outline-none focus:border-primary"
             required
           />
           <button className="rounded-xl bg-purple-gradient px-5 py-2.5 text-sm font-bold text-white shadow-elevated">
-            Submit ticket
+            Open in email
           </button>
         </form>
         <div className="mt-4 text-xs text-muted-foreground">

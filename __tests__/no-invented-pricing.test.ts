@@ -95,11 +95,11 @@ describe("no invented carrier or airline pricing in the UI", () => {
 describe("the offline fallback cannot be presented as platform data", () => {
   /**
    * Store-backed surfaces that can put a money figure on screen. Surfaces that
-   * read through the carrier query layer are excluded: that layer uses
+   * read through the carrier or admin query layer are excluded: they use
    * `fetchStrict`, which throws instead of serving seed data, so there is no
    * fallback to disclose (guarded below).
    */
-  const QUERY_BACKED = /@\/lib\/logistics\/carrier\/queries/;
+  const QUERY_BACKED = /@\/lib\/logistics\/(carrier|admin)\/(queries|bookings)/;
   const priceSurfaces = components.filter(file => {
     const src = sourceOf(file);
     return (
@@ -110,7 +110,10 @@ describe("the offline fallback cannot be presented as platform data", () => {
   });
 
   it("finds the price surfaces it is meant to be checking", () => {
-    expect(priceSurfaces.length).toBeGreaterThan(3);
+    // The customer rate finder, schedules explorer and booking wizard still
+    // read the store. Carrier and admin screens moved to fetchStrict query
+    // layers and are guarded separately below.
+    expect(priceSurfaces.length).toBeGreaterThanOrEqual(3);
   });
 
   it("every store-backed price surface discloses that it may be a fallback", () => {
@@ -209,6 +212,153 @@ describe("the carrier workspace reads server state only (FE-02)", () => {
       expect(src).not.toMatch(
         /\blistSchedules\(|\bfetchRemote\b|Date\.now\(\)/
       );
+    }
+  });
+});
+
+describe("the admin rate workflow reads server state only (ADM-01…06)", () => {
+  const adminQueries = sourceOf(join(LOGISTICS_LIB, "admin", "queries.ts"));
+  const adminDir = join(COMPONENT_ROOT, "admin");
+  const phase2 = [
+    "AdminOverview.tsx",
+    "AdminNotifications.tsx",
+    "AdminRates.tsx",
+    "AdminMarkup.tsx",
+    "AdminMarkupPolicies.tsx",
+  ].map(f => ({ f, src: sourceOf(join(adminDir, f)) }));
+
+  it("the admin query layer never degrades to seed data", () => {
+    expect(adminQueries).not.toMatch(/\bfetchRemote\b/);
+    expect(adminQueries).toMatch(/\bfetchStrict\b/);
+  });
+
+  it("no rate, markup or notification screen reads or writes the local store", () => {
+    for (const { f, src } of phase2) {
+      expect(
+        src,
+        `${f} reads rates/notifications/policies from the store`
+      ).not.toMatch(
+        /const\s*\{[^}]*\b(rates|notifications|markupPolicies|bookings|carriers)\b[^}]*\}\s*=\s*useStore\(\)/
+      );
+      expect(src, `${f} writes the store`).not.toMatch(
+        /\b(updateRate|addRate|markRead|markAllRead|setMarkupPolicies)\(/
+      );
+    }
+  });
+
+  it("no screen gates a server call on a 'live' flag (the old fake-success path)", () => {
+    for (const { f, src } of phase2)
+      expect(src, f).not.toMatch(/\b(rate|r|policy|p)\.live\b/);
+  });
+
+  it("revenue and totals are not summed in the browser", () => {
+    const overview = phase2.find(p => p.f === "AdminOverview.tsx")!.src;
+    expect(overview).toMatch(/useAdminMetrics/);
+    expect(overview).not.toMatch(/\.reduce\(/);
+  });
+
+  it("the markup slider cannot exceed the platform's 25% cap", () => {
+    const markup = phase2.find(p => p.f === "AdminMarkup.tsx")!.src;
+    expect(adminQueries).toMatch(/MARKUP_CAP_PCT = 25/);
+    expect(markup).toMatch(/max=\{MARKUP_CAP_PCT\}/);
+  });
+
+  it("the admin rate routes do not hydrate the store", () => {
+    for (const r of [
+      "",
+      "rates",
+      "markup",
+      "notifications",
+      "markup-policies",
+    ]) {
+      const page = sourceOf(
+        join(process.cwd(), "app", "(dashboard)", "admin", r, "page.tsx")
+      );
+      expect(page, r || "overview").not.toMatch(/useLogisticsHydrate/);
+    }
+  });
+});
+
+describe("carrier registry, schedules and vessels read server state only (ADM-07…09)", () => {
+  const adminDir = join(COMPONENT_ROOT, "admin");
+  const carriers = sourceOf(join(adminDir, "AdminCarriers.tsx"));
+  const schedules = sourceOf(join(adminDir, "AdminSchedules.tsx"));
+  const vessels = sourceOf(
+    join(COMPONENT_ROOT, "carrier", "CarrierVessels.tsx")
+  );
+
+  it("no registry or schedule screen reads or writes the store's copies", () => {
+    for (const src of [carriers, schedules, vessels]) {
+      expect(src).not.toMatch(
+        /\b(adminCarriers|setAdminCarriers|setSchedules|addCarrier)\b/
+      );
+      expect(src).not.toMatch(
+        /const\s*\{[^}]*\bschedules\b[^}]*\}\s*=\s*useStore\(\)/
+      );
+    }
+  });
+
+  it("no fake invitation: there is no invitation API", () => {
+    expect(carriers).not.toMatch(/invitation sent|onClick=\{\(\) => invite/i);
+  });
+
+  it("no VGM cutoff is sent: the Schedule API has no such field", () => {
+    expect(schedules).not.toMatch(/cutoffVgm|vgm_cutoff|cutoff_vgm/i);
+  });
+
+  it("schedules link real vessel records, never typed names or generated ids", () => {
+    expect(schedules).toMatch(/useAdminVessels/);
+    expect(schedules).not.toMatch(/Date\.now\(\)|vesselName:/);
+  });
+
+  it("the carrier, schedule and vessel admin routes do not hydrate the store", () => {
+    for (const r of ["carriers", "schedules", "vessels"]) {
+      const page = sourceOf(
+        join(process.cwd(), "app", "(dashboard)", "admin", r, "page.tsx")
+      );
+      expect(page, r).not.toMatch(/useLogisticsHydrate/);
+    }
+  });
+});
+
+describe("admin booking oversight reads server state only (ADM-10…13)", () => {
+  const adminDir = join(COMPONENT_ROOT, "admin");
+  const layer = sourceOf(join(LOGISTICS_LIB, "admin", "bookings.ts"));
+  const list = sourceOf(join(adminDir, "AdminBookings.tsx"));
+  const detail = sourceOf(join(adminDir, "AdminBookingDetail.tsx"));
+
+  it("the booking layer never degrades to seed data", () => {
+    expect(layer).not.toMatch(/\bfetchRemote\b/);
+    expect(layer).toMatch(/\bfetchStrict\b/);
+  });
+
+  it("no admin booking screen reads the store or draws PDFs locally", () => {
+    for (const src of [list, detail]) {
+      expect(src).not.toMatch(/\buseStore\b|updateDocStatus|setBookings/);
+      expect(src).not.toMatch(/lib\/logistics\/pdf\//);
+    }
+  });
+
+  it("filters on the server, not in the browser", () => {
+    expect(list).toMatch(/useAdminBookings\(\{ q, status, mode \}\)/);
+    expect(list).not.toMatch(/\.filter\(/);
+  });
+
+  it("never recomputes markup or totals", () => {
+    expect(detail).not.toMatch(/markup_pct\)?\s*\/\s*100|\* *Number\(/);
+  });
+
+  it("no screen calls the operator-only advance-stage endpoint", () => {
+    for (const src of [layer, list, detail])
+      expect(src).not.toMatch(/advance-stage/);
+  });
+
+  it("the admin booking routes do not hydrate the store", () => {
+    for (const r of [["bookings"], ["bookings", "[ref]"]]) {
+      const page = sourceOf(
+        join(process.cwd(), "app", "(dashboard)", "admin", ...r, "page.tsx")
+      );
+      expect(page, r.join("/")).not.toMatch(/useLogisticsHydrate/);
     }
   });
 });
