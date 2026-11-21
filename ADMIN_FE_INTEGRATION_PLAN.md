@@ -37,9 +37,9 @@ Admin data layer: `lib/logistics/admin/queries.ts`. Shared notification feed:
 | 1     | ADM-00 sign-in/session: server logout, password reset, expiry, admin role, open-redirect fix | ✅ `d266b4b`                 |
 | 2     | ADM-01…06: metrics, notifications, rates, markup → publish, policies, Hub sync               | ✅ `e6a53d2`                 |
 | 3     | ADM-07…09: carrier registry, schedule decisions, admin vessels                               | ✅ `7b044b0`                 |
-| 4     | ADM-10…13: booking search/filters, accept/reject/cancel, carrier submission, documents       | ✅ committed (see `git log`) |
+| 4     | ADM-10…13: booking search/filters, accept/reject/cancel, carrier submission, documents       | ✅ `5586821` (PR #175)       |
 | 5     | User admin, carrier invites, support inbox                                                   | ⛔ blocked on backend        |
-| opt.  | Audit log screen, invoice view/download                                                      | optional                     |
+| opt.  | Audit log screen, invoice view/download                                                      | ✅ committed (see `git log`) |
 
 ## Phase 4 — Booking oversight (done)
 
@@ -71,6 +71,16 @@ Data layer: `lib/logistics/admin/bookings.ts`. Screens:
   `booking-detail.test.tsx`, plus guard tests in `no-invented-pricing.test.ts`.
   Each was checked by breaking the code on purpose.
 
+## Optional — Audit trail and invoices (done)
+
+Data layer: `lib/logistics/admin/records.ts` (read-only). The audit trail
+(`/admin/audit-logs`) loads `GET /logistics/audit-logs/` with search sent as `q`
+and debounced. A paginated answer is labelled as partial. The new
+`/admin/invoices` screen lists `GET /logistics/invoices/` with the server's
+status (`effective_status` for overdue) and downloads the platform PDF through
+the proxy. Neither route hydrates the store. Tests:
+`__tests__/admin/records.test.tsx` plus guard tests.
+
 ## Phase 5 — Blocked until the backend provides it
 
 - **User administration:** no list/invite/role-change/deactivate/reset API.
@@ -96,9 +106,10 @@ Data layer: `lib/logistics/admin/bookings.ts`. Screens:
 | Carrier soft-delete flag    | `is_active` (absent = active)                                                                                                    | `Carrier` in contracts, `AdminCarriers.tsx`                |
 | Admin schedule create       | sends `carrier` with the vessel id                                                                                               | `useCreateAdminSchedule`                                   |
 | Carrier submission outcome  | optional `success`, `route`, `carrier_reference`/`carrier_ref`, `needs_setup`, `error`; a plain booking reply counts as recorded | `submissionOutcome` in `lib/logistics/admin/bookings.ts`   |
+| Audit log filter names      | `?q=` (and `?action=`) on `/logistics/audit-logs/`                                                                               | `auditQuery` in `lib/logistics/admin/records.ts`           |
 | Token refresh               | none; expiry ends the session                                                                                                    | `lib/auth/session.ts`                                      |
 
-## Backend findings (as of 2026-11-19)
+## Backend findings (rechecked 2026-11-21)
 
 - **`/api/logistics/vessels/` returns 404 on the live API**: the vessels
   migration/route isn't deployed. Carrier and admin vessel screens and the
@@ -106,7 +117,10 @@ Data layer: `lib/logistics/admin/bookings.ts`. Screens:
 - **The live platform API runs with Django `DEBUG=True`**: its 404 page lists
   every URL pattern, and a real error would leak stack traces and settings. Turn
   it off.
-- The auth service returned 502 for every endpoint while this work was done.
+- The auth service returned 502 for every endpoint on 2026-11-19 and again on
+  2026-11-21.
+- As of 2026-11-21 there are still no user-admin, invitation or support-ticket
+  routes, so Phase 5 remains blocked.
 
 ## Working on this outside the session
 

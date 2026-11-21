@@ -99,7 +99,8 @@ describe("the offline fallback cannot be presented as platform data", () => {
    * `fetchStrict`, which throws instead of serving seed data, so there is no
    * fallback to disclose (guarded below).
    */
-  const QUERY_BACKED = /@\/lib\/logistics\/(carrier|admin)\/(queries|bookings)/;
+  const QUERY_BACKED =
+    /@\/lib\/logistics\/(carrier|admin)\/(queries|bookings|records)/;
   const priceSurfaces = components.filter(file => {
     const src = sourceOf(file);
     return (
@@ -359,6 +360,34 @@ describe("admin booking oversight reads server state only (ADM-10…13)", () => 
         join(process.cwd(), "app", "(dashboard)", "admin", ...r, "page.tsx")
       );
       expect(page, r.join("/")).not.toMatch(/useLogisticsHydrate/);
+    }
+  });
+});
+
+describe("admin audit trail and invoices read server state only", () => {
+  const adminDir = join(COMPONENT_ROOT, "admin");
+  const layer = sourceOf(join(LOGISTICS_LIB, "admin", "records.ts"));
+  const audit = sourceOf(join(adminDir, "AdminAuditLogs.tsx"));
+  const invoices = sourceOf(join(adminDir, "AdminInvoices.tsx"));
+
+  it("the records layer never degrades to seed data and never writes", () => {
+    expect(layer).not.toMatch(/\bfetchRemote\b|\bfetchMutation\b|useMutation/);
+    expect(layer).toMatch(/\bfetchStrict\b/);
+  });
+
+  it("neither screen reads the store or filters in the browser", () => {
+    for (const src of [audit, invoices]) {
+      expect(src).not.toMatch(/\buseStore\b|LiveDataBanner/);
+      expect(src).not.toMatch(/\.filter\(/);
+    }
+  });
+
+  it("the audit and invoice routes do not hydrate the store", () => {
+    for (const r of ["audit-logs", "invoices"]) {
+      const page = sourceOf(
+        join(process.cwd(), "app", "(dashboard)", "admin", r, "page.tsx")
+      );
+      expect(page, r).not.toMatch(/useLogisticsHydrate/);
     }
   });
 });

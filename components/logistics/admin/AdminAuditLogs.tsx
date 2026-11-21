@@ -1,13 +1,19 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollText } from "lucide-react";
-import { LiveDataBanner } from "@/components/logistics/common/LiveDataBanner";
-import { useStore, type AuditLog } from "@/lib/logistics/store";
-import { dt } from "@/lib/logistics/format";
+import { dtTime } from "@/lib/logistics/format";
+import { describeAdminError } from "@/lib/logistics/admin/queries";
+import { useAuditLogs, type AuditLog } from "@/lib/logistics/admin/records";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/logistics/carrier/CarrierStates";
 
-// The platform's audit trail — `GET /logistics/audit-logs/`, admin only. Every
-// state change with its actor and before/after snapshot. Read-only by design:
-// the trail is written by the platform, never the browser.
+// The platform's audit trail: `GET /logistics/audit-logs/`, admin only. Every
+// state change with its actor and before/after snapshot, as the server
+// recorded it. Read-only by design. Search is sent to the server; nothing is
+// filtered here, and no sample entries stand in when the call fails.
 
 const ACTION_TONE: Record<string, string> = {
   approved: "text-success",
@@ -15,25 +21,23 @@ const ACTION_TONE: Record<string, string> = {
   created: "text-primary",
   rejected: "text-red",
   deleted: "text-red",
+  cancelled: "text-red",
 };
 
+const SEARCH_DEBOUNCE_MS = 300;
+
 export default function AdminAuditLogs() {
-  const { auditLogs } = useStore();
+  const [typed, setTyped] = useState("");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
 
-  const filtered = useMemo(
-    () =>
-      auditLogs.filter(a =>
-        !q
-          ? true
-          : [a.actor, a.action, a.target]
-              .join(" ")
-              .toLowerCase()
-              .includes(q.toLowerCase())
-      ),
-    [auditLogs, q]
-  );
+  useEffect(() => {
+    const t = setTimeout(() => setQ(typed.trim()), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [typed]);
+
+  const logs = useAuditLogs({ q });
+  const page = logs.data;
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 lg:px-8">
@@ -50,31 +54,68 @@ export default function AdminAuditLogs() {
           </p>
         </div>
         <input
-          value={q}
-          onChange={e => setQ(e.target.value)}
+          value={typed}
+          onChange={e => setTyped(e.target.value)}
           placeholder="Search actor, action, target…"
-          className="h-10 w-64 rounded-xl border border-border bg-card px-3 text-sm"
+          aria-label="Search the audit trail"
+          className="h-10 w-64 max-w-full rounded-xl border border-border bg-card px-3 text-sm"
         />
       </div>
 
-      <LiveDataBanner domain="audit" />
-
-      <div className="space-y-2">
-        {filtered.map(a => (
-          <AuditRow
-            key={a.id}
-            log={a}
-            open={open === a.id}
-            onToggle={() => setOpen(open === a.id ? null : a.id)}
+      {logs.isLoading ? (
+        <Panel>
+          <LoadingState label="Loading the audit trail…" />
+        </Panel>
+      ) : logs.isError ? (
+        <Panel>
+          <ErrorState
+            error={logs.error}
+            onRetry={() => logs.refetch()}
+            retrying={logs.isFetching}
+            describe={describeAdminError}
           />
-        ))}
-        {filtered.length === 0 && (
-          <div className="rounded-2xl border border-border bg-card p-12 text-center text-sm text-muted-foreground shadow-card">
+        </Panel>
+      ) : !page || page.rows.length === 0 ? (
+        <Panel>
+          <EmptyState>
             <ScrollText className="mx-auto mb-2 h-6 w-6 opacity-40" />
-            No audit entries match this view.
-          </div>
-        )}
-      </div>
+            {q
+              ? "No audit entries match this search."
+              : "No audit entries yet."}
+          </EmptyState>
+        </Panel>
+      ) : (
+        <div
+          className={`space-y-2 transition-opacity ${
+            logs.isPlaceholderData ? "opacity-60" : ""
+          }`}
+          aria-busy={logs.isFetching}
+        >
+          {page.partial && (
+            <p className="text-xs text-muted-foreground">
+              Showing the {page.rows.length} most recent entries
+              {page.total !== null ? ` of ${page.total}` : ""}. Narrow the
+              search to find older ones.
+            </p>
+          )}
+          {page.rows.map(a => (
+            <AuditRow
+              key={a.id}
+              log={a}
+              open={open === a.id}
+              onToggle={() => setOpen(open === a.id ? null : a.id)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Panel({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card shadow-card">
+      {children}
     </div>
   );
 }
@@ -88,23 +129,26 @@ function AuditRow({
   open: boolean;
   onToggle: () => void;
 }) {
-  const hasDetail = log.before !== undefined || log.after !== undefined;
+  const hasDetail =
+    (log.before !== undefined && log.before !== null) ||
+    (log.after !== undefined && log.after !== null);
   return (
     <div className="rounded-xl border border-border bg-card shadow-card">
       <button
         onClick={onToggle}
         disabled={!hasDetail}
+        aria-expanded={hasDetail ? open : undefined}
         className="flex w-full flex-wrap items-center justify-between gap-2 p-4 text-left disabled:cursor-default"
       >
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={`text-xs font-bold uppercase tracking-wide ${
-              ACTION_TONE[log.action] ?? "text-foreground"
+              ACTION_TONE[String(log.action).toLowerCase()] ?? "text-foreground"
             }`}
           >
             {log.action}
           </span>
-          <span className="text-sm text-foreground">{log.actor}</span>
+          <span className="text-sm text-foreground">{log.actor || "—"}</span>
           {log.target && (
             <span className="font-mono text-xs text-muted-foreground">
               {log.target}
@@ -112,7 +156,7 @@ function AuditRow({
           )}
         </div>
         <span className="text-xs text-muted-foreground">
-          {dt(log.createdAt)}
+          {log.created_at ? dtTime(log.created_at) : "—"}
         </span>
       </button>
       {open && hasDetail && (
@@ -132,7 +176,9 @@ function JsonBlock({ label, value }: { label: string; value: unknown }) {
         {label}
       </div>
       <pre className="overflow-x-auto rounded-lg bg-surface p-2 font-mono text-[11px] text-foreground">
-        {value === undefined ? "—" : JSON.stringify(value, null, 2)}
+        {value === undefined || value === null
+          ? "—"
+          : JSON.stringify(value, null, 2)}
       </pre>
     </div>
   );

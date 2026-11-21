@@ -27,6 +27,7 @@ import {
   Building2,
   CalendarDays,
   ScrollText,
+  Receipt,
   Percent,
   Ship,
 } from "lucide-react";
@@ -54,6 +55,7 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
           href: "/admin/rates",
         },
         { name: "Markup Queue", icon: PercentSquare, href: "/admin/markup" },
+        { name: "Invoices", icon: Receipt, href: "/admin/invoices" },
       ],
     },
     { name: "Carriers", icon: Building2, href: "/admin/carriers" },
