@@ -9,7 +9,7 @@
 //     instead of throwing — so a page always renders something and the
 //     SampleDataBanner can explain why.
 
-import { getSession } from "next-auth/react";
+import { getSession, signOut } from "next-auth/react";
 import type { ApiErrorBody } from "./contracts";
 
 const LOGISTICS_API = `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api`;
@@ -49,6 +49,68 @@ interface RequestOptions {
   token?: string | undefined;
   timeoutMs?: number;
   signal?: AbortSignal;
+}
+
+/** True for a 401: the session is gone and the user must sign in again. */
+export const isUnauthorized = (err: unknown) =>
+  err instanceof LogisticsApiError && err.status === 401;
+
+/** True for a 403: signed in, but not allowed (e.g. carrier not yet linked). */
+export const isForbidden = (err: unknown) =>
+  err instanceof LogisticsApiError && err.status === 403;
+
+let signingOut = false;
+/**
+ * The platform has no refresh endpoint (guide §1.2), so a 401 means the
+ * session is over. Send the user to sign in once, returning them here after.
+ */
+export function handleUnauthorized() {
+  if (signingOut || typeof window === "undefined") return;
+  signingOut = true;
+  const back = window.location.pathname + window.location.search;
+  void signOut({
+    callbackUrl: `/login?callbackUrl=${encodeURIComponent(back)}`,
+  });
+}
+
+/**
+ * GET that throws instead of degrading. Used by the carrier workspace, where a
+ * failure must be visible and recoverable rather than replaced by seed data.
+ * A 401 also triggers sign-out.
+ */
+export async function fetchStrict<T>(
+  endpoint: string,
+  fallbackMessage: string,
+  init: Omit<RequestOptions, "body" | "method"> = {}
+): Promise<T> {
+  const { timeoutMs = 15000, ...rest } = init;
+  const session = await getSession();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  // Let a React Query cancellation abort the request too.
+  rest.signal?.addEventListener("abort", () => controller.abort());
+  let resp: Response;
+  try {
+    resp = await fetch(`${LOGISTICS_API}${endpoint}`, {
+      method: "GET",
+      signal: controller.signal,
+      headers: buildHeaders(rest.token, session?.user?.accessToken),
+    });
+  } catch {
+    throw new LogisticsApiError(
+      0,
+      null,
+      "Could not reach the logistics platform. Check your connection and retry."
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+  const json = await resp.json().catch(() => null);
+  if (!resp.ok) {
+    if (resp.status === 401) handleUnauthorized();
+    throw new LogisticsApiError(resp.status, json, fallbackMessage);
+  }
+  return json as T;
 }
 
 /** GET that degrades to seed data instead of throwing. */
@@ -100,8 +162,10 @@ export async function fetchMutation<T>(
     });
     if (resp.status === 204) return undefined as T;
     const json = await resp.json().catch(() => null);
-    if (!resp.ok)
+    if (!resp.ok) {
+      if (resp.status === 401) handleUnauthorized();
       throw new LogisticsApiError(resp.status, json, fallbackMessage);
+    }
     return json as T;
   } finally {
     clearTimeout(timer);

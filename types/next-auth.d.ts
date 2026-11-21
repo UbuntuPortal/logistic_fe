@@ -12,7 +12,11 @@ declare module "next-auth" {
       accessTokenExpires: number;
       company_logo?: string;
       bulkRegistration: boolean;
+      /** Platform-assigned carrier link. `null` for non-carriers and unlinked carriers. */
+      carrierId: string | null;
     } & DefaultSession["user"];
+    /** Set when the access token could not be renewed; the client must sign out. */
+    error?: string;
   }
 
   interface User extends DefaultUser {
@@ -25,6 +29,7 @@ declare module "next-auth" {
     accessTokenExpires: number;
     bulkRegistration: boolean;
     company_logo?: string;
+    carrierId: string | null;
   }
 }
 
@@ -40,5 +45,6 @@ declare module "next-auth/jwt" {
     error?: string;
     company_logo?: string;
     bulkRegistration: boolean;
+    carrierId?: string | null;
   }
 }
