@@ -1,4 +1,5 @@
 import { DefaultSession, DefaultUser } from "next-auth";
+import type { ClientFintechSession, FintechSession } from "@/lib/fintech/types";
 
 declare module "next-auth" {
   interface Session {
@@ -17,6 +18,8 @@ declare module "next-auth" {
     } & DefaultSession["user"];
     /** Set when the access token could not be renewed; the client must sign out. */
     error?: string;
+    /** Fintech SSO state, kept separate from the logistics session. */
+    fintech?: ClientFintechSession;
   }
 
   interface User extends DefaultUser {
@@ -30,6 +33,7 @@ declare module "next-auth" {
     bulkRegistration: boolean;
     company_logo?: string;
     carrierId: string | null;
+    fintech?: FintechSession | null;
   }
 }
 
@@ -46,5 +50,6 @@ declare module "next-auth/jwt" {
     company_logo?: string;
     bulkRegistration: boolean;
     carrierId?: string | null;
+    fintech?: FintechSession | null;
   }
 }

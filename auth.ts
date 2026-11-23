@@ -7,6 +7,12 @@ import {
   revokeRefreshToken,
   SESSION_EXPIRED,
 } from "@/lib/auth/session";
+import {
+  extractFintech,
+  parseFintechSession,
+  toClientFintech,
+} from "@/lib/fintech/session";
+import type { FintechSession } from "@/lib/fintech/types";
 
 interface CustomUser {
   id: string;
@@ -20,6 +26,8 @@ interface CustomUser {
   accessTokenExpires: number;
   bulkRegistration: boolean;
   carrierId: string | null;
+  /** Linked fintech identity, when the backend returned one. Never blocks login. */
+  fintech: FintechSession | null;
 }
 
 async function fetchWithTimeout(
@@ -100,6 +108,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             bulkRegistration: data.user.bulk_registered,
             // Assigned by platform operations; never derived from a company name.
             carrierId: data.user.carrier_id ?? null,
+            // SSO provisioned/linked by the backend on login. Parsing is
+            // defensive: a missing or broken block leaves `null` and never
+            // fails logistics sign-in.
+            fintech: parseFintechSession(extractFintech(data)),
           };
           // wsrdyth
           return user;
@@ -144,6 +156,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           error: undefined, // Clear any previous errors
           bulkRegistration: user.bulkRegistration ?? token.bulkRegistration,
           carrierId: user.carrierId ?? null,
+          // A fresh login replaces the fintech session outright: if the
+          // backend returned no fintech block, stale tokens must not survive.
+          fintech: user.fintech ?? null,
         };
 
         return newToken;
@@ -188,6 +203,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // Surface a failed renewal so the client can sign out instead of sending
       // an expired token and rendering 401s as empty data.
       session.error = token.error as string | undefined;
+
+      // Separate from the logistics session: the fintech snapshot travels as
+      // its own object, and only its access token reaches the browser.
+      session.fintech =
+        toClientFintech(token.fintech as FintechSession | null) ?? undefined;
 
       return session;
     },
