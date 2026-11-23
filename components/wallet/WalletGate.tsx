@@ -1,19 +1,18 @@
 "use client";
-// Wallet entry point, rendered inside the existing dashboard shell.
+// Wallet account state, rendered inside the embedded wallet shell.
 //
 // It answers one question from the backend — is this logistics user's fintech
 // account linked? — and renders the matching state. Everything past linking
 // (KYC, balances, transfers, escrow) needs endpoints the fintech platform has
-// not published yet, so those screens are intentionally not invented here.
+// not published yet, so those screens say so instead of inventing data.
 // See FINTECH_INTEGRATION_PLAN.md for the open contracts.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
-import { AlertCircle, Loader2, RefreshCw, Wallet } from "lucide-react";
+import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -30,6 +29,7 @@ import type {
 } from "@/lib/fintech/types";
 import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
 import { LinkRetryDialog } from "./LinkRetryDialog";
+import { WalletOverview } from "./WalletOverview";
 
 interface ErrorState {
   title: string;
@@ -89,40 +89,12 @@ const FALLBACK_ERROR: ErrorState = {
   retryable: true,
 };
 
-function PageHeader() {
+export function WalletSkeleton() {
   return (
-    <div className="mb-8">
-      <h1 className="mb-2 text-2xl font-black text-gray-900">My Wallet</h1>
-      <p className="text-base font-normal text-gray-600">
-        Manage your funds and wallet services from your logistics dashboard.
-      </p>
+    <div className="space-y-4" role="status" aria-label="Loading wallet status">
+      <div className="h-32 animate-pulse rounded-xl border border-slate-200 bg-white" />
+      <div className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white" />
     </div>
-  );
-}
-
-function WalletFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex-1 p-8">
-      <div className="mx-auto max-w-3xl">
-        <PageHeader />
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function WalletSkeleton() {
-  return (
-    <WalletFrame>
-      <div
-        className="space-y-4"
-        role="status"
-        aria-label="Loading wallet status"
-      >
-        <div className="h-32 animate-pulse rounded-xl border border-slate-200 bg-white" />
-        <div className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white" />
-      </div>
-    </WalletFrame>
   );
 }
 
@@ -188,25 +160,23 @@ export function WalletGate() {
 
   if (expired) {
     return (
-      <WalletFrame>
-        <StateCard
-          title="Wallet session expired"
-          description="Sign in again to reconnect your wallet. Your logistics data stays available."
+      <StateCard
+        title="Wallet session expired"
+        description="Sign in again to reconnect your wallet. Your logistics data stays available."
+      >
+        <Button
+          onClick={() =>
+            signOut({
+              callbackUrl:
+                typeof window === "undefined"
+                  ? "/login"
+                  : window.location.pathname,
+            })
+          }
         >
-          <Button
-            onClick={() =>
-              signOut({
-                callbackUrl:
-                  typeof window === "undefined"
-                    ? "/login"
-                    : window.location.pathname,
-              })
-            }
-          >
-            Sign in again
-          </Button>
-        </StateCard>
-      </WalletFrame>
+          Sign in again
+        </Button>
+      </StateCard>
     );
   }
 
@@ -220,96 +190,44 @@ export function WalletGate() {
 
   if (statusQuery.isError && !current) {
     return (
-      <WalletFrame>
-        <StateCard
-          title="We couldn't check your wallet"
-          description="Wallet status is unavailable right now. Your logistics dashboard is unaffected."
-        >
-          <Button variant="outline" onClick={() => void statusQuery.refetch()}>
-            <RefreshCw className="mr-2 h-4 w-4" />
-            Try again
-          </Button>
-          <Button variant="ghost" asChild>
-            <Link href={`${basePath}/support`}>Contact support</Link>
-          </Button>
-        </StateCard>
-      </WalletFrame>
+      <StateCard
+        title="We couldn't check your wallet"
+        description="Wallet status is unavailable right now. Your logistics dashboard is unaffected."
+      >
+        <Button variant="outline" onClick={() => void statusQuery.refetch()}>
+          <RefreshCw className="mr-2 h-4 w-4" />
+          Try again
+        </Button>
+        <Button variant="ghost" asChild>
+          <Link href={`${basePath}/support`}>Contact support</Link>
+        </Button>
+      </StateCard>
     );
   }
 
   if (current?.linked && current.status === "SUCCESS") {
-    return (
-      <WalletFrame>
-        <div className="space-y-4">
-          <Card>
-            <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-              <div className="space-y-1">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Wallet className="h-5 w-5 text-primary" />
-                  Wallet connected
-                </CardTitle>
-                <CardDescription>
-                  {(current.user?.fullName ?? current.user?.email)
-                    ? `Linked to ${current.user?.fullName ?? current.user?.email}.`
-                    : "Your wallet account is linked to this logistics account."}
-                </CardDescription>
-              </div>
-              <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                Linked
-              </Badge>
-            </CardHeader>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Verification</CardTitle>
-              <CardDescription>
-                We can&apos;t display your verification status yet. Refresh to
-                check again — you&apos;ll be able to use wallet services here as
-                soon as it becomes available.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button
-                variant="outline"
-                onClick={() => void statusQuery.refetch()}
-                disabled={statusQuery.isFetching}
-              >
-                {statusQuery.isFetching ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <RefreshCw className="mr-2 h-4 w-4" />
-                )}
-                Refresh status
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </WalletFrame>
-    );
+    return <WalletOverview />;
   }
 
   if (current?.status === "PENDING") {
     return (
-      <WalletFrame>
-        <StateCard
-          title="Setting up your wallet"
-          description="Your wallet account is being linked. This usually takes a few moments."
+      <StateCard
+        title="Setting up your wallet"
+        description="Your wallet account is being linked. This usually takes a few moments."
+      >
+        <Button
+          variant="outline"
+          onClick={() => void statusQuery.refetch()}
+          disabled={statusQuery.isFetching}
         >
-          <Button
-            variant="outline"
-            onClick={() => void statusQuery.refetch()}
-            disabled={statusQuery.isFetching}
-          >
-            {statusQuery.isFetching ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="mr-2 h-4 w-4" />
-            )}
-            Check again
-          </Button>
-        </StateCard>
-      </WalletFrame>
+          {statusQuery.isFetching ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <RefreshCw className="mr-2 h-4 w-4" />
+          )}
+          Check again
+        </Button>
+      </StateCard>
     );
   }
 
@@ -317,7 +235,7 @@ export function WalletGate() {
     (current?.errorCode && ERROR_STATES[current.errorCode]) || FALLBACK_ERROR;
 
   return (
-    <WalletFrame>
+    <>
       <StateCard
         title={errorState.title}
         description={errorState.description}
@@ -332,7 +250,7 @@ export function WalletGate() {
       </StateCard>
 
       <LinkRetryDialog open={linkDialogOpen} onOpenChange={setLinkDialogOpen} />
-    </WalletFrame>
+    </>
   );
 }
 
