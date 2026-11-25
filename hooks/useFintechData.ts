@@ -14,8 +14,17 @@ import type {
   KybDocument,
   KycDocumentType,
   OnboardingStatus,
+  VertoFxQuote,
+  VertoFxQuoteInput,
+  VertoFxTrade,
+  VertoFxTradeCreateInput,
+  VertoPaymentCreateInput,
+  VertoPurposeCode,
   VertoOnboardingStatus,
   VertoPayment,
+  VertoRecipient,
+  VertoRecipientCreateInput,
+  VertoRecipientPage,
   VertoWallet,
   VertoWalletCreateInput,
   VertoWalletFundingMethod,
@@ -25,11 +34,16 @@ import type {
 
 export const fintechKeys = {
   wallets: ["fintech", "wallets"] as const,
+  walletDetail: (vertoWalletId: number) =>
+    ["fintech", "wallet-detail", vertoWalletId] as const,
   company: ["fintech", "company"] as const,
   onboarding: ["fintech", "onboarding"] as const,
   vertoStatus: ["fintech", "verto-status"] as const,
   kyb: ["fintech", "kyb"] as const,
   payments: ["fintech", "payments"] as const,
+  recipients: ["fintech", "recipients"] as const,
+  purposeCodes: (currency: string, type: string) =>
+    ["fintech", "purpose-codes", currency, type] as const,
   transfers: ["fintech", "transfers"] as const,
   fundingMethods: (walletId: number) =>
     ["fintech", "funding-methods", walletId] as const,
@@ -62,6 +76,18 @@ export function useWallets() {
     fintechKeys.wallets,
     "/wallet/verto/wallets/"
   );
+}
+
+export function useWalletDetail(vertoWalletId: number | null) {
+  const enabled = useWalletQueryEnabled();
+  return useQuery({
+    queryKey: fintechKeys.walletDetail(vertoWalletId ?? 0),
+    queryFn: () =>
+      fintechFetch<VertoWallet>(`/wallet/verto/wallets/${vertoWalletId}/`),
+    enabled: enabled && vertoWalletId !== null && vertoWalletId > 0,
+    staleTime: 30 * 1000,
+    retry: false,
+  });
 }
 
 export function useCompany() {
@@ -103,6 +129,27 @@ export function usePayments() {
     fintechKeys.payments,
     "/payment/verto/payments/"
   );
+}
+
+export function useRecipients() {
+  return useWalletQuery<VertoRecipientPage>(
+    fintechKeys.recipients,
+    "/payment/verto/recipients/?limit=100&skip=0"
+  );
+}
+
+export function usePurposeCodes(currency: string, type: "LOCAL" | "GLOBAL") {
+  const enabled = useWalletQueryEnabled();
+  return useQuery({
+    queryKey: fintechKeys.purposeCodes(currency, type),
+    queryFn: () =>
+      fintechFetch<VertoPurposeCode[]>(
+        `/payment/verto/purpose-codes/?currency=${encodeURIComponent(currency)}&type=${type}&purpose=true`
+      ),
+    enabled: enabled && Boolean(currency),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
 }
 
 export function useTransfers() {
@@ -160,6 +207,68 @@ export function useCreateTransfer() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: fintechKeys.transfers });
       void queryClient.invalidateQueries({ queryKey: fintechKeys.wallets });
+      void queryClient.invalidateQueries({
+        queryKey: ["fintech", "wallet-detail"],
+      });
+    },
+  });
+}
+
+export function useCreatePayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: VertoPaymentCreateInput) =>
+      fintechFetch<VertoPayment>("/payment/verto/payments/create/", {
+        method: "POST",
+        body: input,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: fintechKeys.payments });
+      void queryClient.invalidateQueries({ queryKey: fintechKeys.wallets });
+      void queryClient.invalidateQueries({
+        queryKey: ["fintech", "wallet-detail"],
+      });
+    },
+  });
+}
+
+export function useCreateRecipient() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: VertoRecipientCreateInput) =>
+      fintechFetch<VertoRecipient>("/payment/verto/recipients/", {
+        method: "POST",
+        body: input,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: fintechKeys.recipients });
+    },
+  });
+}
+
+export function useGetFxQuote() {
+  return useMutation({
+    mutationFn: (input: VertoFxQuoteInput) =>
+      fintechFetch<VertoFxQuote>("/payment/verto/fx/quote/", {
+        method: "POST",
+        body: input,
+      }),
+  });
+}
+
+export function useCreateFxTrade() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: VertoFxTradeCreateInput) =>
+      fintechFetch<VertoFxTrade>("/payment/verto/fx/payments/", {
+        method: "POST",
+        body: input,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: fintechKeys.wallets });
+      void queryClient.invalidateQueries({
+        queryKey: ["fintech", "wallet-detail"],
+      });
     },
   });
 }

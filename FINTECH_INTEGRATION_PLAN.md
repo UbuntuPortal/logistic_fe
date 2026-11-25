@@ -34,7 +34,7 @@ invented for a screen.
 `status: "SUCCESS"` + `linked: true` means **SSO/linking worked**, not that KYC
 passed. No screen treats it as approval.
 
-### UATB Business Onboarding API (published OpenAPI at `/api/schema/`)
+### UATB Business Onboarding API contract (published OpenAPI plus wallet changes)
 
 Wired today, all bearer-JWT and company-scoped:
 
@@ -44,12 +44,17 @@ Wired today, all bearer-JWT and company-scoped:
 - `GET|POST /kyb/`, `POST /kyb/upload`, `DELETE /kyb/{id}`
 - `GET /verto/verto-status/`
 - `GET /wallet/verto/wallets/`, `POST /wallet/verto/wallets/create/`
-- `GET /wallet/verto/wallets/{id}/`, `GET …/{id}/funding-methods/`
-- `GET /payment/verto/payments/`
+- `GET /wallet/verto/wallets/{Verto wallet ID}/`,
+  `GET …/{Verto wallet ID}/funding-methods/`
+- `GET /payment/verto/payments/`, `POST /payment/verto/payments/create/`
 - `GET /payment/verto/transfers/`, `POST /payment/verto/transfers/create/`
+- `GET|POST /payment/verto/recipients/`, `GET /payment/verto/purpose-codes/`
+  (new backend wrappers)
+- `POST /payment/verto/fx/quote/`, `POST /payment/verto/fx/payments/` (new
+  backend routes; publish them in `/api/schema/` when deploying)
 
-No conversion, escrow, card or trade-finance route exists in the published
-schema, so there is no nav item for them.
+Escrow, card and trade-finance routes are not part of this wallet
+implementation.
 
 ---
 
@@ -113,17 +118,31 @@ first, including on a direct link or reload.
 
 Sections and their data:
 
-| Section      | Source                                                | Actions                      |
-| ------------ | ----------------------------------------------------- | ---------------------------- |
-| Overview     | wallets, onboarding status, Ver-to status             | links to sections            |
-| Wallets      | `GET /wallet/verto/wallets/`                          | create wallet                |
-| Transactions | `GET /payment/verto/payments/`                        | read-only (no create route)  |
-| Transfers    | `GET /payment/verto/transfers/`                       | transfer between own wallets |
-| Funding      | `GET …/funding-methods/`, optional `?autoCreate=true` | generate account details     |
-| Verification | company, onboarding, Ver-to status, KYB documents     | upload KYB document          |
+| Section       | Source                                                | Actions                       |
+| ------------- | ----------------------------------------------------- | ----------------------------- |
+| Overview      | wallets, onboarding status, Ver-to status             | links to sections             |
+| Wallets       | wallet list and per-wallet detail                     | open detail, create wallet    |
+| Payments      | payments, transfers, recipients and purpose codes     | payout, business, wallet send |
+| Transfers     | `GET /payment/verto/transfers/`                       | send to own or Verto wallet   |
+| Funding       | `GET …/funding-methods/`, optional `?autoCreate=true` | generate account details      |
+| Wallet detail | balance, status, eligibility, metadata                | fund, send, convert currency  |
+| Verification  | company, onboarding, Ver-to status, KYB documents     | upload KYB document           |
 
 Nothing is rendered from sample data. Queries show explicit loading/error/empty
 states, and mutations surface the bank's own message.
+
+Wallet detail uses the numeric Verto wallet ID and the bank's company-scoped
+detail endpoint. Funding opens the existing in-app funding flow with that wallet
+preselected. **Send payment** opens the in-app Payments screen with the wallet
+preselected and the UATB destination choices: Wallet to Payout, Wallet to
+Business, and Wallet to Wallet. Payouts use approved recipients and payment
+purpose codes; new recipients can be added inside the same screen. Business
+payments use Verto's company ID. Wallet transfers use the transfer route.
+Conversion is proxied through two new Business-Onboarding endpoints: the backend
+checks that both active wallets belong to the signed-in company, obtains a
+short-lived Verto quote, and books the confirmed trade using the subaccount
+credential. The browser never calls the Verto service hosts or receives the
+subaccount credential.
 
 ### Linking states
 
@@ -222,6 +241,11 @@ registration UI needs no fintech call and no fintech password.
 FINTECH_API_BASE_URL=https://dev.ubuntuatbank.com
 ```
 
+Business-Onboarding supports an optional `VERTO_FX_API_BASE_URL` override. Its
+default follows `VERTO_ENVIRONMENT`:
+`https://api-exchange-now-sandbox.vertofx.com` for sandbox and
+`https://api-exchange-now-beta.vertofx.com` for production.
+
 Set in `.env` locally (git-ignored). Without it the proxy returns
 `503 NOT_CONFIGURED` and the wallet shows a setup message; no request leaves the
 server.
@@ -271,12 +295,16 @@ dashboard is needed for pixel-level parity.
    `POST /api/v1/auth/token/refresh` (`{refresh}` → `{access}`). Confirm the SSO
    login actually returns `fintech.refreshToken`; if it is null, refresh cannot
    run and an expired wallet still falls back to re-authentication.
-3. Payment creation, conversion and escrow routes if those modules are needed;
-   they are absent from the published schema.
-4. Role → Wallet permission rule and its response field (LSP/carrier/admin).
-5. UATB dashboard reference (screenshot or login) if exact visual parity is
+3. Deploy the Business-Onboarding wallet detail and FX quote/booking changes
+   together with this frontend before enabling the updated wallet UI. Then
+   confirm the SSO token and Verto subaccount credential work against the
+   deployed APIs with an approved business and active wallets.
+4. Deploy the new recipient and purpose-code backend wrappers, then confirm
+   beneficiary approval and payout behavior with an approved business account.
+5. Role → Wallet permission rule and its response field (LSP/carrier/admin).
+6. UATB dashboard reference (screenshot or login) if exact visual parity is
    required.
-6. Company-profile edit and onboarding-submit routes are not present in the
+7. Company-profile edit and onboarding-submit routes are not present in the
    frontend's current API contract. Verification currently reads the company
    record and supports KYB document upload; confirm the new routes before adding
    company editing or a submit-for-review action.

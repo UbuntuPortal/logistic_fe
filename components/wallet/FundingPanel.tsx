@@ -4,6 +4,7 @@
 // an explicit action because it can create a virtual account at the bank.
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Building2, Copy, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -110,6 +111,8 @@ function FundingMethodCard({ method }: { method: VertoWalletFundingMethod }) {
 }
 
 export function FundingPanel() {
+  const searchParams = useSearchParams();
+  const requestedWalletId = searchParams.get("walletId");
   const walletsQuery = useWallets();
   const [selectedId, setSelectedId] = useState<string>("");
   const [autoCreate, setAutoCreate] = useState(false);
@@ -119,6 +122,9 @@ export function FundingPanel() {
   );
   const selected =
     fundingWallets.find(wallet => wallet.id === selectedId) ??
+    fundingWallets.find(
+      wallet => String(wallet.verto_wallet_id) === requestedWalletId
+    ) ??
     fundingWallets[0] ??
     null;
 

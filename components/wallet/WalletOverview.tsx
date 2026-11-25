@@ -133,42 +133,63 @@ export function WalletOverview() {
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {wallets.map(wallet => (
-            <Card key={wallet.id}>
-              <CardHeader className="pb-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <CardTitle className="text-base">
-                      {wallet.currency} wallet
-                    </CardTitle>
-                    <CardDescription className="capitalize">
-                      {wallet.wallet_type.replace("_", " ")}
-                      {wallet.custom_reference_label
-                        ? ` · ${wallet.custom_reference_label}`
-                        : ""}
-                    </CardDescription>
+          {wallets.map(wallet => {
+            const card = (
+              <Card className="transition-shadow hover:shadow-md">
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <CardTitle className="text-base">
+                        {wallet.currency} wallet
+                      </CardTitle>
+                      <CardDescription className="capitalize">
+                        {wallet.wallet_type.replace("_", " ")}
+                        {wallet.custom_reference_label
+                          ? ` · ${wallet.custom_reference_label}`
+                          : ""}
+                      </CardDescription>
+                    </div>
+                    <div className="flex flex-wrap justify-end gap-1">
+                      {wallet.is_default && (
+                        <Badge variant="outline" className="text-[11px]">
+                          Default
+                        </Badge>
+                      )}
+                      <StatusBadge status={wallet.status} />
+                    </div>
                   </div>
-                  <div className="flex flex-wrap justify-end gap-1">
-                    {wallet.is_default && (
-                      <Badge variant="outline" className="text-[11px]">
-                        Default
-                      </Badge>
-                    )}
-                    <StatusBadge status={wallet.status} />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold text-gray-900">
-                  {formatMoney(wallet.available_balance, wallet.currency)}
-                </p>
-                <p className="text-xs text-gray-500">
-                  Available · total{" "}
-                  {formatMoney(wallet.total_balance, wallet.currency)}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
+                </CardHeader>
+                <CardContent>
+                  <p className="text-2xl font-bold text-gray-900">
+                    {formatMoney(wallet.available_balance, wallet.currency)}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Available · total{" "}
+                    {formatMoney(wallet.total_balance, wallet.currency)}
+                  </p>
+                  {wallet.verto_wallet_id !== null && (
+                    <p className="mt-3 text-xs font-medium text-primary">
+                      View wallet details{" "}
+                      <ArrowRight className="ml-1 inline h-3 w-3" />
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            );
+
+            return wallet.verto_wallet_id !== null ? (
+              <Link
+                key={wallet.id}
+                href={`${basePath}/wallet/wallets/${wallet.verto_wallet_id}`}
+                className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label={`View ${wallet.currency} wallet details`}
+              >
+                {card}
+              </Link>
+            ) : (
+              <div key={wallet.id}>{card}</div>
+            );
+          })}
         </div>
       )}
 

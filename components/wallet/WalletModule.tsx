@@ -11,15 +11,22 @@ import { useFintechStatus } from "@/hooks/useFintechStatus";
 import { FINTECH_SESSION_EXPIRED_EVENT } from "@/lib/fintech/client";
 import { useFintechStore } from "@/lib/fintech/store";
 import { FundingPanel } from "./FundingPanel";
-import { TransactionsPanel } from "./TransactionsPanel";
+import { WalletPaymentsPanel } from "./WalletPaymentsPanel";
 import { TransfersPanel } from "./TransfersPanel";
 import { VerificationPanel } from "./VerificationPanel";
 import { WalletApprovalGate } from "./WalletApprovalGate";
 import { WalletGate, WalletSessionExpiredCard } from "./WalletGate";
 import { WalletsPanel } from "./WalletsPanel";
+import { WalletDetailPanel } from "./WalletDetailPanel";
 import type { WalletSectionKey } from "./walletSections";
 
-export function WalletModule({ section }: { section: WalletSectionKey }) {
+export function WalletModule({
+  section,
+  walletId,
+}: {
+  section: WalletSectionKey;
+  walletId?: number;
+}) {
   const { data: session } = useSession();
   const statusQuery = useFintechStatus();
   const storeSession = useFintechStore(state => state.session);
@@ -56,10 +63,14 @@ export function WalletModule({ section }: { section: WalletSectionKey }) {
   let content: ReactNode;
   switch (section) {
     case "wallets":
-      content = <WalletsPanel />;
+      content = walletId ? (
+        <WalletDetailPanel walletId={walletId} />
+      ) : (
+        <WalletsPanel />
+      );
       break;
     case "transactions":
-      content = <TransactionsPanel />;
+      content = <WalletPaymentsPanel />;
       break;
     case "transfers":
       content = <TransfersPanel />;

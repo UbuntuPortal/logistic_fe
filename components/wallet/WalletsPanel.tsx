@@ -3,7 +3,8 @@
 // The bank's `create` route accepts only currency, type and an optional label.
 
 import { useState } from "react";
-import { Loader2, Plus } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -48,6 +49,7 @@ import {
   type WalletType,
 } from "@/lib/fintech/apiTypes";
 import { formatMoney, formatWalletDate } from "@/lib/fintech/format";
+import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
 import {
   EmptyState,
   SectionError,
@@ -169,6 +171,7 @@ function CreateWalletDialog({
 }
 
 export function WalletsPanel() {
+  const basePath = useLogisticsBasePath();
   const walletsQuery = useWallets();
   const [createOpen, setCreateOpen] = useState(false);
   const wallets = walletsQuery.data ?? [];
@@ -217,6 +220,7 @@ export function WalletsPanel() {
                   <TableHead className="text-right">Available</TableHead>
                   <TableHead className="text-right">Total</TableHead>
                   <TableHead>Created</TableHead>
+                  <TableHead className="text-right">Details</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -224,9 +228,19 @@ export function WalletsPanel() {
                   <TableRow key={wallet.id}>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-gray-900">
-                          {wallet.currency}
-                        </span>
+                        {wallet.verto_wallet_id !== null ? (
+                          <Link
+                            href={`${basePath}/wallet/wallets/${wallet.verto_wallet_id}`}
+                            className="font-semibold text-gray-900 underline-offset-4 hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            aria-label={`Open ${wallet.currency} wallet details`}
+                          >
+                            {wallet.currency}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold text-gray-900">
+                            {wallet.currency}
+                          </span>
+                        )}
                         <Badge variant="outline" className="text-[11px]">
                           {WALLET_TYPE_LABELS[wallet.wallet_type] ??
                             wallet.wallet_type}
@@ -254,6 +268,18 @@ export function WalletsPanel() {
                     </TableCell>
                     <TableCell className="text-sm text-gray-500">
                       {formatWalletDate(wallet.created_at)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {wallet.verto_wallet_id !== null && (
+                        <Button asChild variant="ghost" size="sm">
+                          <Link
+                            href={`${basePath}/wallet/wallets/${wallet.verto_wallet_id}`}
+                          >
+                            Open
+                            <ChevronRight className="ml-1 h-4 w-4" />
+                          </Link>
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

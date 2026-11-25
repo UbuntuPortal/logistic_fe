@@ -83,6 +83,92 @@ export interface VertoPayment {
   updated_at: string;
 }
 
+export type VertoPaymentType = "WALLET_PAYOUT" | "WALLET_TO_BUSINESS";
+
+export interface VertoPaymentCreateInput {
+  paymentType: VertoPaymentType;
+  paymentId: string;
+  sourceWalletId: string;
+  sourceAmount: string;
+  purposeId: string;
+  targetAccountId?: string;
+  targetCompanyId?: string;
+  customPaymentReference?: string;
+}
+
+export interface VertoRecipient {
+  id: string | number;
+  status?: string;
+  isArchived?: boolean;
+  currency?: string;
+  currencyId?: number;
+  currencyName?: string;
+  companyName?: string;
+  firstName?: string;
+  lastName?: string;
+  customReferenceLabel?: string;
+  accountNumber?: string;
+  bankName?: string;
+  bankCode?: string;
+  paymentMode?: string;
+  [key: string]: unknown;
+}
+
+export interface VertoRecipientPage {
+  totalCount?: number;
+  items?: VertoRecipient[];
+}
+
+export interface VertoPurposeCode {
+  id?: string | number;
+  purposeId?: string | number;
+  code?: string;
+  name?: string;
+  purposeName?: string;
+  description?: string;
+  [key: string]: unknown;
+}
+
+/** Verto currency IDs used by its recipient creation API. */
+export const VERTO_CURRENCY_IDS: Record<string, number> = {
+  USD: 1,
+  JPY: 2,
+  GBP: 4,
+  EUR: 5,
+  NGN: 6,
+  AED: 7,
+  ZAR: 9,
+  CAD: 10,
+  SAR: 15,
+  AUD: 17,
+  CNY: 22,
+  INR: 25,
+  KES: 28,
+  UGX: 38,
+  ETB: 43,
+  XAF: 48,
+  XOF: 49,
+  TZS: 50,
+  GHS: 51,
+  ZMW: 52,
+};
+
+export interface VertoRecipientCreateInput {
+  currencyId: number;
+  beneficiaryType: "company" | "individual" | "myOrganisation";
+  paymentMode: "LOCAL" | "INTERNATIONAL" | "MOBILE_MONEY" | "HK_BANK";
+  accountNumber: string;
+  bankCode: string;
+  bankName: string;
+  bankAddress: { countryCode: string };
+  companyName?: string;
+  firstName?: string;
+  lastName?: string;
+  beneficiaryAddress?: { countryCode: string; addressLine1?: string };
+  customReferenceLabel?: string;
+  isSelfAccount?: boolean;
+}
+
 export interface VertoWalletTransfer {
   id: string;
   company: string;
@@ -105,6 +191,36 @@ export interface VertoWalletTransferCreateInput {
   targetWalletId: number;
   description?: string | null;
   externalUniqueRef?: string;
+}
+
+export interface VertoFxQuoteInput {
+  sourceWalletId: number;
+  targetWalletId: number;
+  sourceAmount: string;
+}
+
+export interface VertoFxQuote {
+  rate: string | number;
+  expiry: string | null;
+  vfxToken: string;
+  amountFrom?: string | number | null;
+  amountTo?: string | number | null;
+}
+
+export interface VertoFxTradeCreateInput extends VertoFxQuoteInput {
+  vfxToken: string;
+  paymentId: string;
+  customPaymentReference?: string;
+}
+
+export interface VertoFxTrade {
+  id?: string;
+  reference?: string;
+  state?: string;
+  amountFrom?: string | number;
+  amountTo?: string | number;
+  rate?: string | number;
+  [key: string]: unknown;
 }
 
 export interface VertoWalletFundingMethod {

@@ -3,13 +3,12 @@
 // The PRD makes the logistics Wallet the entry point to the fintech (UATB)
 // experience: the user must never be sent to the bank's site. These sections
 // mirror what the UATB Business Onboarding API actually exposes to this app —
-// wallets, payments, transfers, funding accounts and KYB. Sections without an
-// endpoint (conversion, escrow) are deliberately absent rather than dead links.
+// wallets, payments, transfers, funding accounts and KYB. Currency conversion
+// is available from wallet detail; escrow stays hidden until an API is exposed.
 
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowDownToLine,
-  ArrowLeftRight,
   BadgeCheck,
   LayoutDashboard,
   SendHorizontal,
@@ -45,9 +44,9 @@ export const WALLET_SECTIONS: readonly WalletSection[] = [
   },
   {
     key: "transactions",
-    label: "Transactions",
-    description: "Payment activity on your bank account.",
-    icon: ArrowLeftRight,
+    label: "Payments",
+    description: "Payouts and wallet transfers from your wallet.",
+    icon: SendHorizontal,
   },
   {
     key: "transfers",

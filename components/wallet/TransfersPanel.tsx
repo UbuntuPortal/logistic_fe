@@ -3,7 +3,8 @@
 // The bank's transfer API identifies wallets by their integer Ver-to id, which
 // is why `verto_wallet_id` must be present on a wallet to be transferable.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowRightLeft, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -64,14 +65,16 @@ function walletLabel(wallet: VertoWallet): string {
   )})`;
 }
 
-function CreateTransferDialog({
+export function CreateTransferDialog({
   open,
   onOpenChange,
   wallets,
+  defaultSourceWalletId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   wallets: VertoWallet[];
+  defaultSourceWalletId?: number | null;
 }) {
   const createTransfer = useCreateTransfer();
   const eligible = useMemo(
@@ -85,14 +88,31 @@ function CreateTransferDialog({
     [wallets]
   );
 
-  const [sourceId, setSourceId] = useState<string>("");
+  const [sourceId, setSourceId] = useState<string>(
+    defaultSourceWalletId === null || defaultSourceWalletId === undefined
+      ? ""
+      : String(defaultSourceWalletId)
+  );
   const [targetId, setTargetId] = useState<string>("");
+  const [targetMode, setTargetMode] = useState<"wallet" | "verto">("wallet");
+  const [externalTargetId, setExternalTargetId] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
+  const [requestRef, setRequestRef] = useState("");
 
-  const source = eligible.find(wallet => wallet.id === sourceId);
+  useEffect(() => {
+    if (defaultSourceWalletId !== null && defaultSourceWalletId !== undefined) {
+      setSourceId(String(defaultSourceWalletId));
+    }
+  }, [defaultSourceWalletId]);
+
+  const source = eligible.find(
+    wallet => String(wallet.verto_wallet_id) === sourceId
+  );
   const targets = eligible.filter(
-    wallet => wallet.id !== sourceId && wallet.currency === source?.currency
+    wallet =>
+      wallet.verto_wallet_id !== source?.verto_wallet_id &&
+      wallet.currency === source?.currency
   );
 
   const submit = (event: React.FormEvent) => {
@@ -101,23 +121,50 @@ function CreateTransferDialog({
       toast.error("Choose the wallet to transfer from");
       return;
     }
-    const target = targets.find(wallet => wallet.id === targetId);
-    if (!target?.verto_wallet_id) {
-      toast.error("Choose a wallet in the same currency to transfer to");
+    const target = targets.find(
+      wallet => String(wallet.verto_wallet_id) === targetId
+    );
+    const externalId = Number(externalTargetId);
+    const targetWalletId =
+      targetMode === "wallet" ? target?.verto_wallet_id : externalId;
+    if (
+      targetWalletId === undefined ||
+      targetWalletId === null ||
+      !Number.isSafeInteger(targetWalletId) ||
+      !targetWalletId ||
+      targetWalletId <= 0 ||
+      targetWalletId === source.verto_wallet_id
+    ) {
+      toast.error(
+        targetMode === "wallet"
+          ? "Choose a destination wallet in the same currency"
+          : "Enter a valid Verto wallet ID"
+      );
       return;
     }
     const value = Number(amount);
-    if (!Number.isFinite(value) || value <= 0) {
-      toast.error("Enter an amount greater than zero");
+    if (
+      !Number.isFinite(value) ||
+      value <= 0 ||
+      !/^\d+(\.\d{1,2})?$/.test(amount)
+    ) {
+      toast.error("Enter a valid amount with up to two decimal places");
+      return;
+    }
+    if (value > Number(source.available_balance)) {
+      toast.error("Amount exceeds the available wallet balance");
       return;
     }
 
+    const externalUniqueRef = requestRef || crypto.randomUUID();
+    setRequestRef(externalUniqueRef);
     createTransfer.mutate(
       {
         amount: value.toFixed(2),
         currency: source.currency,
         sourceWalletId: source.verto_wallet_id,
-        targetWalletId: target.verto_wallet_id,
+        targetWalletId,
+        externalUniqueRef,
         ...(description.trim() ? { description: description.trim() } : {}),
       },
       {
@@ -125,6 +172,7 @@ function CreateTransferDialog({
           toast.success("Transfer submitted");
           setAmount("");
           setDescription("");
+          setRequestRef("");
           onOpenChange(false);
         },
         onError: error => {
@@ -138,17 +186,16 @@ function CreateTransferDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New transfer</DialogTitle>
+          <DialogTitle>Send payment</DialogTitle>
           <DialogDescription>
-            Move funds between your own wallets in the same currency. Funding
-            from a bank account happens under Funding.
+            Send funds to another wallet in the same currency. You can choose
+            one of your wallets or enter another Verto wallet ID.
           </DialogDescription>
         </DialogHeader>
 
-        {eligible.length < 2 ? (
+        {eligible.length === 0 ? (
           <p className="text-sm text-gray-600">
-            You need at least two active wallets in the same currency to
-            transfer between them.
+            An active wallet is needed before you can send a payment.
           </p>
         ) : (
           <form onSubmit={submit} className="space-y-4">
@@ -159,6 +206,7 @@ function CreateTransferDialog({
                 onValueChange={value => {
                   setSourceId(value);
                   setTargetId("");
+                  setExternalTargetId("");
                 }}
               >
                 <SelectTrigger id="transfer-source">
@@ -166,7 +214,10 @@ function CreateTransferDialog({
                 </SelectTrigger>
                 <SelectContent>
                   {eligible.map(wallet => (
-                    <SelectItem key={wallet.id} value={wallet.id}>
+                    <SelectItem
+                      key={wallet.id}
+                      value={String(wallet.verto_wallet_id)}
+                    >
                       {walletLabel(wallet)}
                     </SelectItem>
                   ))}
@@ -175,35 +226,67 @@ function CreateTransferDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="transfer-target">To</Label>
+              <Label htmlFor="transfer-target-mode">Recipient</Label>
               <Select
-                value={targetId}
-                onValueChange={setTargetId}
+                value={targetMode}
+                onValueChange={value => {
+                  setTargetMode(value as "wallet" | "verto");
+                  setTargetId("");
+                  setExternalTargetId("");
+                }}
                 disabled={!source}
               >
-                <SelectTrigger id="transfer-target">
-                  <SelectValue
-                    placeholder={
-                      source
-                        ? "Select destination wallet"
-                        : "Select a source first"
-                    }
-                  />
+                <SelectTrigger id="transfer-target-mode">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {targets.map(wallet => (
-                    <SelectItem key={wallet.id} value={wallet.id}>
-                      {walletLabel(wallet)}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="wallet">My wallet</SelectItem>
+                  <SelectItem value="verto">Another Verto wallet</SelectItem>
                 </SelectContent>
               </Select>
-              {source && targets.length === 0 && (
-                <p className="text-xs text-amber-700">
-                  No other {source.currency} wallet is available.
-                </p>
-              )}
             </div>
+
+            {targetMode === "wallet" ? (
+              <div className="space-y-2">
+                <Label htmlFor="transfer-target">To</Label>
+                <Select
+                  value={targetId}
+                  onValueChange={setTargetId}
+                  disabled={!source || targets.length === 0}
+                >
+                  <SelectTrigger id="transfer-target">
+                    <SelectValue placeholder="Select destination wallet" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {targets.map(wallet => (
+                      <SelectItem
+                        key={wallet.id}
+                        value={String(wallet.verto_wallet_id)}
+                      >
+                        {walletLabel(wallet)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {source && targets.length === 0 && (
+                  <p className="text-xs text-amber-700">
+                    No other {source.currency} wallet is available. Choose
+                    another Verto wallet to continue.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label htmlFor="external-wallet-id">Verto wallet ID</Label>
+                <Input
+                  id="external-wallet-id"
+                  inputMode="numeric"
+                  value={externalTargetId}
+                  onChange={event => setExternalTargetId(event.target.value)}
+                  placeholder="e.g. 85330"
+                />
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label htmlFor="transfer-amount">
@@ -241,7 +324,11 @@ function CreateTransferDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={createTransfer.isPending || !source || !targetId}
+                disabled={
+                  createTransfer.isPending ||
+                  !source ||
+                  (targetMode === "wallet" ? !targetId : !externalTargetId)
+                }
               >
                 {createTransfer.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -257,6 +344,8 @@ function CreateTransferDialog({
 }
 
 export function TransfersPanel() {
+  const searchParams = useSearchParams();
+  const requestedSourceWalletId = Number(searchParams.get("sourceWalletId"));
   const transfersQuery = useTransfers();
   const walletsQuery = useWallets();
   const [createOpen, setCreateOpen] = useState(false);
@@ -356,6 +445,12 @@ export function TransfersPanel() {
         open={createOpen}
         onOpenChange={setCreateOpen}
         wallets={wallets}
+        defaultSourceWalletId={
+          Number.isSafeInteger(requestedSourceWalletId) &&
+          requestedSourceWalletId > 0
+            ? requestedSourceWalletId
+            : null
+        }
       />
     </div>
   );

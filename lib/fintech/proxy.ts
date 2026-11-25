@@ -30,11 +30,17 @@ const ALLOWED_PATHS: RegExp[] = [
   /^\/verto\/verto-status$/,
   /^\/wallet\/verto\/wallets$/,
   /^\/wallet\/verto\/wallets\/create$/,
+  /^\/wallet\/verto\/wallets\/\d+$/,
   new RegExp(`^/wallet/verto/wallets/${UUID}$`),
   /^\/wallet\/verto\/wallets\/\d+\/funding-methods$/,
   /^\/payment\/verto\/payments$/,
+  /^\/payment\/verto\/payments\/create$/,
+  /^\/payment\/verto\/recipients$/,
+  /^\/payment\/verto\/purpose-codes$/,
   /^\/payment\/verto\/transfers$/,
   /^\/payment\/verto\/transfers\/create$/,
+  /^\/payment\/verto\/fx\/quote$/,
+  /^\/payment\/verto\/fx\/payments$/,
 ];
 
 /** Normalise a proxy path to `/segment/segment` (no trailing slash). */

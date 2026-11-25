@@ -47,8 +47,11 @@ function useWalletNav(): NavEntry[] {
       key: section.key,
       label: section.label,
       icon: section.icon,
-      href: `${root}/${section.key}`,
-      active: pathname.startsWith(`${root}/${section.key}`),
+      href: `${root}/${section.key === "transactions" ? "payments" : section.key}`,
+      active:
+        pathname.startsWith(`${root}/${section.key}`) ||
+        (section.key === "transactions" &&
+          pathname.startsWith(`${root}/payments`)),
     })),
   ];
 }
@@ -85,8 +88,8 @@ export function WalletShell({ children }: { children: React.ReactNode }) {
       );
 
   return (
-    <div className="flex-1 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-6xl">
+    <div className="w-full flex-1 p-4 sm:p-5 lg:px-6 lg:py-6">
+      <div className="mx-auto w-full max-w-[1600px]">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -106,12 +109,12 @@ export function WalletShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 lg:flex-row">
+        <div className="flex flex-col gap-5 lg:flex-row">
           {/* Fintech-style left navigation. Horizontal and scrollable on
               small screens, where the dashboard sidebar is already a drawer. */}
           <nav
             aria-label="Wallet sections"
-            className="hide-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:w-56 lg:shrink-0 lg:flex-col lg:overflow-visible lg:px-0"
+            className="hide-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-4 lg:mx-0 lg:w-48 lg:shrink-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0"
           >
             {visibleNav.map(entry => (
               <NavLink key={entry.key} entry={entry} />
