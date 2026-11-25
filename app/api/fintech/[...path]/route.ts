@@ -9,7 +9,11 @@
 // The logistics `FINTECH_API_KEY` / `FINTECH_SHARED_SECRET` are the auth
 // service's credentials for provisioning. This app does not use them.
 
+import { getToken } from "next-auth/jwt";
+import type { NextRequest } from "next/server";
+
 import { auth } from "@/auth";
+import type { FintechSession } from "@/lib/fintech/types";
 import {
   buildFintechUpstreamUrl,
   isAllowedFintechPath,
@@ -24,7 +28,7 @@ function jsonError(status: number, code: string, message: string) {
   return Response.json({ error: { code, message } }, { status });
 }
 
-async function proxy(request: Request, segments: string[]) {
+async function proxy(request: NextRequest, segments: string[]) {
   const path = normalizeFintechPath(`/${(segments ?? []).join("/")}`);
 
   if (!isAllowedFintechPath(path)) {
@@ -45,14 +49,35 @@ async function proxy(request: Request, segments: string[]) {
   }
 
   const session = await auth();
-  const fintech = session?.fintech;
-  if (!fintech?.linked || !fintech.accessToken) {
-    // Mirrors a fintech 401: the client clears its wallet session and asks the
-    // user to sign in again, without touching their logistics session.
+  if (!session || session.error) {
     return jsonError(
       401,
       "SESSION_EXPIRED",
-      "No wallet session. Sign in again to use the wallet."
+      "Your logistics session has expired. Sign in again to use the wallet."
+    );
+  }
+
+  // `auth()` applies the regular logistics session checks, while getToken reads
+  // the encrypted cookie directly so fintech credentials never need to be
+  // copied into the browser-facing session object.
+  const token = await getToken({
+    req: request,
+    secret: process.env.AUTH_SECRET,
+    secureCookie: request.nextUrl.protocol === "https:",
+  });
+  const fintech = (token?.fintech as FintechSession | null | undefined) ?? null;
+  const accessToken = fintech?.credentials?.accessToken;
+  if (!fintech?.linked || !accessToken) {
+    // Mirrors a fintech 401: the client clears its wallet session and asks the
+    // user to sign in again, without touching their logistics session. A
+    // linked account with no token means the NextAuth session was minted
+    // before the fintech block existed, so only a new sign-in can fix it.
+    return jsonError(
+      401,
+      "SESSION_EXPIRED",
+      fintech?.linked
+        ? "Your wallet access has expired. Sign in again to reload it."
+        : "No wallet session. Sign in again to use the wallet."
     );
   }
 
@@ -62,7 +87,7 @@ async function proxy(request: Request, segments: string[]) {
 
   const headers: Record<string, string> = {
     Accept: "application/json",
-    Authorization: `Bearer ${fintech.accessToken}`,
+    Authorization: `Bearer ${accessToken}`,
   };
   if (hasBody) {
     headers["Content-Type"] =
@@ -108,22 +133,22 @@ async function proxy(request: Request, segments: string[]) {
   }
 }
 
-export async function GET(request: Request, { params }: RouteContext) {
+export async function GET(request: NextRequest, { params }: RouteContext) {
   return proxy(request, params.path);
 }
 
-export async function POST(request: Request, { params }: RouteContext) {
+export async function POST(request: NextRequest, { params }: RouteContext) {
   return proxy(request, params.path);
 }
 
-export async function PUT(request: Request, { params }: RouteContext) {
+export async function PUT(request: NextRequest, { params }: RouteContext) {
   return proxy(request, params.path);
 }
 
-export async function PATCH(request: Request, { params }: RouteContext) {
+export async function PATCH(request: NextRequest, { params }: RouteContext) {
   return proxy(request, params.path);
 }
 
-export async function DELETE(request: Request, { params }: RouteContext) {
+export async function DELETE(request: NextRequest, { params }: RouteContext) {
   return proxy(request, params.path);
 }

@@ -37,8 +37,13 @@ export const fintechKeys = {
 
 function useWalletQueryEnabled(): boolean {
   const { status } = useSession();
-  const linked = useFintechStore(state => state.session?.linked === true);
-  return status === "authenticated" && linked;
+  const canCallFintechApi = useFintechStore(
+    state => state.session?.linked === true && state.session.hasCredentials
+  );
+  // The status endpoint can confirm an account link without issuing a fintech
+  // token. Never call bank APIs from the shell on link state alone; WalletGate
+  // will show the actionable reconnect/resync state instead.
+  return status === "authenticated" && canCallFintechApi;
 }
 
 function useWalletQuery<T>(queryKey: readonly unknown[], path: string) {
@@ -71,10 +76,22 @@ export function useOnboardingStatus() {
 }
 
 export function useVertoOnboardingStatus() {
-  return useWalletQuery<VertoOnboardingStatus>(
-    fintechKeys.vertoStatus,
-    "/verto/verto-status/"
+  const sessionStatus = useFintechStore(
+    state => state.session?.onboardingStatus
   );
+  const enabled = useWalletQueryEnabled();
+  // Logistics includes this status in `data.fintech` at login. Use that value
+  // without another request; only fall back to the bank API when login omitted
+  // it, or when the user explicitly refreshes after changing KYB documents.
+  const query = useQuery<VertoOnboardingStatus | null>({
+    queryKey: fintechKeys.vertoStatus,
+    queryFn: () => fintechFetch<VertoOnboardingStatus>("/verto/verto-status/"),
+    enabled: enabled && !sessionStatus,
+    initialData: sessionStatus ?? undefined,
+    staleTime: Infinity,
+    retry: false,
+  });
+  return { ...query, data: query.data ?? sessionStatus ?? undefined };
 }
 
 export function useKybDocuments() {
@@ -168,6 +185,12 @@ export function useUploadKybDocument() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: fintechKeys.kyb });
       void queryClient.invalidateQueries({ queryKey: fintechKeys.onboarding });
+      void queryClient.fetchQuery({
+        queryKey: fintechKeys.vertoStatus,
+        queryFn: () =>
+          fintechFetch<VertoOnboardingStatus>("/verto/verto-status/"),
+        staleTime: 0,
+      });
     },
   });
 }

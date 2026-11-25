@@ -9,9 +9,11 @@ import {
 } from "@/lib/auth/session";
 import {
   extractFintech,
+  extractLogisticsLoginData,
   parseFintechSession,
   toClientFintech,
 } from "@/lib/fintech/session";
+import { refreshFintechSession } from "@/lib/fintech/refresh";
 import type { FintechSession } from "@/lib/fintech/types";
 
 interface CustomUser {
@@ -94,24 +96,50 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             );
           }
 
+          const logistics = extractLogisticsLoginData(data);
+          const logisticsUser = logistics.user;
+          const logisticsUserId = logisticsUser?.id;
+          if (
+            !logisticsUser ||
+            (typeof logisticsUserId !== "string" &&
+              typeof logisticsUserId !== "number") ||
+            !logistics.accessToken
+          ) {
+            throw new Error(
+              "The authentication service returned an invalid response"
+            );
+          }
+
+          const fintechSession = parseFintechSession(extractFintech(data));
+
           const user: CustomUser = {
-            id: data.user.id,
-            country: data.user.country,
-            email: data.user.email,
-            username: data.user.username,
-            role: data.user.role,
-            accessToken: data.access,
-            refreshToken: data.refresh,
-            company_logo: data.user.company_logo,
+            id: String(logisticsUserId),
+            country: String(logisticsUser.country ?? ""),
+            email: String(logisticsUser.email ?? ""),
+            username: String(logisticsUser.username ?? ""),
+            role: String(logisticsUser.role ?? ""),
+            accessToken: logistics.accessToken,
+            refreshToken: logistics.refreshToken ?? "",
+            company_logo:
+              typeof logisticsUser.company_logo === "string"
+                ? logisticsUser.company_logo
+                : undefined,
             // From the token's own `exp` (60 minutes on this platform).
-            accessTokenExpires: accessTokenExpiry(data.access),
-            bulkRegistration: data.user.bulk_registered,
+            accessTokenExpires: accessTokenExpiry(logistics.accessToken),
+            bulkRegistration: Boolean(
+              logisticsUser.bulk_registered ?? logisticsUser.bulkRegistration
+            ),
             // Assigned by platform operations; never derived from a company name.
-            carrierId: data.user.carrier_id ?? null,
+            carrierId:
+              typeof logisticsUser.carrier_id === "string"
+                ? logisticsUser.carrier_id
+                : typeof logisticsUser.carrierId === "string"
+                  ? logisticsUser.carrierId
+                  : null,
             // SSO provisioned/linked by the backend on login. Parsing is
             // defensive: a missing or broken block leaves `null` and never
             // fails logistics sign-in.
-            fintech: parseFintechSession(extractFintech(data)),
+            fintech: fintechSession,
           };
           // wsrdyth
           return user;
@@ -131,6 +159,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({
       token,
       user,
+      trigger,
+      session,
     }: {
       token: JWT;
       user?: any;
@@ -140,6 +170,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       trigger?: "signIn" | "signUp" | "update";
       session?: any;
     }): Promise<JWT> {
+      // Explicit wallet refresh, requested by the fintech client on a 401 (and
+      // coordinated client-side so concurrent calls trigger a single refresh).
+      // Only the fintech refresh token is used, against the bank refresh
+      // endpoint; logistics credentials are untouched. NextAuth re-signs and
+      // persists the returned token, so the new access token reaches the proxy.
+      if (trigger === "update" && session?.refreshFintech === true) {
+        const { session: refreshed } = await refreshFintechSession(
+          token.fintech as FintechSession | null
+        );
+        return { ...token, fintech: refreshed };
+      }
+
       if (user) {
         // Fresh login - return new token data and clear any errors
         const newToken = {
@@ -204,8 +246,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // an expired token and rendering 401s as empty data.
       session.error = token.error as string | undefined;
 
-      // Separate from the logistics session: the fintech snapshot travels as
-      // its own object, and only its access token reaches the browser.
+      // Separate from the logistics session. Fintech credentials stay in the
+      // encrypted auth cookie and only a non-secret availability flag reaches
+      // the browser.
       session.fintech =
         toClientFintech(token.fintech as FintechSession | null) ?? undefined;
 

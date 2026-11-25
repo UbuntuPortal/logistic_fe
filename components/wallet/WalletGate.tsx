@@ -30,6 +30,7 @@ import type {
 import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
 import { LinkRetryDialog } from "./LinkRetryDialog";
 import { WalletOverview } from "./WalletOverview";
+import { WalletApprovalGate } from "./WalletApprovalGate";
 
 interface ErrorState {
   title: string;
@@ -65,7 +66,7 @@ const ERROR_STATES: Record<FintechErrorCode, ErrorState> = {
   AUTHENTICATION_FAILED: {
     title: "We couldn't sign you in to your wallet",
     description:
-      "Linking your wallet failed at authentication. Try linking again.",
+      "Your wallet is linked, but the wallet service rejected our last sign-in attempt for it. Link it again with your logistics password to reconnect.",
     retryable: true,
   },
   INVALID_RESPONSE: {
@@ -128,6 +129,37 @@ function StateCard({
   );
 }
 
+/**
+ * Shown when the wallet is linked but this session carries no usable fintech
+ * access token (a login that predates the SSO block, or an expired one). The
+ * only way to mint a fresh token is a new logistics sign-in, so that is the
+ * single action offered.
+ */
+export function WalletSessionExpiredCard({
+  title = "Wallet session expired",
+  description = "Sign in again to reconnect your wallet. Your logistics data stays available.",
+}: {
+  title?: string;
+  description?: string;
+}) {
+  return (
+    <StateCard title={title} description={description}>
+      <Button
+        onClick={() =>
+          signOut({
+            callbackUrl:
+              typeof window === "undefined"
+                ? "/login"
+                : window.location.pathname,
+          })
+        }
+      >
+        Sign in again
+      </Button>
+    </StateCard>
+  );
+}
+
 export function WalletGate() {
   const { data: session, status: authStatus } = useSession();
   const setSession = useFintechStore(state => state.setSession);
@@ -147,8 +179,8 @@ export function WalletGate() {
     }
   }, [authStatus, session, setSession]);
 
-  // A fintech 401 means the wallet tokens are gone (no refresh contract yet);
-  // ask the user to go through the logistics sign-in flow again.
+  // A fintech 401 after the coordinated server refresh failed asks the user
+  // to go through the logistics sign-in flow again.
   useEffect(() => {
     const onExpired = () => setExpired(true);
     window.addEventListener(FINTECH_SESSION_EXPIRED_EVENT, onExpired);
@@ -158,27 +190,7 @@ export function WalletGate() {
 
   if (authStatus === "loading") return <WalletSkeleton />;
 
-  if (expired) {
-    return (
-      <StateCard
-        title="Wallet session expired"
-        description="Sign in again to reconnect your wallet. Your logistics data stays available."
-      >
-        <Button
-          onClick={() =>
-            signOut({
-              callbackUrl:
-                typeof window === "undefined"
-                  ? "/login"
-                  : window.location.pathname,
-            })
-          }
-        >
-          Sign in again
-        </Button>
-      </StateCard>
-    );
-  }
+  if (expired) return <WalletSessionExpiredCard />;
 
   // Prefer the freshly fetched status; fall back to the SSO snapshot only
   // until that request settles.
@@ -205,8 +217,74 @@ export function WalletGate() {
     );
   }
 
+  // A linked account also needs the SSO access token in this session; without
+  // it every panel would 401 against the wallet service.
+  const hasWalletToken = Boolean(
+    storeSession?.hasCredentials || session?.fintech?.hasCredentials
+  );
+
   if (current?.linked && current.status === "SUCCESS") {
-    return <WalletOverview />;
+    if (hasWalletToken) {
+      return (
+        <WalletApprovalGate>
+          <WalletOverview />
+        </WalletApprovalGate>
+      );
+    }
+
+    // Linked, but no token: the link state alone cannot say why. The reason is
+    // recorded by the auth service as `error` (e.g. AUTHENTICATION_FAILED when
+    // its own bank sign-in was rejected); status may or may not echo it, so also
+    // read the login snapshot the JWT was minted with.
+    const failureCode =
+      current.errorCode ??
+      current.error ??
+      session?.fintech?.errorCode ??
+      session?.fintech?.error ??
+      null;
+    const failure =
+      (failureCode &&
+        failureCode in ERROR_STATES &&
+        ERROR_STATES[failureCode as FintechErrorCode]) ||
+      null;
+
+    // Signing in again only helps when the failure is in this browser session;
+    // when the backend recorded a reason, re-linking is the action that can
+    // change it. Both are offered rather than guessing which one applies.
+    return (
+      <>
+        <StateCard
+          title={failure?.title ?? "Reconnect your wallet"}
+          description={
+            failure?.description ??
+            "Your wallet is linked, but this session doesn't have wallet access. Link it again with your logistics password, or sign in again — your logistics data stays available."
+          }
+          reference={failureCode}
+        >
+          <Button onClick={() => setLinkDialogOpen(true)}>Retry linking</Button>
+          <Button
+            variant="outline"
+            onClick={() =>
+              signOut({
+                callbackUrl:
+                  typeof window === "undefined"
+                    ? "/login"
+                    : window.location.pathname,
+              })
+            }
+          >
+            Sign in again
+          </Button>
+          <Button variant="ghost" asChild>
+            <Link href={`${basePath}/support`}>Contact support</Link>
+          </Button>
+        </StateCard>
+        <LinkRetryDialog
+          open={linkDialogOpen}
+          onOpenChange={setLinkDialogOpen}
+        />
+      </>
+    );
   }
 
   if (current?.status === "PENDING") {

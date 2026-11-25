@@ -26,6 +26,33 @@ interface LinkRetryDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/**
+ * Pull the auth service's own diagnostic out of an error envelope. A 502 from
+ * resync carries provisioning diagnostics, which is the only way to see why the
+ * upstream UATB call failed without server logs. Never render anything that
+ * looks like a bearer/JWT token.
+ */
+function serverMessage(error: unknown): string | null {
+  if (!isAxiosError(error)) return null;
+  const data = error.response?.data;
+  if (!data || typeof data !== "object") return null;
+  const record = data as Record<string, unknown>;
+  const candidates = [
+    record.detail,
+    record.message,
+    (record.error as Record<string, unknown> | undefined)?.message,
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string") continue;
+    const text = candidate.trim();
+    if (!text) continue;
+    // A JWT is three dot-separated base64url segments; never display one.
+    if (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(text)) continue;
+    return text;
+  }
+  return null;
+}
+
 function messageFor(error: unknown): string {
   if (isAxiosError(error)) {
     const status = error.response?.status;
@@ -34,9 +61,14 @@ function messageFor(error: unknown): string {
     if (status === 429)
       return "Too many linking attempts. Please try again later.";
     if (status === 502)
-      return "We couldn't finish linking your wallet. Please try again shortly.";
+      return (
+        serverMessage(error) ??
+        "We couldn't finish linking your wallet. Please try again shortly."
+      );
   }
-  return "We couldn't link your wallet. Please try again.";
+  return (
+    serverMessage(error) ?? "We couldn't link your wallet. Please try again."
+  );
 }
 
 export function LinkRetryDialog({ open, onOpenChange }: LinkRetryDialogProps) {

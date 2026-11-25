@@ -46,9 +46,11 @@ export function useFintechStatus() {
     const current = useFintechStore.getState().session;
     setSession({
       ...query.data,
-      accessToken: query.data.linked
-        ? (query.data.accessToken ?? current?.accessToken ?? null)
-        : null,
+      hasCredentials: query.data.linked
+        ? query.data.hasCredentials || current?.hasCredentials === true
+        : false,
+      onboardingStatus:
+        query.data.onboardingStatus ?? current?.onboardingStatus ?? null,
     });
   }, [query.data, setSession]);
 

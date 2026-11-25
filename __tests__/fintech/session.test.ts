@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   extractFintech,
+  extractLogisticsLoginData,
   parseFintechSession,
   toClientFintech,
 } from "@/lib/fintech/session";
@@ -40,6 +41,32 @@ describe("fintech SSO parsing", () => {
     expect(parsed?.linkedAt).toBe("2026-11-16T10:00:00Z");
     expect(parsed?.credentials?.accessToken).toBe("fintech-access");
     expect(parsed?.credentials?.refreshToken).toBe("fintech-refresh");
+  });
+
+  it("reads logistics credentials from the nested PRD response shape", () => {
+    expect(
+      extractLogisticsLoginData({
+        data: {
+          logistics: {
+            accessToken: "nested-logistics-access",
+            refreshToken: "nested-logistics-refresh",
+          },
+          user: { id: "logistics-user", role: "freight_forwarder" },
+        },
+      })
+    ).toEqual({
+      user: { id: "logistics-user", role: "freight_forwarder" },
+      accessToken: "nested-logistics-access",
+      refreshToken: "nested-logistics-refresh",
+    });
+  });
+
+  it("continues to accept the legacy logistics auth response", () => {
+    expect(extractLogisticsLoginData(loginResponse)).toEqual({
+      user: { id: "logistics-user" },
+      accessToken: "logistics-access",
+      refreshToken: "logistics-refresh",
+    });
   });
 
   it("accepts a top-level fintech object, as status may return it", () => {
@@ -86,12 +113,69 @@ describe("fintech SSO parsing", () => {
     expect(parsed?.errorCode).toBe("UNAVAILABLE");
   });
 
-  it("strips the refresh token from the browser projection", () => {
+  it("keeps the failure reason on a linked account with null tokens", () => {
+    // Observed live: the backend stores the link, but its bank sign-in was
+    // rejected, so both token fields are null while status stays SUCCESS.
+    const parsed = parseFintechSession({
+      status: "SUCCESS",
+      linked: true,
+      user: { id: "fintech-user" },
+      accessToken: null,
+      refreshToken: null,
+      error: "AUTHENTICATION_FAILED",
+    });
+    expect(parsed?.linked).toBe(true);
+    expect(parsed?.credentials).toBeNull();
+    expect(parsed?.error).toBe("AUTHENTICATION_FAILED");
+    expect(parsed?.errorCode).toBe("AUTHENTICATION_FAILED");
+  });
+
+  it("accepts snake_case and nested token spellings", () => {
+    const snake = parseFintechSession({
+      status: "SUCCESS",
+      linked: true,
+      access_token: "snake-access",
+      refresh_token: "snake-refresh",
+    });
+    expect(snake?.credentials?.accessToken).toBe("snake-access");
+    expect(snake?.credentials?.refreshToken).toBe("snake-refresh");
+
+    const nested = parseFintechSession({
+      status: "SUCCESS",
+      linked: true,
+      tokens: { accessToken: "nested-access" },
+    });
+    expect(nested?.credentials?.accessToken).toBe("nested-access");
+    expect(nested?.credentials?.refreshToken).toBeNull();
+  });
+
+  it("keeps both fintech tokens out of the browser projection", () => {
     const parsed = parseFintechSession(extractFintech(loginResponse));
     const client = toClientFintech(parsed);
     expect(client).not.toBeNull();
-    expect(client?.accessToken).toBe("fintech-access");
+    expect(client?.hasCredentials).toBe(true);
+    expect(client).not.toHaveProperty("accessToken");
     expect(client).not.toHaveProperty("credentials");
+    expect(JSON.stringify(client)).not.toContain("fintech-access");
     expect(JSON.stringify(client)).not.toContain("fintech-refresh");
+  });
+
+  it("keeps the login-time Verto status in the non-secret browser projection", () => {
+    const parsed = parseFintechSession({
+      status: "SUCCESS",
+      linked: true,
+      accessToken: "fintech-access",
+      onboardingStatus: {
+        company_status: "PENDING",
+        linked_status: "LINKED",
+        next_step: "WAIT_FOR_REVIEW",
+      },
+    });
+
+    expect(toClientFintech(parsed)?.onboardingStatus).toEqual({
+      company_status: "PENDING",
+      linked_status: "LINKED",
+      next_step: "WAIT_FOR_REVIEW",
+    });
   });
 });

@@ -78,16 +78,24 @@ disclosed and rotate it.
 - Decided against a second NextAuth session: SSO credentials are issued **by**
   the logistics login, so they live in the existing JWT under `fintech`,
   separate from the logistics fields.
-- The **refresh token never reaches the browser**. The access token is exposed
-  on `session.fintech.accessToken`; the proxy uses it server-side, so the
-  browser client never sends it to the bank.
+- Both fintech credentials stay inside the encrypted NextAuth JWT. The browser
+  session receives only a non-secret `hasCredentials` flag; the proxy reads the
+  encrypted JWT server-side and attaches the fintech access token.
 - `lib/fintech/store.ts` is the separate fintech store (Zustand): in-memory
   only, no `localStorage`.
 - `lib/fintech/client.ts` calls only `/api/fintech/...`, never the bank, and
-  never falls back to sample data. `401` clears the fintech session and fires
-  `fintech:session-expired`.
-- No refresh is attempted: the SSO session does not expose the refresh token
-  yet. A `401` asks the user to re-authenticate through logistics sign-in.
+  never falls back to sample data.
+- **Refresh is implemented.** The fintech refresh token is captured into the
+  NextAuth JWT on login (`parseFintechSession`). On a `401` the client asks
+  NextAuth to refresh it — a single-flight `update({refreshFintech:true})` so
+  concurrent calls share one refresh — then retries the original request once.
+  The refresh runs server-side in the `jwt` callback (`lib/fintech/refresh.ts`),
+  exchanging the refresh token at the bank's `POST /api/v1/auth/token/refresh`;
+  NextAuth re-signs and persists the cookie, so the proxy picks up the new
+  token. Only if the refresh cannot mint a usable token is the fintech session
+  cleared and `fintech:session-expired` fired, asking the user to
+  re-authenticate through logistics sign-in. The logistics session is never
+  touched.
 
 ---
 
@@ -121,19 +129,75 @@ states, and mutations surface the bank's own message.
 
 Driven by `GET /auth/fintech/status/` (and the SSO snapshot until it settles):
 
-| Backend state                                                            | Wallet shows                              |
-| ------------------------------------------------------------------------ | ----------------------------------------- |
-| loading                                                                  | skeleton                                  |
-| `linked: true`, `status: SUCCESS`                                        | live Overview                             |
-| `status: PENDING`                                                        | “Setting up your wallet” + re-check       |
-| not linked / `FAILED` + `errorCode`                                      | mapped message; retry only where it helps |
-| `INTEGRATION_DISABLED`, `REGISTRATION_REJECTED`, `ACCOUNT_LINK_CONFLICT` | message + support path, no useless retry  |
-| session expired                                                          | “Sign in again” through logistics sign-in |
-| status request failed                                                    | retry + support                           |
+| Backend state                                                            | Wallet shows                                           |
+| ------------------------------------------------------------------------ | ------------------------------------------------------ |
+| loading                                                                  | skeleton                                               |
+| `linked: true`, `status: SUCCESS`                                        | business onboarding gate; overview only after approval |
+| `status: PENDING`                                                        | “Setting up your wallet” + re-check                    |
+| not linked / `FAILED` + `errorCode`                                      | mapped message; retry only where it helps              |
+| `INTEGRATION_DISABLED`, `REGISTRATION_REJECTED`, `ACCOUNT_LINK_CONFLICT` | message + support path, no useless retry               |
+| linked, no token, no recorded failure                                    | “Reconnect your wallet” + sign in again                |
+| linked, no token, `error` recorded (e.g. `AUTHENTICATION_FAILED`)        | the backend's reason + “Retry linking”                 |
+| session expired (wallet 401)                                             | “Sign in again” through logistics sign-in              |
+| status request failed                                                    | retry + support                                        |
 
-KYB state is **not** inferred from `fintech.status`. It is read from
-`/onboarding/status` and `/verto/verto-status/`, and shown as the bank reports
-it.
+**Linked but no token.** `GET /auth/fintech/status/` is a read-only view and
+makes no upstream call, so it can never carry a token; the only source is
+`data.fintech` on login. The proxy then authenticates with that token from the
+NextAuth JWT without returning it from the browser session. A session minted
+before the block existed is linked yet credentialless, so the gate and each
+section require the server-side credential flag before rendering data.
+
+When the block is present but `accessToken`/`refreshToken` are `null`, the
+backend is reporting its own failure in `error`. Observed live:
+
+```json
+{
+  "status": "SUCCESS",
+  "linked": true,
+  "accessToken": null,
+  "refreshToken": null,
+  "error": "AUTHENTICATION_FAILED"
+}
+```
+
+The auth service stored the link but could not sign in to the bank, so no token
+exists for the frontend to use. A new logistics sign-in does not change that;
+the wallet shows the reason and offers **Retry linking**
+(`POST /auth/fintech/resync/`, password-checked) instead. If that succeeds, the
+next fresh sign-in mints the token. Passing the browser's own credentials to the
+bank is never an option, so the remaining fix is server-side.
+
+**Root cause (confirmed in backend code) and fix — implemented, pending
+deploy.** The linked Fintech account's password had drifted from the Logistics
+password (e.g. after a Logistics password reset): the bank's trusted link
+deliberately left existing passwords untouched, and resync only retried login
+with the same mismatched password, so it could never heal. Fixed in both backend
+repos:
+
+- Bank (`Business-Onboarding`, `accounts/serializers.py`): a trusted `LOGISTICS`
+  register/link now syncs the account password to the one supplied (the trust
+  gate guarantees it was just proven on Logistics). Trust gate unchanged.
+- Auth service (`ubuntu_logistics_backend`, `auth_service/account/fintech.py`):
+  when the bank rejects the current password (`AUTHENTICATION_FAILED`),
+  login/resync re-register over the trusted link (same `Idempotency-Key`) and
+  retry login — self-healing. The bank's real rejection reason is now propagated
+  (`detail` on the resync 502 body and `data.fintech.detail`, plus
+  `fintech_last_error` on the status endpoint) instead of being dropped.
+
+Once both are deployed, **Retry linking** reconnects the wallet; no frontend
+change is needed for the repair itself.
+
+Previously the UI collapsed this case into “Reconnect your wallet”, which hid
+the real cause and looped the user through sign-in.
+
+KYB state is **not** inferred from `fintech.status`. It is classified from the
+business onboarding fields: `submitted`, `company_completed`,
+`documents_completed`, `current_step`, and `company_status`. Financial wallet
+sections are available only when the bank status is recognized as approved;
+pending, incomplete and rejected applications route to verification, and an
+unreadable status fails closed. Unknown `company_status` enums still need
+confirmation against the bank's schema.
 
 ### Signup
 
@@ -171,20 +235,20 @@ provision/link accounts.
 ## 5. Verification performed
 
 ```
-npx vitest run __tests__/fintech   # 18 passed
-npx vitest run __tests__/auth      # 41 passed
-npx next lint --file ...           # clean for every changed file
-npx tsc --noEmit                   # 1 error, pre-existing and unrelated:
+npx vitest run __tests__/fintech   # 35 passed (25 Nov 2026)
+npx eslint <changed files>         # clean
+npm run typecheck                  # 1 pre-existing error:
                                    # components/Dashboard/Reusables/dashboard.tsx
                                    # (react-svg-worldmap ISOCode typing)
 ```
 
-`__tests__/fintech/session.test.ts` covers SSO parsing, unknown status/error
-handling and refresh-token stripping. `client.test.ts` covers proxy routing, no
-browser bearer, JSON/FormData handling, 401 clearing and 503 mapping.
-`proxy.test.ts` covers the allowlist, traversal rejection and upstream URL
-building. `wallet-sections.test.ts` keeps nav and `[section]` validation in
-sync.
+`__tests__/fintech/session.test.ts` covers legacy and nested logistics SSO
+parsing, unknown status/error handling and keeping both fintech tokens out of
+the browser session. `onboarding.test.ts` covers account-state routing.
+`client.test.ts` covers proxy routing, no browser bearer, JSON/FormData
+handling, 401 clearing and 503 mapping. `proxy.test.ts` covers the allowlist,
+traversal rejection and upstream URL building. `wallet-sections.test.ts` keeps
+nav and `[section]` validation in sync.
 
 **Not verified end-to-end:** no linked test account was available, so the live
 SSO token has not been exercised against `/api/v1`. The first run against a real
@@ -203,10 +267,16 @@ dashboard is needed for pixel-level parity.
 
 1. Confirm the SSO access token audience matches the Business Onboarding API
    (and the token lifetime), or provide the intended server-to-server exchange.
-2. Fintech refresh contract exposed through the SSO block, to add single-flight
-   refresh and make wallet sessions survive reloads.
+2. ~~Fintech refresh contract~~ — implemented against the published
+   `POST /api/v1/auth/token/refresh` (`{refresh}` → `{access}`). Confirm the SSO
+   login actually returns `fintech.refreshToken`; if it is null, refresh cannot
+   run and an expired wallet still falls back to re-authentication.
 3. Payment creation, conversion and escrow routes if those modules are needed;
    they are absent from the published schema.
 4. Role → Wallet permission rule and its response field (LSP/carrier/admin).
 5. UATB dashboard reference (screenshot or login) if exact visual parity is
    required.
+6. Company-profile edit and onboarding-submit routes are not present in the
+   frontend's current API contract. Verification currently reads the company
+   record and supports KYB document upload; confirm the new routes before adding
+   company editing or a submit-for-review action.

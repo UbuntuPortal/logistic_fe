@@ -16,7 +16,7 @@ beforeEach(() => {
     linkedAt: null,
     lastAttemptAt: null,
     lastError: null,
-    accessToken: "fintech-access",
+    hasCredentials: true,
   });
 });
 

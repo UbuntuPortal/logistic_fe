@@ -5,6 +5,8 @@
 // `status` and `linked` describe SSO/account linking only. They are **not** a
 // KYC decision — see FINTECH_INTEGRATION_PLAN.md.
 
+import type { VertoOnboardingStatus } from "./apiTypes";
+
 /** SSO link state, as returned in `data.fintech.status`. */
 export type FintechStatus = "SUCCESS" | "FAILED" | "PENDING" | "UNKNOWN";
 
@@ -28,11 +30,7 @@ export interface FintechUser {
   email: string | null;
 }
 
-/**
- * Everything the browser needs to know about the fintech link. The refresh
- * token is deliberately absent: only the access token reaches the client, and
- * only as part of the fintech session store.
- */
+/** Non-secret fintech link and onboarding data surfaced to the browser. */
 export interface FintechSnapshot {
   status: FintechStatus;
   linked: boolean;
@@ -44,6 +42,8 @@ export interface FintechSnapshot {
   linkedAt: string | null;
   lastAttemptAt: string | null;
   lastError: string | null;
+  /** Best-effort Verto verification status fetched during logistics login. */
+  onboardingStatus?: VertoOnboardingStatus | null;
 }
 
 /** Fintech tokens plus their access-token expiry (ms since epoch). */
@@ -60,5 +60,6 @@ export interface FintechSession extends FintechSnapshot {
 
 /** The browser-facing projection stored in the separate fintech store. */
 export interface ClientFintechSession extends FintechSnapshot {
-  accessToken: string | null;
+  /** A boolean only; fintech credentials stay inside the encrypted auth cookie. */
+  hasCredentials: boolean;
 }

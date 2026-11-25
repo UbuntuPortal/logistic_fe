@@ -9,6 +9,11 @@ import { ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import {
+  useOnboardingStatus,
+  useVertoOnboardingStatus,
+} from "@/hooks/useFintechData";
+import { getWalletOnboardingState } from "@/lib/fintech/onboarding";
 import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
 import {
   WALLET_OVERVIEW,
@@ -69,6 +74,15 @@ function NavLink({ entry }: { entry: NavEntry }) {
 
 export function WalletShell({ children }: { children: React.ReactNode }) {
   const nav = useWalletNav();
+  const onboarding = useOnboardingStatus();
+  const bankStatus = useVertoOnboardingStatus();
+  const isApproved =
+    getWalletOnboardingState(onboarding.data, bankStatus.data) === "approved";
+  const visibleNav = isApproved
+    ? nav
+    : nav.filter(
+        entry => entry.key === "overview" || entry.key === "verification"
+      );
 
   return (
     <div className="flex-1 p-4 sm:p-6 lg:p-8">
@@ -86,8 +100,8 @@ export function WalletShell({ children }: { children: React.ReactNode }) {
               </Badge>
             </div>
             <p className="mt-1 text-sm text-gray-600">
-              Balances, payments and trade finance inside Ubuntu Logistics — no
-              separate sign-in.
+              Balances and supported wallet services inside Ubuntu Logistics —
+              no separate sign-in.
             </p>
           </div>
         </div>
@@ -99,7 +113,7 @@ export function WalletShell({ children }: { children: React.ReactNode }) {
             aria-label="Wallet sections"
             className="hide-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:w-56 lg:shrink-0 lg:flex-col lg:overflow-visible lg:px-0"
           >
-            {nav.map(entry => (
+            {visibleNav.map(entry => (
               <NavLink key={entry.key} entry={entry} />
             ))}
           </nav>

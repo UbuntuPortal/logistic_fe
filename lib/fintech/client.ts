@@ -5,13 +5,16 @@
 // fintech access token server-side. No logistics token is ever sent to the
 // bank, and no bank credential is present in the client bundle.
 //
-// Refresh: the fintech platform publishes `POST /auth/token/refresh`, but the
-// SSO session does not expose its refresh token to this app yet. Until that is
-// wired, a 401 clears the wallet session and asks the user to sign in again;
-// their logistics session is untouched.
+// Refresh: the fintech refresh token is held server-side in the NextAuth JWT.
+// On a 401 this client asks NextAuth to refresh it (single-flight, so concurrent
+// requests share one refresh), then retries the original call once. Only if the
+// refresh cannot produce a usable token is the wallet session cleared and the
+// user asked to sign in again; their logistics session is untouched.
 
-import { clearFintechSession } from "./store";
+import { getCsrfToken } from "next-auth/react";
+import { clearFintechSession, useFintechStore } from "./store";
 import { FINTECH_PROXY_PREFIX } from "./proxy";
+import type { ClientFintechSession } from "./types";
 
 export type FintechApiErrorCode =
   | "NOT_CONFIGURED"
@@ -38,11 +41,50 @@ interface FintechRequestOptions {
   body?: unknown;
   timeoutMs?: number;
   signal?: AbortSignal;
+  /** Internal: set false on the post-refresh retry so a 401 cannot loop. */
+  allowRefresh?: boolean;
 }
 
 function notifySessionExpired() {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(FINTECH_SESSION_EXPIRED_EVENT));
+}
+
+// Single-flight refresh: concurrent 401s share one NextAuth update call, which
+// runs the server-side fintech refresh and re-signs the session cookie.
+let refreshInFlight: Promise<boolean> | null = null;
+
+async function runFintechRefresh(): Promise<boolean> {
+  try {
+    const csrfToken = await getCsrfToken();
+    const response = await fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ csrfToken, data: { refreshFintech: true } }),
+    });
+    if (!response.ok) return false;
+    const session: { fintech?: ClientFintechSession | null } | null =
+      await response.json().catch(() => null);
+    const fintech = session?.fintech ?? null;
+    if (fintech?.hasCredentials) {
+      // Sync the separate wallet store so gated queries re-enable immediately.
+      useFintechStore.getState().setSession(fintech);
+    }
+    return fintech?.hasCredentials === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Coordinate one refresh across concurrent callers; resolve if credentials remain valid. */
+function refreshFintechAccessToken(): Promise<boolean> {
+  if (!refreshInFlight) {
+    refreshInFlight = runFintechRefresh().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
 }
 
 /** Pull a readable message out of the proxy / upstream error envelope. */
@@ -68,7 +110,7 @@ export async function fintechFetch<T>(
   path: string,
   options: FintechRequestOptions = {}
 ): Promise<T> {
-  const { timeoutMs = 20000, signal, ...rest } = options;
+  const { timeoutMs = 20000, signal, allowRefresh = true, ...rest } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   signal?.addEventListener("abort", () => controller.abort());
@@ -98,6 +140,14 @@ export async function fintechFetch<T>(
     });
 
     if (response.status === 401) {
+      // Try one coordinated refresh, then retry the original request. The
+      // refresh re-signs the session cookie, so the retry carries the new token.
+      if (allowRefresh) {
+        const renewed = await refreshFintechAccessToken();
+        if (renewed) {
+          return fintechFetch<T>(path, { ...options, allowRefresh: false });
+        }
+      }
       clearFintechSession();
       notifySessionExpired();
       throw new FintechApiError(

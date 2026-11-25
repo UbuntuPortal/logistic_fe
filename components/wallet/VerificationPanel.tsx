@@ -6,7 +6,8 @@
 // the onboarding/Ver-to status fields, never inferred here.
 
 import { useState } from "react";
-import { ExternalLink, Loader2, ShieldCheck, Upload } from "lucide-react";
+import Link from "next/link";
+import { Loader2, ShieldCheck, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,11 @@ import {
   type KycDocumentType,
 } from "@/lib/fintech/apiTypes";
 import { formatWalletDate, humanize } from "@/lib/fintech/format";
+import {
+  getWalletOnboardingState,
+  type WalletOnboardingState,
+} from "@/lib/fintech/onboarding";
+import { useLogisticsBasePath } from "@/lib/logistics/useLogisticsBasePath";
 import { SectionError, Stat, StatusBadge } from "./walletUi";
 
 function ChecklistItem({
@@ -76,7 +82,12 @@ function ChecklistItem({
   );
 }
 
-export function VerificationPanel() {
+export function VerificationPanel({
+  onboardingState: stateOverride,
+}: {
+  onboardingState?: WalletOnboardingState;
+} = {}) {
+  const basePath = useLogisticsBasePath();
   const companyQuery = useCompany();
   const onboardingQuery = useOnboardingStatus();
   const vertoQuery = useVertoOnboardingStatus();
@@ -91,6 +102,12 @@ export function VerificationPanel() {
   const company = companyQuery.data;
   const onboarding = onboardingQuery.data;
   const documents = documentsQuery.data ?? [];
+  const onboardingState =
+    stateOverride ?? getWalletOnboardingState(onboarding, vertoQuery.data);
+  const canUpload =
+    onboardingState === "required" ||
+    onboardingState === "in_progress" ||
+    onboardingState === "rejected";
 
   const submitUpload = (event: React.FormEvent) => {
     event.preventDefault();
@@ -124,10 +141,64 @@ export function VerificationPanel() {
             Business verification (KYB) with Ubuntu Africa Trade Bank.
           </p>
         </div>
-        <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-          Account linked
+        <Badge variant="outline">
+          {onboardingState === "approved"
+            ? "Approved"
+            : onboardingState === "pending"
+              ? "Pending review"
+              : onboardingState === "rejected"
+                ? "Action required"
+                : onboardingState === "unknown"
+                  ? "Status unavailable"
+                  : "Onboarding"}
         </Badge>
       </div>
+
+      {onboardingState === "pending" && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Awaiting approval</CardTitle>
+            <CardDescription>
+              Your submission is with Ubuntu Africa Trade Bank for review.
+              Wallet services will be enabled after the review is complete.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
+
+      {onboardingState === "rejected" && (
+        <Card className="border-amber-300">
+          <CardHeader>
+            <CardTitle className="text-base">Changes are required</CardTitle>
+            <CardDescription>
+              The bank did not approve the current submission. Upload corrected
+              documents below and contact support if the bank requires another
+              submission.
+            </CardDescription>
+            <Button variant="outline" className="w-fit" asChild>
+              <Link href={`${basePath}/support`}>Contact support</Link>
+            </Button>
+          </CardHeader>
+        </Card>
+      )}
+
+      {(onboardingState === "required" ||
+        onboardingState === "in_progress") && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {onboardingState === "required"
+                ? "Complete business verification"
+                : "Continue business verification"}
+            </CardTitle>
+            <CardDescription>
+              Review your company details and upload the required business
+              documents below. Wallet services become available after UATB
+              approves the submission.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -141,8 +212,8 @@ export function VerificationPanel() {
             <p className="text-sm text-gray-500">Loading company…</p>
           ) : companyQuery.isError || !company ? (
             <p className="text-sm text-gray-600">
-              Company details aren&apos;t available yet. Complete onboarding in
-              the bank flow and they will appear here.
+              Company details aren&apos;t available in this wallet yet. Contact
+              support to complete or correct your business profile.
             </p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -213,9 +284,9 @@ export function VerificationPanel() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {vertoQuery.isLoading ? (
+            {vertoQuery.isLoading && !vertoQuery.data ? (
               <p className="text-sm text-gray-500">Loading status…</p>
-            ) : vertoQuery.isError || !vertoQuery.data ? (
+            ) : (vertoQuery.isError && !vertoQuery.data) || !vertoQuery.data ? (
               <p className="text-sm text-gray-600">
                 Bank status isn&apos;t available right now.
               </p>
@@ -276,7 +347,7 @@ export function VerificationPanel() {
                   <TableRow>
                     <TableHead>Type</TableHead>
                     <TableHead>Uploaded</TableHead>
-                    <TableHead className="text-right">File</TableHead>
+                    <TableHead className="text-right">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -289,17 +360,8 @@ export function VerificationPanel() {
                       <TableCell className="text-sm text-gray-600">
                         {formatWalletDate(document.uploaded_at)}
                       </TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="sm" asChild>
-                          <a
-                            href={document.file}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Open
-                            <ExternalLink className="ml-1 h-3.5 w-3.5" />
-                          </a>
-                        </Button>
+                      <TableCell className="text-right text-sm text-gray-600">
+                        Uploaded
                       </TableCell>
                     </TableRow>
                   ))}
@@ -308,50 +370,52 @@ export function VerificationPanel() {
             </div>
           )}
 
-          <form
-            onSubmit={submitUpload}
-            className="flex flex-wrap items-end gap-3 border-t border-slate-200 pt-4"
-          >
-            <div className="min-w-56 space-y-2">
-              <Label htmlFor="kyb-type">Document type</Label>
-              <Select
-                value={documentType}
-                onValueChange={value =>
-                  setDocumentType(value as KycDocumentType)
-                }
-              >
-                <SelectTrigger id="kyb-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(KYC_DOCUMENT_TYPES) as KycDocumentType[]).map(
-                    type => (
-                      <SelectItem key={type} value={type}>
-                        {KYC_DOCUMENT_TYPES[type]}
-                      </SelectItem>
-                    )
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="min-w-56 space-y-2">
-              <Label htmlFor="kyb-file">File</Label>
-              <Input
-                id="kyb-file"
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={event => setFile(event.target.files?.[0] ?? null)}
-              />
-            </div>
-            <Button type="submit" disabled={upload.isPending || !file}>
-              {upload.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Upload className="mr-2 h-4 w-4" />
-              )}
-              Upload
-            </Button>
-          </form>
+          {canUpload && (
+            <form
+              onSubmit={submitUpload}
+              className="flex flex-wrap items-end gap-3 border-t border-slate-200 pt-4"
+            >
+              <div className="min-w-56 space-y-2">
+                <Label htmlFor="kyb-type">Document type</Label>
+                <Select
+                  value={documentType}
+                  onValueChange={value =>
+                    setDocumentType(value as KycDocumentType)
+                  }
+                >
+                  <SelectTrigger id="kyb-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(KYC_DOCUMENT_TYPES) as KycDocumentType[]).map(
+                      type => (
+                        <SelectItem key={type} value={type}>
+                          {KYC_DOCUMENT_TYPES[type]}
+                        </SelectItem>
+                      )
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-56 space-y-2">
+                <Label htmlFor="kyb-file">File</Label>
+                <Input
+                  id="kyb-file"
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={event => setFile(event.target.files?.[0] ?? null)}
+                />
+              </div>
+              <Button type="submit" disabled={upload.isPending || !file}>
+                {upload.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Upload className="mr-2 h-4 w-4" />
+                )}
+                Upload
+              </Button>
+            </form>
+          )}
         </CardContent>
       </Card>
     </div>
