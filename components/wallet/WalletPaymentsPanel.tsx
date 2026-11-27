@@ -42,23 +42,19 @@ import {
 } from "@/components/ui/select";
 import {
   useCreatePayment,
-  useCreateRecipient,
   useCreateTransfer,
   usePayments,
-  usePurposeCodes,
-  useRecipients,
   useTransfers,
   useWallets,
 } from "@/hooks/useFintechData";
-import {
-  VERTO_CURRENCY_IDS,
-  type VertoPayment,
-  type VertoPurposeCode,
-  type VertoRecipient,
-  type VertoRecipientCreateInput,
-  type VertoWallet,
-} from "@/lib/fintech/apiTypes";
+import { type VertoPayment, type VertoWallet } from "@/lib/fintech/apiTypes";
 import { formatMoney, formatWalletDate, humanize } from "@/lib/fintech/format";
+import { PAYMENT_PURPOSES } from "@/lib/fintech/paymentPurposes";
+import {
+  getLocalBeneficiaries,
+  saveLocalBeneficiaries,
+  type LocalBeneficiary,
+} from "@/lib/fintech/localBeneficiaries";
 import {
   EmptyState,
   SectionError,
@@ -100,56 +96,14 @@ const COUNTRY_BY_CURRENCY: Record<string, string> = {
   ZMW: "ZM",
 };
 
-function recipientCurrency(recipient: VertoRecipient): string {
-  if (typeof recipient.currency === "string") return recipient.currency;
-  if (typeof recipient.currencyName === "string") return recipient.currencyName;
-  const id = Number(recipient.currencyId);
+function recipientCurrency(recipient: LocalBeneficiary): string {
+  return recipient.currency;
+}
+
+function recipientName(recipient: LocalBeneficiary): string {
   return (
-    Object.entries(VERTO_CURRENCY_IDS).find(
-      ([, currencyId]) => currencyId === id
-    )?.[0] ?? ""
+    recipient.customReferenceLabel || recipient.accountName || "Beneficiary"
   );
-}
-
-function recipientName(recipient: VertoRecipient): string {
-  return (
-    recipient.customReferenceLabel ||
-    recipient.companyName ||
-    [recipient.firstName, recipient.lastName].filter(Boolean).join(" ") ||
-    "Beneficiary"
-  );
-}
-
-function recipientIsApproved(recipient: VertoRecipient): boolean {
-  return (
-    !recipient.isArchived && recipient.status?.toLowerCase() === "approved"
-  );
-}
-
-function purposeValue(purpose: VertoPurposeCode): string {
-  const value =
-    purpose.purposeId ??
-    purpose.id ??
-    (purpose.code && /^\d+$/.test(purpose.code) ? purpose.code : undefined);
-  return value === undefined || value === null ? "" : String(value);
-}
-
-function purposeLabel(purpose: VertoPurposeCode): string {
-  return (
-    purpose.name ||
-    purpose.purposeName ||
-    purpose.description ||
-    purpose.code ||
-    `Purpose ${purposeValue(purpose)}`
-  );
-}
-
-function responseItems<T>(value: unknown): T[] {
-  if (Array.isArray(value)) return value as T[];
-  if (!value || typeof value !== "object") return [];
-  const record = value as Record<string, unknown>;
-  if (Array.isArray(record.items)) return record.items as T[];
-  return responseItems<T>(record.data);
 }
 
 function amountIsValid(amount: string, currency: string): boolean {
@@ -204,12 +158,13 @@ function AddBeneficiaryDialog({
   open,
   onOpenChange,
   sourceWallet,
+  onAddBeneficiary,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sourceWallet: VertoWallet | undefined;
+  onAddBeneficiary: (beneficiary: LocalBeneficiary) => void;
 }) {
-  const createRecipient = useCreateRecipient();
   const [beneficiaryType, setBeneficiaryType] = useState<
     "company" | "individual" | "myOrganisation"
   >("company");
@@ -236,7 +191,7 @@ function AddBeneficiaryDialog({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!sourceWallet || !VERTO_CURRENCY_IDS[sourceWallet.currency]) {
+    if (!sourceWallet) {
       toast.error("Beneficiary setup is not available for this currency");
       return;
     }
@@ -280,64 +235,46 @@ function AddBeneficiaryDialog({
       return;
     }
 
-    const payload: VertoRecipientCreateInput = {
-      currencyId: VERTO_CURRENCY_IDS[sourceWallet.currency],
-      beneficiaryType,
-      paymentMode,
+    const accountName =
+      beneficiaryType === "company"
+        ? companyName.trim()
+        : beneficiaryType === "individual"
+          ? [firstName.trim(), lastName.trim()].filter(Boolean).join(" ")
+          : label.trim() || "My organisation";
+    onAddBeneficiary({
+      id: `BEN-${Date.now()}`,
+      accountName,
       accountNumber: accountNumber.trim(),
-      bankCode: bankCode.trim(),
       bankName: bankName.trim(),
-      bankAddress: { countryCode: bankCountry.trim().toUpperCase() },
-      ...(beneficiaryType === "company"
-        ? { companyName: companyName.trim() }
-        : {}),
-      ...(beneficiaryType === "individual"
-        ? { firstName: firstName.trim(), lastName: lastName.trim() }
-        : {}),
-      ...(beneficiaryType === "myOrganisation" ? { isSelfAccount: true } : {}),
-      ...(hasBeneficiaryAddress
-        ? {
-            beneficiaryAddress: {
-              countryCode: beneficiaryCountry.trim().toUpperCase(),
-              addressLine1: beneficiaryAddress.trim(),
-            },
-          }
-        : {}),
+      bankCode: bankCode.trim(),
+      currency: sourceWallet.currency,
+      country: beneficiaryCountry.trim() || bankCountry.trim(),
+      paymentMode,
+      status: "APPROVED",
       ...(label.trim() ? { customReferenceLabel: label.trim() } : {}),
-    };
-
-    createRecipient.mutate(payload, {
-      onSuccess: () => {
-        toast.success("Beneficiary submitted", {
-          description:
-            "It will appear as available for payout after bank approval.",
-        });
-        onOpenChange(false);
-      },
-      onError: error => {
-        toast.error("Could not add beneficiary", {
-          description: error.message,
-        });
-      },
     });
+    toast.success("Beneficiary added");
+    onOpenChange(false);
+    setCompanyName("");
+    setFirstName("");
+    setLastName("");
+    setAccountNumber("");
+    setBankCode("");
+    setBankName("");
+    setBeneficiaryAddress("");
+    setLabel("");
   };
 
   const mobileMoneyAvailable =
     sourceWallet?.currency === "KES" || sourceWallet?.currency === "TZS";
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={nextOpen =>
-        !createRecipient.isPending && onOpenChange(nextOpen)
-      }
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Add beneficiary</DialogTitle>
           <DialogDescription>
             Add an account for {sourceWallet?.currency ?? "this wallet"}.
-            Payouts are enabled after the bank approves it.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
@@ -522,23 +459,11 @@ function AddBeneficiaryDialog({
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              disabled={createRecipient.isPending}
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={
-                createRecipient.isPending ||
-                !sourceWallet ||
-                !VERTO_CURRENCY_IDS[sourceWallet.currency]
-              }
-            >
-              {createRecipient.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="mr-2 h-4 w-4" />
-              )}
+            <Button type="submit" disabled={!sourceWallet}>
+              <Plus className="mr-2 h-4 w-4" />
               Add beneficiary
             </Button>
           </DialogFooter>
@@ -552,13 +477,13 @@ export function WalletPaymentsPanel() {
   const searchParams = useSearchParams();
   const requestedWalletId = searchParams.get("walletId") ?? "";
   const walletsQuery = useWallets();
-  const recipientsQuery = useRecipients();
   const paymentsQuery = usePayments();
   const transfersQuery = useTransfers();
   const createPayment = useCreatePayment();
   const createTransfer = useCreateTransfer();
   const [destination, setDestination] = useState<Destination>("payout");
   const [sourceId, setSourceId] = useState("");
+  const [beneficiaries, setBeneficiaries] = useState<LocalBeneficiary[]>([]);
   const [recipientId, setRecipientId] = useState("");
   const [businessId, setBusinessId] = useState("");
   const [walletTargetMode, setWalletTargetMode] = useState<"wallet" | "verto">(
@@ -567,7 +492,7 @@ export function WalletPaymentsPanel() {
   const [walletTargetId, setWalletTargetId] = useState("");
   const [externalWalletId, setExternalWalletId] = useState("");
   const [amount, setAmount] = useState("");
-  const [purposeId, setPurposeId] = useState("");
+  const [purposeId, setPurposeId] = useState(PAYMENT_PURPOSES[0].code);
   const [reference, setReference] = useState("");
   const [paymentId, setPaymentId] = useState("");
   const [transferRef, setTransferRef] = useState("");
@@ -589,17 +514,8 @@ export function WalletPaymentsPanel() {
     [wallets]
   );
   const sourceWallet = sourceWallets.find(wallet => wallet.id === sourceId);
-  const recipients = useMemo(
-    () => responseItems<VertoRecipient>(recipientsQuery.data),
-    [recipientsQuery.data]
-  );
-  const approvedRecipients = recipients.filter(recipientIsApproved);
-  const pendingRecipients = recipients.filter(
-    recipient =>
-      !recipient.isArchived &&
-      recipient.status?.toLowerCase() === "pending" &&
-      sourceWallet &&
-      recipientCurrency(recipient) === sourceWallet.currency
+  const approvedRecipients = beneficiaries.filter(
+    beneficiary => beneficiary.status === "APPROVED"
   );
   const currencyRecipients = approvedRecipients.filter(
     recipient =>
@@ -616,23 +532,8 @@ export function WalletPaymentsPanel() {
   const selectedWalletTarget = walletTargets.find(
     wallet => String(wallet.verto_wallet_id) === walletTargetId
   );
-  const purposeType =
-    destination === "payout" &&
-    selectedRecipient?.paymentMode?.toUpperCase() === "INTERNATIONAL"
-      ? "GLOBAL"
-      : destination === "business"
-        ? "GLOBAL"
-        : "LOCAL";
-  const purposesQuery = usePurposeCodes(
-    destination === "wallet" ? "" : (sourceWallet?.currency ?? ""),
-    purposeType
-  );
-  const purposes = useMemo(
-    () => responseItems<VertoPurposeCode>(purposesQuery.data),
-    [purposesQuery.data]
-  );
-  const selectedPurpose = purposes.find(
-    purpose => purposeValue(purpose) === purposeId
+  const selectedPurpose = PAYMENT_PURPOSES.find(
+    purpose => purpose.code === purposeId
   );
   const destinationLabel =
     destination === "payout"
@@ -663,12 +564,37 @@ export function WalletPaymentsPanel() {
   }, [requestedWalletId, sourceId, sourceWallets]);
 
   useEffect(() => {
+    setBeneficiaries(getLocalBeneficiaries(sourceWallet?.company));
+    setRecipientId("");
+  }, [sourceWallet?.company]);
+
+  useEffect(() => {
     setRecipientId("");
     setBusinessId("");
     setWalletTargetId("");
     setExternalWalletId("");
-    setPurposeId("");
+    setPurposeId(destination === "wallet" ? "" : PAYMENT_PURPOSES[0].code);
   }, [destination, sourceId]);
+
+  useEffect(() => {
+    if (
+      currencyRecipients.length > 0 &&
+      !currencyRecipients.some(
+        recipient => String(recipient.id) === recipientId
+      )
+    ) {
+      setRecipientId(String(currencyRecipients[0].id));
+    }
+  }, [currencyRecipients, recipientId]);
+
+  const addBeneficiary = (beneficiary: LocalBeneficiary) => {
+    const updated = [beneficiary, ...beneficiaries];
+    setBeneficiaries(updated);
+    saveLocalBeneficiaries(sourceWallet?.company, updated);
+    setRecipientId(beneficiary.id);
+    setPaymentId("");
+    setTransferRef("");
+  };
 
   const recentOutgoing = useMemo<RecentOutgoing[]>(() => {
     const walletByLocalId = new Map(wallets.map(wallet => [wallet.id, wallet]));
@@ -679,14 +605,14 @@ export function WalletPaymentsPanel() {
           : undefined;
         const targetLabel =
           payment.payment_type === "WALLET_PAYOUT"
-            ? recipients.find(
+            ? beneficiaries.find(
                 recipient => String(recipient.id) === payment.target_account_id
               )
               ? recipientName(
-                  recipients.find(
+                  beneficiaries.find(
                     recipient =>
                       String(recipient.id) === payment.target_account_id
-                  ) as VertoRecipient
+                  ) as LocalBeneficiary
                 )
               : "Bank payout"
             : payment.payment_type === "WALLET_TO_BUSINESS"
@@ -725,7 +651,7 @@ export function WalletPaymentsPanel() {
       (left, right) =>
         new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
     );
-  }, [paymentsQuery.data, transfersQuery.data, wallets, recipients]);
+  }, [paymentsQuery.data, transfersQuery.data, wallets, beneficiaries]);
 
   const visibleOutgoing = recentOutgoing.filter(
     row =>
@@ -1050,44 +976,28 @@ export function WalletPaymentsPanel() {
                         <Plus className="mr-1 h-4 w-4" /> Add beneficiary
                       </Button>
                     </div>
-                    {recipientsQuery.isError ? (
-                      <SectionError
-                        message="We couldn't load beneficiaries."
-                        onRetry={() => void recipientsQuery.refetch()}
-                      />
-                    ) : (
-                      <Select
-                        value={recipientId}
-                        onValueChange={value => {
-                          setRecipientId(value);
-                          setPurposeId("");
-                          resetPaymentKey();
-                        }}
-                        disabled={!sourceWallet || recipientsQuery.isLoading}
-                      >
-                        <SelectTrigger id="payout-beneficiary">
-                          <SelectValue
-                            placeholder={
-                              recipientsQuery.isLoading
-                                ? "Loading beneficiaries…"
-                                : "Select approved beneficiary"
-                            }
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {currencyRecipients.map(recipient => (
-                            <SelectItem
-                              key={recipient.id}
-                              value={String(recipient.id)}
-                            >
-                              {recipientName(recipient)} —{" "}
-                              {recipient.bankName || "Bank account"} (
-                              {recipientCurrency(recipient)})
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
+                    <Select
+                      value={recipientId}
+                      onValueChange={value => {
+                        setRecipientId(value);
+                        resetPaymentKey();
+                      }}
+                      disabled={
+                        !sourceWallet || currencyRecipients.length === 0
+                      }
+                    >
+                      <SelectTrigger id="payout-beneficiary">
+                        <SelectValue placeholder="Select approved beneficiary" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {currencyRecipients.map(recipient => (
+                          <SelectItem key={recipient.id} value={recipient.id}>
+                            {recipientName(recipient)} — {recipient.bankName} (
+                            {recipientCurrency(recipient)})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     {selectedRecipient ? (
                       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-sm">
                         <div className="min-w-0">
@@ -1108,13 +1018,10 @@ export function WalletPaymentsPanel() {
                       </div>
                     ) : (
                       currencyRecipients.length === 0 &&
-                      !recipientsQuery.isLoading && (
+                      sourceWallet && (
                         <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                          {pendingRecipients.length
-                            ? "A beneficiary for this currency is awaiting bank approval."
-                            : approvedRecipients.length
-                              ? `No approved beneficiary matches ${sourceWallet?.currency ?? "the selected currency"}.`
-                              : "Add a beneficiary and wait for bank approval before making a payout."}
+                          Add a beneficiary for {sourceWallet.currency} to
+                          continue.
                         </p>
                       )
                     )}
@@ -1227,73 +1134,26 @@ export function WalletPaymentsPanel() {
 
                 {destination !== "wallet" && (
                   <div className="space-y-2 border-t border-slate-200 pt-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <Label htmlFor="payment-purpose">Payment purpose *</Label>
-                      {purposesQuery.isFetching && (
-                        <span className="text-xs text-slate-500">
-                          Loading purposes…
-                        </span>
-                      )}
-                    </div>
+                    <Label htmlFor="payment-purpose">Payment purpose *</Label>
                     <Select
                       value={purposeId}
                       onValueChange={value => {
                         setPurposeId(value);
                         resetPaymentKey();
                       }}
-                      disabled={!sourceWallet || purposes.length === 0}
+                      disabled={!sourceWallet}
                     >
                       <SelectTrigger id="payment-purpose">
                         <SelectValue placeholder="Select payment purpose" />
                       </SelectTrigger>
                       <SelectContent>
-                        {purposes.map((purpose, index) => {
-                          const value = purposeValue(purpose);
-                          return value ? (
-                            <SelectItem key={`${value}-${index}`} value={value}>
-                              {purposeLabel(purpose)}
-                            </SelectItem>
-                          ) : null;
-                        })}
+                        {PAYMENT_PURPOSES.map(purpose => (
+                          <SelectItem key={purpose.id} value={purpose.code}>
+                            {purpose.label} — {purpose.description}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
-                    {purposesQuery.isError && (
-                      <div
-                        role="alert"
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold text-red-800">
-                            Payment purposes could not be loaded.
-                          </p>
-                          <p className="break-words text-xs text-red-700">
-                            {purposesQuery.error instanceof Error
-                              ? purposesQuery.error.message
-                              : "The bank service did not return a purpose list."}
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="shrink-0 border-red-200 bg-white text-red-800 hover:bg-red-100"
-                          onClick={() => void purposesQuery.refetch()}
-                          disabled={purposesQuery.isFetching}
-                        >
-                          {purposesQuery.isFetching && (
-                            <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                          )}
-                          Retry
-                        </Button>
-                      </div>
-                    )}
-                    {purposesQuery.isSuccess && purposes.length === 0 && (
-                      <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                        UATB returned no purposes for {sourceWallet?.currency}{" "}
-                        {purposeType.toLowerCase()} payments. Refresh the list
-                        or check the payment corridor configuration.
-                      </p>
-                    )}
                   </div>
                 )}
 
@@ -1399,7 +1259,7 @@ export function WalletPaymentsPanel() {
                         <dt className="text-slate-500">Payment purpose</dt>
                         <dd className="max-w-[65%] truncate text-right font-medium text-slate-800">
                           {selectedPurpose
-                            ? purposeLabel(selectedPurpose)
+                            ? selectedPurpose.label
                             : "Select payment purpose"}
                         </dd>
                       </div>
@@ -1572,6 +1432,7 @@ export function WalletPaymentsPanel() {
         open={addBeneficiaryOpen}
         onOpenChange={setAddBeneficiaryOpen}
         sourceWallet={sourceWallet}
+        onAddBeneficiary={addBeneficiary}
       />
 
       <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
@@ -1627,7 +1488,7 @@ export function WalletPaymentsPanel() {
                 <div className="flex justify-between gap-4">
                   <dt className="text-slate-500">Payment purpose</dt>
                   <dd className="text-right font-medium text-slate-900">
-                    {selectedPurpose ? purposeLabel(selectedPurpose) : "—"}
+                    {selectedPurpose ? selectedPurpose.label : "—"}
                   </dd>
                 </div>
               )}
