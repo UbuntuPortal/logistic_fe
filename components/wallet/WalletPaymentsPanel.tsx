@@ -789,6 +789,11 @@ export function WalletPaymentsPanel() {
 
   const submitting = createPayment.isPending || createTransfer.isPending;
   const sourceAmount = Number(sourceWallet?.available_balance ?? 0);
+  const amountExceedsBalance =
+    Boolean(sourceWallet) &&
+    amount.trim() !== "" &&
+    Number.isFinite(Number(amount)) &&
+    Number(amount) > sourceAmount;
   const currencyOptions = [
     ...new Set(recentOutgoing.map(row => row.currency).filter(Boolean)),
   ];
@@ -1191,6 +1196,7 @@ export function WalletPaymentsPanel() {
                     id="payment-amount"
                     inputMode="decimal"
                     value={amount}
+                    aria-invalid={amountExceedsBalance}
                     onChange={event => {
                       setAmount(event.target.value);
                       resetPaymentKey();
@@ -1198,6 +1204,18 @@ export function WalletPaymentsPanel() {
                     placeholder="0.00"
                     required
                   />
+                  {amountExceedsBalance && sourceWallet && (
+                    <p
+                      className="text-sm font-medium text-red-600"
+                      role="alert"
+                    >
+                      Amount exceeds available wallet balance of{" "}
+                      {formatMoney(
+                        String(sourceWallet.available_balance ?? 0),
+                        sourceWallet.currency
+                      )}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
