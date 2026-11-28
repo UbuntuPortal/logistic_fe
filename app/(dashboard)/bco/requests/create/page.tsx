@@ -3,6 +3,14 @@
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -140,6 +148,115 @@ export default function NewRequestPage() {
   // Track if user chose manual input
   const [forceManualFlow, setForceManualFlow] = useState(false);
 
+  // Templates (localStorage-backed)
+  type BcoRequestTemplate = {
+    id: string;
+    name: string;
+    createdAt: string;
+    requestInfo: RequestInfo;
+    primaryCommodity: Commodity;
+    shippingInfo: ShippingInfo;
+    serviceInfo: ServiceInfo;
+  };
+
+  const [templates, setTemplates] = useState<BcoRequestTemplate[]>([]);
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [templateSearch, setTemplateSearch] = useState("");
+  const [newTemplateName, setNewTemplateName] = useState("");
+
+  const loadTemplates = () => {
+    try {
+      const raw = localStorage.getItem("bcoRequestTemplates");
+      if (raw) {
+        setTemplates(JSON.parse(raw));
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveTemplates = (items: BcoRequestTemplate[]) => {
+    setTemplates(items);
+    try {
+      localStorage.setItem("bcoRequestTemplates", JSON.stringify(items));
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    loadTemplates();
+  }, []);
+
+  const saveCurrentAsTemplate = () => {
+    const name = newTemplateName.trim();
+    if (!name) {
+      toast.error("Please provide a template name");
+      return;
+    }
+    const primaryCommodity = commodities[0] || {
+      id: "commodity-1",
+      type: "",
+      weight: "",
+      value: "",
+      description: "",
+    };
+    const tpl: BcoRequestTemplate = {
+      id: crypto.randomUUID(),
+      name,
+      createdAt: new Date().toISOString(),
+      requestInfo: { ...requestInfo },
+      primaryCommodity: { ...primaryCommodity },
+      shippingInfo: { ...shippingInfo },
+      serviceInfo: { ...serviceInfo },
+    };
+    const updated = [tpl, ...templates];
+    saveTemplates(updated);
+    toast.success("Template saved");
+    setNewTemplateName("");
+  };
+
+  const deleteTemplate = (id: string) => {
+    const updated = templates.filter(t => t.id !== id);
+    saveTemplates(updated);
+    toast.success("Template deleted");
+  };
+
+  const applyTemplate = (tpl: BcoRequestTemplate) => {
+    // Apply Request Info
+    setRequestInfo({ ...tpl.requestInfo });
+
+    // Apply primary commodity into first slot
+    setCommodities(prev => {
+      const next = [...prev];
+      const primary = { ...tpl.primaryCommodity };
+      if (next.length === 0) {
+        next.push({ ...primary, id: "commodity-1" });
+      } else {
+        next[0] = { ...primary, id: next[0].id || "commodity-1" };
+      }
+      return next;
+    });
+
+    // Shipping info
+    setShippingInfo({
+      ...tpl.shippingInfo,
+      // Container numbers often vary; keep as is from template
+    });
+
+    // Service info
+    setServiceInfo({ ...tpl.serviceInfo });
+
+    // Switch to manual flow if starting from upload step
+    if (currentStep === 0) {
+      setForceManualFlow(true);
+      setCurrentStep(1);
+    }
+
+    setTemplateDialogOpen(false);
+    toast.success("Template applied");
+  };
+
   // Determine which step configuration to use
   const getStepConfig = () => {
     // If no files uploaded and not in manual flow, show only initial step
@@ -187,7 +304,11 @@ export default function NewRequestPage() {
 
   // Sync flow state with context
   useEffect(() => {
-    setHasUploadedFiles(hasUploadedDocuments());
+    const uploaded =
+      selectedFiles.credentialInvoice !== null ||
+      selectedFiles.packingList !== null ||
+      selectedFiles.billOfLading !== null;
+    setHasUploadedFiles(uploaded);
   }, [selectedFiles, setHasUploadedFiles]);
 
   useEffect(() => {
@@ -196,7 +317,11 @@ export default function NewRequestPage() {
 
   // Reset manual flow when no files are present
   useEffect(() => {
-    if (!hasUploadedDocuments()) {
+    const uploaded =
+      selectedFiles.credentialInvoice !== null ||
+      selectedFiles.packingList !== null ||
+      selectedFiles.billOfLading !== null;
+    if (!uploaded) {
       setForceManualFlow(false);
     }
   }, [selectedFiles]);
@@ -375,6 +500,91 @@ export default function NewRequestPage() {
           getStepConfig()[getCurrentStepDisplay() - 1]?.description || ""
         }
       />
+
+      {/* Templates Toolbar */}
+      <div className="flex flex-col items-stretch justify-between gap-2 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-2">
+          <Dialog
+            open={templateDialogOpen}
+            onOpenChange={setTemplateDialogOpen}
+          >
+            <DialogTrigger asChild>
+              <Button variant="outline">Start from template</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Use a saved template</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-3">
+                <Input
+                  placeholder="Search templates by name, origin, destination, shipper"
+                  value={templateSearch}
+                  onChange={e => setTemplateSearch(e.target.value)}
+                />
+                <div className="max-h-80 overflow-y-auto rounded-md border">
+                  {templates
+                    .filter(tpl => {
+                      const q = templateSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      const r = tpl.requestInfo;
+                      return (
+                        tpl.name.toLowerCase().includes(q) ||
+                        r.shipper.toLowerCase().includes(q) ||
+                        r.origin_port.toLowerCase().includes(q) ||
+                        r.destination_port.toLowerCase().includes(q)
+                      );
+                    })
+                    .map(tpl => (
+                      <div
+                        key={tpl.id}
+                        className="flex items-center justify-between gap-3 border-b px-4 py-3"
+                      >
+                        <button
+                          onClick={() => applyTemplate(tpl)}
+                          className="min-w-0 flex-1 text-left hover:underline"
+                        >
+                          <div className="truncate font-medium">{tpl.name}</div>
+                          <div className="truncate text-sm text-muted-foreground">
+                            {tpl.requestInfo.origin_port} →{" "}
+                            {tpl.requestInfo.destination_port} •{" "}
+                            {tpl.requestInfo.shipment_type} •{" "}
+                            {tpl.requestInfo.shipment_mode}
+                          </div>
+                        </button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteTemplate(tpl.id)}
+                          className="text-red-600"
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    ))}
+                  {templates.length === 0 && (
+                    <div className="p-4 text-center text-sm text-muted-foreground">
+                      No templates yet. Use &quot;Save template&quot; to create
+                      one.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Input
+            placeholder="Template name"
+            value={newTemplateName}
+            onChange={e => setNewTemplateName(e.target.value)}
+            className="w-56"
+          />
+          <Button variant="secondary" onClick={saveCurrentAsTemplate}>
+            Save template
+          </Button>
+        </div>
+      </div>
 
       {/* Step Content */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
