@@ -84,6 +84,8 @@ the proxy. Neither route hydrates the store. Tests:
 ## Phase 5 — Blocked until the backend provides it
 
 - **User administration:** no list/invite/role-change/deactivate/reset API.
+  `/admin/users` is in the menu as an honest "coming soon" page (the prototype's
+  seeded user table and local "invite" are not ported).
   `PATCH /auth/users/{id}/approve/` is broken (it uses the removed
   `registration_step` field). Don't wire it.
 - **Carrier invitations / account linking:** not supported. Registry records
@@ -96,18 +98,18 @@ the proxy. Neither route hydrates the store. Tests:
 
 ## Open contract items (confirm with the backend owner)
 
-| Item                        | What the FE assumes                                                                                                              | Where to change                                            |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Schedule decision body      | `{ status: "approved"\|"rejected"\|"published", reason? }`                                                                       | `scheduleDecisionBody` in `lib/logistics/admin/queries.ts` |
-| Password reset confirm body | `{ uid, token, new_password, confirm_password }`                                                                                 | `RESET_CONFIRM_FIELDS` in `lib/auth/passwordReset.ts`      |
-| Reset email link            | `/reset-password?uid=…&token=…` (also `uidb64`)                                                                                  | `app/(auth)/reset-password/page.tsx`                       |
-| Admin metrics fields        | only `total_bookings`, `active_carriers`, `pending_review`, `revenue_month`                                                      | `AdminOverview.tsx`, `AdminMetrics` in contracts           |
-| Rate "published" filter     | Published tab = `?status=approved` filtered on `published`                                                                       | `AdminRates.tsx`                                           |
-| Carrier soft-delete flag    | `is_active` (absent = active)                                                                                                    | `Carrier` in contracts, `AdminCarriers.tsx`                |
-| Admin schedule create       | sends `carrier` with the vessel id                                                                                               | `useCreateAdminSchedule`                                   |
-| Carrier submission outcome  | optional `success`, `route`, `carrier_reference`/`carrier_ref`, `needs_setup`, `error`; a plain booking reply counts as recorded | `submissionOutcome` in `lib/logistics/admin/bookings.ts`   |
-| Audit log filter names      | `?q=` (and `?action=`) on `/logistics/audit-logs/`                                                                               | `auditQuery` in `lib/logistics/admin/records.ts`           |
-| Token refresh               | none; expiry ends the session                                                                                                    | `lib/auth/session.ts`                                      |
+| Item                        | What the FE assumes                                                                                                                                                                                                                                                       | Where to change                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Schedule decision body      | `{ status: "approved"\|"rejected"\|"published", reason? }`                                                                                                                                                                                                                | `scheduleDecisionBody` in `lib/logistics/admin/queries.ts` |
+| Password reset confirm body | `{ uid, token, new_password, confirm_password }`: body ✅ matches `ResetPasswordSerializer` in `ubuntu_portal-backend`; that code posts to `/auth/reset-password/` (request: `/auth/forgot-password/`) while the guide says `/auth/password-reset/…`, so confirm the path | `RESET_CONFIRM_FIELDS` in `lib/auth/passwordReset.ts`      |
+| Reset email link            | `/reset-password?uid=…&token=…` (also `uidb64`): ✅ matches `ForgotPasswordView` in `ubuntu_portal-backend`
+| Admin metrics fields        | only `total_bookings`, `active_carriers`, `pending_review`, `revenue_month`                                                                                                                                                                                               | `AdminOverview.tsx`, `AdminMetrics` in contracts           |
+| Rate "published" filter     | Published tab = `?status=approved` filtered on `published`                                                                                                                                                                                                                | `AdminRates.tsx`                                           |
+| Carrier soft-delete flag    | `is_active` (absent = active)                                                                                                                                                                                                                                             | `Carrier` in contracts, `AdminCarriers.tsx`                |
+| Admin schedule create       | sends `carrier` with the vessel id                                                                                                                                                                                                                                        | `useCreateAdminSchedule`                                   |
+| Carrier submission outcome  | optional `success`, `route`, `carrier_reference`/`carrier_ref`, `needs_setup`, `error`; a plain booking reply counts as recorded                                                                                                                                          | `submissionOutcome` in `lib/logistics/admin/bookings.ts`   |
+| Audit log filter names      | `?q=` (and `?action=`) on `/logistics/audit-logs/`                                                                                                                                                                                                                        | `auditQuery` in `lib/logistics/admin/records.ts`           |
+| Token refresh               | none; expiry ends the session                                                                                                                                                                                                                                             | `lib/auth/session.ts`                                      |
 
 ## Backend findings (rechecked 2026-11-21)
 
