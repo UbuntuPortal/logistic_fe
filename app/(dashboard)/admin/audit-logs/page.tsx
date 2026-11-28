@@ -1,8 +1,7 @@
 "use client";
 import AdminAuditLogs from "@/components/logistics/admin/AdminAuditLogs";
-import { useLogisticsHydrate } from "@/lib/logistics/useLogisticsHydrate";
 
+// Server-backed: the trail is loaded from the platform; no store hydration.
 export default function Page() {
-  useLogisticsHydrate({ auditLogs: true });
   return <AdminAuditLogs />;
 }
