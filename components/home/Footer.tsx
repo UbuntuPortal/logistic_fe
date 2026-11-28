@@ -15,30 +15,30 @@ import { PATH_COMING_SOON } from "@/constants/routes";
 
 export default function Footer() {
   const services = [
-    { name: "Container Shipping", href: PATH_COMING_SOON },
-    { name: "Warehousing Solutions", href: PATH_COMING_SOON },
-    { name: "Freight Transport", href: PATH_COMING_SOON },
-    { name: "Route Optimization", href: PATH_COMING_SOON },
-    { name: "Supply Chain Management", href: PATH_COMING_SOON },
-    { name: "Customs Clearance", href: PATH_COMING_SOON },
+    { name: "Container Shipping", href: "https://ubuntuafrica.tech" },
+    // { name: "Warehousing Solutions", href: PATH_COMING_SOON },
+    // { name: "Freight Transport", href: PATH_COMING_SOON },
+    // { name: "Route Optimization", href: PATH_COMING_SOON },
+    // { name: "Supply Chain Management", href: PATH_COMING_SOON },
+    // { name: "Customs Clearance", href: PATH_COMING_SOON },
   ];
 
   const company = [
-    { name: "About Us", href: PATH_COMING_SOON },
-    { name: "Our Platform", href: PATH_COMING_SOON },
-    { name: "Leadership Team", href: PATH_COMING_SOON },
-    { name: "Careers", href: PATH_COMING_SOON },
-    { name: "News & Insights", href: PATH_COMING_SOON },
-    { name: "Contact Us", href: PATH_COMING_SOON },
+    { name: "About Us", href: "https://ubuntuafrica.tech" },
+    // { name: "Our Platform", href: PATH_COMING_SOON },
+    // { name: "Leadership Team", href: PATH_COMING_SOON },
+    // { name: "Careers", href: PATH_COMING_SOON },
+    // { name: "News & Insights", href: PATH_COMING_SOON },
+    // { name: "Contact Us", href: PATH_COMING_SOON },
   ];
 
   const support = [
-    { name: "Help Center", href: PATH_COMING_SOON },
-    { name: "Track Shipment", href: PATH_COMING_SOON },
-    { name: "Customer Portal", href: PATH_COMING_SOON },
-    { name: "Documentation", href: PATH_COMING_SOON },
-    { name: "API Reference", href: PATH_COMING_SOON },
-    { name: "System Status", href: PATH_COMING_SOON },
+    { name: "Help Center", href: "https://ubuntuafrica.tech" },
+    // { name: "Track Shipment", href: PATH_COMING_SOON },
+    // { name: "Customer Portal", href: PATH_COMING_SOON },
+    // { name: "Documentation", href: PATH_COMING_SOON },
+    // { name: "API Reference", href: PATH_COMING_SOON },
+    // { name: "System Status", href: PATH_COMING_SOON },
   ];
 
   const locations = [
@@ -254,25 +254,25 @@ export default function Footer() {
             </div>
             <div className="flex flex-wrap justify-center gap-6 text-sm">
               <Link
-                href={PATH_COMING_SOON}
+                href={"https://ubuntuafrica.tech"}
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Privacy Policy
               </Link>
               <Link
-                href={PATH_COMING_SOON}
+                href={"https://ubuntuafrica.tech"}
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Terms of Service
               </Link>
               <Link
-                href={PATH_COMING_SOON}
+                href={"https://ubuntuafrica.tech"}
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Cookie Policy
               </Link>
               <Link
-                href={PATH_COMING_SOON}
+                href={"https://ubuntuafrica.tech"}
                 className="text-white transition-colors hover:text-primary-600"
               >
                 Security
