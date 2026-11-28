@@ -40,6 +40,7 @@ export default function Contact() {
     try {
       console.log("Form Data Submitted:");
     } catch (error) {
+      console.error("Error submitting form:", error);
     } finally {
       setFormData({
         name: "",
