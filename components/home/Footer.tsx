@@ -118,7 +118,9 @@ export default function Footer() {
                 </div>
                 <div>
                   <div className="text-gray-50">24/7 Support</div>
-                  <div className="font-semibold text-white">+252 615058810</div>
+                  <div className="font-semibold text-white">
+                    +250 791 834 736
+                  </div>
                 </div>
               </div>
 
