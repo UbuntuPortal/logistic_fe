@@ -93,7 +93,7 @@ export default function Header() {
             </Link>
 
             {/* Services Dropdown */}
-            <DropdownMenu>
+            {/* <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center space-x-1 text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50">
                 <span>Services</span>
                 <ChevronDown className="h-4 w-4" />
@@ -146,10 +146,10 @@ export default function Header() {
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               Platform
-            </Link>
+            </Link> */}
 
             <Link
-              href="/"
+              href="https://ubuntuafrica.tech"
               className="text-sm font-medium text-white transition-colors duration-200 hover:text-primary-50"
             >
               About
@@ -214,33 +214,8 @@ export default function Header() {
                       Home
                     </Link>
 
-                    <div className="py-2">
-                      <div className="mb-3 font-semibold text-gray-900">
-                        Services
-                      </div>
-                      <div className="space-y-1 pl-4">
-                        {services.map(service => (
-                          <Link
-                            key={service.name}
-                            href={service.href}
-                            className="flex items-center space-x-3 py-2 text-gray-600 transition-colors hover:text-primary-50"
-                          >
-                            <service.icon className="h-4 w-4" />
-                            <span className="text-sm">{service.name}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
                     <Link
-                      href="/"
-                      className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
-                    >
-                      Platform
-                    </Link>
-
-                    <Link
-                      href="/"
+                      href="https://ubuntuafrica.tech"
                       className="block py-3 font-medium text-white transition-colors hover:text-primary-50"
                     >
                       About
@@ -256,12 +231,12 @@ export default function Header() {
 
                   {/* CTA Buttons */}
                   <div className="space-y-3 border-t pt-4">
-                    <Button
+                    {/* <Button
                       variant="outline"
                       className="w-full border-gray-300 text-white hover:border-primary-600 hover:text-primary-50"
                     >
                       Track Shipment
-                    </Button>
+                    </Button> */}
                     <Link href="/register">
                       <Button className="w-full bg-primary-600 font-semibold text-white hover:bg-primary-700">
                         Get Started
