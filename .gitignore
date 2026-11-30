@@ -31,7 +31,6 @@ yarn-error.log*
 
 # local env files
 .env*.local
-.env
 
 # vercel
 .vercel
@@ -50,9 +49,9 @@ next-env.d.ts
 # package-lock
 *-lock*
 
-.vscode/settings.json
 AGENTS.md
 Users/ACE/Users/ACE/.local/share/extended-memory-mcp/memory.db
 temp_auto_push.bat
 temp_interactive_push.bat
 branch_structure.json
+config.bat
