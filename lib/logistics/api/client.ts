@@ -10,6 +10,7 @@
 //     SampleDataBanner can explain why.
 
 import { getSession, signOut } from "next-auth/react";
+import { clearFintechSession } from "@/lib/fintech/store";
 import type { ApiErrorBody } from "./contracts";
 
 const LOGISTICS_API = `${process.env.NEXT_PUBLIC_LOGISTICS_BACKEND_API_URL}/api`;
@@ -67,6 +68,8 @@ let signingOut = false;
 export function handleUnauthorized() {
   if (signingOut || typeof window === "undefined") return;
   signingOut = true;
+  // A logistics session ending also ends the wallet session it carried.
+  clearFintechSession();
   const back = window.location.pathname + window.location.search;
   void signOut({
     callbackUrl: `/login?callbackUrl=${encodeURIComponent(back)}`,
