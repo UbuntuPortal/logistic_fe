@@ -128,13 +128,28 @@ describe("login", () => {
     );
   });
 
-  it("does not log the login response (it contains tokens)", async () => {
+  it("logs the login response without exposing tokens", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
-    await signInAs({ carrier_id: "carrier-msc" });
-    const logged = log.mock.calls.flat().map(String).join(" ");
-    expect(logged).not.toContain("ACCESS");
-    expect(logged).not.toContain("REFRESH");
-    log.mockRestore();
+    try {
+      await signInAs({ carrier_id: "carrier-msc" });
+
+      const loggedResponse = log.mock.calls.find(
+        ([label]) => label === "[auth/login] Response:"
+      )?.[1];
+      expect(JSON.parse(String(loggedResponse))).toEqual({
+        status: 200,
+        data: {
+          ...loginBody({ carrier_id: "carrier-msc" }),
+          access: "[REDACTED]",
+          refresh: "[REDACTED]",
+        },
+      });
+      const logged = JSON.stringify(log.mock.calls);
+      expect(logged).not.toContain("ACCESS");
+      expect(logged).not.toContain("REFRESH");
+    } finally {
+      log.mockRestore();
+    }
   });
 });
 

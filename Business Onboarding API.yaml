@@ -1,0 +1,3064 @@
+openapi: 3.0.3
+info:
+  title: Business Onboarding API
+  version: 1.0.0
+  description: Backend API for the business onboarding flow.
+paths:
+  /api/v1/:
+    get:
+      operationId: v1_retrieve
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIRoot'
+          description: ''
+  /api/v1/admin/verto/document-types/:
+    get:
+      operationId: v1_admin_verto_document_types_list
+      description: |-
+        Create and list Verto document type reference data.
+
+        Listing is available to any authenticated user (ordinary users need the
+        catalogue while completing onboarding), while creating stays restricted
+        to staff/admin users.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VertoDocumentType'
+          description: ''
+    post:
+      operationId: v1_admin_verto_document_types_create
+      description: |-
+        Create and list Verto document type reference data.
+
+        Listing is available to any authenticated user (ordinary users need the
+        catalogue while completing onboarding), while creating stays restricted
+        to staff/admin users.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoDocumentType'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoDocumentType'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoDocumentType'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoDocumentType'
+          description: ''
+  /api/v1/auth/confirm-password-reset:
+    post:
+      operationId: v1_auth_confirm_password_reset_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResetConfirmResponse'
+          description: ''
+  /api/v1/auth/login:
+    post:
+      operationId: v1_auth_login_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                SuccessfulResponseExample:
+                  value:
+                    user:
+                      id: 00000000-0000-0000-0000-000000000000
+                      full_name: Jane Doe
+                      email: jane@example.com
+                      roles: []
+                      is_email_verified: true
+                      registration_source: LOGISTICS
+                    tokens:
+                      refresh: refresh-token
+                      access: access-token
+                    access: access-token
+                    refresh: refresh-token
+                  summary: Successful response example
+          description: ''
+  /api/v1/auth/me:
+    get:
+      operationId: v1_auth_me_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/register:
+    post:
+      operationId: v1_auth_register_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Stable key used by the Logistics service, e.g. 'logistics-register-<logistics_user_id>'.
+          A retry with the same key returns the same account.
+      - in: header
+        name: X-API-Key
+        schema:
+          type: string
+        description: Shared server-to-server key (alternative to the HMAC signature).
+      - in: header
+        name: X-UB-Client
+        schema:
+          type: string
+        description: Caller identifier used with the HMAC signature.
+      - in: header
+        name: X-UB-Signature
+        schema:
+          type: string
+        description: hex HMAC-SHA256 of '<X-UB-Timestamp>.<raw request body>' using
+          the shared secret.
+      - in: header
+        name: X-UB-Timestamp
+        schema:
+          type: string
+        description: Unix timestamp (seconds) covered by the signature.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Registration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Registration'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+              examples:
+                SuccessfulResponseExample:
+                  value:
+                    user:
+                      id: 00000000-0000-0000-0000-000000000000
+                      full_name: Jane Doe
+                      email: jane@example.com
+                      roles: []
+                      is_email_verified: true
+                      registration_source: LOGISTICS
+                    tokens:
+                      refresh: refresh-token
+                      access: access-token
+                    access: access-token
+                    refresh: refresh-token
+                  summary: Successful response example
+          description: ''
+  /api/v1/auth/reset-password:
+    post:
+      operationId: v1_auth_reset_password_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResetResponse'
+          description: ''
+  /api/v1/auth/roles:
+    get:
+      operationId: v1_auth_roles_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RolesResponse'
+          description: ''
+  /api/v1/auth/token/refresh:
+    post:
+      operationId: v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+            examples:
+              RefreshRequestExample:
+                value:
+                  refresh: refresh-token
+                summary: Refresh request example
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefreshResponse'
+          description: ''
+  /api/v1/auth/verify-email:
+    get:
+      operationId: v1_auth_verify_email_retrieve
+      parameters:
+      - in: query
+        name: token
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: uid
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyEmailResponse'
+          description: ''
+  /api/v1/company:
+    get:
+      operationId: v1_company_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+              examples:
+                CompanyProfileResponse:
+                  value:
+                    id: 1
+                    legal_company_name: Acme Ltd
+                    contact_email: contact@acme.com
+                    contact_person: Jane Doe
+                    industry: Fintech
+                    categoryId: 550e8400-e29b-41d4-a716-446655440000
+                    category:
+                      id: 550e8400-e29b-41d4-a716-446655440000
+                      name: Technology & Telecom
+                    registration_number: REG-001
+                    company_address: 123 Business Street
+                    business_description: Payments and onboarding services
+                    created_at: '2026-08-03T14:00:00Z'
+                    updated_at: '2026-08-03T14:00:00Z'
+                  summary: Company profile response
+          description: ''
+    post:
+      operationId: v1_company_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Company'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Company'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Company'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+          description: ''
+    put:
+      operationId: v1_company_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Company'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Company'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Company'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: v1_health_retrieve
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheck'
+          description: ''
+  /api/v1/industries/:
+    get:
+      operationId: v1_industries_retrieve
+      description: Return every industry category the user can select when creating
+        a company.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IndustryListResponse'
+              examples:
+                IndustryCategoriesResponse:
+                  value:
+                    status: success
+                    message: Industries retrieved successfully
+                    data:
+                    - id: 550e8400-e29b-41d4-a716-446655440000
+                      name: Agriculture
+                    - id: 6ba7b810-9dad-11d1-80b4-00c04fd430c8
+                      name: Technology & Telecom
+                  summary: Industry categories response
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/industries/{category_id}/subcategories/:
+    get:
+      operationId: v1_industries_subcategories_retrieve
+      description: Return the subcategories that belong to a single industry category.
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubcategoryListResponse'
+              examples:
+                SubcategoriesResponse:
+                  value:
+                    status: success
+                    message: Subcategories retrieved successfully
+                    data:
+                    - id: sub-uuid
+                      name: Agriculture Farming services
+                      categoryId: 550e8400-e29b-41d4-a716-446655440000
+                  summary: Subcategories response
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/kyb/:
+    get:
+      operationId: v1_kyb_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KYBDocument'
+          description: ''
+    post:
+      operationId: v1_kyb_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KYBDocument'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KYBDocument'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KYBDocument'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KYBDocument'
+          description: ''
+  /api/v1/kyb/{id}:
+    delete:
+      operationId: v1_kyb_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/kyb/upload:
+    get:
+      operationId: v1_kyb_upload_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KYBDocument'
+          description: ''
+    post:
+      operationId: v1_kyb_upload_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KYBDocument'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KYBDocument'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KYBDocument'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KYBDocument'
+          description: ''
+  /api/v1/onboarding/status:
+    get:
+      operationId: v1_onboarding_status_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingStatus'
+              examples:
+                StatusExample:
+                  value:
+                    current_step: review
+                    company_completed: true
+                    documents_completed: true
+                    submitted: false
+                    submitted_at: null
+                  summary: Status example
+          description: ''
+  /api/v1/onboarding/submit:
+    post:
+      operationId: v1_onboarding_submit_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingSubmit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OnboardingSubmit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OnboardingSubmit'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingSubmit'
+              examples:
+                SubmissionResponseExample:
+                  value:
+                    message: Onboarding submitted successfully.
+                    current_step: submitted
+                    submitted: true
+                    submitted_at: '2026-08-03T14:00:00Z'
+                  summary: Submission response example
+          description: ''
+  /api/v1/payment/verto/payments/:
+    get:
+      operationId: v1_payment_verto_payments_list
+      description: |-
+        Returns all payment requests created so far for the requesting
+        user's company.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VertoPayment'
+          description: ''
+  /api/v1/payment/verto/payments/create/:
+    post:
+      operationId: v1_payment_verto_payments_create_create
+      description: |-
+        Create a payment request
+        POST https://api-payment-sandbox.vertofx.com/payments/create
+
+        Supports WALLET_PAYOUT, WALLET_TO_BUSINESS and TRANSFER_WITHIN_WALLETS.
+        The body is validated by a serializer chosen from "paymentType".
+
+        Idempotency: the client should generate "paymentId" (a UUID) once per
+        payment attempt and reuse it on retries. Verto rejects duplicates on
+        that field, and a retry here returns the payment already created.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoPaymentCreateDoc'
+            examples:
+              WalletPayout:
+                value:
+                  paymentType: WALLET_PAYOUT
+                  paymentId: 3f1c2d1e-9a4b-4c1a-8f10-6a2b7c9d0e11
+                  sourceWalletId: '80739'
+                  sourceAmount: 5000.0
+                  targetAccountId: <approved beneficiary account id>
+                  purposeId: <purpose code>
+                summary: Wallet payout
+              WalletToBusiness:
+                value:
+                  paymentType: WALLET_TO_BUSINESS
+                  paymentId: 7b9e4a52-1d0c-4f8e-9b36-2c5d8e1a4f70
+                  sourceWalletId: '80739'
+                  sourceAmount: 100.0
+                  targetCompanyId: <recipient id, digits only>
+                  purposeId: <purpose code>
+                summary: Wallet to business
+              TransferWithinWallets:
+                value:
+                  paymentType: TRANSFER_WITHIN_WALLETS
+                  paymentId: c2a8f6d0-5e3b-4a97-8d14-9b0f7e2c1a65
+                  sourceWalletId: '80739'
+                  targetWalletId: <your other wallet's verto id>
+                  sourceAmount: 50.0
+                summary: Transfer within wallets
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoPaymentCreateDoc'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoPaymentCreateDoc'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoPayment'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoPayment'
+          description: ''
+  /api/v1/payment/verto/transfers/:
+    get:
+      operationId: v1_payment_verto_transfers_list
+      description: |-
+        Returns all wallet transfers created so far for the requesting
+        user's company.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VertoWalletTransfer'
+          description: ''
+  /api/v1/payment/verto/transfers/create/:
+    post:
+      operationId: v1_payment_verto_transfers_create_create
+      description: |-
+        Initiate a transfer to another wallet or business
+        POST https://api-payment-sandbox.vertofx.com/transfer
+
+        Moves funds between the company's own wallets, or to another
+        Verto customer's wallet via VPay. Funds reflect instantly unless
+        held for compliance review.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoWalletTransferCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoWalletTransferCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoWalletTransferCreateInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoWalletTransfer'
+          description: ''
+  /api/v1/verto/onboarding/company-address/:
+    post:
+      operationId: v1_verto_onboarding_company_address_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoCompanyAddresses'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoCompanyAddresses'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoCompanyAddresses'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VertoCompanyAddress'
+          description: ''
+  /api/v1/verto/onboarding/company-info/:
+    post:
+      operationId: v1_verto_onboarding_company_info_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoCompanyInfo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoCompanyInfo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoCompanyInfo'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoCompanyInfo'
+          description: ''
+  /api/v1/verto/onboarding/company-shareholders/:
+    post:
+      operationId: v1_verto_onboarding_company_shareholders_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoShareholders'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoShareholders'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoShareholders'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VertoCompanyShareholder'
+          description: ''
+  /api/v1/verto/onboarding/sub-account/:
+    post:
+      operationId: v1_verto_onboarding_sub_account_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoSubAccount'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoSubAccount'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoSubAccount'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoSubAccount'
+          description: ''
+  /api/v1/verto/verto-status/:
+    get:
+      operationId: v1_verto_verto_status_retrieve
+      description: |-
+        Called by the frontend when the dashboard loads. Syncs the company's
+        Verto status, sends the T&C email once, creates the default wallet(s)
+        once, and returns what the user should see next.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoOnboardingStatus'
+          description: ''
+  /api/v1/verto/verto/onboarding/documents/:
+    post:
+      operationId: v1_verto_verto_onboarding_documents_create
+      description: |-
+        Steps 6a + 6b combined: generates a pre-signed upload link from
+        Verto, then immediately uploads the file bytes to that link.
+        The raw file itself is never stored locally — only file_name
+        and the returned Verto key are persisted.
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 'Supported formats: PDF, PNG, JPG, JPEG'
+                document_type_id:
+                  type: string
+                country:
+                  type: string
+              required:
+              - file
+              - document_type_id
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoCompanyDocument'
+          description: ''
+  /api/v1/verto/verto/onboarding/documents/attach/:
+    post:
+      operationId: v1_verto_verto_onboarding_documents_attach_create
+      description: |-
+        Step 7: attaches previously uploaded (but not yet attached)
+        documents to the company via Verto's onboarding-data endpoint.
+        Verto allows a maximum of 5 entries per call.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoCompanyDocumentAttachInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoCompanyDocumentAttachInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoCompanyDocumentAttachInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoCompanyDocument'
+          description: ''
+  /api/v1/verto/verto/onboarding/risk-assessment/:
+    get:
+      operationId: v1_verto_verto_onboarding_risk_assessment_retrieve
+      description: |-
+        Returns the company's existing risk assessment + answers,
+        if one has already been started/submitted.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: v1_verto_verto_onboarding_risk_assessment_create
+      description: |-
+        Accepts the user's answers, validates them against the locally
+        stored questions/options, submits to Verto, then persists
+        locally only after Verto confirms success.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoRiskAssessmentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoRiskAssessmentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoRiskAssessmentInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoRiskAssessment'
+          description: ''
+  /api/v1/verto/verto/onboarding/risk-assessment/questions/:
+    get:
+      operationId: v1_verto_verto_onboarding_risk_assessment_questions_list
+      description: |-
+        Returns the active set of risk assessment questions so the
+        frontend can render the form (question text, type, options).
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VertoRiskQuestion'
+          description: ''
+  /api/v1/verto/verto/onboarding/send-tnc-email/:
+    post:
+      operationId: v1_verto_verto_onboarding_send_tnc_email_create
+      description: |-
+        Triggers Verto's Terms & Conditions acceptance email to the
+        nominated director of a PARTNER_REFERRED sub-account.
+
+        POST https://api-company-sandbox.vertofx.com/sub-accounts/{subCompanyId}/tnc/send-email
+        (production: https://api-company-beta.vertofx.com/...)
+
+        Prerequisites (per Verto):
+        - companyStatus must be APPROVED
+        - at least one shareholder must have isControllingOfficer=True
+          with a valid email, already submitted via onboarding-data
+        - only applicable to PARTNER_REFERRED sub-accounts
+
+        Uses the parent account's default token (not a subaccount
+        token) — linkedStatus is still PENDING at this point, so a
+        subaccount-scoped JWT wouldn't be valid yet anyway. This call is
+        what moves linkedStatus toward ACCEPTED.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/wallet/verto/wallets/:
+    get:
+      operationId: v1_wallet_verto_wallets_list
+      description: |-
+        Get all Wallets (New)
+        GET https://api-wallet-sandbox.vertofx.com/{companyId}/wallets
+
+        Fetches wallets live from Verto (source of truth), forwarding
+        all supported filters, and upserts local records to stay in
+        sync. Falls back to local data is not attempted — Verto errors
+        are surfaced directly since this endpoint is meant to reflect
+        Verto's current state.
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          enum:
+          - AED
+          - AUD
+          - BDT
+          - BGN
+          - BHD
+          - BRL
+          - CAD
+          - CHF
+          - CNY
+          - CZK
+          - DKK
+          - EGP
+          - ETB
+          - EUR
+          - GBP
+          - GHS
+          - HKD
+          - HRK
+          - HUF
+          - IDR
+          - ILS
+          - INR
+          - JPY
+          - KES
+          - KWD
+          - LKR
+          - MAD
+          - MXN
+          - MYR
+          - NGN
+          - NOK
+          - NZD
+          - OMR
+          - PHP
+          - PKR
+          - PLN
+          - QAR
+          - RON
+          - RUB
+          - SAR
+          - SEK
+          - SGD
+          - THB
+          - TND
+          - TRY
+          - TZS
+          - UGX
+          - USD
+          - XAF
+          - XOF
+          - ZAR
+          - ZMW
+          type: string
+          minLength: 1
+        description: |-
+          * `AED` - AED
+          * `AUD` - AUD
+          * `BDT` - BDT
+          * `BGN` - BGN
+          * `BHD` - BHD
+          * `BRL` - BRL
+          * `CAD` - CAD
+          * `CHF` - CHF
+          * `CNY` - CNY
+          * `CZK` - CZK
+          * `DKK` - DKK
+          * `EGP` - EGP
+          * `ETB` - ETB
+          * `EUR` - EUR
+          * `GBP` - GBP
+          * `GHS` - GHS
+          * `HKD` - HKD
+          * `HRK` - HRK
+          * `HUF` - HUF
+          * `IDR` - IDR
+          * `ILS` - ILS
+          * `INR` - INR
+          * `JPY` - JPY
+          * `KES` - KES
+          * `KWD` - KWD
+          * `LKR` - LKR
+          * `MAD` - MAD
+          * `MXN` - MXN
+          * `MYR` - MYR
+          * `NGN` - NGN
+          * `NOK` - NOK
+          * `NZD` - NZD
+          * `OMR` - OMR
+          * `PHP` - PHP
+          * `PKR` - PKR
+          * `PLN` - PLN
+          * `QAR` - QAR
+          * `RON` - RON
+          * `RUB` - RUB
+          * `SAR` - SAR
+          * `SEK` - SEK
+          * `SGD` - SGD
+          * `THB` - THB
+          * `TND` - TND
+          * `TRY` - TRY
+          * `TZS` - TZS
+          * `UGX` - UGX
+          * `USD` - USD
+          * `XAF` - XAF
+          * `XOF` - XOF
+          * `ZAR` - ZAR
+          * `ZMW` - ZMW
+      - in: query
+        name: currencyId
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: isArchived
+        schema:
+          type: boolean
+      - in: query
+        name: isDefault
+        schema:
+          type: boolean
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+      - in: query
+        name: searchTerm
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: skip
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - in: query
+        name: type
+        schema:
+          enum:
+          - standard
+          - fx_balance
+          type: string
+          minLength: 1
+        description: |-
+          * `standard` - Standard
+          * `fx_balance` - FX Balance
+      - in: query
+        name: walletIds
+        schema:
+          type: string
+          minLength: 1
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VertoWallet'
+          description: ''
+  /api/v1/wallet/verto/wallets/{verto_wallet_id}/:
+    get:
+      operationId: v1_wallet_verto_wallets_retrieve
+      description: |-
+        Get specific Wallet Details
+        GET https://api-wallet-sandbox.vertofx.com/{companyId}/wallets/{walletId}
+
+        Fetches a single wallet live from Verto (source of truth) and
+        upserts the local record to stay in sync. walletId here refers
+        to Verto's own numeric wallet ID (verto_wallet_id locally), not
+        the internal Django PK.
+      parameters:
+      - in: path
+        name: verto_wallet_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoWallet'
+          description: ''
+  /api/v1/wallet/verto/wallets/{verto_wallet_id}/funding-methods/:
+    get:
+      operationId: v1_wallet_verto_wallets_funding_methods_list
+      description: |-
+        Get all funding methods (New)
+        GET https://api-wallet-sandbox.vertofx.com/{companyId}/wallets/{walletId}/fundingMethods
+
+        Retrieves (or, with autoCreate=true, generates) a wallet's
+        funding methods — the account details a customer sends money to
+        in order to fund the wallet. Upserts local records and updates
+        the wallet's eligibility flags from the response metadata.
+      parameters:
+      - in: query
+        name: autoCreate
+        schema:
+          type: boolean
+      - in: query
+        name: partnerProduct
+        schema:
+          enum:
+          - FCMB-NGN-1
+          - PAGA-NGN-2
+          type: string
+          minLength: 1
+        description: |-
+          * `FCMB-NGN-1` - FCMB-NGN-1
+          * `PAGA-NGN-2` - PAGA-NGN-2
+      - in: path
+        name: verto_wallet_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VertoWalletFundingMethod'
+          description: ''
+  /api/v1/wallet/verto/wallets/create/:
+    post:
+      operationId: v1_wallet_verto_wallets_create_create
+      description: |-
+        Create a Wallet (New)
+        POST https://api-wallet-sandbox.vertofx.com/{companyId}/wallets
+
+        Creates a currency-specific wallet for the company and stores
+        the returned wallet ID locally for later use in receive, FX,
+        transfer, and payout flows.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VertoWalletCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VertoWalletCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VertoWalletCreateInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VertoWallet'
+          description: ''
+components:
+  schemas:
+    APIRoot:
+      type: object
+      properties:
+        message:
+          type: string
+        version:
+          type: string
+        health:
+          type: string
+      required:
+      - health
+      - message
+      - version
+    AccountTypeEnum:
+      enum:
+      - LOCAL
+      - GLOBAL
+      type: string
+      description: |-
+        * `LOCAL` - Local
+        * `GLOBAL` - Global
+    Company:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        legal_company_name:
+          type: string
+          maxLength: 255
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        contact_person:
+          type: string
+          maxLength: 255
+        industry:
+          type: string
+          maxLength: 255
+        categoryId:
+          type: string
+          format: uuid
+          nullable: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/IndustryCategory'
+          readOnly: true
+        registration_number:
+          type: string
+          maxLength: 100
+        company_address:
+          type: string
+        business_description:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - company_address
+      - contact_email
+      - contact_person
+      - created_at
+      - id
+      - industry
+      - legal_company_name
+      - registration_number
+      - updated_at
+    CurrencyEnum:
+      enum:
+      - AED
+      - AUD
+      - BDT
+      - BGN
+      - BHD
+      - BRL
+      - CAD
+      - CHF
+      - CNY
+      - CZK
+      - DKK
+      - EGP
+      - ETB
+      - EUR
+      - GBP
+      - GHS
+      - HKD
+      - HRK
+      - HUF
+      - IDR
+      - ILS
+      - INR
+      - JPY
+      - KES
+      - KWD
+      - LKR
+      - MAD
+      - MXN
+      - MYR
+      - NGN
+      - NOK
+      - NZD
+      - OMR
+      - PHP
+      - PKR
+      - PLN
+      - QAR
+      - RON
+      - RUB
+      - SAR
+      - SEK
+      - SGD
+      - THB
+      - TND
+      - TRY
+      - TZS
+      - UGX
+      - USD
+      - XAF
+      - XOF
+      - ZAR
+      - ZMW
+      type: string
+      description: |-
+        * `AED` - AED
+        * `AUD` - AUD
+        * `BDT` - BDT
+        * `BGN` - BGN
+        * `BHD` - BHD
+        * `BRL` - BRL
+        * `CAD` - CAD
+        * `CHF` - CHF
+        * `CNY` - CNY
+        * `CZK` - CZK
+        * `DKK` - DKK
+        * `EGP` - EGP
+        * `ETB` - ETB
+        * `EUR` - EUR
+        * `GBP` - GBP
+        * `GHS` - GHS
+        * `HKD` - HKD
+        * `HRK` - HRK
+        * `HUF` - HUF
+        * `IDR` - IDR
+        * `ILS` - ILS
+        * `INR` - INR
+        * `JPY` - JPY
+        * `KES` - KES
+        * `KWD` - KWD
+        * `LKR` - LKR
+        * `MAD` - MAD
+        * `MXN` - MXN
+        * `MYR` - MYR
+        * `NGN` - NGN
+        * `NOK` - NOK
+        * `NZD` - NZD
+        * `OMR` - OMR
+        * `PHP` - PHP
+        * `PKR` - PKR
+        * `PLN` - PLN
+        * `QAR` - QAR
+        * `RON` - RON
+        * `RUB` - RUB
+        * `SAR` - SAR
+        * `SEK` - SEK
+        * `SGD` - SGD
+        * `THB` - THB
+        * `TND` - TND
+        * `TRY` - TRY
+        * `TZS` - TZS
+        * `UGX` - UGX
+        * `USD` - USD
+        * `XAF` - XAF
+        * `XOF` - XOF
+        * `ZAR` - ZAR
+        * `ZMW` - ZMW
+    DocumentTypeEnum:
+      enum:
+      - certificate_of_incorporation
+      - director_id
+      - ubo_declaration
+      - trade_license
+      type: string
+      description: |-
+        * `certificate_of_incorporation` - Certificate of Incorporation
+        * `director_id` - Director ID
+        * `ubo_declaration` - UBO Declaration
+        * `trade_license` - Trade License
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties: {}
+          nullable: true
+      required:
+      - message
+      - status
+    HealthCheck:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    IndustryCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - name
+    IndustryListResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndustryCategory'
+      required:
+      - data
+      - message
+      - status
+    IndustrySubcategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        categoryId:
+          type: string
+          format: uuid
+          readOnly: true
+      required:
+      - categoryId
+      - id
+      - name
+    KYBDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        document_type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        file:
+          type: string
+          format: uri
+        uploaded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - document_type
+      - file
+      - id
+      - uploaded_at
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/LoginResponseUser'
+        tokens:
+          $ref: '#/components/schemas/LoginResponseTokens'
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+      - tokens
+      - user
+    LoginResponseTokens:
+      type: object
+      properties:
+        refresh:
+          type: string
+        access:
+          type: string
+      required:
+      - access
+      - refresh
+    LoginResponseUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        roles:
+          type: array
+          items:
+            type: string
+        is_email_verified:
+          type: boolean
+        registration_source:
+          type: string
+      required:
+      - email
+      - full_name
+      - id
+      - is_email_verified
+      - registration_source
+      - roles
+    OnboardingStatus:
+      type: object
+      properties:
+        current_step:
+          type: string
+        company_completed:
+          type: boolean
+        documents_completed:
+          type: boolean
+        submitted:
+          type: boolean
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - company_completed
+      - current_step
+      - documents_completed
+      - submitted
+      - submitted_at
+    OnboardingSubmit:
+      type: object
+      properties:
+        message:
+          type: string
+        current_step:
+          type: string
+        submitted:
+          type: boolean
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - current_step
+      - message
+      - submitted
+      - submitted_at
+    OwnerTypeEnum:
+      enum:
+      - INDIVIDUAL
+      - CORPORATE
+      type: string
+      description: |-
+        * `INDIVIDUAL` - Individual
+        * `CORPORATE` - Corporate
+    PasswordResetConfirm:
+      type: object
+      properties:
+        uid:
+          type: string
+        token:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        confirm_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - confirm_password
+      - password
+      - token
+      - uid
+    PasswordResetConfirmResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    PasswordResetRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    PasswordResetResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+        uid:
+          type: string
+        token:
+          type: string
+        reset_url:
+          type: string
+      required:
+      - detail
+    PaymentTypeEnum:
+      enum:
+      - WALLET_PAYOUT
+      - WALLET_TO_BUSINESS
+      - TRANSFER_WITHIN_WALLETS
+      type: string
+      description: |-
+        * `WALLET_PAYOUT` - Wallet Payout
+        * `WALLET_TO_BUSINESS` - Wallet to Business
+        * `TRANSFER_WITHIN_WALLETS` - Transfer Within Wallets
+    QuestionTypeEnum:
+      enum:
+      - SINGLE_SELECT
+      - MULTI_SELECT
+      - TEXT
+      type: string
+      description: |-
+        * `SINGLE_SELECT` - Single Select
+        * `MULTI_SELECT` - Multi Select
+        * `TEXT` - Text
+    RecurFrequencyEnum:
+      enum:
+      - ONE_TIME
+      - WEEKLY
+      - MONTHLY
+      type: string
+      description: |-
+        * `ONE_TIME` - One Time
+        * `WEEKLY` - Weekly
+        * `MONTHLY` - Monthly
+    RegisterResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/RegisterResponseUser'
+        tokens:
+          $ref: '#/components/schemas/RegisterResponseTokens'
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+      - tokens
+      - user
+    RegisterResponseTokens:
+      type: object
+      properties:
+        refresh:
+          type: string
+        access:
+          type: string
+      required:
+      - access
+      - refresh
+    RegisterResponseUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        roles:
+          type: array
+          items:
+            type: string
+        is_email_verified:
+          type: boolean
+        registration_source:
+          type: string
+      required:
+      - email
+      - full_name
+      - id
+      - is_email_verified
+      - registration_source
+      - roles
+    Registration:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        confirm_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        registration_source:
+          allOf:
+          - $ref: '#/components/schemas/RegistrationSourceEnum'
+          default: FINTECH
+          description: |-
+            FINTECH (default) creates a normal self-service account and sends a verification email. LOGISTICS is only accepted from an authenticated Logistics server-to-server caller.
+
+            * `FINTECH` - Fintech
+            * `LOGISTICS` - Logistics
+      required:
+      - confirm_password
+      - email
+      - full_name
+      - password
+    RegistrationSourceEnum:
+      enum:
+      - FINTECH
+      - LOGISTICS
+      type: string
+      description: |-
+        * `FINTECH` - Fintech
+        * `LOGISTICS` - Logistics
+    RolesResponse:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            type: string
+      required:
+      - roles
+    ScopeEnum:
+      enum:
+      - BUSINESS
+      - SHAREHOLDER
+      type: string
+      description: |-
+        * `BUSINESS` - Business
+        * `SHAREHOLDER` - Shareholder
+    SubcategoryListResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndustrySubcategory'
+      required:
+      - data
+      - message
+      - status
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    TokenRefreshResponse:
+      type: object
+      properties:
+        access:
+          type: string
+      required:
+      - access
+    TypeDadEnum:
+      enum:
+      - standard
+      - fx_balance
+      type: string
+      description: |-
+        * `standard` - Standard
+        * `fx_balance` - FX Balance
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        roles:
+          type: string
+          readOnly: true
+        is_staff:
+          type: boolean
+          readOnly: true
+        is_superuser:
+          type: boolean
+          readOnly: true
+          title: Superuser status
+          description: Designates that this user has all permissions without explicitly
+            assigning them.
+        is_email_verified:
+          type: boolean
+          readOnly: true
+        registration_source:
+          allOf:
+          - $ref: '#/components/schemas/RegistrationSourceEnum'
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - full_name
+      - id
+      - is_email_verified
+      - is_staff
+      - is_superuser
+      - registration_source
+      - roles
+    VerifyEmailResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - detail
+      - user
+    VertoCompanyAddress:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        company:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/VertoCompanyAddressTypeEnum'
+        address_line_1:
+          type: string
+          maxLength: 255
+        address_line_2:
+          type: string
+          nullable: true
+          maxLength: 255
+        city:
+          type: string
+          maxLength: 255
+        state:
+          type: string
+          maxLength: 255
+        country:
+          type: string
+          maxLength: 255
+        zip_code:
+          type: string
+          maxLength: 255
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address_line_1
+      - city
+      - company
+      - country
+      - created_at
+      - id
+      - state
+      - type
+      - updated_at
+      - zip_code
+    VertoCompanyAddressTypeEnum:
+      enum:
+      - COMPANY_ADDRESS
+      - OPERATING_ADDRESS
+      - HOME_ADDRESS
+      type: string
+      description: |-
+        * `COMPANY_ADDRESS` - Company Address
+        * `OPERATING_ADDRESS` - Operating Address
+        * `HOME_ADDRESS` - Home Address
+    VertoCompanyAddresses:
+      type: object
+      properties:
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/VertoCompanyAddress'
+      required:
+      - addresses
+    VertoCompanyDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        company:
+          type: string
+          format: uuid
+        document_type:
+          allOf:
+          - $ref: '#/components/schemas/VertoDocumentTypeResponse'
+          readOnly: true
+        document_type_id:
+          type: string
+          format: uuid
+          writeOnly: true
+        file_name:
+          type: string
+          maxLength: 255
+        verto_document_key:
+          type: string
+          readOnly: true
+        country:
+          type: string
+          maxLength: 100
+        status:
+          allOf:
+          - $ref: '#/components/schemas/VertoCompanyDocumentStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - company
+      - created_at
+      - document_type
+      - document_type_id
+      - file_name
+      - id
+      - status
+      - updated_at
+      - verto_document_key
+    VertoCompanyDocumentAttachInput:
+      type: object
+      description: |-
+        Validates the request to attach previously uploaded documents
+        to the company via Verto's onboarding-data endpoint.
+      properties:
+        document_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - document_ids
+    VertoCompanyDocumentStatusEnum:
+      enum:
+      - PENDING_UPLOAD
+      - UPLOADED
+      - ATTACHED
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING_UPLOAD` - Pending Upload
+        * `UPLOADED` - Uploaded
+        * `ATTACHED` - Attached
+        * `FAILED` - Failed
+    VertoCompanyInfo:
+      type: object
+      properties:
+        selected_products:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+        type:
+          $ref: '#/components/schemas/VertoCompanyInfoTypeEnum'
+        description:
+          type: string
+        category:
+          type: string
+          maxLength: 200
+        sub_category:
+          type: string
+          maxLength: 200
+        website:
+          type: string
+          format: uri
+          maxLength: 255
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - created_at
+      - description
+      - sub_category
+      - type
+      - updated_at
+      - website
+    VertoCompanyInfoTypeEnum:
+      enum:
+      - Public Limited Company
+      - Private Limited Company
+      - Limited Liability Company
+      - Sole Trader
+      - Sole Proprietorship
+      - Freelancers
+      - Club
+      - Association
+      - Non_Profit
+      - Charity
+      - Estate
+      - Trust
+      - Partnerships
+      - Unlimited Company
+      - Closed Corporation
+      - PTY Limited
+      type: string
+      description: |-
+        * `Public Limited Company` - Public Limited Company
+        * `Private Limited Company` - Private Limited Company
+        * `Limited Liability Company` - Limited Liability Company
+        * `Sole Trader` - Sole Trader
+        * `Sole Proprietorship` - Sole Proprietorship
+        * `Freelancers` - Freelancers
+        * `Club` - Club
+        * `Association` - Association
+        * `Non_Profit` - Non Profit
+        * `Charity` - Charity
+        * `Estate` - Estate
+        * `Trust` - Trust
+        * `Partnerships` - Partnerships
+        * `Unlimited Company` - Unlimited Company
+        * `Closed Corporation` - Closed Corporation
+        * `PTY Limited` - PTY Limited
+    VertoCompanyShareholder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        owner_type:
+          $ref: '#/components/schemas/OwnerTypeEnum'
+        first_name:
+          type: string
+          maxLength: 255
+        last_name:
+          type: string
+          maxLength: 255
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        nationality:
+          type: string
+          maxLength: 255
+        country_calling_code:
+          type: string
+          maxLength: 20
+        phone_number:
+          type: string
+          maxLength: 30
+        business_name:
+          type: string
+          maxLength: 255
+        business_entity_type:
+          type: string
+          maxLength: 255
+        business_registration_number:
+          type: string
+          maxLength: 255
+        percent_ownership_in_company:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        is_controlling_officer:
+          type: boolean
+        address:
+          $ref: '#/components/schemas/VertoShareholderAddress'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address
+      - created_at
+      - id
+      - nationality
+      - owner_type
+      - percent_ownership_in_company
+      - updated_at
+    VertoDocumentType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        scope:
+          allOf:
+          - $ref: '#/components/schemas/ScopeEnum'
+          default: BUSINESS
+        production_id:
+          type: string
+          pattern: ^[0-9a-f]{24}$
+          maxLength: 64
+        sandbox_id:
+          type: string
+          pattern: ^[0-9a-f]{24}$
+          maxLength: 64
+        verto_document_type_id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+        is_active:
+          type: boolean
+        required:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - production_id
+      - required
+      - sandbox_id
+      - updated_at
+      - verto_document_type_id
+    VertoDocumentTypeResponse:
+      type: object
+      description: Expose only the environment-specific ID in company document responses.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        verto_document_type_id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - updated_at
+      - verto_document_type_id
+    VertoOnboardingStatus:
+      type: object
+      properties:
+        company_status:
+          type: string
+        linked_status:
+          type: string
+        next_step:
+          type: string
+      required:
+      - company_status
+      - linked_status
+      - next_step
+    VertoPayment:
+      type: object
+      description: |-
+        Output representation of a payment request. Never exposes the
+        OTP or fee tokens, which are request-only and never stored.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        company:
+          type: string
+          format: uuid
+          readOnly: true
+        verto_reference:
+          type: string
+          readOnly: true
+          nullable: true
+        payment_id:
+          type: string
+          format: uuid
+          readOnly: true
+        payment_type:
+          allOf:
+          - $ref: '#/components/schemas/PaymentTypeEnum'
+          readOnly: true
+        state:
+          type: string
+          readOnly: true
+        custom_payment_reference:
+          type: string
+          readOnly: true
+        is_split_payment:
+          type: boolean
+          readOnly: true
+        purpose_id:
+          type: string
+          readOnly: true
+        recur_frequency:
+          allOf:
+          - $ref: '#/components/schemas/RecurFrequencyEnum'
+          readOnly: true
+        scheduled_date:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        source_wallet:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        source_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        target_account_id:
+          type: string
+          readOnly: true
+        target_company_id:
+          type: string
+          readOnly: true
+        verto_target_wallet_id:
+          type: string
+          readOnly: true
+        target_wallet:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        supporting_doc_s3_key:
+          type: string
+          readOnly: true
+        supporting_doc_s3_keys:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - company
+      - created_at
+      - custom_payment_reference
+      - id
+      - is_split_payment
+      - payment_id
+      - payment_type
+      - purpose_id
+      - recur_frequency
+      - scheduled_date
+      - source_amount
+      - source_wallet
+      - state
+      - supporting_doc_s3_key
+      - supporting_doc_s3_keys
+      - target_account_id
+      - target_company_id
+      - target_wallet
+      - updated_at
+      - verto_reference
+      - verto_target_wallet_id
+    VertoPaymentCreateDoc:
+      type: object
+      description: |-
+        Documentation only (Swagger). It is never used to validate anything.
+        The real validation is done by the per-type serializers in
+        PAYMENT_INPUT_SERIALIZERS.
+      properties:
+        paymentType:
+          allOf:
+          - $ref: '#/components/schemas/PaymentTypeEnum'
+          description: |-
+            Selects which of the fields below apply.
+
+            * `WALLET_PAYOUT` - WALLET_PAYOUT
+            * `WALLET_TO_BUSINESS` - WALLET_TO_BUSINESS
+            * `TRANSFER_WITHIN_WALLETS` - TRANSFER_WITHIN_WALLETS
+        sourceWalletId:
+          type: string
+          description: All types.
+        sourceAmount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          description: All types.
+        paymentId:
+          type: string
+          format: uuid
+          description: Idempotency key. Generate once per payment attempt and reuse
+            it on retries.
+        customPaymentReference:
+          type: string
+          description: Auto-generated if omitted.
+        purposeId:
+          type: string
+          description: Required for WALLET_TO_BUSINESS. Optional otherwise.
+        supportingDocS3Key:
+          type: string
+        supportingDocS3Keys:
+          type: array
+          items:
+            type: string
+        targetAccountId:
+          type: string
+          description: WALLET_PAYOUT only (required for that type).
+        targetCompanyId:
+          type: string
+          description: WALLET_TO_BUSINESS only (required). Digits only.
+        targetWalletId:
+          type: string
+          description: TRANSFER_WITHIN_WALLETS only (required). Must be one of your
+            own wallets in the same currency.
+        recurFrequency:
+          allOf:
+          - $ref: '#/components/schemas/RecurFrequencyEnum'
+          description: |-
+            WALLET_PAYOUT and WALLET_TO_BUSINESS only.
+
+            * `ONE_TIME` - One Time
+            * `WEEKLY` - Weekly
+            * `MONTHLY` - Monthly
+        scheduledDate:
+          type: string
+          format: date-time
+          description: WALLET_PAYOUT and WALLET_TO_BUSINESS only. Must be in the future.
+        verificationOTP:
+          type: string
+          description: WALLET_PAYOUT and WALLET_TO_BUSINESS only.
+        isSplitPayment:
+          type: boolean
+          description: WALLET_PAYOUT only.
+        sender:
+          description: WALLET_PAYOUT only. Not needed for payouts made from a sub-account.
+        usageToken:
+          type: string
+          description: WALLET_PAYOUT only.
+        payoutFeeToken:
+          type: string
+          description: WALLET_PAYOUT only.
+      required:
+      - paymentType
+      - sourceAmount
+      - sourceWalletId
+    VertoRiskAnswer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        assessment:
+          type: string
+          format: uuid
+        question:
+          type: string
+          format: uuid
+        answer: {}
+      required:
+      - answer
+      - assessment
+      - id
+      - question
+    VertoRiskAnswerInput:
+      type: object
+      description: |-
+        One answer in an incoming bulk submission.
+
+        Client refers to the question by verto_question_id (not the
+        internal PK), since that's what the frontend gets back from
+        VertoRiskQuestionListView.
+      properties:
+        verto_question_id:
+          type: string
+        answer: {}
+      required:
+      - answer
+      - verto_question_id
+    VertoRiskAssessment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        company:
+          type: string
+          format: uuid
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/VertoRiskAnswer'
+          readOnly: true
+      required:
+      - answers
+      - company
+      - id
+    VertoRiskAssessmentInput:
+      type: object
+      description: |-
+        Top-level payload for submitting risk assessment answers.
+
+        Expected shape:
+        {
+            "answers": [
+                {"verto_question_id": "q_source_of_funds", "answer": "Business Revenue"},
+                {"verto_question_id": "q_industry_sector", "answer": ["Tech", "Finance"]}
+            ]
+        }
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/VertoRiskAnswerInput'
+      required:
+      - answers
+    VertoRiskQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        verto_question_id:
+          type: string
+          maxLength: 255
+        question:
+          type: string
+        question_type:
+          $ref: '#/components/schemas/QuestionTypeEnum'
+        options:
+          nullable: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - question
+      - question_type
+      - updated_at
+      - verto_question_id
+    VertoShareholderAddress:
+      type: object
+      properties:
+        address_line_1:
+          type: string
+          description: Street address
+          maxLength: 255
+        city:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          description: Only sent to Verto for individual shareholders
+          maxLength: 100
+        country:
+          type: string
+          description: Full country name, e.g. "Nigeria"
+          maxLength: 100
+        zip_code:
+          type: string
+          maxLength: 20
+      required:
+      - address_line_1
+      - city
+      - country
+      - zip_code
+    VertoShareholders:
+      type: object
+      properties:
+        shareholders:
+          type: array
+          items:
+            $ref: '#/components/schemas/VertoCompanyShareholder'
+      required:
+      - shareholders
+    VertoSubAccount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        country:
+          type: string
+          maxLength: 255
+        sub_category:
+          type: string
+          maxLength: 255
+        sub_category_id:
+          type: string
+          nullable: true
+          maxLength: 255
+        tax_id_or_ein:
+          type: string
+          maxLength: 255
+        companyId:
+          type: string
+          maxLength: 255
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - companyId
+      - country
+      - created_at
+      - id
+      - sub_category
+      - updated_at
+    VertoWallet:
+      type: object
+      description: Output representation of a wallet.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        company:
+          type: string
+          format: uuid
+          readOnly: true
+        verto_wallet_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        currency:
+          $ref: '#/components/schemas/CurrencyEnum'
+        wallet_type:
+          $ref: '#/components/schemas/WalletTypeEnum'
+        custom_reference_label:
+          type: string
+          maxLength: 75
+        status:
+          allOf:
+          - $ref: '#/components/schemas/VertoWalletStatusEnum'
+          readOnly: true
+        total_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        available_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        is_default:
+          type: boolean
+          readOnly: true
+        is_disabled:
+          type: boolean
+          readOnly: true
+        funding_type:
+          type: string
+          readOnly: true
+          nullable: true
+        is_eligible_for_segregated_global_account:
+          type: boolean
+          readOnly: true
+        is_eligible_for_segregated_local_account:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - available_balance
+      - company
+      - created_at
+      - currency
+      - funding_type
+      - id
+      - is_default
+      - is_disabled
+      - is_eligible_for_segregated_global_account
+      - is_eligible_for_segregated_local_account
+      - status
+      - total_balance
+      - updated_at
+      - verto_wallet_id
+      - wallet_type
+    VertoWalletCreateInput:
+      type: object
+      description: |-
+        Validates the incoming request to create a new wallet.
+        Mirrors Verto's Create a Wallet request body exactly.
+      properties:
+        currency:
+          $ref: '#/components/schemas/CurrencyEnum'
+        type:
+          $ref: '#/components/schemas/TypeDadEnum'
+        customReferenceLabel:
+          type: string
+          maxLength: 75
+      required:
+      - currency
+      - type
+    VertoWalletFundingMethod:
+      type: object
+      description: Output representation of a wallet funding method.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        wallet:
+          type: string
+          format: uuid
+          readOnly: true
+        verto_funding_method_id:
+          type: string
+          readOnly: true
+        account_type:
+          allOf:
+          - $ref: '#/components/schemas/AccountTypeEnum'
+          readOnly: true
+        funds_type:
+          type: string
+          readOnly: true
+        account_name:
+          type: string
+          readOnly: true
+        account_number:
+          type: string
+          readOnly: true
+        bank_code:
+          type: string
+          readOnly: true
+        bank_name:
+          type: string
+          readOnly: true
+        bank_address:
+          type: string
+          readOnly: true
+        smart_wallet_ref:
+          type: string
+          readOnly: true
+          nullable: true
+        virtual_account_id:
+          type: string
+          readOnly: true
+        notes:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - account_name
+      - account_number
+      - account_type
+      - bank_address
+      - bank_code
+      - bank_name
+      - created_at
+      - funds_type
+      - id
+      - notes
+      - smart_wallet_ref
+      - updated_at
+      - verto_funding_method_id
+      - virtual_account_id
+      - wallet
+    VertoWalletStatusEnum:
+      enum:
+      - PENDING
+      - ACTIVE
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `ACTIVE` - Active
+        * `FAILED` - Failed
+    VertoWalletTransfer:
+      type: object
+      description: Output representation of a wallet transfer.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        company:
+          type: string
+          format: uuid
+          readOnly: true
+        verto_reference:
+          type: string
+          readOnly: true
+          nullable: true
+        state:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          readOnly: true
+        source_wallet:
+          type: string
+          format: uuid
+          readOnly: true
+        target_wallet_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        target_wallet:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        description:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - company
+      - created_at
+      - currency
+      - description
+      - id
+      - source_wallet
+      - state
+      - target_wallet
+      - target_wallet_id
+      - updated_at
+      - verto_reference
+    VertoWalletTransferCreateInput:
+      type: object
+      description: |-
+        Validates the incoming request to create a transfer. Mirrors
+        Verto's /transfer request body exactly.
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          $ref: '#/components/schemas/CurrencyEnum'
+        sourceWalletId:
+          type: integer
+        targetWalletId:
+          type: integer
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        externalUniqueRef:
+          type: string
+          maxLength: 40
+      required:
+      - amount
+      - currency
+      - sourceWalletId
+      - targetWalletId
+    WalletTypeEnum:
+      enum:
+      - standard
+      - fx_balance
+      type: string
+      description: |-
+        * `standard` - Standard
+        * `fx_balance` - FX Balance
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
